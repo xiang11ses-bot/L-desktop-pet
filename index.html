@@ -1272,9 +1272,44 @@ button{cursor:pointer}
 <audio id="audio" preload="metadata"></audio>
 
 <script>
+/* 存储层：把 localStorage 换成 IndexedDB（容量取决于设备磁盘，不再是 5MB） */
+(async function(){
+let real=null;try{real=window.localStorage}catch(e){}
+let shim=real;
+try{
+const db=await new Promise((res,rej)=>{const r=indexedDB.open('lpc_kv',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});
+const map=new Map();
+await new Promise((res,rej)=>{const t=db.transaction('kv','readonly');const st=t.objectStore('kv');const c=st.openCursor();c.onsuccess=()=>{const cur=c.result;if(cur){map.set(cur.key,cur.value);cur.continue()}else res()};c.onerror=()=>rej(c.error)});
+let pending=Promise.resolve();
+const run=fn=>{pending=pending.then(()=>new Promise(res=>{try{const t=db.transaction('kv','readwrite');fn(t.objectStore('kv'));t.oncomplete=res;t.onerror=res;t.onabort=res}catch(e){res()}}))};
+if(!map.size&&real&&real.length){
+const ks=[];for(let i=0;i<real.length;i++)ks.push(real.key(i));
+ks.forEach(k=>map.set(k,real.getItem(k)));
+run(st=>{map.forEach((v,k)=>st.put(v,k))});
+await pending;
+try{ks.forEach(k=>real.removeItem(k))}catch(e){}
+}
+shim={
+getItem:k=>map.has(String(k))?map.get(String(k)):null,
+setItem:(k,v)=>{k=String(k);v=String(v);map.set(k,v);run(st=>st.put(v,k))},
+removeItem:k=>{k=String(k);map.delete(k);run(st=>st.delete(k))},
+clear:()=>{map.clear();run(st=>st.clear())},
+key:i=>Array.from(map.keys())[i]??null,
+get length(){return map.size},
+flush:()=>pending
+};
+window.addEventListener('pagehide',()=>{});
+try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
+}catch(e){console.warn('IndexedDB 存储层不可用，改用 localStorage',e)}
+if(!shim){const m=new Map();shim={getItem:k=>m.has(k)?m.get(k):null,setItem:(k,v)=>{m.set(String(k),String(v))},removeItem:k=>{m.delete(k)},clear:()=>m.clear(),key:i=>Array.from(m.keys())[i]??null,get length(){return m.size}}}
+window.LSX=shim;
+const s=document.createElement('script');s.textContent=document.getElementById('mainApp').textContent;document.body.append(s);
+})();
+</script>
+<script type="text/plain" id="mainApp">
 const $=id=>document.getElementById(id);
-const ls=k=>{try{return localStorage.getItem(k)}catch{return null}};
-const lsSet=(k,v)=>{try{localStorage.setItem(k,v);return true}catch{return false}};
+const ls=k=>{try{return LSX.getItem(k)}catch{return null}};
+const lsSet=(k,v)=>{try{LSX.setItem(k,v);return true}catch{return false}};
 const DEFAULT_API='https://qijian.vercel.app';
 const DEF_AV='./avatar.png?v=9';
 const DEF_CALL='./cute.png?v=9';
@@ -1628,7 +1663,7 @@ toast('已确认位置');
 });
 
 function resetLayout(){
-localStorage.removeItem('l_layout');
+LSX.removeItem('l_layout');
 renderPager();
 goPage(0,false);
 toast('已恢复默认桌面布局');
@@ -2613,8 +2648,8 @@ toast(had?'密码已修改':'锁屏密码已设置');
 $('removePin').onclick=()=>{
 if(!hasPin())return toast('当前没有设置密码');
 if(!oldPinOk())return toast('当前密码不正确');
-localStorage.removeItem('l_lock_pin_hash');
-localStorage.removeItem('l_lock_pin_len');
+LSX.removeItem('l_lock_pin_hash');
+LSX.removeItem('l_lock_pin_len');
 $('oldPin').value='';
 pinLogAdd('取消密码');
 toast('已取消锁屏密码');
@@ -3019,20 +3054,20 @@ $('duoAvatars').classList.toggle('swapped',ls('l_swap_avatars')==='1');
 function saveAll(){
 let fail=false;
 for(const k in pending){
-try{pending[k]?localStorage.setItem(k,pending[k]):localStorage.removeItem(k)}catch{fail=true}
+try{pending[k]?LSX.setItem(k,pending[k]):LSX.removeItem(k)}catch{fail=true}
 }
 pending={};
 try{
 const api=$('apiSetting').value.trim().replace(/\/+$/,'');
-api?localStorage.setItem('l_netease_api',api):localStorage.removeItem('l_netease_api');
+api?LSX.setItem('l_netease_api',api):LSX.removeItem('l_netease_api');
 let a=Math.max(0,Math.min(3600,Number($('replyMin').value)||0));
 let b=Math.max(0,Math.min(3600,Number($('replyMax').value)||0));
 if(a>b)[a,b]=[b,a];
-localStorage.setItem('l_reply_min',a);
-localStorage.setItem('l_reply_max',b);
-localStorage.setItem('l_call_prob',$('callProb').value);
-localStorage.setItem('l_call_interval',$('callInterval').value);
-localStorage.setItem('l_swap_avatars',$('swapAvatars').checked?'1':'0');
+LSX.setItem('l_reply_min',a);
+LSX.setItem('l_reply_max',b);
+LSX.setItem('l_call_prob',$('callProb').value);
+LSX.setItem('l_call_interval',$('callInterval').value);
+LSX.setItem('l_swap_avatars',$('swapAvatars').checked?'1':'0');
 const mInp=document.querySelector('#sec-probs input[type="text"]');
 if(mInp)setMeaningfulRaw(mInp.value);
 }catch{fail=true}
@@ -3076,8 +3111,8 @@ return(ls('l_netease_api')||$('apiSetting').value||DEFAULT_API).trim().replace(/
 }
 async function api(path,auth=false){
 let url=apiBase()+path;
-if(auth&&localStorage.getItem('l_netease_cookie')){
-url+=(url.includes('?')?'&':'?')+'cookie='+encodeURIComponent(localStorage.getItem('l_netease_cookie'));
+if(auth&&LSX.getItem('l_netease_cookie')){
+url+=(url.includes('?')?'&':'?')+'cookie='+encodeURIComponent(LSX.getItem('l_netease_cookie'));
 }
 const r=await fetch(url,{cache:'no-store'});
 if(!r.ok)throw Error('接口返回 '+r.status);
@@ -3101,7 +3136,7 @@ const s=await api('/login/qr/check?key='+encodeURIComponent(qrKey)+'&timestamp='
 if(s.code===802)$('qrMessage').textContent='已扫码，请在 App 确认';
 if(s.code===803){
 clearInterval(qrTimer);
-localStorage.setItem('l_netease_cookie',s.cookie||s.data?.cookie||'');
+LSX.setItem('l_netease_cookie',s.cookie||s.data?.cookie||'');
 $('qrMessage').textContent='登录成功！已保存，下次不用再扫码';
 toast('网易云登录成功');
 checkAccount();
@@ -3120,7 +3155,7 @@ async function searchMusic(){
 try{
 const q=$('searchInput').value.trim();
 if(!q)return;
-const d=await api('/cloudsearch?keywords='+encodeURIComponent(q)+'&limit=20',!!localStorage.getItem('l_netease_cookie'));
+const d=await api('/cloudsearch?keywords='+encodeURIComponent(q)+'&limit=20',!!LSX.getItem('l_netease_cookie'));
 renderTracks(d.result?.songs||[]);
 $('musicStatus').textContent=`找到 ${musicTracks.length} 首`;
 }catch(e){
@@ -3141,7 +3176,7 @@ b.onclick=()=>playTrack(i);
 $('trackList').append(b);
 });
 }
-const hasCookie=()=>!!localStorage.getItem('l_netease_cookie');
+const hasCookie=()=>!!LSX.getItem('l_netease_cookie');
 function setAccountText(t){$('accountInfo').textContent=t}
 
 async function checkAccount(silent){
@@ -3153,12 +3188,12 @@ catch{d=await api('/user/account?timestamp='+Date.now(),true)}
 const p=d.data?.profile||d.profile;
 const acc=d.data?.account||d.account;
 if(!p){
-localStorage.removeItem('l_netease_cookie');
-localStorage.removeItem('l_netease_uid');
+LSX.removeItem('l_netease_cookie');
+LSX.removeItem('l_netease_uid');
 setAccountText('登录已失效，请重新扫码');
 return null;
 }
-localStorage.setItem('l_netease_uid',String(p.userId));
+LSX.setItem('l_netease_uid',String(p.userId));
 const vip=(acc?.vipType||p.vipType||0)>0;
 setAccountText(`已登录：${p.nickname} · ${vip?'VIP 会员（可听 VIP 歌曲）':'非 VIP'}`);
 return{p,vip};
@@ -3169,8 +3204,8 @@ return null;
 }
 $('checkAccount').onclick=()=>checkAccount(false);
 $('logoutBtn').onclick=()=>{
-localStorage.removeItem('l_netease_cookie');
-localStorage.removeItem('l_netease_uid');
+LSX.removeItem('l_netease_cookie');
+LSX.removeItem('l_netease_uid');
 setAccountText('未登录');
 toast('已退出网易云登录');
 };
@@ -3178,8 +3213,8 @@ toast('已退出网易云登录');
 $('myPlaylists').onclick=async()=>{
 if(!hasCookie())return toast('请先扫码登录');
 try{
-let uid=localStorage.getItem('l_netease_uid');
-if(!uid){const r=await checkAccount(false);uid=localStorage.getItem('l_netease_uid');if(!r&&!uid)return}
+let uid=LSX.getItem('l_netease_uid');
+if(!uid){const r=await checkAccount(false);uid=LSX.getItem('l_netease_uid');if(!r&&!uid)return}
 const d=await api('/user/playlist?uid='+uid+'&limit=60&timestamp='+Date.now(),true);
 const pls=d.playlist||[];
 $('trackList').replaceChildren();
@@ -3237,7 +3272,7 @@ $('songArtist').textContent=(s.ar||[]).map(a=>a.name).join(' / ');
 const cover=s.al?.picUrl||'';
 if(cover)$('albumArt').src=cover;
 try{
-const d=await api('/song/url/v1?id='+s.id+'&level='+$('qualitySel').value+'&timestamp='+Date.now(),!!localStorage.getItem('l_netease_cookie'));
+const d=await api('/song/url/v1?id='+s.id+'&level='+$('qualitySel').value+'&timestamp='+Date.now(),!!LSX.getItem('l_netease_cookie'));
 const it=d.data?.[0];
 const u=it?.url;
 if(!u)throw Error('没有播放地址（可能无版权，或需要登录 VIP 账号）');
@@ -3296,7 +3331,7 @@ if(activeScreen==='imsgContactsScreen')renderImContacts();
 [['nameUser','l_name_user'],['nameL','l_name_pet'],['nameWx','l_name_wechat'],['nameIm','l_name_imsg']].forEach(([id,k])=>{
 $(id).onchange=()=>{
 const v=$(id).value.trim();
-v?lsSet(k,v):localStorage.removeItem(k);
+v?lsSet(k,v):LSX.removeItem(k);
 applyNames();renderIm();
 };
 });
@@ -3335,7 +3370,7 @@ async function idbReplaceAll(items){
 }
 function collectLocalData(){
  const out={};
- for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith('l_'))out[k]=localStorage.getItem(k)}
+ for(let i=0;i<LSX.length;i++){const k=LSX.key(i);if(k&&k.startsWith('l_'))out[k]=LSX.getItem(k)}
  return out;
 }
 if($('exportFullBackup'))$('exportFullBackup').onclick=async()=>{
@@ -3361,18 +3396,22 @@ if($('fullBackupInput'))$('fullBackupInput').onchange=async e=>{
   const portraits=(parsed.indexedDB&&parsed.indexedDB.portraits)||[];if(!Array.isArray(portraits))throw new Error('立绘素材数据格式异常');
   if(!confirm('确定导入这份备份吗？\n备份时间：'+(parsed.exportedAt||'未知')+'\n本次将替换当前 APP 的全部本地数据与立绘素材。建议先导出当前备份。'))return;
   if(status)status.textContent='正在导入，请勿关闭页面…';
-  const oldStorage=collectLocalData();const oldPortraits=await idbAll();
+  const oldStorage=collectLocalData();const oldPortraits=await idbAll();const skipped=[];
   try{
-   for(const k of Object.keys(oldStorage))localStorage.removeItem(k);
-   for(const [k,v] of Object.entries(parsed.storage))localStorage.setItem(k,v);
+   for(const k of Object.keys(oldStorage))LSX.removeItem(k);
+   const ents=Object.entries(parsed.storage).sort((a,b)=>a[1].length-b[1].length);
+   let okN=0,lastErr=null;
+   for(const [k,v] of ents){try{LSX.setItem(k,v);okN++}catch(er){lastErr=er;skipped.push(k+'（'+Math.round(v.length/1024)+'KB）')}}
+   if(!okN&&ents.length)throw lastErr||new Error('无法写入本地存储');
    await idbReplaceAll(portraits);
+   if(LSX.flush)await LSX.flush();
   }catch(err){
-   try{for(const k of Object.keys(parsed.storage))localStorage.removeItem(k);for(const [k,v] of Object.entries(oldStorage))localStorage.setItem(k,v);await idbReplaceAll(oldPortraits)}catch(rollbackErr){console.error('恢复导入前快照失败',rollbackErr)}
+   try{for(const k of Object.keys(parsed.storage))LSX.removeItem(k);for(const [k,v] of Object.entries(oldStorage))LSX.setItem(k,v);await idbReplaceAll(oldPortraits)}catch(rollbackErr){console.error('恢复导入前快照失败',rollbackErr)}
    throw err;
   }
-  if(status)status.textContent='导入成功，页面即将重新载入…';
-  toast('完整备份导入成功');setTimeout(()=>location.reload(),700);
- }catch(err){if(status)status.textContent='导入失败：'+err.message;toast('导入失败：'+err.message)}
+  if(skipped.length){const m='已导入，但有 '+skipped.length+' 项因浏览器存储空间不足被跳过：'+skipped.join('、')+'。页面即将重新载入…';if(status)status.textContent=m;toast('部分数据因空间不足未导入');setTimeout(()=>location.reload(),6000)}
+  else{if(status)status.textContent='导入成功，页面即将重新载入…';toast('完整备份导入成功');setTimeout(()=>location.reload(),700)}
+ }catch(err){const n=err&&err.name,m=n==='QuotaExceededError'?'浏览器存储空间不足':n==='SecurityError'?'当前环境禁止使用本地存储（可能在预览窗口或无痕模式中，请用正常浏览器打开）':(err&&err.message)||String(err);if(status)status.textContent='导入失败：'+m;toast('导入失败：'+m)}
  finally{if(e&&e.target)e.target.value=''}
 };
 function renderPortraits(){
@@ -6015,7 +6054,7 @@ c.append(inp);
 const r=mel('div','row');
 r.append(btn('取消',closeModal),btn('保存',()=>{
 const v=inp.value.trim();
-v?lsSet('l_im_remark',v):localStorage.removeItem('l_im_remark');
+v?lsSet('l_im_remark',v):LSX.removeItem('l_im_remark');
 applyNames();renderImInfoPage();renderIm();closeModal();toast('备注已更新');
 },'pri'));
 c.append(r);
@@ -6030,7 +6069,7 @@ c.append(inp);
 const r=mel('div','row');
 r.append(btn('取消',closeModal),btn('保存',()=>{
 const v=inp.value.trim();
-v?lsSet('l_im_nick',v):localStorage.removeItem('l_im_nick');
+v?lsSet('l_im_nick',v):LSX.removeItem('l_im_nick');
 applyNames();renderImInfoPage();renderIm();closeModal();toast('昵称已更新');
 },'pri'));
 c.append(r);
@@ -6047,7 +6086,7 @@ toast('iMessage 聊天背景已更新');
 };
 
 $('imClearWall').onclick=()=>{
-localStorage.removeItem('l_im_wall');
+LSX.removeItem('l_im_wall');
 applyWalls();
 renderImInfoPage();
 toast('已恢复默认聊天背景');
@@ -6148,7 +6187,7 @@ const f=e.target.files&&e.target.files[0];if(!f)return;
 try{lsSet('l_music_bg',await readImage(f,1200));applyMusicBg();toast('播放背景已更换')}catch{toast('图片读取失败')}
 e.target.value='';
 };
-$('musicBgClear').onclick=()=>{localStorage.removeItem('l_music_bg');applyMusicBg();toast('已恢复默认背景')};
+$('musicBgClear').onclick=()=>{LSX.removeItem('l_music_bg');applyMusicBg();toast('已恢复默认背景')};
 $('musicEndTogether').onclick=()=>{musicTogether=false;musicSolo=false;applyTogether();toast('已结束一起听')};
 setInterval(()=>{
 if(musicTogether||ls('l_music_invite')==='1')return;
@@ -6273,8 +6312,8 @@ $('prevSong').onclick=()=>{const n=musicTracks.length;if(!n)return;playTrack(get
 let myLists=null,queueView='tracks',curListName='';
 async function loadMyLists(){
 if(!hasCookie())throw Error('请先在网易云设置里扫码登录');
-let uid=localStorage.getItem('l_netease_uid');
-if(!uid){await checkAccount(false);uid=localStorage.getItem('l_netease_uid');if(!uid)throw Error('无法获取账号信息')}
+let uid=LSX.getItem('l_netease_uid');
+if(!uid){await checkAccount(false);uid=LSX.getItem('l_netease_uid');if(!uid)throw Error('无法获取账号信息')}
 const d=await api('/user/playlist?uid='+uid+'&limit=60&timestamp='+Date.now(),true);
 myLists=d.playlist||[];
 }
@@ -6988,7 +7027,7 @@ bd.append(row);
 const g=mel('div','im-cell-group');g.style.marginTop='12px';
 const cell=(t,f,cls)=>{const b=mel('button','im-cell'+(cls?' '+cls:''));b.append(mel('span','',t),mel('span','','›'));b.onclick=f;g.append(b)};
 cell('更换聊天背景',()=>pickImg(1200,v=>{lsSet('l_ig_bg',v);toast('聊天背景已更新')}));
-cell('恢复默认背景',()=>{localStorage.removeItem('l_ig_bg');toast('已恢复默认背景')});
+cell('恢复默认背景',()=>{LSX.removeItem('l_ig_bg');toast('已恢复默认背景')});
 cell('清空聊天记录',()=>{if(confirm('确定清空 Instagram 聊天记录？')){IG.chat=[];saveIg();toast('已清空')}},'danger');
 bd.append(g);
 const card=mel('div','settings-card');card.style.marginTop='12px';
