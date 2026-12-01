@@ -2161,7 +2161,7 @@ cardMix:30,mixMin:2,mixMax:3,sticker:5,pat:5,quote:5,recall:3,
 rp:3,tf:3,meaningfulProb:10,vid:5,
 momPost:20,momGapMin:30,momGapMax:180,momNMin:2,momNMax:4,momLike:60,momCm:30,
 letter:15,letGapMin:6,letGapMax:24,letterReply:70,
-musicInvite:15,musicAccept:80,musicPetLike:40,shopBuy:10,shopSelf:50,shopGift:50,wbPost:25,wbGapMin:30,wbGapMax:180,wbNMin:2,wbNMax:4,wbLike:65,wbCm:35,igReact:40
+musicInvite:15,musicAccept:80,musicPetLike:40,musicPetSwitch:10,musicPetPause:8,shopBuy:10,shopSelf:50,shopGift:50,wbPost:25,wbGapMin:30,wbGapMax:180,wbNMin:2,wbNMax:4,wbLike:65,wbCm:35,igReact:40
 };
 const cfgAll=()=>J('l_cfg',{});
 const cfg=k=>{const v=cfgAll()[k];return typeof v==='number'?v:CFG_DEF[k]};
@@ -2219,6 +2219,8 @@ const PROB_UI=[
 {t:'prob',k:'musicInvite',l:'【网易云】L 邀请我一起听概率（每分钟判定一次）'},
 {t:'prob',k:'musicAccept',l:'【网易云】我邀请 L 时他接受的概率'},
 {t:'prob',k:'musicPetLike',l:'【网易云】一起听时 L 喜欢当前歌曲概率'},
+{t:'prob',k:'musicPetSwitch',l:'【网易云】一起听时 L 随机切歌概率（每分钟判定一次）'},
+{t:'prob',k:'musicPetPause',l:'【网易云】一起听时 L 随机暂停歌曲概率（每分钟判定一次）'},
 {t:'prob',k:'shopBuy',l:'【商城】L 主动购物概率（每 30 分钟判定一次，24 小时最多 3 单）'},
 {t:'prob',k:'shopSelf',l:'【商城】L 买给自己概率'},
 {t:'prob',k:'shopGift',l:'【商城】L 赠送商品给我概率'},
@@ -6297,6 +6299,15 @@ lsSet('l_music_invite','1');badges();
 toast(petName()+' 邀请你一起听歌');
 if(document.hidden&&'Notification'in window&&Notification.permission==='granted'){
 new Notification(petName(),{body:'邀请你一起听',icon:'./avatar.png'});
+}
+},60000);
+setInterval(()=>{
+if(!musicTogether||audio.paused||!musicTracks.length)return;
+if(musicTracks.length>1&&chance(cfg('musicPetSwitch'))){
+playTrack(randOther());toast(petName()+' 切了一首歌');return;
+}
+if(chance(cfg('musicPetPause'))){
+audio.pause();toast(petName()+' 暂停了歌曲');
 }
 },60000);
 /* 歌词 */
