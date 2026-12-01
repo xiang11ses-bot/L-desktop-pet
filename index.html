@@ -1272,38 +1272,52 @@ button{cursor:pointer}
 <audio id="audio" preload="metadata"></audio>
 
 <script>
-/* 存储层：把 localStorage 换成 IndexedDB（容量取决于设备磁盘，不再是 5MB） */
-(async function(){
-let real=null;try{real=window.localStorage}catch(e){}
-let shim=real;
-try{
-const db=await new Promise((res,rej)=>{const r=indexedDB.open('lpc_kv',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});
-const map=new Map();
-await new Promise((res,rej)=>{const t=db.transaction('kv','readonly');const st=t.objectStore('kv');const c=st.openCursor();c.onsuccess=()=>{const cur=c.result;if(cur){map.set(cur.key,cur.value);cur.continue()}else res()};c.onerror=()=>rej(c.error)});
-let pending=Promise.resolve();
-const run=fn=>{pending=pending.then(()=>new Promise(res=>{try{const t=db.transaction('kv','readwrite');fn(t.objectStore('kv'));t.oncomplete=res;t.onerror=res;t.onabort=res}catch(e){res()}}))};
-if(!map.size&&real&&real.length){
-const ks=[];for(let i=0;i<real.length;i++)ks.push(real.key(i));
-ks.forEach(k=>map.set(k,real.getItem(k)));
-run(st=>{map.forEach((v,k)=>st.put(v,k))});
-await pending;
-try{ks.forEach(k=>real.removeItem(k))}catch(e){}
+/* 存储层：优先用 IndexedDB（大容量）；失败或超时自动退回 localStorage。网址加 ?ls=1 可强制使用 localStorage */
+(function(){
+var started=false,real=null;
+try{real=window.localStorage}catch(e){}
+function memShim(){var m=new Map();return{getItem:function(k){return m.has(k)?m.get(k):null},setItem:function(k,v){m.set(String(k),String(v))},removeItem:function(k){m.delete(k)},clear:function(){m.clear()},key:function(i){var a=Array.from(m.keys());return i<a.length?a[i]:null},get length(){return m.size}}}
+function start(shim){
+if(started)return;started=true;
+window.LSX=shim||real||memShim();
+var s=document.createElement('script');s.textContent=document.getElementById('mainApp').textContent;document.body.append(s);
 }
-shim={
-getItem:k=>map.has(String(k))?map.get(String(k)):null,
-setItem:(k,v)=>{k=String(k);v=String(v);map.set(k,v);run(st=>st.put(v,k))},
-removeItem:k=>{k=String(k);map.delete(k);run(st=>st.delete(k))},
-clear:()=>{map.clear();run(st=>st.clear())},
-key:i=>Array.from(map.keys())[i]??null,
+function initIDB(){
+return new Promise(function(resolve,reject){
+if(!window.indexedDB)return reject(new Error('no idb'));
+var r=indexedDB.open('lpc_kv',1);
+r.onupgradeneeded=function(){r.result.createObjectStore('kv')};
+r.onerror=function(){reject(r.error)};
+r.onblocked=function(){reject(new Error('blocked'))};
+r.onsuccess=function(){
+var db=r.result,map=new Map();
+var t=db.transaction('kv','readonly'),c=t.objectStore('kv').openCursor();
+c.onsuccess=function(){var cur=c.result;if(cur){map.set(cur.key,cur.value);cur.continue()}else done()};
+c.onerror=function(){reject(c.error)};
+var pending=Promise.resolve();
+function run(fn){pending=pending.then(function(){return new Promise(function(res){try{var tx=db.transaction('kv','readwrite');fn(tx.objectStore('kv'));tx.oncomplete=res;tx.onerror=res;tx.onabort=res}catch(e){res()}})})}
+function done(){
+if(!map.size&&real&&real.length){
+for(var i=0;i<real.length;i++){var k=real.key(i);map.set(k,real.getItem(k))}
+run(function(st){map.forEach(function(v,k){st.put(v,k)})});
+}
+resolve({
+getItem:function(k){k=String(k);return map.has(k)?map.get(k):null},
+setItem:function(k,v){k=String(k);v=String(v);map.set(k,v);run(function(st){st.put(v,k)})},
+removeItem:function(k){k=String(k);map.delete(k);run(function(st){st.delete(k)})},
+clear:function(){map.clear();run(function(st){st.clear()})},
+key:function(i){var a=Array.from(map.keys());return i<a.length?a[i]:null},
 get length(){return map.size},
-flush:()=>pending
+flush:function(){return pending}
+});
+}
 };
-window.addEventListener('pagehide',()=>{});
-try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
-}catch(e){console.warn('IndexedDB 存储层不可用，改用 localStorage',e)}
-if(!shim){const m=new Map();shim={getItem:k=>m.has(k)?m.get(k):null,setItem:(k,v)=>{m.set(String(k),String(v))},removeItem:k=>{m.delete(k)},clear:()=>m.clear(),key:i=>Array.from(m.keys())[i]??null,get length(){return m.size}}}
-window.LSX=shim;
-const s=document.createElement('script');s.textContent=document.getElementById('mainApp').textContent;document.body.append(s);
+});
+}
+var force=/[?&]ls=1/.test(location.search);
+if(force||!window.indexedDB){start(null);return}
+var timer=setTimeout(function(){start(null)},2500);
+initIDB().then(function(shim){clearTimeout(timer);start(shim);try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}}).catch(function(){clearTimeout(timer);start(null)});
 })();
 </script>
 <script type="text/plain" id="mainApp">
@@ -7056,6 +7070,7 @@ $('igEmoDef').onclick=()=>{igEmojisSave(IG_EMO_DEF.slice());renderIgEmoji();toas
 $('igEmoClear').onclick=()=>{if(confirm('清空 emoji 回应库？')){igEmojisSave([]);renderIgEmoji()}};
 renderIgEmoji();
 igApplyTheme();
+if($('backupStatus')&&!$('backupStatus').textContent)$('backupStatus').textContent='存储层：'+(LSX.flush?'IndexedDB（大容量）':'localStorage（约 5MB，无法使用大容量）');
 
 renderPager();
 refreshCatSelects();
