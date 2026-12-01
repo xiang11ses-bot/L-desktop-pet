@@ -820,6 +820,93 @@ button{cursor:pointer}
 .ig-style-pills{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
 .ig-prev{display:flex;flex-direction:column;gap:8px;padding:12px;border-radius:12px;background:#fff;border:1px solid #eee}
 .ig-prev .ig-row .ig-b{max-width:80%}
+/* ===== IG 限时动态发布页 v2 ===== */
+.igcv{position:relative;overflow:hidden;background:#111;flex:none;--u:3.9px;color:#fff;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.igcv .bgb{position:absolute;left:-12%;top:-12%;width:124%;height:124%;object-fit:cover;filter:blur(26px) brightness(.72);pointer-events:none}
+.igcv .med{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none}
+.ig-stage .igcv img,.ig-stage .igcv video{max-width:none;max-height:none}
+.ig-stage .igcv .ig-shead img,.ig-stage .igcv .ig-float img{max-width:100%}
+.igov{position:absolute;width:max-content;transform-origin:center;z-index:2;touch-action:none}
+.igov.emo{font-size:calc(var(--u)*20);line-height:1}
+.igt{display:block;width:max-content;max-width:calc(var(--u)*84);min-width:1em;font-size:calc(var(--u)*var(--fs,8));line-height:1.28;white-space:pre-wrap;overflow-wrap:anywhere;color:#fff;outline:none;caret-color:#fff}
+.igt.bw,.igt.bk{padding:.18em .5em;border-radius:.34em}
+.igt.bw{background:#fff}.igt.bk{background:#000}
+.igt[contenteditable]{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
+.igt[contenteditable]:empty:before{content:"输入文字…";opacity:.45}
+.igc-root{position:fixed;inset:0;z-index:96;background:#000;color:#fff;display:flex;justify-content:center;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Noto Sans SC",sans-serif}
+.igc-root.hidden,.igc-pick.hidden,.igc-edit.hidden,.igc-al.hidden,.igced.hidden,.igc-trash.hidden{display:none}
+.igc-wrap{position:relative;width:min(100%,520px);height:100%;overflow:hidden;background:#000}
+.igc-pick{display:flex;flex-direction:column;height:100%}
+.igc-ph{flex:none;display:grid;grid-template-columns:48px 1fr 48px;align-items:center;padding:calc(env(safe-area-inset-top,0px) + 10px) 10px 8px}
+.igc-ph b{text-align:center;font-size:17px}
+.igc-ib{width:46px;height:46px;border:0;background:none;color:#fff;font-size:26px;display:grid;place-items:center;padding:0}
+.igc-ib svg{width:26px;height:26px}
+.igc-pbody{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding-bottom:calc(env(safe-area-inset-bottom,0px) + 16px)}
+.igc-tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding:8px 14px 16px}
+.igc-tile{height:116px;border-radius:16px;border:1px solid #2a2a2c;background:#1a1a1c;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;font-size:15px;font-weight:600;padding:0}
+.igc-pillav{display:flex;align-items:center;background:#fff;border-radius:24px;padding:4px 10px 4px 4px}
+.igc-pillav .ar{width:32px;height:32px;border-radius:50%;background:#ff2d6f;color:#fff;display:grid;place-items:center}
+.igc-pillav img{width:32px;height:32px;border-radius:50%;object-fit:cover;margin-left:-8px;border:2px solid #fff}
+.igc-vin{width:52px;height:52px;border-radius:50%;background:radial-gradient(circle,#ff6b6b 0 26%,#222 27%)}
+.igc-frow{position:sticky;top:0;z-index:3;display:flex;align-items:center;justify-content:space-between;padding:8px 14px 10px;background:#000}
+.igc-filter{border:0;background:none;color:#fff;font-size:20px;font-weight:700;padding:6px 0}
+.igc-sel{border:0;border-radius:22px;background:#262628;color:#fff;font-size:16px;font-weight:600;padding:11px 18px}
+.igc-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:2px}
+.igc-cell{position:relative;aspect-ratio:9/16;background:#1c1c1e;overflow:hidden;border:0;padding:0;color:#fff;-webkit-touch-callout:none}
+.igc-cell img{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none}
+.igc-cell .dur{position:absolute;left:6px;bottom:6px;font-size:12px;font-weight:700;text-shadow:0 1px 3px #000a}
+.igc-cell .dft{position:absolute;left:6px;top:6px;font-size:11px;background:#000a;border-radius:8px;padding:2px 7px}
+.igc-cell.sp{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;font-size:13px}
+.igc-empty{grid-column:1/-1;padding:26px 22px;text-align:center;color:#8e8e93;font-size:13px;line-height:1.7}
+.igc-edit{position:absolute;inset:0;display:flex;flex-direction:column;background:#000}
+.igc-stage{position:relative;flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding:calc(env(safe-area-inset-top,0px) + 6px) 0 6px}
+.igc-cv{border-radius:26px;touch-action:none}
+.igc-x{position:absolute;left:12px;top:calc(env(safe-area-inset-top,0px) + 14px);width:46px;height:46px;border-radius:50%;border:0;background:#3a3a3cc0;color:#fff;display:grid;place-items:center;z-index:5;padding:0}
+.igc-x svg{width:24px;height:24px}
+.igc-tools{position:absolute;right:12px;top:calc(env(safe-area-inset-top,0px) + 14px);display:flex;flex-direction:column;align-items:flex-end;gap:13px;z-index:5}
+.igc-tl{display:flex;align-items:center;gap:10px;border:0;background:none;color:#fff;padding:0}
+.igc-tl .lb{font-size:15px;font-weight:600;text-shadow:0 1px 5px #000a;transition:opacity .5s}
+.igc-tools.nolab .lb{opacity:0}
+.igc-tl .ic{width:48px;height:48px;border-radius:50%;background:#3a3a3cc0;display:grid;place-items:center;font-size:20px;font-weight:700;overflow:hidden}
+.igc-tl .ic svg{width:24px;height:24px}
+.igc-tl .ic img{width:100%;height:100%;object-fit:cover;border:2px solid #fff;border-radius:50%}
+.igc-tl .bgc{width:30px;height:30px;border-radius:50%;border:2px solid #fff;background:conic-gradient(#f9a8d4,#a78bfa,#38bdf8,#fcd34d,#f9a8d4)}
+@media(max-height:780px){.igc-tools{gap:8px}.igc-tl .ic{width:42px;height:42px}}
+.igc-bottom{flex:none;display:flex;gap:10px;align-items:center;padding:8px 12px calc(env(safe-area-inset-bottom,0px) + 10px)}
+.igc-pill{flex:1;height:54px;border:0;border-radius:27px;background:#2b2b2d;color:#fff;font-size:17px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:12px;padding:0 14px}
+.igc-pill img{width:32px;height:32px;border-radius:50%;object-fit:cover}
+.igc-pill .st{width:32px;height:32px;border-radius:50%;background:#2fc24f;display:grid;place-items:center}
+.igc-go{width:54px;height:54px;border-radius:50%;border:0;background:#3b4cf0;color:#fff;font-size:26px;display:grid;place-items:center;padding:0;flex:none}
+.igc-trash{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);width:58px;height:58px;border-radius:50%;background:#2b2b2dd9;display:grid;place-items:center;z-index:6;font-size:26px;transition:transform .15s,background .15s}
+.igc-trash.hot{background:#ff3b30;transform:translateX(-50%) scale(1.25)}
+.igc-edit.drag .igc-tools,.igc-edit.drag .igc-x{opacity:0}
+.igc-al{position:absolute;inset:0;z-index:20;background:#0006;display:grid;place-items:center}
+.igc-alc{width:min(82%,330px);border-radius:26px;background:#3a3a3cdd;backdrop-filter:blur(30px);-webkit-backdrop-filter:blur(30px);overflow:hidden;text-align:center}
+.igc-alc .h{padding:26px 22px 20px}.igc-alc .h b{display:block;font-size:19px;margin-bottom:8px}.igc-alc .h span{font-size:15px;line-height:1.45;color:#e5e5ea}
+.igc-alc button{display:block;width:100%;border:0;border-top:1px solid #ffffff22;background:none;color:#fff;font-size:18px;padding:18px 0}
+.igc-alc button.red{color:#ff5a76;font-weight:700}
+.igced{position:fixed;left:0;right:0;top:0;height:100%;z-index:97;display:flex;justify-content:center;background:#000b;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);color:#fff;overscroll-behavior:none;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif}
+.igced-in{width:min(100%,520px);height:100%;display:flex;flex-direction:column}
+.igced-top{flex:none;display:flex;justify-content:flex-end;padding:calc(env(safe-area-inset-top,0px) + 10px) 14px 4px}
+.igced-done{border:0;background:none;color:#fff;font-size:18px;font-weight:700;padding:8px 6px}
+.igced-mid{flex:1;min-height:0;position:relative;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.igced-fld{display:flex;flex-direction:column;padding:0 8%;box-sizing:border-box}
+.igc-sz{position:absolute;left:6px;top:50%;transform:translateY(-50%);width:46px;height:min(250px,calc(100% - 16px));touch-action:none;z-index:3}
+.igc-sz .tri{position:absolute;left:3px;right:3px;top:0;bottom:0;background:#ffffffc7;clip-path:polygon(0 0,100% 0,50% 100%)}
+.igc-sz .kn{position:absolute;left:50%;width:30px;height:30px;margin:-15px 0 0 -15px;border-radius:50%;background:#fff;box-shadow:0 2px 8px #0006}
+.igced-row{flex:none;display:flex;gap:10px;overflow-x:auto;padding:10px 14px;scrollbar-width:none;align-items:center}
+.igced-row::-webkit-scrollbar{display:none}
+.igced-chip{flex:none;border:1px solid #ffffff40;background:#00000040;color:#fff;border-radius:14px;padding:11px 18px;font-size:19px;white-space:nowrap}
+.igced-chip.on{background:#fff;color:#000;border-color:#fff}
+.igced-sw{flex:none;width:34px;height:34px;border-radius:50%;border:3px solid #fff;padding:0}
+.igced-sw.on{box-shadow:0 0 0 3px #fff9}
+.igced-tb{flex:none;margin:4px 10px calc(env(safe-area-inset-bottom,0px) + 8px);border-radius:18px;background:#2a2a2cd9;display:flex;justify-content:space-around;align-items:center;padding:8px 6px}
+.igced-tb button{width:54px;height:46px;border:0;border-radius:12px;background:none;color:#fff;display:grid;place-items:center;font-size:22px;font-weight:700;padding:0}
+.igced-tb button.on{background:#ffffff33}
+.igced-tb svg{width:26px;height:26px}
+.igced-tb .wheel{width:28px;height:28px;border-radius:50%;background:conic-gradient(red,yellow,lime,cyan,blue,magenta,red);border:2px solid #fff}
+.igced-tb .abg{width:30px;height:30px;border-radius:8px;display:grid;place-items:center;font-size:18px;font-weight:800;border:2px solid #fff;color:#fff}
+.igced-tb .abg.white{background:#fff;color:#000}.igced-tb .abg.black{background:#000;color:#fff}
 </style>
 </head>
 <body>
@@ -6604,7 +6691,7 @@ if(chance(cfg('momLike')))setTimeout(()=>{const p=IG.posts[0];if(p){p.likes=(p.l
 c.append(r);
 });
 }
-function igStoryCompose(w){
+function igStoryComposeLegacy(w){
 let bg=IG_BGS[1],img='';
 showModal(c=>{
 c.append(mel('h3','','限时动态 · '+igName(w)));
@@ -6618,8 +6705,376 @@ r.append(btn('取消',closeModal),btn('发布',()=>{const t=ta.value.trim();if(!
 c.append(r);
 });
 }
-function igPostStory(w,text,img,bg){
-const s={id:uid(),w,text,img,bg,ts:Date.now(),viewers:[],replies:[]};
+/* ===== IG 限时动态发布页 v2：选图网格 / 文字编辑 / 草稿 ===== */
+const IGC_FF={strong:'-apple-system,BlinkMacSystemFont,"PingFang SC","Noto Sans SC",sans-serif',meme:'Impact,"Arial Black","PingFang SC",sans-serif',elegant:'"Didot","Bodoni 72","Playfair Display",Georgia,"Songti SC",serif',type:'"American Typewriter","Courier New",Courier,monospace',hand:'"Bradley Hand","Marker Felt","Segoe Script","Comic Sans MS","Kaiti SC",cursive',song:'"Songti SC","Noto Serif SC","STSong","SimSun",serif',kai:'"Kaiti SC","STKaiti","KaiTi",serif',round:'"Yuanti SC","Hiragino Maru Gothic ProN","PingFang SC",sans-serif'};
+const IGC_FONTS=[['strong','Strong'],['meme','Meme'],['elegant','Elegant'],['type','Typewriter'],['hand','Handwriting'],['song','宋体'],['kai','楷体'],['round','圆体']];
+const IGC_COLORS=['#ffffff','#111111','#ff5a5f','#ff8a65','#ffd54f','#8bc34a','#4db6ac','#4fc3f7','#5c6bc0','#b39ddb','#f8a5c2','#d7b899','#a1887f','#b0bec5'];const IGC_COLORS_OLD=['#ffffff','#000000','#ff3b30','#ff9500','#ffcc00','#34c759','#00c7be','#0a84ff','#5e5ce6','#bf5af2','#ff2d92','#8e8e93'];
+const SV=(p,e)=>'<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">'+p+(e||'')+'</svg>';
+const IGC_I={x:SV('<path d="M5 5l14 14M19 5L5 19"/>'),stk:SV('<path d="M4 6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v8l-6 6H6a2 2 0 0 1-2-2z"/><path d="M14 20v-4a2 2 0 0 1 2-2h4"/><path d="M8.5 13c1.3 1.4 3.2 1.4 4.5 0"/>'),sav:SV('<path d="M6 3h12v18l-6-4.5L6 21z"/>'),ai:SV('<rect x="4" y="6" width="14" height="14" rx="3"/><path d="M18 2v5M15.5 4.5h5"/>'),dd:SV('<path d="M5 17c4-1 2-6 6-6s1 6 5 5 3-8 3-10"/>'),dl:SV('<path d="M12 4v11M7 11l5 5 5-5M5 20h14"/>'),up:SV('<path d="M6 15l6-6 6 6"/>'),dn:SV('<path d="M6 9l6 6 6-6"/>')};
+const igcAlignSvg=a=>{const L={left:[[3,18],[3,12],[3,18],[3,9]],center:[[3,18],[6,12],[3,18],[7.5,9]],right:[[3,18],[9,12],[3,18],[12,9]]}[a||'center'];return SV(L.map((v,i)=>'<path d="M'+v[0]+' '+(5+i*4.6)+'h'+v[1]+'"/>').join(''))};
+const igcClamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const IGC={media:null,ov:[],bg:'blur',filter:'all',collapsed:false};
+let igcGal=[],igcMem={},igcDbp=null,igcED=null,igVRO=null,igcLast={f:'strong',c:'#ffffff',a:'center',b:'none',fs:8};
+
+/* --- 相册库（独立 IndexedDB，最新的排最前） --- */
+function igcDb(){
+if(igcDbp)return igcDbp;
+igcDbp=new Promise((res,rej)=>{
+if(!window.indexedDB)return rej(new Error('no idb'));
+const r=indexedDB.open('lpc_ig_gallery',1);
+r.onupgradeneeded=()=>{r.result.createObjectStore('items',{keyPath:'id'});r.result.createObjectStore('full',{keyPath:'id'})};
+r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error);r.onblocked=()=>rej(new Error('blocked'));
+});
+return igcDbp;
+}
+const igcTx=(st,mode,fn)=>igcDb().then(db=>new Promise((res,rej)=>{const t=db.transaction(st,mode);const rq=fn(t.objectStore(st));t.oncomplete=()=>res(rq&&rq.result);t.onerror=()=>rej(t.error);t.onabort=()=>rej(t.error)}));
+async function igcLoadGal(){try{igcGal=(await igcTx('items','readonly',s=>s.getAll()))||[]}catch{}igcGal.sort((a,b)=>b.ts-a.ts)}
+async function igcAdd(meta,full){
+igcGal.push(meta);igcMem[meta.id]=full;igcGal.sort((a,b)=>b.ts-a.ts);
+try{await igcTx('items','readwrite',s=>s.put(meta));await igcTx('full','readwrite',s=>s.put({id:meta.id,data:full}));delete igcMem[meta.id]}catch{}
+if(igcGal.length>120){const old=igcGal.slice(120);igcGal=igcGal.slice(0,120);old.forEach(o=>igcRemove(o.id,1))}
+}
+async function igcRemove(id,keep){
+if(!keep)igcGal=igcGal.filter(g=>g.id!==id);
+delete igcMem[id];
+try{await igcTx('items','readwrite',s=>s.delete(id));await igcTx('full','readwrite',s=>s.delete(id))}catch{}
+}
+async function igcFull(id){if(igcMem[id])return igcMem[id];try{const r=await igcTx('full','readonly',s=>s.get(id));if(r)return r.data}catch{}return null}
+const igcLoadImg=src=>new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=src});
+const igcDur=s=>{s=Math.round(s||0);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+const igcB2U=b=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=rej;r.readAsDataURL(b)});
+function igcThumb(el,w,h){const s=Math.min(1,360/Math.max(w,h));const c=document.createElement('canvas');c.width=Math.max(1,Math.round(w*s));c.height=Math.max(1,Math.round(h*s));c.getContext('2d').drawImage(el,0,0,c.width,c.height);return c.toDataURL('image/jpeg',.7)}
+function igcVideoMeta(file){
+return new Promise(res=>{
+const url=URL.createObjectURL(file),v=document.createElement('video');
+v.muted=true;v.playsInline=true;v.setAttribute('playsinline','');v.preload='auto';
+let done=false;
+const fin=(th,d)=>{if(done)return;done=true;URL.revokeObjectURL(url);res({thumb:th,dur:d||0})};
+const grab=()=>{try{fin(igcThumb(v,v.videoWidth||180,v.videoHeight||320),v.duration)}catch{fin('',v.duration)}};
+v.onloadeddata=()=>{try{v.currentTime=Math.min(.1,(v.duration||1)/2)}catch{grab()}};
+v.onseeked=grab;v.onerror=()=>fin('',0);
+setTimeout(()=>{if(!done){v.readyState>=2?grab():fin('',0)}},3500);
+v.src=url;
+});
+}
+async function igcImport(files,isCam){
+const list=[...files];let n=0,first=null;
+for(const f of list){
+try{
+const ts=isCam?Date.now():(f.lastModified||Date.now());let meta,full;
+if(/^video\//.test(f.type)){
+if(f.size>8*1024*1024){toast('视频超过 8MB，已跳过');continue}
+const m=await igcVideoMeta(f);meta={id:uid(),ts,type:'video',thumb:m.thumb,dur:m.dur};full=f;
+}else{
+const src=await readImage(f,1280),im=await igcLoadImg(src);
+meta={id:uid(),ts,type:'image',thumb:igcThumb(im,im.width,im.height)};full=src;
+}
+await igcAdd(meta,full);n++;if(!first)first=meta;
+if(list.length>1)toast('正在导入 '+n+' / '+list.length);
+}catch{toast('有一个文件导入失败')}
+}
+return first;
+}
+
+/* --- 叠加文字 / 画布（发布页与观看页共用，坐标全部用画布比例） --- */
+function igTxStyle(t,it){
+const f=it.f||'strong',b=it.b||'none';
+t.className='igt'+(b==='white'?' bw':b==='black'?' bk':'');
+t.style.setProperty('--fs',it.fs||8);
+t.style.fontFamily=IGC_FF[f]||IGC_FF.strong;
+t.style.fontStyle=f==='elegant'?'italic':'normal';
+t.style.fontWeight=f==='meme'?'900':f==='strong'||f==='song'||f==='round'?'800':'700';
+t.style.textAlign=it.a||'center';
+t.style.color=b==='white'?'#000':b==='black'?'#fff':(it.c||'#fff');
+t.style.textShadow=(f==='meme'&&b==='none')?'-.045em -.045em 0 #000,.045em -.045em 0 #000,-.045em .045em 0 #000,.045em .045em 0 #000,0 .06em 0 #000,0 -.06em 0 #000,.06em 0 0 #000,-.06em 0 0 #000':'none';
+}
+function igOvPos(d,it){d.style.left=(it.x*100)+'%';d.style.top=(it.y*100)+'%';d.style.transform='translate(-50%,-50%) rotate('+(it.r||0)+'deg) scale('+(it.s||1)+')'}
+function igOvEl(it,i){
+const d=mel('div','igov');igOvPos(d,it);if(i!=null)d.dataset.i=i;
+const t=mel('div','igt',it.t);igTxStyle(t,it);d.append(t);return d;
+}
+function igFitBox(wrap,box){
+const fit=()=>{const r=wrap.getBoundingClientRect(),cs=getComputedStyle(wrap);
+const pw=r.width-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight),ph=r.height-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom);
+if(pw<=0||ph<=0)return;const w=Math.floor(Math.min(pw,ph*9/16));
+box.style.width=w+'px';box.style.height=Math.floor(w*16/9)+'px';box.style.setProperty('--u',(w/100)+'px')};
+fit();const ro=new ResizeObserver(fit);ro.observe(wrap);requestAnimationFrame(fit);return ro;
+}
+function igcvBuild(s){
+const cv=mel('div','igcv');cv.style.background=s.blur?'#111':(s.bg||'#111');
+const poster=s.img||s.poster||'';
+if(s.blur&&poster){const b=mel('img','bgb');b.src=poster;cv.append(b)}
+if(s.img){const im=mel('img','med');im.src=s.img;cv.append(im)}
+else if(s.vid){const v=document.createElement('video');v.className='med';v.src=s.vid;v.loop=true;v.playsInline=true;v.setAttribute('playsinline','');v.autoplay=true;v.play().catch(()=>{v.muted=true;v.play().catch(()=>{})});cv.append(v)}
+(s.ov||[]).forEach(it=>cv.append(igOvEl(it)));
+return cv;
+}
+
+/* --- 入口 --- */
+function igStoryCompose(w){if(w==='me')igcOpen();else igStoryComposeLegacy(w)}
+function igcOpen(){
+igcBuild();IGC.media=null;IGC.ov=[];IGC.bg='blur';IGC.filter='all';
+$('igCompose').classList.remove('hidden');$('igcPick').classList.remove('hidden');$('igcEdit').classList.add('hidden');
+igcRenderPick();igcLoadGal().then(igcRenderPick);
+}
+function igcClose(){
+const r=$('igCompose');if(!r)return;
+r.classList.add('hidden');$('igcEd').classList.add('hidden');
+if(IGC.media&&IGC.media.url)URL.revokeObjectURL(IGC.media.url);
+IGC.media=null;IGC.ov=[];$('igcCv').replaceChildren();
+}
+
+/* --- 图一：选图页 --- */
+function igcRenderPick(){
+const p=$('igcPick');if(!p)return;p.replaceChildren();
+const hd=mel('div','igc-ph');
+const x=mel('button','igc-ib');x.innerHTML=IGC_I.x;x.onclick=igcClose;
+const g=mel('button','igc-ib','⚙︎');g.onclick=()=>toast('限时动态设置暂未开放');
+hd.append(x,mel('b','','新增到限时动态'),g);
+const body=mel('div','igc-pbody');
+const tiles=mel('div','igc-tiles');
+const tile=(ic,t)=>{const b=mel('button','igc-tile');b.append(ic,mel('span','',t));b.onclick=()=>toast('「'+t+'」暂未开放');tiles.append(b)};
+const pv=mel('div','igc-pillav');pv.innerHTML='<span class="ar">↩</span><img src="'+igAv('pet')+'"><img src="'+igAv('me')+'">';
+tile(pv,'轮到你了');tile(mel('div','igc-vin'),'音乐');tile(mel('div','','🖼️'),'影像拼贴');
+tiles.querySelectorAll('.igc-tile div')[2].style.fontSize='40px';
+const fr=mel('div','igc-frow');
+const FN={all:'最近项目',image:'照片',video:'视频'};
+const fb=mel('button','igc-filter',FN[IGC.filter]+' ⌄');
+fb.onclick=()=>{IGC.filter={all:'image',image:'video',video:'all'}[IGC.filter];igcRenderPick();toast('显示：'+FN[IGC.filter])};
+const sb=mel('button','igc-sel','▢ 选择');sb.onclick=()=>$('igcFile').click();
+fr.append(fb,sb);
+const grid=mel('div','igc-grid');
+const sp=(html,fn)=>{const c=mel('button','igc-cell sp');c.innerHTML=html;c.onclick=fn;grid.append(c)};
+sp('<span style="font-size:40px">📷</span>',()=>$('igcCam').click());
+sp('<b style="font-size:28px">Aa</b><span>文字</span>',()=>igcOpenText());
+const dr=J('l_ig_story_draft',null);
+if(dr){const m=igcGal.find(v=>v.id===dr.mid);const c=mel('button','igc-cell');
+if(m&&m.thumb){const i=mel('img');i.src=m.thumb;c.append(i)}else{c.style.background=IG_BGS[1];c.append(mel('b','','Aa'))}
+c.append(mel('span','dft','草稿'));c.onclick=()=>igcOpenDraft(dr);grid.append(c)}
+const list=igcGal.filter(m=>IGC.filter==='all'||m.type===IGC.filter);
+list.forEach(m=>{
+const c=mel('button','igc-cell');
+if(m.thumb){const i=mel('img');i.src=m.thumb;c.append(i)}else c.append(mel('span','','▶'));
+if(m.type==='video')c.append(mel('span','dur',igcDur(m.dur)));
+c.onclick=()=>igcOpenMedia(m);
+c.oncontextmenu=e=>{e.preventDefault();if(confirm('从这个列表移除？（不会删除手机里的原图）'))igcRemove(m.id).then(igcRenderPick)};
+grid.append(c);
+});
+if(!list.length)grid.append(mel('div','igc-empty','网页无法直接读取手机相册。\n点右上角「选择」导入照片/影片（可多选），导入后会按拍摄时间排列，最新的在最上面，往下滑是更早的。'));
+grid.lastChild.style.whiteSpace='pre-line';
+body.append(tiles,fr,grid);p.append(hd,body);
+}
+async function igcOpenMedia(m,draft){
+const full=await igcFull(m.id);
+if(!full)return toast('这个素材读取失败，请重新导入');
+IGC.media=m.type==='image'?{id:m.id,type:'image',src:full,thumb:m.thumb}:{id:m.id,type:'video',blob:full,url:URL.createObjectURL(full),thumb:m.thumb};
+IGC.ov=draft?JSON.parse(JSON.stringify(draft.ov||[])):[];IGC.bg=draft&&draft.bg||'blur';
+igcEnterEdit();
+}
+function igcOpenText(draft){
+IGC.media=null;IGC.ov=draft?JSON.parse(JSON.stringify(draft.ov||[])):[];IGC.bg=draft&&draft.bg||IG_BGS[1];
+igcEnterEdit();if(!draft)setTimeout(()=>igcOpenEd(null),60);
+}
+function igcOpenDraft(d){
+if(!d.mid)return igcOpenText(d);
+const m=igcGal.find(v=>v.id===d.mid);
+if(!m){LSX.removeItem('l_ig_story_draft');igcRenderPick();return toast('草稿的素材已被移除')}
+igcOpenMedia(m,d);
+}
+
+/* --- 图二：编辑页 --- */
+function igcEnterEdit(){
+$('igcPick').classList.add('hidden');$('igcEdit').classList.remove('hidden');
+$('igcMeAv').src=igAv('me');igcRenderTools();igcDrawCanvas();
+}
+function igcDrawCanvas(){
+const cv=$('igcCv'),m=IGC.media;cv.replaceChildren();
+cv.style.background=(IGC.bg==='blur'||!IGC.bg)?'#111':IGC.bg;
+if(m&&IGC.bg==='blur'){const src=m.type==='image'?m.src:m.thumb;if(src){const b=mel('img','bgb');b.src=src;cv.append(b)}}
+if(m){
+if(m.type==='image'){const im=mel('img','med');im.src=m.src;cv.append(im)}
+else{const v=document.createElement('video');v.className='med';v.src=m.url;v.loop=true;v.muted=true;v.playsInline=true;v.setAttribute('playsinline','');v.autoplay=true;v.play().catch(()=>{});cv.append(v)}
+}
+IGC.ov.forEach((it,i)=>cv.append(igOvEl(it,i)));
+}
+function igcDrawOv(){const cv=$('igcCv');cv.querySelectorAll('.igov').forEach(e=>e.remove());IGC.ov.forEach((it,i)=>cv.append(igOvEl(it,i)))}
+const igcSoon=l=>toast('「'+l+'」暂未开放');
+function igcBgList(){return IGC.media?['blur','#111111','#ffffff',IG_BGS[1],IG_BGS[2],IG_BGS[3]]:[IG_BGS[1],IG_BGS[2],IG_BGS[3],'#111111','#ffffff']}
+function igcCycleBg(){
+const l=igcBgList(),i=l.indexOf(IGC.bg);IGC.bg=l[(i+1)%l.length];igcDrawCanvas();
+toast('背景：'+(IGC.bg==='blur'?'模糊':IGC.bg.startsWith('linear')?'渐变':IGC.bg==='#111111'?'黑色':'白色'));
+}
+function igcRenderTools(){
+const t=$('igcTools');t.replaceChildren();t.classList.remove('nolab');
+const all=[['text','文字','<b>Aa</b>',()=>igcOpenEd(null)],['stk','贴图',IGC_I.stk],['aud','音讯','<img src="'+igAv('me')+'">'],['sav','已储存',IGC_I.sav],['ai','加上 AI 标签',IGC_I.ai],['bg','背景','<i class="bgc"></i>',igcCycleBg],['men','提及','@'],['dd','涂鸦',IGC_I.dd],['dl','下载',IGC_I.dl],['more','更多','⋯']];
+all.filter(a=>!IGC.collapsed||a[0]==='text'||a[0]==='bg').forEach(a=>{
+const b=mel('button','igc-tl');b.innerHTML='<span class="lb">'+a[1]+'</span><span class="ic">'+a[2]+'</span>';
+b.onclick=a[3]||(()=>igcSoon(a[1]));t.append(b);
+});
+const c=mel('button','igc-tl');c.innerHTML='<span class="ic">'+(IGC.collapsed?IGC_I.dn:IGC_I.up)+'</span>';
+c.onclick=()=>{IGC.collapsed=!IGC.collapsed;igcRenderTools()};t.append(c);
+setTimeout(()=>t.classList.add('nolab'),3000);
+}
+
+/* --- 画布手势：单指拖动 / 双指缩放旋转 / 点按编辑 / 拖到垃圾桶删除 --- */
+function igcGestures(cv){
+const pts=new Map();let cur=null,tapBg=null;
+const trash=$('igcTrash'),edit=$('igcEdit');
+const over=e=>{const r=trash.getBoundingClientRect();return e.clientX>r.left-20&&e.clientX<r.right+20&&e.clientY>r.top-20&&e.clientY<r.bottom+20};
+cv.addEventListener('pointerdown',e=>{
+const el=e.target.closest('.igov');
+if(!cur){
+if(!el){tapBg={x:e.clientX,y:e.clientY};pts.set(e.pointerId,1);return}
+const i=+el.dataset.i;cur={i,el,moved:false,t0:Date.now(),sx:e.clientX,sy:e.clientY,base:Object.assign({},IGC.ov[i])};
+}
+tapBg=null;pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
+try{cv.setPointerCapture(e.pointerId)}catch{}
+if(pts.size===2){const [a,b]=[...pts.values()];cur.d0=Math.hypot(a.x-b.x,a.y-b.y)||1;cur.a0=Math.atan2(b.y-a.y,b.x-a.x);cur.base=Object.assign({},IGC.ov[cur.i]);cur.moved=true}
+e.preventDefault();
+});
+cv.addEventListener('pointermove',e=>{
+if(!cur||!pts.has(e.pointerId))return;
+pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
+const it=IGC.ov[cur.i],r=cv.getBoundingClientRect();
+if(pts.size>=2){
+const [a,b]=[...pts.values()];
+it.s=igcClamp(cur.base.s*Math.hypot(a.x-b.x,a.y-b.y)/cur.d0,.25,8);
+it.r=cur.base.r+(Math.atan2(b.y-a.y,b.x-a.x)-cur.a0)*180/Math.PI;
+}else{
+const dx=e.clientX-cur.sx,dy=e.clientY-cur.sy;
+if(Math.hypot(dx,dy)>6&&!cur.moved){cur.moved=true;edit.classList.add('drag');trash.classList.remove('hidden')}
+if(cur.moved){it.x=cur.base.x+dx/r.width;it.y=cur.base.y+dy/r.height;trash.classList.toggle('hot',over(e))}
+}
+igOvPos(cur.el,it);
+});
+const end=e=>{
+if(tapBg&&pts.has(e.pointerId)){const d=Math.hypot(e.clientX-tapBg.x,e.clientY-tapBg.y);tapBg=null;pts.delete(e.pointerId);if(d<8&&e.type==='pointerup')igcOpenEd(null);return}
+if(!pts.has(e.pointerId))return;
+pts.delete(e.pointerId);
+if(!cur)return;
+if(pts.size===1){const p=[...pts.values()][0];cur.sx=p.x;cur.sy=p.y;cur.base=Object.assign({},IGC.ov[cur.i]);return}
+if(pts.size===0){
+const c=cur;cur=null;
+const del=over(e)&&e.type==='pointerup'&&Date.now()-c.t0>150;
+edit.classList.remove('drag');trash.classList.add('hidden');trash.classList.remove('hot');
+if(!c.moved&&Date.now()-c.t0<450&&e.type==='pointerup'){igcOpenEd(c.i);return}
+if(del)IGC.ov.splice(c.i,1);
+igcDrawOv();
+}
+};
+cv.addEventListener('pointerup',end);cv.addEventListener('pointercancel',end);
+}
+
+/* --- 图四/图五：文字输入（大小滑杆 / 字体 / 颜色 / 对齐 / 底色） --- */
+function igcVV(){const v=window.visualViewport,e=$('igcEd');if(!e)return;e.style.height=(v?v.height:innerHeight)+'px';e.style.top=(v?v.offsetTop:0)+'px'}
+function igcOpenEd(idx){
+const cv=$('igcCv'),w=cv.getBoundingClientRect().width;
+const it=idx==null?Object.assign({k:'t',t:'',x:.5,y:.42,s:1,r:0},igcLast):Object.assign({},IGC.ov[idx]);
+igcED={it,idx,panel:'font'};
+const ed=$('igcEd');ed.style.setProperty('--u',(w/100)+'px');$('igcFld').style.width=w+'px';
+if(idx!=null){const el=cv.querySelector('[data-i="'+idx+'"]');if(el)el.style.visibility='hidden'}
+const t=$('igcT');t.textContent=it.t||'';
+ed.classList.remove('hidden');igcVV();igcApplyEd();
+t.focus();const rg=document.createRange();rg.selectNodeContents(t);rg.collapse(false);const s=getSelection();s.removeAllRanges();s.addRange(rg);
+}
+function igcApplyEd(light){
+const E=igcED,it=E.it,t=$('igcT');
+igTxStyle(t,it);t.style.cursor='text';
+$('igcFld').style.alignItems=it.a==='left'?'flex-start':it.a==='right'?'flex-end':'center';
+$('igcKn').style.top=((1-(it.fs-3)/15)*100)+'%';
+if(light)return;
+const tb=$('igcTb');tb.replaceChildren();
+const mk=(h,on,fn)=>{const b=mel('button',on?'on':'');b.innerHTML=h;b.onmousedown=e=>e.preventDefault();b.onclick=()=>{fn();t.focus()};tb.append(b)};
+mk('Aa',E.panel==='font',()=>{E.panel='font';igcApplyEd()});
+mk('<i class="wheel"></i>',E.panel==='color',()=>{E.panel='color';igcApplyEd()});
+mk(igcAlignSvg(it.a),false,()=>{it.a={left:'center',center:'right',right:'left'}[it.a||'center'];igcApplyEd()});
+mk('<span class="abg '+(it.b||'none')+'">A</span>',false,()=>{it.b={none:'white',white:'black',black:'none'}[it.b||'none'];igcApplyEd()});
+const row=$('igcRow');row.replaceChildren();
+IGC_FONTS.forEach(([k,n])=>{
+const c=mel('button','igced-chip'+((it.f||'strong')===k?' on':''),n);
+c.style.fontFamily=IGC_FF[k];c.style.fontStyle=k==='elegant'?'italic':'normal';
+c.onmousedown=e=>e.preventDefault();c.onclick=()=>{it.f=k;igcApplyEd();t.focus()};row.append(c);
+});
+const row2=$('igcRow2');row2.replaceChildren();IGC_COLORS.forEach(col=>{
+const c=mel('button','igced-sw'+((it.c||'#fff')===col&&(it.b||'none')==='none'?' on':''));
+c.style.background=col;c.onmousedown=e=>e.preventDefault();c.onclick=()=>{it.c=col;it.b='none';igcApplyEd();t.focus()};row2.append(c);
+});
+}
+function igcEdDone(){
+const E=igcED;if(!E)return;
+const t=$('igcT'),it=E.it;
+const txt=(t.innerText||'').replace(/\u00a0/g,' ').replace(/\s+$/,'');
+const cv=$('igcCv');
+const close=()=>{t.blur();$('igcEd').classList.add('hidden');igcED=null;igcDrawOv()};
+if(!txt.trim()){if(E.idx!=null)IGC.ov.splice(E.idx,1);return close()}
+it.t=txt;
+const b=t.getBoundingClientRect(),f=$('igcFld').getBoundingClientRect();
+it.x=igcClamp((b.left+b.width/2-f.left)/f.width,.05,.95);
+igcLast={f:it.f,c:it.c,a:it.a,b:it.b,fs:it.fs};
+if(E.idx==null)IGC.ov.push(it);else IGC.ov[E.idx]=it;
+close();
+}
+
+/* --- 放弃 / 草稿 / 发布 --- */
+function igcSaveDraft(){S('l_ig_story_draft',{mid:IGC.media?IGC.media.id:'',ov:IGC.ov,bg:IGC.bg,ts:Date.now()})}
+async function igcPublish(cf){
+const m=IGC.media;
+if(!m&&!IGC.ov.length)return toast('先加张照片或写点文字');
+if(igcPublish._b)return;igcPublish._b=1;
+try{
+let img='',vid='',poster='';
+if(m&&m.type==='image')img=m.src;
+else if(m){vid=await igcB2U(m.blob);poster=m.thumb||''}
+const s={v:2,vid,poster,blur:(IGC.bg==='blur'&&m)?1:0,ov:JSON.parse(JSON.stringify(IGC.ov)),cf:cf?1:0};
+igPostStory('me',IGC.ov.filter(o=>o.t).map(o=>o.t).join(' '),img,(IGC.bg==='blur'||!IGC.bg)?'#111111':IGC.bg,s);
+LSX.removeItem('l_ig_story_draft');igcClose();
+}catch(e){toast('发布失败：'+(e&&e.message||'空间不足'))}
+finally{igcPublish._b=0}
+}
+function igcBuild(){
+if($('igCompose'))return;
+const r=mel('div','igc-root hidden');r.id='igCompose';
+r.innerHTML='<div class="igc-wrap"><div class="igc-pick" id="igcPick"></div>'
++'<div class="igc-edit hidden" id="igcEdit"><div class="igc-stage" id="igcStage"><div class="igcv igc-cv" id="igcCv"></div>'
++'<button class="igc-x" id="igcX">'+IGC_I.x+'</button><div class="igc-tools" id="igcTools"></div><div class="igc-trash hidden" id="igcTrash">🗑</div></div>'
++'<div class="igc-bottom"><button class="igc-pill" id="igcPub"><img id="igcMeAv" alt=""> 限时动态</button><button class="igc-pill" id="igcPubCf"><span class="st">★</span> 挚友</button><button class="igc-go" id="igcGo">→</button></div></div>'
++'<div class="igc-al hidden" id="igcAl"><div class="igc-alc"><div class="h"><b>舍弃影音内容？</b><span>如果现在返回，你所做的所有变更都将遗失。</span></div><button class="red" id="igcAlD">舍弃</button><button id="igcAlS">储存草稿</button><button id="igcAlC">继续编辑</button></div></div></div>'
++'<input type="file" id="igcFile" accept="image/*,video/*" multiple hidden><input type="file" id="igcCam" accept="image/*,video/*" capture hidden>';
+document.body.append(r);
+const ed=mel('div','igced hidden');ed.id='igcEd';
+ed.innerHTML='<div class="igced-in"><div class="igced-top"><button class="igced-done" id="igcEdOk">完成</button></div>'
++'<div class="igced-mid"><div class="igc-sz" id="igcSz"><div class="tri"></div><div class="kn" id="igcKn"></div></div><div class="igced-fld" id="igcFld"><div class="igt" id="igcT"></div></div></div>'
++'<div class="igced-row" id="igcRow"></div><div class="igced-row" id="igcRow2" style="padding-top:0"></div><div class="igced-tb" id="igcTb"></div></div>';
+document.body.append(ed);
+[r,ed].forEach(n=>n.addEventListener('touchstart',e=>e.stopPropagation(),{passive:true}));
+const t=$('igcT');t.contentEditable='true';try{t.contentEditable='plaintext-only'}catch{}if(t.contentEditable!=='plaintext-only')t.contentEditable='true';
+t.addEventListener('paste',e=>{e.preventDefault();document.execCommand('insertText',false,(e.clipboardData||window.clipboardData).getData('text/plain'))});
+t.addEventListener('input',()=>{if(!t.textContent)t.innerHTML=''});
+$('igcEdOk').onclick=igcEdDone;
+const sz=$('igcSz');
+const upd=e=>{const b=sz.getBoundingClientRect();igcED.it.fs=3+igcClamp(1-(e.clientY-b.top)/b.height,0,1)*15;igcApplyEd(true)};
+sz.onpointerdown=e=>{sz.setPointerCapture(e.pointerId);sz._d=1;upd(e);e.preventDefault()};
+sz.onpointermove=e=>{if(sz._d)upd(e)};sz.onpointerup=sz.onpointercancel=()=>{sz._d=0};
+let pd=null;const td=ts=>Math.hypot(ts[0].clientX-ts[1].clientX,ts[0].clientY-ts[1].clientY);
+const mid=ed.querySelector('.igced-mid');
+mid.addEventListener('touchstart',e=>{if(e.touches.length===2&&igcED){pd={d:td(e.touches),fs:igcED.it.fs};e.preventDefault()}},{passive:false});
+mid.addEventListener('touchmove',e=>{if(pd&&e.touches.length===2){e.preventDefault();igcED.it.fs=igcClamp(pd.fs*td(e.touches)/pd.d,3,18);igcApplyEd(true)}},{passive:false});
+mid.addEventListener('touchend',e=>{if(e.touches.length<2)pd=null});
+if(window.visualViewport){visualViewport.addEventListener('resize',igcVV);visualViewport.addEventListener('scroll',igcVV)}
+igcGestures($('igcCv'));
+new ResizeObserver(()=>{});
+igFitBox($('igcStage'),$('igcCv'));
+$('igcX').onclick=()=>$('igcAl').classList.remove('hidden');
+$('igcAlC').onclick=()=>$('igcAl').classList.add('hidden');
+$('igcAlD').onclick=()=>{$('igcAl').classList.add('hidden');igcClose()};
+$('igcAlS').onclick=()=>{igcSaveDraft();$('igcAl').classList.add('hidden');igcClose();toast('草稿已储存')};
+$('igcPub').onclick=()=>igcPublish(0);$('igcPubCf').onclick=()=>igcPublish(1);$('igcGo').onclick=()=>igcPublish(0);
+$('igcFile').onchange=async e=>{const fs=[...e.target.files];e.target.value='';if(!fs.length)return;await igcImport(fs);igcRenderPick();toast('已导入')};
+$('igcCam').onchange=async e=>{const fs=[...e.target.files];e.target.value='';if(!fs.length)return;const m=await igcImport(fs,true);if(m)igcOpenMedia(m)};
+}
+
+function igPostStory(w,text,img,bg,extra){
+const s=Object.assign({id:uid(),w,text,img,bg,ts:Date.now(),viewers:[],replies:[]},extra||{});
 IG.stories.unshift(s);saveIg();
 if(w==='me'){
 setTimeout(()=>{
@@ -6697,23 +7152,26 @@ function igViewer(items,owner,o){
 o=o||{};let i=0;
 let ov=$('igStory');
 if(!ov){ov=mel('div','ig-story hidden');ov.id='igStory';document.body.append(ov)}
-const close=()=>{ov.classList.add('hidden');igVRedraw=null;igSheetDraw=null;if(activeScreen==='igScreen')renderIg()};
+const close=()=>{ov.querySelectorAll('video').forEach(v=>{try{v.pause()}catch{}});if(igVRO){igVRO.disconnect();igVRO=null}ov.classList.add('hidden');igVRedraw=null;igSheetDraw=null;if(activeScreen==='igScreen')renderIg()};
 const draw=()=>{
 const keep=ov.querySelector('.ig-sheet');
 const s=items[i];ov.replaceChildren();ov.classList.remove('hidden');
-const stage=mel('div','ig-stage');stage.style.background=s.bg||'#f4f4f4';
+if(igVRO){igVRO.disconnect();igVRO=null}
+const stage=mel('div','ig-stage');let host=stage;
+if(s.v===2){stage.style.background='#000';const cv=igcvBuild(s);stage.append(cv);host=cv;igVRO=igFitBox(stage,cv)}
+else{stage.style.background=s.bg||'#f4f4f4';
 if(s.img){const im=mel('img');im.src=s.img;stage.append(im)}
-if(s.text){const t=mel('div','ig-stext',s.text);t.style.color=(!s.bg||s.bg==='#ffffff')?'#222':'#fff';stage.append(t)}
+if(s.text){const t=mel('div','ig-stext',s.text);t.style.color=(!s.bg||s.bg==='#ffffff')?'#222':'#fff';stage.append(t)}}
 const bars=mel('div','ig-bars');items.forEach((_,k)=>bars.append(mel('i',k<=i?'on':'')));
 const head=mel('div','ig-shead');const a=mel('img');a.src=igAv(owner);
 head.append(a,mel('b','',igName(owner)),mel('small','',igAgo(s.ts)),btn('✕',e=>{e.stopPropagation();close()}));
-stage.append(bars,head);
+host.append(bars,head);
 if(o.live){
 const reps=s.replies||[];const last=reps[reps.length-1];
 const fl=mel('div','ig-float');const fa=mel('img');fa.src=igAv(last?last.w:'me');
 fl.append(fa,mel('span','',last?last.t:'新增留言…'));
 fl.onclick=e=>{e.stopPropagation();igCommentSheet(s,owner)};
-stage.append(fl);
+host.append(fl);
 }
 stage.onclick=e=>{
 const sheet=ov.querySelector('.ig-sheet');
@@ -6728,7 +7186,7 @@ if(o.hl)foot.append(btn('删除精选',()=>{if(confirm('删除这个精选动态
 const sp=mel('span');sp.style.flex='1';foot.append(sp);
 if(o.live&&owner==='me'&&s.pl)foot.append(mel('span','','♥ '+igName('pet')+' 赞了'));
 if(o.live&&owner!=='me')foot.append(btn(s.liked?'♥':'♡',()=>{s.liked=!s.liked;saveIg();draw()},'ig-heart'+(s.liked?' on':'')));
-foot.append(btn('✈ 发送',()=>{igAfterMine({id:uid(),m:1,k:'story',t:s.text||'[图片限时动态]',img:s.img||'',bg:s.bg||'',ts:Date.now()});toast('已发送到聊天框')}));
+foot.append(btn('✈ 发送',()=>{igAfterMine({id:uid(),m:1,k:'story',t:s.text||'[图片限时动态]',img:s.img||s.poster||'',bg:s.bg||'',ts:Date.now()});toast('已发送到聊天框')}));
 ov.append(stage,foot);
 if(keep)ov.append(keep);
 };
@@ -6798,7 +7256,7 @@ bd.append(br);
 const hl=mel('div','ig-stories');
 const add=mel('div','ig-cir');const ar=mel('div','ig-ring');ar.style.cssText+=';display:grid;place-items:center;font-size:26px;color:#555';ar.textContent='＋';add.append(ar,mel('small','','新增'));add.onclick=()=>igHlAdd(w);hl.append(add);
 IG.hl.filter(h=>h.w===w).forEach(h=>{
-const d=mel('div','ig-cir');const r=mel('div','ig-ring');const i2=mel('img');i2.src=(h.items[0]&&h.items[0].img)||igAv(w);r.append(i2);
+const d=mel('div','ig-cir');const r=mel('div','ig-ring');const i2=mel('img');i2.src=(h.items[0]&&(h.items[0].img||h.items[0].poster))||igAv(w);r.append(i2);
 d.append(r,mel('small','',h.title));d.onclick=()=>igViewer(h.items,w,{hl:h.id});hl.append(d);
 });
 bd.append(hl);
@@ -6822,7 +7280,7 @@ b.onclick=()=>{sel.has(s.id)?sel.delete(s.id):sel.add(s.id);b.classList.toggle('
 const r=mel('div','row');
 r.append(btn('取消',closeModal),btn('添加',()=>{
 if(!sel.size)return toast('请选择至少一则动态');
-IG.hl.push({id:uid(),w,title:t.value.trim()||'精选',items:mine.filter(s=>sel.has(s.id)).reverse().map(s=>({text:s.text,img:s.img,bg:s.bg,ts:s.ts}))});
+IG.hl.push({id:uid(),w,title:t.value.trim()||'精选',items:mine.filter(s=>sel.has(s.id)).reverse().map(s=>({text:s.text,img:s.img,bg:s.bg,ts:s.ts,v:s.v,ov:s.ov,vid:s.vid,poster:s.poster,blur:s.blur}))});
 saveIg();closeModal();renderIg();toast('已加入精选动态');
 },'pri'));
 c.append(r);
