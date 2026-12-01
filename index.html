@@ -737,7 +737,8 @@ button{cursor:pointer}
 .ig-sfoot{flex:none;background:#000;color:#fff;display:flex;align-items:center;gap:10px;padding:10px 14px calc(10px + env(safe-area-inset-bottom));font-size:13px}
 .ig-sfoot button{border:0;background:#ffffff22;color:#fff;border-radius:16px;padding:8px 12px;font-size:13px}
 .ig-sfoot input{flex:1;min-width:0;border:1px solid #ffffff55;background:none;color:#fff;border-radius:18px;padding:8px 12px}
-.ig-row{display:flex}.ig-row.mine{justify-content:flex-end}
+.ig-mo,.ig-mo *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}.ig-mo input{-webkit-user-select:text;user-select:text}
+.ig-row,.ig-row *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}.ig-row{display:flex}.ig-row.mine{justify-content:flex-end}
 .ig-b{max-width:76%;padding:9px 14px;border-radius:20px;background:#efefef;font-size:15px;line-height:1.4;overflow-wrap:anywhere;-webkit-touch-callout:none;user-select:none}
 .ig-row.mine .ig-b{background:#000;color:#fff}
 .ig-cbody{display:flex;flex-direction:column;gap:8px;background:#fff center/cover}
@@ -1529,7 +1530,9 @@ lsSet('l_im_unread','0');
 badges();
 }
 }
+let lastScreenId='';
 function setScreen(id){
+if(id!==activeScreen)lastScreenId=activeScreen;
 document.querySelectorAll('.screen').forEach(s=>{
 s.classList.toggle('active',s.id===id);
 s.style.transform='';
@@ -1563,6 +1566,9 @@ wxSubPage=null;
 renderWechatSuite();
 return;
 }
+if(activeScreen==='miniScreen'){if(miniGame){miniGame=null;RENDER.miniScreen();return}setScreen('wechatScreen');return}
+if(activeScreen==='ordersScreen'){setScreen(lastScreenId==='shopScreen'?'shopScreen':'wechatScreen');return}
+if(activeScreen==='shopScreen'){setScreen('wechatScreen');return}
 if(activeScreen==='imsgInfoScreen'){setScreen('imsgScreen');return}
 if(activeScreen==='imsgScreen'){setScreen('imsgContactsScreen');return}
 if(activeScreen==='musicSetScreen'){setScreen('musicScreen');return}
@@ -4311,10 +4317,12 @@ const saveShop=()=>S('l_shop',SHOP),saveOrd=()=>S('l_ord',ORD);
 const PAY={w:'微信支付',b:'余额支付',f:'好友代付'};
 const ST={paid:'已付款',shipped:'已发货',done:'已完成'};
 
+const SUB_BACK={lettersScreen:'homeScreen',surveyScreen:'homeScreen'};
 function buildSub(id,title,fn,back){
+back=back||SUB_BACK[id];
 const s=mel('section','screen app-screen');s.id=id;
 const hd=mel('header','appbar');
-hd.append(btn('‹ '+(back||'微信'),()=>setScreen(back||'wechatScreen')),mel('strong','',title),mel('span'));
+hd.append(btn('‹ '+(back==='homeScreen'?'主屏幕':(back||'微信')),()=>setScreen(back||'wechatScreen')),mel('strong','',title),mel('span'));
 const bd=mel('div','app-body');bd.style.padding='0';
 s.append(hd,bd);
 $('phone').append(s);
@@ -4323,7 +4331,7 @@ RENDER[id]=()=>{bd.replaceChildren();fn(bd)};
 function goSub(w){
 if(w==='shop')setScreen('shopScreen');
 else if(w==='orders')setScreen('ordersScreen');
-else if(w==='mini')setScreen('miniScreen');
+else if(w==='mini'){miniGame=null;setScreen('miniScreen')}
 else if(w==='letters')setScreen('lettersScreen');
 else if(w==='survey')setScreen('surveyScreen');
 }
@@ -4505,22 +4513,132 @@ addMsg({m:0,k:'t',t:w==='draw'?'这局井字棋平局啦，下次再分胜负。
 RENDER.miniScreen();
 if(!tttOver&&tttTurn==='pet')setTimeout(()=>{const empty=tttBoard.map((v,idx)=>v?'':idx).filter(v=>v!=='');if(empty.length)tttMove(pick(empty),'pet')},500);
 }
+let miniGame=null;
+const GM_N=15,GM_DIRS=[[1,0],[0,1],[1,1],[1,-1]];
+let gmB,gmTurn,gmOver,gmLast,gmWin,gmDraw;
+function gmInit(){gmB=Array.from({length:GM_N},()=>Array(GM_N).fill(0));gmTurn='me';gmOver=false;gmLast=null;gmWin=null;gmDraw=false}
+gmInit();
+const gmIn=(r,c)=>r>=0&&r<GM_N&&c>=0&&c<GM_N;
+function gmCheck(r,c,v){
+for(const[dr,dc]of GM_DIRS){
+const cells=[[r,c]];
+for(const sg of[1,-1]){let rr=r+dr*sg,cc=c+dc*sg;while(gmIn(rr,cc)&&gmB[rr][cc]===v){cells.push([rr,cc]);rr+=dr*sg;cc+=dc*sg}}
+if(cells.length>=5)return cells;
+}
+return null;
+}
+function gmScore(r,c,v){
+let tot=0;
+for(const[dr,dc]of GM_DIRS){
+let n=1,open=0;
+for(const sg of[1,-1]){let rr=r+dr*sg,cc=c+dc*sg;while(gmIn(rr,cc)&&gmB[rr][cc]===v){n++;rr+=dr*sg;cc+=dc*sg}if(gmIn(rr,cc)&&gmB[rr][cc]===0)open++}
+tot+=n>=5?100000:n===4?(open===2?10000:open===1?1200:0):n===3?(open===2?1000:open===1?100:0):n===2?(open===2?100:open===1?10:0):open;
+}
+return tot;
+}
+function gmNear(r,c){
+for(let i=-2;i<=2;i++)for(let j=-2;j<=2;j++){const rr=r+i,cc=c+j;if(gmIn(rr,cc)&&gmB[rr][cc])return true}
+return false;
+}
+function gmPetMove(){
+let best=-1,pos=null,any=false;
+for(let r=0;r<GM_N;r++)for(let c=0;c<GM_N;c++){
+if(gmB[r][c])continue;
+if(!gmNear(r,c))continue;
+any=true;
+const sc=gmScore(r,c,2)*1.1+gmScore(r,c,1)+Math.random()*4;
+if(sc>best){best=sc;pos=[r,c]}
+}
+if(!any)pos=[7,7];
+return pos;
+}
+function gmPlay(r,c,who){
+if(gmOver||gmB[r][c])return;
+const v=who==='me'?1:2;
+gmB[r][c]=v;gmLast=[r,c];
+const w=gmCheck(r,c,v);
+if(w){gmOver=true;gmWin=w}
+else if(gmB.every(row=>row.every(Boolean))){gmOver=true;gmDraw=true}
+else gmTurn=who==='me'?'pet':'me';
+RENDER.miniScreen();
+if(!gmOver&&gmTurn==='pet')setTimeout(()=>{
+if(miniGame!=='gm'||gmOver||gmTurn!=='pet')return;
+const m=gmPetMove();if(m)gmPlay(m[0],m[1],'pet');
+},500);
+}
+function gmPaint(cv){
+const css=Math.min(340,Math.floor((Math.min(window.innerWidth,520)-24)));
+const dpr=window.devicePixelRatio||1;
+cv.style.width=css+'px';cv.style.height=css+'px';
+cv.width=css*dpr;cv.height=css*dpr;
+const g=cv.getContext('2d');g.scale(dpr,dpr);
+const cell=css/GM_N,pad=cell/2;
+g.fillStyle='#e8c27a';g.fillRect(0,0,css,css);
+g.strokeStyle='#7a5a24';g.lineWidth=1;
+for(let i=0;i<GM_N;i++){
+g.beginPath();g.moveTo(pad,pad+i*cell);g.lineTo(css-pad,pad+i*cell);g.stroke();
+g.beginPath();g.moveTo(pad+i*cell,pad);g.lineTo(pad+i*cell,css-pad);g.stroke();
+}
+g.fillStyle='#7a5a24';
+[[3,3],[3,11],[11,3],[11,11],[7,7]].forEach(([r,c])=>{g.beginPath();g.arc(pad+c*cell,pad+r*cell,2.5,0,7);g.fill()});
+for(let r=0;r<GM_N;r++)for(let c=0;c<GM_N;c++){
+const v=gmB[r][c];if(!v)continue;
+const x=pad+c*cell,y=pad+r*cell;
+g.beginPath();g.arc(x,y,cell*0.42,0,7);
+g.fillStyle=v===1?'#111':'#fff';g.fill();
+g.strokeStyle='#333';g.lineWidth=1;g.stroke();
+}
+if(gmLast){g.fillStyle='#e53935';g.beginPath();g.arc(pad+gmLast[1]*cell,pad+gmLast[0]*cell,3,0,7);g.fill()}
+if(gmWin){g.strokeStyle='#e53935';g.lineWidth=2.5;gmWin.forEach(([r,c])=>{g.beginPath();g.arc(pad+c*cell,pad+r*cell,cell*0.46,0,7);g.stroke()})}
+cv.onclick=e=>{
+if(gmOver||gmTurn!=='me')return;
+const rc=cv.getBoundingClientRect();
+const c=Math.round((e.clientX-rc.left-pad)/cell),r=Math.round((e.clientY-rc.top-pad)/cell);
+if(gmIn(r,c)&&!gmB[r][c])gmPlay(r,c,'me');
+};
+}
 buildSub('miniScreen','一起玩',b=>{
+if(!miniGame){
+const box=mel('div');box.style.cssText='padding:14px;display:grid;gap:12px';
+[['⭕❌','圈圈叉叉','三子连线，简单快速','ttt'],['⚫⚪','五子棋','15×15 棋盘，五子连珠','gm']].forEach(([ico,name,desc,key])=>{
+const c=mel('button');
+c.style.cssText='display:flex;align-items:center;gap:14px;width:100%;text-align:left;border:0;border-radius:14px;background:#fff;padding:16px;box-shadow:0 1px 3px #0001;font:inherit;color:inherit';
+const ic=mel('span','',ico);ic.style.cssText='font-size:28px;min-width:56px;text-align:center';
+const tx=mel('div');tx.append(mel('b','',name),document.createElement('br'),mel('small','',desc));
+tx.querySelector('small').style.opacity='.6';
+c.append(ic,tx);
+c.onclick=()=>{miniGame=key;if(key==='ttt')tttInit();else gmInit();RENDER.miniScreen()};
+box.append(c);
+});
+b.append(box);return;
+}
+const isGm=miniGame==='gm';
+const myTurn=isGm?gmTurn==='me'&&!gmOver:tttTurn==='me'&&!tttOver;
+const petTurn=isGm?gmTurn==='pet'&&!gmOver:tttTurn==='pet'&&!tttOver;
 const hd=mel('div','game-head');
-const s1=mel('div','gside'+(tttTurn==='me'&&!tttOver?' turn':''));
-const i1=mel('img');i1.src=meAv();s1.append(i1,mel('b','',userName()),mel('small','','执 X'));
-const s2=mel('div','gside'+(tttTurn==='pet'&&!tttOver?' turn':''));
-const i2=mel('img');i2.src=petAv();s2.append(i2,mel('b','',petName()),mel('small','','执 O'));
+const s1=mel('div','gside'+(myTurn?' turn':''));
+const i1=mel('img');i1.src=meAv();s1.append(i1,mel('b','',userName()),mel('small','',isGm?'执黑':'执 X'));
+const s2=mel('div','gside'+(petTurn?' turn':''));
+const i2=mel('img');i2.src=petAv();s2.append(i2,mel('b','',petName()),mel('small','',isGm?'执白':'执 O'));
 hd.append(s1,s2);b.append(hd);
+if(isGm){
+const tip=gmOver?(gmDraw?'平局':gmTurn==='me'?userName()+' 胜':petName()+' 胜'):(gmTurn==='me'?'轮到你落子':'等 '+petName()+' 落子…');
+b.append(mel('div','game-tip',tip));
+const wrap=mel('div');wrap.style.cssText='display:flex;justify-content:center;margin:8px 0';
+const cv=document.createElement('canvas');cv.style.touchAction='manipulation';wrap.append(cv);b.append(wrap);
+requestAnimationFrame(()=>gmPaint(cv));
+}else{
 const w=tttWinner(tttBoard);
 b.append(mel('div','game-tip',w?(w==='draw'?'平局':w==='X'?userName()+' 胜':petName()+' 胜'):(tttTurn==='me'?'轮到你落子':'等 '+petName()+' 落子…')));
 const g=mel('div','ttt-grid');
 tttBoard.forEach((v,i)=>{const cell=mel('button','ttt-cell',v);cell.onclick=()=>tttMove(i,'me');g.append(cell)});
 b.append(g);
-const r=mel('div','row');r.style.cssText='justify-content:center;padding:10px';
-r.append(btn('重新开始',()=>{tttInit();RENDER.miniScreen()},'pri'));
+}
+const r=mel('div','row');r.style.cssText='justify-content:center;padding:10px;gap:10px';
+r.append(btn('重新开始',()=>{if(isGm)gmInit();else tttInit();RENDER.miniScreen()},'pri'),btn('换游戏',()=>{miniGame=null;RENDER.miniScreen()}));
 b.append(r);
 });
+document.querySelector('#miniScreen .appbar button').onclick=()=>{if(miniGame){miniGame=null;RENDER.miniScreen()}else setScreen('wechatScreen')};
 
 let LET=J('l_let',[]);
 if(!Array.isArray(LET))LET=[];
@@ -7348,10 +7466,11 @@ cp.append(pb,inp,btn('↑',()=>igSend()));
 const pb2=mel('div','ig-pinbar hidden');pb2.id='igPinBar';
 sec.append(hd,pb2,bd,sp,qb,cp);$('phone').append(sec);
 let lp=null;
-const st=e=>{const el=e.target.closest('.ig-b,.im-sticker,.ig-scard');if(!el)return;const row=el.closest('.ig-row');const pt=e.touches?e.touches[0]:e;lp={x:pt.clientX,y:pt.clientY,t:setTimeout(()=>{lp=null;igMenu(row.dataset.id)},450)}};
+const st=e=>{const el=e.target.closest('.ig-b,.im-sticker,.ig-scard');if(!el)return;const row=el.closest('.ig-row');const pt=e.touches?e.touches[0]:e;lp={x:pt.clientX,y:pt.clientY,t:setTimeout(()=>{lp=null;try{getSelection().removeAllRanges()}catch(_){}igMenu(row.dataset.id)},450)}};
 bd.addEventListener('touchstart',st,{passive:true});
 bd.addEventListener('touchmove',e=>{if(!lp)return;const p=e.touches[0];if(Math.hypot(p.clientX-lp.x,p.clientY-lp.y)>10){clearTimeout(lp.t);lp=null}},{passive:true});
 bd.addEventListener('touchend',()=>{if(lp){clearTimeout(lp.t);lp=null}});
+bd.addEventListener('selectstart',e=>{const n=e.target.nodeType===1?e.target:e.target.parentElement;if(n&&n.closest&&n.closest('.ig-row'))e.preventDefault()});
 bd.addEventListener('contextmenu',e=>{const el=e.target.closest('.ig-b,.im-sticker,.ig-scard');if(!el)return;e.preventDefault();igMenu(el.closest('.ig-row').dataset.id)});
 }
 function renderIgStk(){
@@ -7362,6 +7481,7 @@ l.forEach(x=>{const d=mel('div','st');const im=mel('img');im.src=x.src;d.append(
 }
 const IG_RX_DEF=['💖','🤍','🫶','💕','🥹','😋'];
 function closeIgMenu(){const o=$('igMo');if(o)o.remove()}
+document.addEventListener('selectstart',e=>{const n=e.target.nodeType===1?e.target:e.target.parentElement;if(n&&n.closest&&n.closest('.ig-mo,#igCBody')&&!n.closest('input,textarea,[contenteditable]'))e.preventDefault()});
 function igMenu(id){
 closeIgMenu();
 const x=IG.chat.find(v=>v.id===id);if(!x)return;
@@ -7392,6 +7512,7 @@ add('☆','收藏',()=>addFavoriteFromItem('ig',x));
 add('📌',x.pin?'取消钉选':'钉选',()=>{if(x.pin)delete x.pin;else x.pin=Date.now();saveIg();renderIgChat()});
 add('🗑','对你删除',()=>{IG.chat=IG.chat.filter(v=>v.id!==id);saveIg();renderIgChat()},'danger');
 col.append(m);ov.append(col);document.body.append(ov);
+try{getSelection().removeAllRanges()}catch(_){}
 }
 const IG_THEMES=[
 {id:'default',name:'Instagram 默认',o:['#efefef','#111'],m:['#000','#fff']},
