@@ -2166,7 +2166,7 @@ proactive:30,proactiveMin:30,msgMin:1,msgMax:2,gapMin:1,gapMax:4,
 cardMix:30,mixMin:2,mixMax:3,sticker:5,pat:5,quote:5,recall:3,
 rp:3,tf:3,meaningfulProb:10,vid:5,
 momPost:20,momGapMin:30,momGapMax:180,momNMin:2,momNMax:4,momLike:60,momCm:30,
-letter:15,letGapMin:6,letGapMax:24,letterReply:70,
+letter:15,letGapMin:6,letGapMax:24,letNMin:1,letterReply:70,
 musicInvite:15,musicAccept:80,musicPetLike:40,musicPetSwitch:10,musicPetPause:8,shopBuy:10,shopSelf:50,shopGift:50,wbPost:25,wbGapMin:30,wbGapMax:180,wbNMin:2,wbNMax:4,wbLike:65,wbCm:35,igReact:40
 };
 const cfgAll=()=>J('l_cfg',{});
@@ -2216,6 +2216,7 @@ const PROB_UI=[
 {t:'prob',k:'momCm',l:'【朋友圈】L 评论你的朋友圈概率'},
 {t:'prob',k:'letter',l:'【写信】L 主动写信概率（每个间隔判定一次）'},
 {t:'range',k:['letGapMin','letGapMax'],l:'【写信】两次判定的随机间隔（小时）',min:1,max:720},
+{t:'range',k:['letNMin','letNMax'],l:'【写信】L 每封信使用字卡数量（最大值留空 = 不限）',min:1,max:9999,optMax:true},
 {t:'prob',k:'letterReply',l:'【写信】收到你的来信后正式回信概率'},
 {t:'prob',k:'wbPost',l:'【微博】L 发布微博概率（每个间隔判定一次）'},
 {t:'range',k:['wbGapMin','wbGapMax'],l:'【微博】两次判定的随机间隔（分钟）',min:1,max:10080},
@@ -2263,9 +2264,11 @@ r.append(i);w.append(r);
 }else{
 const r=document.createElement('div');r.className='row';
 const a=numInput(cfg(d.k[0]),d.min,d.max),b=numInput(cfg(d.k[1]),d.min,d.max);
+if(d.optMax){b.placeholder='不限';if(typeof cfg(d.k[1])!=='number')b.value=''}
 const sep=document.createElement('span');sep.textContent='～';sep.style.flex='none';
 const commit=()=>{
 let x=Math.max(d.min,Math.min(d.max,Number(a.value)||d.min)),y=Math.max(d.min,Math.min(d.max,Number(b.value)||d.min));
+if(d.optMax&&b.value===''){a.value=x;setCfg(d.k[0],x);const all=cfgAll();delete all[d.k[1]];S('l_cfg',all);return}
 if(x>y)[x,y]=[y,x];
 a.value=x;b.value=y;setCfg(d.k[0],x);setCfg(d.k[1],y);
 };
@@ -4671,9 +4674,10 @@ buildSub('lettersScreen','写信',b=>{
 function composeLetterBody(){
  const cards=getCards().filter(v=>String(v).trim());
  if(!cards.length)return '想把今天的心情写给你。';
- const count=randInt(1,Math.max(1,cards.length));
- const parts=[];
- for(let i=0;i<count;i++)parts.push(trimEnd(pick(cards)));
+ const lo=Math.max(1,cfg('letNMin')||1),hi=typeof cfg('letNMax')==='number'?Math.max(lo,cfg('letNMax')):Math.max(lo,cards.length);
+ const count=Math.min(randInt(lo,hi),cards.length);
+ const pool=cards.slice(),parts=[];
+ for(let i=0;i<count;i++)parts.push(trimEnd(pool.splice(Math.floor(Math.random()*pool.length),1)[0]));
  return parts.filter(Boolean).join('，');
 }
 function letterNotice(letter,isReply){
