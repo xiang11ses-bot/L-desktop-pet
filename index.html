@@ -1,4 +1,3 @@
-
 <!doctype html>
 <html lang="zh-Hans">
 <head>
@@ -720,6 +719,7 @@ button{cursor:pointer}
 .ig-conv .ig-ring{margin:0;width:56px;height:56px;flex:none}
 .ig-dot{width:10px;height:10px;border-radius:50%;background:#4b5bff;flex:none}
 .ig-phead{display:flex;align-items:center;gap:20px;margin:10px 0}
+.ig-pside{flex:1;min-width:0;display:flex;flex-direction:column;gap:10px}.ig-pname{font-size:15px;text-align:left;overflow-wrap:anywhere}.ig-srow{display:flex;align-items:center;gap:20px}
 .ig-stat{text-align:center;font-size:12px}.ig-stat b{display:block;font-size:17px}
 .ig-id{border:0;background:none;font-size:18px;font-weight:800;padding:4px 0}
 .ig-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:2px;margin-top:10px}
@@ -7246,9 +7246,11 @@ const im=mel('img');im.src=igAv(w);ring.append(im);
 ring.onclick=()=>igActive(w).length?igOpenStories(w):pickImg(420,v=>{IG.prof[w].av=v;saveIg();renderIg();toast('头像已更新')});
 const pl=mel('i','ig-plus','＋');pl.onclick=e=>{e.stopPropagation();igStoryCompose(w)};ring.append(pl);
 head.append(ring);
-[[IG.posts.filter(p=>p.w===w).length,'贴文'],[igPf(w,'fans','0'),'位粉丝'],[igPf(w,'follow','0'),'追踪中']].forEach(([n,l])=>{const d=mel('div','ig-stat');d.append(mel('b','',String(n)),document.createTextNode(l));head.append(d)});
+const side=mel('div','ig-pside');side.append(mel('b','ig-pname',igName(w)));
+const srow=mel('div','ig-srow');
+[[IG.posts.filter(p=>p.w===w).length,'贴文'],[igPf(w,'fans','0'),'位粉丝'],[igPf(w,'follow','0'),'追踪中']].forEach(([n,l])=>{const d=mel('div','ig-stat');d.append(mel('b','',String(n)),document.createTextNode(l));srow.append(d)});
+side.append(srow);head.append(side);
 bd.append(head);
-bd.append(mel('b','',igName(w)));
 const bio=mel('div','mm-t',igPf(w,'bio','点「编辑个人档案」修改简介'));bd.append(bio);
 const br=mel('div','row');br.style.margin='10px 0';
 br.append(btn('编辑个人档案',()=>igEditModal(w)),btn('分享个人档案',()=>toast('已复制个人档案连结')));
@@ -7548,4 +7550,3 @@ if(hasCookie())checkAccount(true);
 </script>
 </body>
 </html>
-
