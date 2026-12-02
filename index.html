@@ -1691,17 +1691,16 @@ function memShim(){var m=new Map();return{getItem:function(k){return m.has(k)?m.
 function start(shim){
 if(started)return;started=true;
 window.LSX=shim||real||memShim();
-try{var s=document.createElement('script');s.textContent=document.getElementById('mainApp').textContent;document.body.append(s)}catch(e){window.__bootErr=String(e&&e.message||e)}
+try{var src=document.getElementById('mainApp').textContent;if(src.indexOf('window.__appReady=1')<0){window.__bootErr='文件不完整：只读到'+Math.round(src.length/1024)+'KB，请重新导入完整的 index.html';if(window.__showFail)window.__showFail()}else{var s=document.createElement('script');s.textContent=src;document.body.append(s)}}catch(e){window.__bootErr=String(e&&e.message||e)}
 var l=document.getElementById('lockScreen');if(l&&window.__appReady)l.classList.remove('booting');
 }
-window.addEventListener('error',function(e){if(!window.__bootErr)window.__bootErr=(e.message||'error')});
+window.addEventListener('error',function(e){if(!window.__bootErr)window.__bootErr=(e.message||'error');if(!window.__appReady&&window.__showFail)window.__showFail()});
 (function(){
 var l=document.getElementById('lockScreen'),h=document.getElementById('unlockHint'),e=document.getElementById('lockTime');
 try{var d=new Date();if(e)e.textContent=d.getHours()+':'+(d.getMinutes()<10?'0':'')+d.getMinutes()}catch(x){}
-function fail(){if(window.__appReady)return;if(l){l.classList.remove('booting');l.dataset.failed='1'}if(h)h.textContent='加载未完成，点击重新加载'+(window.__bootErr?'（'+String(window.__bootErr).slice(0,50)+'）':'')}
-setTimeout(fail,7000);
+function fail(){window.__showFail=fail;if(window.__appReady)return;if(l){l.classList.remove('booting');l.dataset.failed='1'}if(h)h.textContent='加载失败'+(window.__bootErr?'：'+String(window.__bootErr).slice(0,80):'，请检查文件是否完整')}
+window.__showFail=fail;setTimeout(fail,7000);
 var iv=setInterval(function(){if(window.__appReady){clearInterval(iv);if(l){l.classList.remove('booting');delete l.dataset.failed}if(h)h.textContent='点击任意位置进入'}},250);
-if(l)l.addEventListener('click',function(ev){if(l.dataset.failed&&!window.__appReady){ev.stopImmediatePropagation();location.reload()}},true);
 })();
 function initIDB(){
 return new Promise(function(resolve,reject){
@@ -4022,7 +4021,7 @@ if(activeScreen==='wechatScreen'&&wxSubPage==='service')renderWechatSuite();
 function inNotice(o){
 if(document.hidden)return;
 let h=$('innHost');if(!h){h=document.createElement('div');h.id='innHost';h.className='innh';document.body.append(h)}
-while(h.children.length>=3)h.firstChild.remove();
+h.replaceChildren();clearTimeout(window.__innT);
 const d=document.createElement('div');d.className='inn';
 const im=document.createElement('img');im.src=o.av||DEF_AV;im.onerror=()=>{im.onerror=null;im.src=DEF_AV};
 const tx=document.createElement('div');tx.className='tx';
@@ -4031,11 +4030,17 @@ const a=document.createElement('span');a.textContent=(o.ic||'')+' '+(o.app||'');
 const nm=document.createElement('div');nm.className='nm';nm.textContent=o.name||'';
 const bd=document.createElement('div');bd.className='bd';bd.textContent=o.text||'';
 tx.append(tp,nm,bd);d.append(im,tx);
-const kill=()=>{d.classList.add('out');setTimeout(()=>d.remove(),320)};
-let y0=null;
-d.onpointerdown=e=>{y0=e.clientY};
-d.onpointerup=e=>{if(y0==null)return;const dy=e.clientY-y0;y0=null;if(dy<-18)return kill();kill();try{o.go&&o.go()}catch(x){}};
-h.append(d);setTimeout(kill,4500);
+const kill=(dx,dy)=>{d.style.transition='transform .25s,opacity .25s';d.style.transform=dx?'translateX('+(dx>0?'120%':'-120%')+')':'translateY(-130%)';d.style.opacity=0;setTimeout(()=>d.remove(),260)};
+let x0=null,y0=null,mx=0,my=0,drag=false;
+d.style.touchAction='none';
+d.onpointerdown=e=>{x0=e.clientX;y0=e.clientY;mx=my=0;drag=false;d.style.animation='none';d.style.transition='none';try{d.setPointerCapture(e.pointerId)}catch(_){}clearTimeout(window.__innT)};
+d.onpointermove=e=>{if(x0==null)return;mx=e.clientX-x0;my=Math.min(0,e.clientY-y0);if(Math.abs(mx)>6||my<-6)drag=true;if(drag)d.style.transform='translate('+mx+'px,'+my+'px)'};
+const end=()=>{if(x0==null)return;x0=null;
+if(!drag){kill();try{o.go&&o.go()}catch(x){}return}
+if(my<-30||Math.abs(mx)>70)return kill(Math.abs(mx)>-my?mx:0);
+d.style.transition='transform .2s';d.style.transform='none';window.__innT=setTimeout(()=>kill(),3000)};
+d.onpointerup=end;d.onpointercancel=end;
+h.append(d);window.__innT=setTimeout(()=>kill(),4500);
 }
 function showModal(fn){const c=$('modalCard');c.replaceChildren();fn(c);$('modal').classList.remove('hidden')}
 function closeModal(){$('modal').classList.add('hidden')}
