@@ -1254,6 +1254,178 @@ button{cursor:pointer}
 .inc-banner .ib-t{min-width:0;display:flex;flex-direction:column}.inc-banner b{font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.inc-banner small{opacity:.7;font-size:12px}
 .inc-banner button{width:44px;height:44px;border-radius:50%;border:0;color:#fff;font-size:20px;flex:none}
 .inc-banner .red{background:#ff3b30}.inc-banner .green{background:#34c759}
+
+/* ===== 第1轮：支付层 / 新钱包 / 转账红包 / 支付密码 / 微信支付 ===== */
+.pl-layer{position:absolute;inset:calc(env(safe-area-inset-top) + 35px) 0 0;z-index:100;background:#f2f2f2;display:flex;flex-direction:column;color:#111;overflow:hidden}
+.pl-layer.hidden{display:none}
+.pl-layer button{font:inherit;color:inherit}
+.pl-head{height:50px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 6px;background:#ededed;position:relative;z-index:2}
+.pl-head .pl-back{border:0;background:none;font-size:34px;line-height:1;padding:2px 14px 6px;color:#222}
+.pl-title{font-size:17px;font-weight:600;position:absolute;left:50%;transform:translateX(-50%);white-space:nowrap}
+.pl-sp{width:50px}
+.pl-head .pl-right{border:0;background:none;font-size:14px;padding:6px 12px;color:#576b95}
+.pl-body{flex:1;min-height:0;overflow:auto;padding:14px 14px calc(18px + env(safe-area-inset-bottom))}
+.pl-owner{font-size:12px;color:#999;margin:0 4px 8px}
+/* 钱包 */
+.wl-card{position:relative;border-radius:22px;padding:20px 22px 22px;color:#fff;background:linear-gradient(135deg,#1faa52,#07c160);box-shadow:0 6px 18px #07c16033}
+.wl-lab{font-size:14px;opacity:.9}
+.wl-bal{font-size:42px;font-weight:700;margin:14px 0 22px;font-variant-numeric:tabular-nums}
+.wl-btns{display:flex;gap:12px}
+.wl-btns button{flex:1;border:0;border-radius:26px;padding:14px;background:#ffffff33;color:#fff;font-size:17px}
+.wl-sw{position:absolute;top:14px;right:14px;border:0;border-radius:15px;padding:6px 12px;background:#ffffff40;color:#fff;font-size:12px}
+.wl-list{background:#fff;border-radius:20px;margin-top:16px;overflow:hidden}
+.wl-row{display:flex;align-items:center;gap:14px;width:100%;border:0;background:#fff;padding:18px 18px;border-bottom:1px solid #f1f1f1;text-align:left;font-size:17px}
+.wl-row:last-child{border-bottom:0}
+.wl-row svg{width:26px;height:26px;flex:none}
+.wl-row .wl-t{flex:1}
+.wl-row .wl-s{font-size:13px;color:#999}
+.wl-row .wl-a{color:#c7c7cc;font-size:22px;line-height:1}
+/* 通用键盘 */
+.pl-keys{display:grid;grid-template-columns:repeat(3,1fr);flex:none;padding-bottom:env(safe-area-inset-bottom)}
+.pl-keys button{border:0;height:62px;font-size:27px;background:#fff}
+.pl-keys button.blank{background:#fff;visibility:hidden}
+.pl-keys button:active{background:#e9e9e9}
+.pl-keys.flat{background:#fff;border-top:1px solid #e6e6e6}
+.pl-keys.flat button{border-right:1px solid #eee;border-bottom:1px solid #eee;border-radius:0}
+.pl-keys.flat button.blank{visibility:visible}
+.pl-keys.round{background:#f7f7f9;gap:10px;padding:14px 14px calc(14px + env(safe-area-inset-bottom))}
+.pl-keys.round button{border-radius:16px;background:#eeeef1;box-shadow:0 1px 3px #0001;height:60px}
+.pl-keys.round button.blank{visibility:hidden}
+.pl-pin{flex:1;min-height:0;display:flex;flex-direction:column;background:#f7f7f9}
+.pl-pin.flat{background:#f7f7f7}
+.pl-pin-mid{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:10px 20px;text-align:center}
+.pl-pin-big{font-size:22px;font-weight:700;margin-bottom:10px}
+.pl-pin-sub{font-size:14px;color:#8a8a8f;margin-bottom:28px;line-height:1.5}
+.pl-pay-sub{font-size:15px;color:#444;margin-bottom:14px}
+.pl-pay-amt{font-size:46px;font-weight:700;margin-bottom:34px;font-variant-numeric:tabular-nums}
+.pl-dots{display:flex;gap:18px;justify-content:center;height:22px}
+.pl-dots i{width:20px;height:20px;border-radius:50%;border:2px solid #b5b5ba;display:block;box-sizing:border-box;transition:background .08s}
+.pl-dots i.on{background:#222;border-color:#222}
+.pl-dots.shake{animation:shake .4s}
+.pl-pin-err{height:20px;margin-top:14px;font-size:13px;color:#e5484d}
+/* 金额页 */
+.pl-amt-body{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;padding:30px 20px 10px;background:#f7f7f7;overflow:auto}
+.pl-av{width:78px;height:78px;border-radius:50%;object-fit:cover;background:#ddd;display:block;margin:0 auto 12px}
+.pl-conf-name{font-size:17px;text-align:center;margin-bottom:6px}
+.pl-amt-line{display:flex;align-items:baseline;justify-content:center;gap:8px;margin:52px 0 38px}
+.pl-sym{font-size:36px;font-weight:700}
+.pl-num{font-size:78px;font-weight:700;letter-spacing:1px;font-variant-numeric:tabular-nums;min-width:30px}
+.pl-num.ph{color:#c9c9c9}
+.pl-note{display:flex;align-items:center;gap:10px;width:min(100%,380px);background:#fff;border-radius:16px;padding:0 16px;height:54px;color:#999}
+.pl-note input{flex:1;border:0;outline:0;background:none;font-size:17px;color:#111;min-width:0}
+.pl-amtwrap{display:grid;grid-template-columns:repeat(3,1fr) 26%;flex:none;border-top:1px solid #e6e6e6;background:#fff;padding-bottom:env(safe-area-inset-bottom)}
+.pl-amtwrap button{border:0;height:62px;font-size:27px;background:#fff;border-right:1px solid #f0f0f0;border-bottom:1px solid #f0f0f0}
+.pl-amtwrap button:active{background:#eee}
+.pl-amtwrap .pl-amt-ok{grid-column:4;grid-row:1/5;height:auto;background:#07c160;color:#fff;font-size:34px;border:0}
+.pl-amtwrap .pl-amt-ok:active{background:#06ad56}
+/* 确认付款 */
+.pl-conf{display:flex;flex-direction:column;align-items:center;background:#f7f7f7;padding-top:34px}
+.pl-conf-amt{font-size:56px;font-weight:700;margin:26px 0 38px;font-variant-numeric:tabular-nums}
+.pl-methods{width:100%;background:#fff;border-radius:22px;padding:6px 18px}
+.pl-m-h{font-size:14px;color:#999;padding:16px 4px 8px}
+.pl-m{display:flex;align-items:center;gap:14px;width:100%;border:0;background:none;padding:16px 4px;border-top:1px solid #f1f1f1;text-align:left}
+.pl-m.dis{opacity:.5}
+.pl-m-ic{width:50px;height:50px;border-radius:14px;background:#f3f3f5;display:grid;place-items:center;flex:none}
+.pl-m-ic svg{width:28px;height:28px}
+.pl-m-n{flex:1;font-size:19px}
+.pl-m-r{font-size:13px;color:#999;text-align:right}
+.pl-m-r.warn{color:#e5484d}
+.pl-radio{width:28px;height:28px;border-radius:50%;border:2px solid #cfcfd4;flex:none;box-sizing:border-box}
+.pl-radio.on{border:3px solid #ffc300;background:radial-gradient(circle,#ff9d00 0 42%,#fff 46%)}
+.pl-foot{flex:none;padding:12px 16px calc(14px + env(safe-area-inset-bottom));background:#f7f7f7}
+.pl-big{display:block;width:100%;border:0;border-radius:22px;background:#07c160;color:#fff;font-size:20px;font-weight:600;padding:17px}
+.pl-big:active{background:#06ad56}
+/* 成功页 */
+.pl-succ{flex:1;display:flex;flex-direction:column;align-items:center;padding-top:28px;background:#fff}
+.pl-ok{width:106px;height:106px;border-radius:50%;background:#07c160;color:#fff;font-size:56px;display:grid;place-items:center;margin-bottom:32px}
+.pl-st{font-size:27px;font-weight:700;margin-bottom:34px}
+.pl-st2{font-size:17px;color:#555;margin-bottom:48px}
+.pl-st3{font-size:56px;font-weight:800;font-variant-numeric:tabular-nums}
+.pl-done{flex:none;margin:0 40px calc(26px + env(safe-area-inset-bottom));border:0;border-radius:28px;background:#ededed;color:#555;font-size:19px;padding:19px}
+.pl-layer.white{background:#fff}
+/* 微信支付消息 */
+.pl-msgs{background:#ededed;padding:10px 12px calc(18px + env(safe-area-inset-bottom))}
+.pm-time{text-align:center;font-size:12px;color:#aaa;margin:14px 0 8px}
+.pm-row{display:flex;gap:10px;align-items:flex-start;margin-bottom:6px}
+.pm-av{width:44px;height:44px;border-radius:8px;flex:none}
+.pm-card{background:#fff;border-radius:12px;width:min(78%,330px);overflow:hidden}
+.pm-hd{display:flex;align-items:center;gap:8px;padding:14px 16px 2px;font-size:17px;font-weight:600}
+.pm-hd img{width:34px;height:34px;border-radius:9px}
+.pm-sub{padding:0 16px;font-size:13px;color:#999;margin:2px 0 10px 42px}
+.pm-amt{padding:0 16px;font-size:34px;font-weight:700;font-variant-numeric:tabular-nums}
+.pm-to{padding:6px 16px 14px;font-size:14px;color:#888}
+.pm-more{display:block;width:100%;border:0;border-top:1px solid #f0f0f0;background:#fafafa;color:#07c160;font-size:16px;padding:13px}
+/* 支付凭证详情 */
+.pd-top{background:linear-gradient(#07c160,#05a550);color:#fff;text-align:center;padding:22px 0 34px;flex:none}
+.pd-top img{width:68px;height:68px;border-radius:16px;box-shadow:0 4px 12px #0003}
+.pd-top .a{font-size:17px;margin-top:8px}
+.pd-top .b{font-size:46px;font-weight:700;margin-top:8px}
+.pd-card{background:#fff;border-radius:20px;margin:-14px 12px 0;padding:4px 16px;position:relative}
+.pd-line{display:flex;justify-content:space-between;gap:16px;padding:16px 2px;border-bottom:1px solid #f1f1f1;font-size:15px}
+.pd-line:last-child{border-bottom:0}
+.pd-line span:first-child{color:#999;flex:none}
+.pd-line span:last-child{text-align:right;word-break:break-all}
+.pd-sec{font-size:14px;color:#999;margin:18px 16px 8px}
+.pd-list{background:#fff;border-radius:20px;margin:0 12px;overflow:hidden}
+.wx-pin-ic{font-size:11px;margin-left:5px;opacity:.6}
+/* ===== 第2轮：亲属卡 / 4～8 位密码 / 概率分组 ===== */
+.pl-keys button.ok{color:#07c160;font-weight:700;font-size:30px;visibility:visible}
+.pl-dots{flex-wrap:nowrap}
+.kin-sec{font-size:14px;color:#8a8a8f;margin:16px 4px 8px}
+.kin-card{position:relative;border-radius:24px;padding:18px 20px 16px;color:#fff;background:linear-gradient(135deg,#b8860b 0%,#dcae58 55%,#d9a348 100%);box-shadow:0 10px 22px #b8860b33;overflow:hidden;margin-bottom:14px;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.kin-card:before{content:"";position:absolute;right:-34px;top:-56px;width:170px;height:170px;border-radius:50%;background:#ffffff2e;pointer-events:none}
+.kin-hd{display:flex;align-items:center;gap:12px;position:relative}
+.kin-hd img{width:54px;height:54px;border-radius:50%;object-fit:cover;background:#fff;flex:none}
+.kin-hd b{font-size:19px;line-height:1.3}
+.kin-no{position:relative;font-family:ui-monospace,Menlo,monospace;font-size:20px;letter-spacing:5px;margin:20px 0 22px;opacity:.95}
+.kin-amt{position:relative;display:flex;align-items:baseline;gap:12px}
+.kin-amt small{font-size:15px;opacity:.92}
+.kin-amt b{font-size:44px;font-variant-numeric:tabular-nums}
+.kin-bar{height:10px;border-radius:6px;background:#ffffff40;margin:14px 0 9px;overflow:hidden;position:relative}
+.kin-bar i{display:block;height:100%;border-radius:6px;background:#ffffffa6;transition:width .3s}
+.kin-use{position:relative;font-size:15px;opacity:.95;margin-bottom:16px}
+.kin-btns{position:relative;display:flex;gap:12px}
+.pl-layer .kin-btns button{border-radius:14px;padding:13px 18px;font-size:17px}
+.pl-layer .kin-b1{border:1.5px solid #ffffff80;background:#ffffff26;color:#fff}
+.pl-layer .kin-b2{border:0;background:#fff;color:#2b2b2b;font-weight:600}
+.pl-layer .kin-tag{position:relative;display:block;width:100%;margin-top:12px;border:0;border-radius:12px;padding:10px;background:#fff3;color:#fff;font-size:14px;font-weight:600;animation:kinPulse 1.6s infinite}
+@keyframes kinPulse{50%{background:#ffffff59}}
+.kin-msg{position:relative;margin-top:16px;font-size:17px;opacity:.95}
+.kin-exp{position:relative;margin-top:8px;font-size:12px;opacity:.8}
+.kin-box{display:flex;align-items:center;justify-content:space-between;gap:12px;background:#fff;border-radius:20px;padding:18px 18px;margin-bottom:12px}
+.kin-box-t{font-size:15px;color:#777;flex:1;line-height:1.4}
+.pl-layer .kin-gift{flex:none;border:0;background:none;font-size:17px;font-weight:700;color:#111;padding:6px 0 6px 6px}
+.kin-empty{background:#fff;border-radius:20px;padding:26px 16px;text-align:center;color:#999;font-size:17px;margin-bottom:12px}
+.kin-empty.dash{background:none;border:1.5px dashed #d0d0d0}
+.kin-foot{font-size:13px;color:#aaa;text-align:center;line-height:1.7;margin:20px 8px 6px}
+.kin-mini{background:#fff;border-radius:20px;padding:14px 16px;margin-bottom:12px;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.kin-mtop{display:flex;align-items:center;gap:12px}
+.kin-mtop img{width:44px;height:44px;border-radius:50%;object-fit:cover;background:#eee;flex:none}
+.kin-mmid{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.kin-mmid b{font-size:16px}
+.kin-mmid small{font-size:12px;color:#999}
+.kin-mamt{font-size:18px;font-weight:700;color:#b8860b;font-variant-numeric:tabular-nums}
+.kin-mini .kin-bar{background:#f3ead6;margin:12px 0 7px}
+.kin-mini .kin-bar i{background:#d9a348}
+.kin-use2{font-size:13px;color:#888}
+.kin-mbtns{display:flex;gap:10px;margin-top:12px}
+.pl-layer .kin-mb{flex:1;border:1px solid #e4d5b0;background:#fffaf0;color:#8a6a1f;border-radius:12px;padding:10px;font-size:15px}
+.pl-layer .kin-mb.on{background:#d9a348;border-color:#d9a348;color:#fff;font-weight:600}
+.pl-layer .kin-tag.mini{background:#fdf1d6;color:#8a6a1f;animation:none}
+.kin-chips{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;margin:-14px 0 18px;max-width:380px}
+.pl-layer .kin-chips button{border:1px solid #e0e0e0;background:#fff;border-radius:16px;padding:6px 14px;font-size:15px;color:#333}
+.kin-chip-h{font-size:12px;color:#aaa}
+.kin-hint{width:min(100%,380px);font-size:12px;color:#999;line-height:1.6;margin-top:16px;text-align:center}
+.kq-av{display:block;width:84px;height:84px;border-radius:50%;object-fit:cover;background:#eee;margin:6px auto 10px}
+.kq-name{text-align:center;font-size:18px;font-weight:600}
+.kq-text{text-align:center;font-size:15px;line-height:1.7;margin:12px 4px 4px;color:#444;word-break:break-word}
+.kq-big{text-align:center;font-size:34px;font-weight:700;color:#b8860b;margin:10px 0 2px}
+.kq-sub{text-align:center}
+.kq-spin{display:flex;gap:8px;justify-content:center;margin:12px 0 6px}
+.kq-spin i{width:10px;height:10px;border-radius:50%;background:#d9a348;animation:kqDot 1s infinite ease-in-out}
+.kq-spin i:nth-child(2){animation-delay:.18s}.kq-spin i:nth-child(3){animation-delay:.36s}
+@keyframes kqDot{0%,80%,100%{opacity:.25;transform:scale(.8)}40%{opacity:1;transform:scale(1.15)}}
+.modal-card .row .pri{flex:1}
 </style>
 </head>
 <body>
@@ -1493,12 +1665,13 @@ button{cursor:pointer}
 <div class="set-sec hidden" id="sec-data"><div class="settings-card"><h3>数据管理与备份</h3><p>将所有 APP 数据、设置、图片素材及立绘一起备份为 JSON。备份可能包含个人聊天、账号设置等资料，请妥善保管。导入会替换当前 APP 数据，请先确认。</p><div class="backup-actions"><button class="pri" id="exportFullBackup">⬇ 导出完整备份</button><button id="chooseFullBackup">⬆ 导入备份</button></div><input id="fullBackupInput" type="file" accept=".json,application/json" style="display:none"><div id="backupStatus" class="subnote" style="margin-top:10px">尚未执行备份操作</div></div></div>
 <!-- 机率 -->
 <div class="set-sec hidden" id="sec-probs">
-<div class="settings-card">
-<h3>互动与主动行为概率</h3>
+<div id="probMenu" class="nav-list"></div>
+<div class="settings-card hidden" id="probCard">
+<h3 id="probCardTitle">互动与主动行为概率</h3>
 <div id="probList"></div>
 <p>0% 永不触发，100% 在满足条件时必定触发。每一项都是独立的。</p>
 </div>
-<div class="settings-card">
+<div class="settings-card hidden" data-pg="ig">
 <h3>Instagram · L 的 emoji 回应库</h3>
 <p>L 回应你的 Instagram 消息时，会从这里随机抽一个 emoji。批量导入：一行一个。</p>
 <textarea id="igEmoText" placeholder="一行一个，例如：&#10;❤️&#10;🥹&#10;😂"></textarea>
@@ -1507,7 +1680,7 @@ button{cursor:pointer}
 <div class="subnote" id="igEmoCount"></div>
 <div class="chips" id="igEmoList"></div>
 </div>
-<div class="settings-card">
+<div class="settings-card hidden" data-pg="call">
 <h3>来电设置</h3>
 <div class="range-line"><span style="font-size:13px">来电概率</span><input id="callProb" type="range" min="0" max="100" step="1" value="10"><b id="callProbVal">10%</b></div>
 <div style="font-size:13px;margin-top:8px">检测间隔</div>
@@ -1610,9 +1783,8 @@ button{cursor:pointer}
 <div class="set-sec hidden" id="sec-pin">
 <div class="settings-card">
 <h3>锁屏密码</h3>
-<input id="oldPin" type="password" inputmode="numeric" maxlength="8" placeholder="当前密码（已设置时修改/取消需填写）">
-<input id="newPin" inputmode="numeric" maxlength="8" placeholder="新密码：4–8 位数字">
-<div class="row"><button id="savePin">设置 / 修改密码</button><button id="removePin">取消密码</button></div>
+<div class="row"><button id="pinSetBtn">设置 / 修改锁屏密码</button><button id="removePin">删除密码</button></div>
+<p>密码可设置为 4～8 位数字（输入完成后点键盘左下角「✓」确认），设置、修改的步骤与支付密码相同（输入新密码后需再输入一遍确认；修改时需先输入旧密码）。删除密码后，点击锁屏即可直接进入。</p>
 </div>
 <div class="settings-card">
 <h3>密码变更记录</h3>
@@ -1931,6 +2103,7 @@ badges();
 }
 let lastScreenId='';
 function setScreen(id){
+if(PL&&PL.stack&&PL.stack.length)plClose();
 if(activeScreen==='igScreen'&&id!=='igScreen'){try{igNotifLeave()}catch(e){}}
 if(!$(id)&&RENDER[id]){try{RENDER[id]()}catch(e){}}
 if(id!==activeScreen)lastScreenId=activeScreen;
@@ -1960,6 +2133,7 @@ const ind=$('edgeBackIndicator');
 let edgeSwipe=null;
 
 function triggerSwipeBack(){
+if(PL&&PL.stack&&PL.stack.length){plBack();return}
 if(activeScreen==='homeScreen')return;
 if(activeScreen==='chatScreen'){setScreen('wechatScreen');return}
 if(activeScreen==='wechatScreen'&&wxSubPage){
@@ -2572,7 +2746,7 @@ const CFG_DEF={
 cardProb:100,
 proactive:30,proactiveMin:30,msgMin:1,msgMax:2,gapMin:1,gapMax:4,rdMin:1,rdMax:4,
 cardMix:30,mixMin:2,mixMax:3,sticker:5,pat:5,quote:5,recall:3,
-rp:3,tf:3,meaningfulProb:10,vid:5,
+rp:3,tf:3,meaningfulProb:10,vid:5,kinMin:100,kinMax:500,kinSpecial:20,kinGift:8,kinReq:20,kinAgree:70,kinTick:30,
 momPost:20,momGapMin:30,momGapMax:180,momNMin:2,momNMax:4,momLike:60,momCm:30,
 letter:15,letGapMin:6,letGapMax:24,letNMin:1,letterReply:70,
 musicInvite:15,musicAccept:80,musicPetLike:40,musicPetSwitch:10,musicPetPause:8,shopBuy:10,shopSelf:50,shopGift:50,wbPost:25,wbGapMin:30,wbGapMax:180,wbNMin:2,wbNMax:4,wbLike:65,wbCm:35,wbCmLike:55,wbCmReply:40,igReact:40,igStory:20,igStGapMin:30,igStGapMax:240,igStNMin:1,igStNMax:3,igNoteReply:60,igNote:25,igNoteGapMin:30,igNoteGapMax:360,wbRepost:15,wbFan:25,wbFanGapMin:60,wbFanGapMax:720
@@ -2618,6 +2792,13 @@ const PROB_UI=[
 {t:'prob',k:'tf',l:'L 随机发起转账概率'},
 {t:'prob',k:'meaningfulProb',l:'L 发送红包/转账时使用「有意义数字」概率（默认 10%）'},
 {t:'meaningfulText',l:'有意义数字列表（每组用「，」分隔，如：520，1314，3344）'},
+{t:'range',k:['kinMin','kinMax'],l:'【亲属卡】额度范围（元）：L 赠送亲属卡 / 同意加额度时，在此范围内随机（最小～最大）',min:1,max:99999},
+{t:'kinSpecialText',l:'【亲属卡】特殊金额（每个金额之间用「，」分隔，如：520，1314）'},
+{t:'prob',k:'kinSpecial',l:'【亲属卡】使用特殊金额的概率（未命中则在额度范围内随机）'},
+{t:'prob',k:'kinGift',l:'【亲属卡】L 赠送我亲属卡概率（每个判定间隔判定一次，每人最多 3 张）'},
+{t:'prob',k:'kinReq',l:'【亲属卡】L 请求我增加额度概率（每个判定间隔判定一次，需先送给他卡）'},
+{t:'prob',k:'kinAgree',l:'【亲属卡】我请求 L 增加额度时，他「同意」的概率（拒绝概率 = 100% − 同意概率）'},
+{t:'num',k:'kinTick',l:'【亲属卡】L 赠送 / 请求的判定间隔（分钟）',min:1,max:1440},
 {t:'prob',k:'momPost',l:'【朋友圈】L 发布概率（每个间隔判定一次）'},
 {t:'range',k:['momGapMin','momGapMax'],l:'【朋友圈】两次判定的随机间隔（分钟）',min:1,max:10080},
 {t:'range',k:['momNMin','momNMax'],l:'【朋友圈】每条使用字卡数量',min:1,max:10},
@@ -2656,9 +2837,62 @@ const PROB_UI=[
 function numInput(val,min,max){
 const i=document.createElement('input');i.type='number';i.min=min;i.max=max;i.value=val;i.inputMode='numeric';return i;
 }
+const PROB_GROUPS=[
+['common','💬','通用 · 聊天回复','微信 / iMessage / 微博 / Instagram 私信共用'],
+['wechat','🟢','微信 · 聊天互动'],
+['pay','🧧','微信 · 转账 / 红包'],
+['kin','💳','微信 · 亲属卡'],
+['moments','🌄','朋友圈'],
+['letter','✉️','写信'],
+['weibo','📣','微博'],
+['music','♫','网易云'],
+['shop','🛍','商城'],
+['ig','📷','Instagram'],
+['call','📞','来电 / 视讯']
+];
+let curPG='';
+function probGroupOf(d){
+if(d.t==='meaningfulText')return 'pay';
+if(d.t==='kinSpecialText')return 'kin';
+const k=Array.isArray(d.k)?d.k[0]:d.k;
+if(/^kin/.test(k))return 'kin';
+if(['rp','tf','meaningfulProb'].includes(k))return 'pay';
+if(['sticker','pat','quote','recall'].includes(k))return 'wechat';
+if(/^mom/.test(k))return 'moments';
+if(/^let/.test(k))return 'letter';
+if(/^wb/.test(k))return 'weibo';
+if(/^music/.test(k))return 'music';
+if(/^shop/.test(k))return 'shop';
+if(/^ig/.test(k))return 'ig';
+return 'common';
+}
 function renderProbs(){
+const menu=$('probMenu'),card=$('probCard');
+if(!menu||!card)return;
+const g=PROB_GROUPS.find(x=>x[0]===curPG);
+const items=curPG?PROB_UI.filter(d=>probGroupOf(d)===curPG):[];
+document.querySelectorAll('#sec-probs [data-pg]').forEach(e=>e.classList.toggle('hidden',e.dataset.pg!==curPG));
+menu.classList.toggle('hidden',!!curPG);
+card.classList.toggle('hidden',!curPG||!items.length);
+if(curSec==='probs'){
+$('setTitle').textContent=g?g[2]:'机率设置';
+$('setBack').textContent=g?'‹ 机率设置':'‹ 设置';
+}
+menu.replaceChildren();
+if(!curPG){
+PROB_GROUPS.forEach(([id,ic,n,desc])=>{
+const b=mel('button','nav-row');
+b.append(mel('span','i',ic));
+const t=mel('span','',n);b.append(t);
+if(desc){const sm=mel('small','',' · '+desc);sm.style.cssText='color:#9a8f8a;font-size:11px;margin-left:6px';t.append(sm)}
+b.onclick=()=>{curPG=id;renderProbs();const bd=document.querySelector('#settingsScreen .app-body');if(bd)bd.scrollTop=0};
+menu.append(b);
+});
+return;
+}
+$('probCardTitle').textContent=g[2]+' · 概率与参数';
 const box=$('probList');box.replaceChildren();
-PROB_UI.forEach(d=>{
+items.forEach(d=>{
 const w=document.createElement('div');w.className='prob-item';
 const lab=document.createElement('div');lab.textContent=d.l;w.append(lab);
 if(d.t==='prob'){
@@ -2675,6 +2909,15 @@ inp.placeholder='例如：520，1314，3344';
 const tip=mel('div','subnote','未命中或余额不足时，会在当前余额范围内自由随机金额。');
 inp.onchange=()=>{setMeaningfulRaw(inp.value)};
 inp.oninput=()=>{setMeaningfulRaw(inp.value)};
+w.append(inp,tip);
+}else if(d.t==='kinSpecialText'){
+const inp=document.createElement('input');
+inp.type='text';
+inp.value=getKinSpecialRaw();
+inp.placeholder='例如：520，1314，1999';
+const tip=mel('div','subnote','用于 L 赠送亲属卡、同意你的加额度请求时随机挑选；金额超过他的余额会自动忽略。');
+inp.onchange=()=>{setKinSpecialRaw(inp.value)};
+inp.oninput=()=>{setKinSpecialRaw(inp.value)};
 w.append(inp,tip);
 }else if(d.t==='num'){
 const r=document.createElement('div');r.className='row';
@@ -3169,26 +3412,13 @@ d.textContent=fmtTime(x.ts)+'　'+x.a;
 box.append(d);
 });
 }
-const oldPinOk=()=>!hasPin()||pinHash($('oldPin').value.trim())===ls('l_lock_pin_hash');
-$('savePin').onclick=()=>{
-const p=$('newPin').value.trim();
-if(!/^\d{4,8}$/.test(p)){toast('请输入 4–8 位数字');return}
-if(!oldPinOk()){toast('当前密码不正确');return}
-const had=hasPin();
-lsSet('l_lock_pin_hash',pinHash(p));
-lsSet('l_lock_pin_len',String(p.length));
-$('newPin').value='';$('oldPin').value='';
-pinLogAdd(had?'修改密码':'创建密码');
-toast(had?'密码已修改':'锁屏密码已设置');
-};
+$('pinSetBtn').onclick=()=>plPinFlow('lock');
 $('removePin').onclick=()=>{
 if(!hasPin())return toast('当前没有设置密码');
-if(!oldPinOk())return toast('当前密码不正确');
-LSX.removeItem('l_lock_pin_hash');
-LSX.removeItem('l_lock_pin_len');
-$('oldPin').value='';
-pinLogAdd('取消密码');
-toast('已取消锁屏密码');
+plOpen(plPinPage({title:'锁屏密码',big:'请输入当前密码',sub:'验证通过后将删除锁屏密码',len:pinLen,check:p=>pinHash(p)===ls('l_lock_pin_hash'),errText:'密码不正确',onOk:()=>{
+LSX.removeItem('l_lock_pin_hash');LSX.removeItem('l_lock_pin_len');
+pinLogAdd('取消密码');plBack();toast('已删除锁屏密码，之后点击锁屏即可进入');
+}}));
 };
 
 /* ================= 时钟 ================= */
@@ -3583,13 +3813,17 @@ $('setTitle').textContent=curSec?SEC_TITLES[curSec]:'总设置';
 $('setBack').textContent=curSec?'‹ 设置':'‹ 主屏幕';
 document.querySelector('#settingsScreen .app-body').scrollTop=0;
 if(curSec==='avatars')renderAvHub();
+if(curSec==='probs'){curPG='';renderProbs()}
 if(curSec==='cards')setCardTab('lib');else renderSetRight();
 }
 function renderSetRight(){const r=$('setRight');if(!r)return;r.replaceChildren();if(curSec!=='cards')return;[['lib','字卡库'],['imp','字卡导入']].forEach(([k,n])=>{const b=document.createElement('button');b.className='set-tab'+(cardTab===k?' on':'');b.textContent=n;b.onclick=()=>setCardTab(k);r.append(b)})}
 function setCardTab(t){cardTab=t;$('cardsPageLib').classList.toggle('hidden',t!=='lib');$('cardsPageImp').classList.toggle('hidden',t!=='imp');renderSetRight();document.querySelector('#settingsScreen .app-body').scrollTop=0}
 function openSettings(sec){setScreen('settingsScreen');showSec(sec||'')}
 document.querySelectorAll('.nav-row').forEach(b=>b.onclick=()=>showSec(b.dataset.sec));
-$('setBack').onclick=()=>curSec?showSec(''):setScreen('homeScreen');
+$('setBack').onclick=()=>{
+if(curSec==='probs'&&curPG){curPG='';renderProbs();const bd=document.querySelector('#settingsScreen .app-body');if(bd)bd.scrollTop=0;return}
+curSec?showSec(''):setScreen('homeScreen');
+};
 
 function fillSettings(){
 $('apiSetting').value=ls('l_netease_api')||DEFAULT_API;
@@ -4018,15 +4252,24 @@ lsSet('l_wallet',JSON.stringify(init));
 return init;
 }
 let W=loadWallet();
+if(!Array.isArray(W.kin))W.kin=[];
 const saveWallet=()=>{if(!lsSet('l_wallet',JSON.stringify(W)))toast('存储空间不足，钱包未能保存')};
 const EXPIRE_MS=24*3600*1000;
-const TYPE_NAME={rp:'红包',tf:'转账',adj:'余额调整'};
+const TYPE_NAME={rp:'红包',tf:'转账',adj:'余额调整',kin:'亲属卡'};
 const ST_NAME={pending:'待领取',received:'已领取',refunded:'已退还'};
-function sendMoney(type,from,to,cents,note){
+function sendMoney(type,from,to,cents,note,o){
 if(!(cents>0))return{err:'金额须大于 0'};
+o=o||{};
+if(o.src==='kin'){
+const c=(W.kin||[]).find(x=>x.id===o.kid);
+if(!c||c.limit-c.used<cents)return{err:'亲属卡额度不足'};
+c.used+=cents;
+}else{
 if(W.bal[from]<cents)return{err:'余额不足'};
 W.bal[from]-=cents;
+}
 const tx={id:uid(),type,from,to,amt:cents,note:note||'',ts:Date.now(),st:'pending',at:0};
+if(o.src==='kin'){tx.src='kin';tx.kid=o.kid}
 W.tx.unshift(tx);saveWallet();
 return{tx};
 }
@@ -4042,13 +4285,14 @@ const now=Date.now();let changed=false;
 W.tx.forEach(tx=>{
 if(tx.st!=='pending')return;
 if(tx.to==='pet'&&now-tx.ts>15000){claimTx(tx.id,'pet');changed=true;return}
-if(now-tx.ts>EXPIRE_MS){W.bal[tx.from]+=tx.amt;tx.st='refunded';tx.at=now;changed=true}
+if(now-tx.ts>EXPIRE_MS){refundTx(tx);tx.st='refunded';tx.at=now;changed=true}
 });
 if(changed){saveWallet();refreshMoneyViews()}
 }
 setInterval(settleTx,60000);
 function refreshMoneyViews(){
 renderLog();
+try{plRefresh()}catch(e){}
 if(activeScreen==='wechatScreen'&&wxSubPage==='service')renderWechatSuite();
 }
 
@@ -4101,6 +4345,7 @@ if(m&&m.dataset.tid)openTxDetail(m.dataset.tid);
 function openTxDetail(id){
 const tx=W.tx.find(t=>t.id===id);
 if(!tx)return toast('找不到这笔记录');
+if(tx.type==='kin')return kinTxDetail(tx);
 showModal(c=>{
 c.append(mel('h3','',TYPE_NAME[tx.type]+'详情'));
 c.append(mel('div','modal-big','¥'+yuan(tx.amt)));
@@ -4128,29 +4373,490 @@ const cl=mel('button','','关闭');cl.onclick=closeModal;row.append(cl);
 c.append(row);
 });
 }
-function openSendMoney(type){
-showModal(c=>{
-c.append(mel('h3','',type==='rp'?'发红包':'转账'));
-c.append(mel('div','subnote','我的余额 ¥'+yuan(W.bal.me)));
-const amt=mel('input');amt.type='number';amt.step='0.01';amt.inputMode='decimal';amt.placeholder='金额（元）';
-const note=mel('input');note.placeholder=type==='rp'?'附言（默认：恭喜发财，大吉大利）':'转账备注（可选）';note.maxLength=30;
-c.append(amt,note);
-const row=mel('div','row');
-const cl=mel('button','','取消');cl.onclick=closeModal;
-const ok=mel('button','pri','发送');
-ok.onclick=()=>{
-const cents=Math.round(Number(amt.value)*100);
-if(!(cents>0))return toast('请输入大于 0 的金额');
-const r=sendMoney(type,'me','pet',cents,note.value.trim());
-if(r.err)return toast(r.err);
-addMsg({m:1,k:type,tid:r.tx.id});
-closeModal();
-lClaim(r.tx.id,randInt(3000,12000));
-scheduleReply();
+/* ================= 第1轮：支付层 / 新钱包 / 转账红包 / 支付密码 / 微信支付 ================= */
+var PL={stack:[],el:null};
+function plEnsure(){if(PL.el)return;const d=mel('div','pl-layer hidden');d.id='plLayer';$('phone').append(d);PL.el=d}
+function plRender(){
+plEnsure();
+const fn=PL.stack[PL.stack.length-1];
+PL.el.replaceChildren();
+PL.el.classList.remove('white');
+if(!fn){PL.el.classList.add('hidden');return}
+PL.el.classList.remove('hidden');
+fn(PL.el);
+}
+function plOpen(fn,live){fn.live=!!live;PL.stack.push(fn);plRender()}
+function plReplace(fn,live){fn.live=!!live;PL.stack[PL.stack.length-1]=fn;plRender()}
+function plBack(){const f=PL.stack[PL.stack.length-1];if(f&&f.onBack&&f.onBack()===false)return;PL.stack.pop();plRender()}
+function plClose(){PL.stack=[];plRender()}
+function plRefresh(){const f=PL.stack[PL.stack.length-1];if(f&&f.live)plRender()}
+function plHead(title,right,onBack){
+const h=mel('div','pl-head');
+h.append(btn('‹',onBack||plBack,'pl-back'),mel('div','pl-title',title),right||mel('span','pl-sp'));
+return h;
+}
+const payHash=p=>pinHash('pay:'+p);
+const hasPayPin=()=>!!ls('l_pay_pin_hash');
+const wlName=o=>o==='me'?userName():wechatName();
+const dl2=(y,m,d,h,mi)=>y+'年'+m+'月'+d+'日 '+(h<10?'0':'')+h+':'+(mi<10?'0':'')+mi;
+const fmtDetailTime=ts=>{const d=new Date(ts);return dl2(d.getFullYear(),d.getMonth()+1,d.getDate(),d.getHours(),d.getMinutes())};
+const wxPayNo=()=>Array.from({length:23},()=>Math.floor(Math.random()*10)).join('');
+
+/* ---- 亲属卡基础工具（第2轮补全赠送/请求功能，此处先让支付逻辑支持） ---- */
+const kinMonth=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)};
+const kinRemain=c=>Math.max(0,c.limit-c.used);
+const kinGet=id=>(W.kin||[]).find(c=>c.id===id);
+const kinUsable=holder=>(W.kin||[]).filter(c=>c.holder===holder&&c.month===kinMonth());
+function refundTx(tx){
+if(tx.src==='kin'){const c=kinGet(tx.kid);if(c)c.used=Math.max(0,c.used-tx.amt)}
+else W.bal[tx.from]+=tx.amt;
+}
+
+/* ---- 图标 ---- */
+const WI={
+rcpt:'<svg viewBox="0 0 24 24"><path d="M5 2h14v19l-2.3-1.6L14.3 21 12 19.4 9.7 21l-2.4-1.6L5 21z" fill="#07c160"/><path d="M8.5 7h7M8.5 11h7M8.5 15h4" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/></svg>',
+card:'<svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2.5" fill="none" stroke="#07c160" stroke-width="2"/><path d="M2 10h20" stroke="#07c160" stroke-width="2.4"/></svg>',
+fam:'<svg viewBox="0 0 24 24" fill="#07c160"><circle cx="6" cy="5" r="2.4"/><circle cx="18" cy="5" r="2.4"/><circle cx="12" cy="11" r="2"/><path d="M2.5 9.5h7v6H8.2V22H4V15.5H2.5zM14.5 9.5h7v6H20V22h-4.2v-6.5h-1.3zM9.5 14h5v4h-1V22h-3v-4h-1z"/></svg>',
+doc:'<svg viewBox="0 0 24 24"><path d="M6 2h8l5 5v15H6z" fill="#07c160"/><path d="M14 2v5h5" fill="#05a550"/><path d="M9 12h7M9 16h7" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/></svg>',
+lock:'<svg viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2.5" fill="#07c160"/><path d="M8 10V7.5a4 4 0 018 0V10" fill="none" stroke="#07c160" stroke-width="2.2"/><circle cx="12" cy="15.5" r="1.7" fill="#fff"/></svg>',
+wallet:'<svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="14" rx="3" fill="#07c160"/><path d="M3 9V7a2 2 0 012-2h11" fill="none" stroke="#07c160" stroke-width="2"/><rect x="13.5" y="11.5" width="7.5" height="5" rx="1.6" fill="#fff"/><circle cx="16.3" cy="14" r="1" fill="#07c160"/></svg>'
 };
-row.append(cl,ok);c.append(row);
+const WXPAY_ICON='data:image/svg+xml;utf8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96"><rect width="96" height="96" rx="20" fill="#07c160"/><path d="M48 22c-14 0-25 9-25 21 0 7 4 13 10 17l-2 8 9-5c2 .4 5 .8 8 .8 14 0 25-9 25-21S62 22 48 22z" fill="#fff"/><path d="M37 44l8 8 15-15" fill="none" stroke="#07c160" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg>');
+
+/* ---- 键盘与密码页 ---- */
+function plDots(n){const d=mel('div','pl-dots');for(let i=0;i<n;i++)d.append(mel('i'));return d}
+function plDotsSet(d,k){[...d.children].forEach((c,i)=>c.classList.toggle('on',i<k))}
+function plKeys(style,onKey,okKey){
+const g=mel('div','pl-keys '+style);
+['1','2','3','4','5','6','7','8','9','','0','del'].forEach(k=>{
+const b=mel('button','',k==='del'?'⌫':k);
+if(!k){
+if(okKey){b.className='ok';b.textContent='✓';b.onclick=()=>{if(navigator.vibrate)navigator.vibrate(6);onKey('ok')};g.append(b);return}
+b.className='blank';b.disabled=true;
+}
+b.onclick=()=>{if(navigator.vibrate)navigator.vibrate(6);onKey(k)};
+g.append(b);
+});
+return g;
+}
+/* o:{title,big,sub,top,len,varLen:{min,max},flat,check,errText,onOk,onBack} 返回页面函数 */
+function plPinPage(o){
+const page=root=>{
+root.append(plHead(o.title||'',null,o.headBack));
+const wrap=mel('div','pl-pin '+(o.flat?'flat':'round'));
+const mid=mel('div','pl-pin-mid');
+if(o.top)mid.append(typeof o.top==='function'?o.top():o.top);
+if(o.big)mid.append(mel('div','pl-pin-big',o.big));
+if(o.sub)mid.append(mel('div','pl-pin-sub',o.sub));
+const vl=o.varLen||null;
+const len=vl?vl.max:(typeof o.len==='function'?o.len():(o.len||6));
+const dots=plDots(vl?vl.min:len);mid.append(dots);
+const err=mel('div','pl-pin-err','');mid.append(err);
+let buf='',busy=false;
+const paint=()=>{
+if(vl){
+const n=Math.max(vl.min,buf.length);
+while(dots.children.length<n)dots.append(mel('i'));
+while(dots.children.length>n)dots.lastChild.remove();
+}
+plDotsSet(dots,buf.length);
+};
+const reset=()=>{buf='';busy=false;paint()};
+const press=k=>{
+if(busy)return;
+if(k==='ok'){
+if(buf.length<vl.min){err.textContent='请至少输入 '+vl.min+' 位数字';return}
+busy=true;const pin=buf;
+setTimeout(()=>{if(o.onOk)o.onOk(pin,{reset})},80);
+return;
+}
+if(k==='del'){buf=buf.slice(0,-1);paint();err.textContent='';return}
+if(buf.length>=len)return;
+buf+=k;paint();err.textContent='';
+if(!vl&&buf.length===len){
+busy=true;const pin=buf;
+setTimeout(()=>{
+if(o.check&&!o.check(pin)){
+err.textContent=o.errText||'密码错误，请重试';
+dots.classList.add('shake');if(navigator.vibrate)navigator.vibrate(150);
+setTimeout(()=>{dots.classList.remove('shake');reset()},420);
+return;
+}
+if(o.onOk)o.onOk(pin,{reset});
+},120);
+}
+};
+wrap.append(mid,plKeys(o.flat?'flat':'round',press,!!vl));
+root.append(wrap);
+};
+if(o.onBack)page.onBack=o.onBack;
+return page;
+}
+/* 设置 / 修改密码（kind: 'pay' 支付密码 6 位 | 'lock' 锁屏密码 4～8 位） */
+function plPinFlow(kind,onDone){
+const isLock=kind==='lock';
+const K=isLock
+?{name:'锁屏密码',key:'l_lock_pin_hash',hash:pinHash,use:'用于解锁手机'}
+:{name:'支付密码',key:'l_pay_pin_hash',hash:payHash,use:'用于转账、红包、购物付款时验证'};
+const had=!!ls(K.key);
+let step=had?'old':'new',first='';
+const page=root=>{
+const cf={
+old:{big:'请输入旧密码',sub:'请先验证当前'+K.name,len:isLock?pinLen():6,check:p=>K.hash(p)===ls(K.key),errText:'旧密码不正确',onOk:()=>{step='new';plRender()}},
+new:isLock
+?{big:'设置新密码',sub:'请输入 4～8 位数字'+K.name+'，输入完成后点左下角「✓」确认',varLen:{min:4,max:8},onOk:p=>{first=p;step='again';plRender()}}
+:{big:'设置新密码',sub:'请输入 6 位数字'+K.name+'，'+K.use,onOk:p=>{first=p;step='again';plRender()}},
+again:{big:'再次输入新密码',sub:'请再次输入新密码以确认',len:first.length||6,onOk:p=>{
+if(p!==first){toast('两次输入不一致，请重新设置');first='';step='new';plRender();return}
+lsSet(K.key,K.hash(p));
+if(isLock){lsSet('l_lock_pin_len',String(p.length));pinLogAdd(had?'修改密码':'创建密码')}
+toast(had?K.name+'已修改':K.name+'已设置');
+plBack();
+if(onDone)onDone();
+}}
+};
+plPinPage(Object.assign({title:K.name,flat:false},cf[step]))(root);
+};
+plOpen(page);
+}
+/* 支付时输入支付密码；未设置则先引导设置 */
+function plAskPay(o){
+if(!hasPayPin()){toast('请先设置支付密码');plPinFlow('pay',()=>plAskPay(o));return}
+plOpen(plPinPage({
+title:'请输入支付密码',flat:true,
+top:()=>{const d=mel('div');d.append(mel('div','pl-pay-sub',o.sub||''),mel('div','pl-pay-amt','¥'+yuan(o.cents)));return d},
+check:p=>payHash(p)===ls('l_pay_pin_hash'),errText:'支付密码错误，请重新输入',
+onOk:()=>o.onOk()
+}));
+}
+/* 通用「支付成功」页：o:{sub,cents,onDone} */
+function plSuccess(o){
+const done=()=>{if(o.onDone)o.onDone();else plClose()};
+const page=root=>{
+root.classList.add('white');
+const body=mel('div','pl-succ');
+body.append(mel('div','pl-ok','✓'),mel('div','pl-st','支付成功'),mel('div','pl-st2',o.sub||''),mel('div','pl-st3','¥'+yuan(o.cents)));
+root.append(body,btn('完成',done,'pl-done'));
+};
+page.onBack=()=>{done();return false};
+return page;
+}
+
+/* ---- 微信支付：消息记录 / 通知 / 详情 ---- */
+let WXPAY=J('l_wxpay',[]);
+if(!Array.isArray(WXPAY))WXPAY=[];
+const saveWxPay=()=>{if(WXPAY.length>300)WXPAY=WXPAY.slice(-300);S('l_wxpay',WXPAY)};
+const WXPAY_KIND={tf:'微信转账',rp:'微信红包',shop:'商城订单',kin:'亲属卡'};
+/* o:{kind,cents,payee,remark,method:{t:'cash'|'kin'},txid,oid} */
+function wxPayRecord(o){
+const m={id:uid(),ts:Date.now(),kind:o.kind,cents:o.cents,payee:o.payee,remark:o.remark||WXPAY_KIND[o.kind]||'',
+method:(o.method&&o.method.t==='kin')?'亲属卡':'零钱',no:wxPayNo(),txid:o.txid||'',oid:o.oid||''};
+WXPAY.push(m);saveWxPay();
+unreadAdd('l_wxpay_unread');badges();
+const text='微信支付凭证 已支付¥'+yuan(o.cents)+' 收款方 '+o.payee;
+inNotice({app:'微信',ic:'💬',name:'微信支付',av:WXPAY_ICON,text,go:()=>openWxPayMsgs()});
+try{if(document.hidden&&'Notification'in window&&Notification.permission==='granted')new Notification('微信支付',{body:text})}catch(e){}
+if(activeScreen==='wechatScreen'&&wxTab==='chats'&&!wxSubPage)renderWechatSuite();
+return m;
+}
+function wxPayChatRow(listCard){
+const last=WXPAY[WXPAY.length-1];
+const sub=last?('微信支付凭证 已支付¥'+yuan(last.cents)+' 收款方 '+last.payee):'暂无支付消息';
+if(wxSearchQ&&!('微信支付'.includes(wxSearchQ)||sub.toLowerCase().includes(wxSearchQ.toLowerCase())))return;
+const row=mel('button','wx-contact-row');
+const av=mel('img','av');av.src=WXPAY_ICON;av.alt='微信支付';
+const main=mel('div','wx-contact-main');
+const top=mel('div','wx-contact-top');
+const nm=mel('span','wx-contact-name','微信支付');nm.append(mel('span','wx-pin-ic','📌'));
+top.append(nm,mel('span','wx-contact-time',last?fmtClockOnly(last.ts):''));
+main.append(top,mel('div','wx-contact-sub',sub));
+row.append(av,main);
+const n=unreadN('l_wxpay_unread');
+if(n>0)row.append(mel('span','wx-unread-badge',bdgTxt(n)));
+row.onclick=()=>openWxPayMsgs();
+listCard.append(row);
+}
+function wxPayContactRow(card){
+const row=mel('button','wx-contact-row');
+const av=mel('img','av');av.src=WXPAY_ICON;av.alt='微信支付';
+const m=mel('div','wx-contact-main');m.append(mel('div','wx-contact-name','微信支付'));
+row.append(av,m);row.onclick=()=>openWxPayMsgs();
+card.append(row);
+}
+function openWxPayMsgs(){
+lsSet('l_wxpay_unread','0');badges();
+PL.stack=[];
+const page=root=>{
+root.append(plHead('微信支付'));
+const body=mel('div','pl-body pl-msgs');
+if(!WXPAY.length)body.append(mel('div','empty-tip','暂无支付消息'));
+WXPAY.forEach(m=>{
+body.append(mel('div','pm-time',fmtTime(m.ts)));
+const row=mel('div','pm-row');
+const ic=mel('img','pm-av');ic.src=WXPAY_ICON;
+const card=mel('div','pm-card');
+const hd=mel('div','pm-hd');const hi=mel('img');hi.src=WXPAY_ICON;hd.append(hi,mel('span','','微信支付'));
+card.append(hd,mel('div','pm-sub','支付成功 · '+(WXPAY_KIND[m.kind]||'')),mel('div','pm-amt','-¥'+yuan(m.cents)),mel('div','pm-to','收款方：'+m.payee),btn('查看详情 ›',()=>openWxPayDetail(m.id),'pm-more'));
+row.append(ic,card);body.append(row);
+});
+root.append(body);
+requestAnimationFrame(()=>{body.scrollTop=body.scrollHeight});
+};
+plOpen(page,true);
+}
+function openWxPayDetail(id){
+const m=WXPAY.find(x=>x.id===id);if(!m)return;
+plOpen(root=>{
+root.append(plHead('支付凭证'));
+const sc=mel('div','pl-body');sc.style.padding='0 0 24px';
+const top=mel('div','pd-top');const im=mel('img');im.src=WXPAY_ICON;
+top.append(im,mel('div','a','支付成功'),mel('div','b','¥'+yuan(m.cents)));
+const card=mel('div','pd-card');
+const ln=(a,b)=>{const l=mel('div','pd-line');l.append(mel('span','',a),mel('span','',b));card.append(l)};
+ln('当前状态','支付成功');
+ln('收款方',m.payee);
+ln('收款方备注',m.remark||WXPAY_KIND[m.kind]||'');
+ln('支付方式',m.method);
+ln('交易时间',fmtDetailTime(m.ts));
+ln(m.kind==='shop'?'交易单号':'转账单号',m.no);
+sc.append(top,card,mel('div','pd-sec','账单服务'));
+const list=mel('div','pd-list');
+const row=(ico,t,fn)=>{const r=mel('button','wl-row');const i=mel('span');i.innerHTML=WI[ico];r.append(i.firstChild,mel('span','wl-t',t),mel('span','wl-a','›'));r.onclick=fn;list.append(r)};
+row('rcpt','账单明细',()=>{
+if(m.kind==='shop')plBills('me');
+else if(m.method==='亲属卡'&&typeof plKinUsage==='function')plKinUsage(m);
+else plLedger('me');
+});
+const hs=mel('span');hs.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="#07c160" stroke-width="2"><path d="M4 13a8 8 0 0116 0v4a2 2 0 01-2 2h-1v-6h3M4 13v4a2 2 0 002 2h1v-6H4"/></svg>';
+const r2=mel('button','wl-row');r2.append(hs.firstChild,mel('span','wl-t','联系收款方'),mel('span','wl-a','›'));
+r2.onclick=()=>{plClose();setScreen('chatScreen')};list.append(r2);
+row('doc','查看往来记录',()=>plDealings());
+row('wallet','分享凭证',()=>{
+const t='微信支付凭证\n金额：¥'+yuan(m.cents)+'\n收款方：'+m.payee+'\n支付方式：'+m.method+'\n时间：'+fmtDetailTime(m.ts)+'\n单号：'+m.no;
+try{navigator.clipboard.writeText(t);toast('凭证内容已复制')}catch(e){toast('当前环境无法复制')}
+});
+sc.append(list);
+root.append(sc);
 });
 }
+function plDealings(){
+plOpen(root=>{
+root.append(plHead('往来记录'));
+const body=mel('div','pl-body');
+body.append(mel('div','pl-owner',userName()+' 与 '+wechatName()+' 的转账 / 红包往来'));
+const list=W.tx.filter(t=>(t.type==='rp'||t.type==='tf')&&((t.from==='me'&&t.to==='pet')||(t.from==='pet'&&t.to==='me')));
+if(!list.length)body.append(mel('div','empty-tip','暂无往来记录'));
+const wrap=mel('div');wrap.style.cssText='background:#fff;border-radius:16px;overflow:hidden';
+list.slice(0,200).forEach(t=>{
+const r=mel('div','txrow');const l=mel('div');
+l.append(mel('b','',(t.type==='rp'?'红包':'转账')+' · '+wlName(t.from)+' → '+wlName(t.to)),mel('small','',fmtTime(t.ts)+' · '+ST_NAME[t.st]+(t.src==='kin'?' · 亲属卡':'')));
+const out=t.from==='me';
+r.append(l,mel('div','amt '+(t.st==='refunded'?'na':out?'out':(t.st==='received'?'in':'na')),(t.st==='refunded'?'':out?'-':(t.st==='received'?'+':''))+'¥'+yuan(t.amt)));
+r.onclick=()=>openTxDetail(t.id);
+wrap.append(r);
+});
+body.append(wrap);root.append(body);
+},true);
+}
+
+/* ---- 钱包 ---- */
+var WL_OWNER='me';
+function plWallet(){
+PL.stack=[];WL_OWNER='me';
+plOpen(walletPage,true);
+}
+function walletPage(root){
+const o=WL_OWNER;
+root.append(plHead('钱包'));
+const body=mel('div','pl-body');
+const card=mel('div','wl-card');
+card.append(
+btn('⇄ '+(o==='me'?'切换到 '+wechatName():'切换回我'),()=>{WL_OWNER=o==='me'?'pet':'me';plRender()},'wl-sw'),
+mel('div','wl-lab',o==='me'?'微信零钱（元）':wechatName()+' 的微信零钱（元）'),
+mel('div','wl-bal','¥'+yuan(W.bal[o]))
+);
+const bt=mel('div','wl-btns');
+bt.append(btn('充值',()=>wlTopup(o)),btn('提现',()=>toast('模拟钱包暂不支持提现')));
+card.append(bt);body.append(card);
+const list=mel('div','wl-list');
+const rows=[
+['rcpt','零钱明细','',()=>plLedger(o)],
+['card','银行卡','',()=>toast('模拟钱包不支持绑定银行卡')],
+['fam','亲属卡',(()=>{const n=(W.kin||[]).filter(c=>(c.holder===o||(c.giver||'pet')===o)&&c.month===kinMonth()).length;return n?n+' 张':''})(),()=>plKin(o)],
+['doc','账单','',()=>plBills(o)],
+['lock','支付密码',hasPayPin()?'已设置':'未设置',()=>plPinFlow('pay')]
+];
+rows.forEach(([ic,t,s,fn])=>{
+const r=mel('button','wl-row');const i=mel('span');i.innerHTML=WI[ic];
+r.append(i.firstChild,mel('span','wl-t',t));
+if(s)r.append(mel('span','wl-s',s));
+r.append(mel('span','wl-a','›'));r.onclick=fn;list.append(r);
+});
+body.append(list);
+if(o==='pet')body.append(mel('div','pl-owner','当前查看的是 '+wechatName()+' 的钱包，充值与明细均属于对方。'));
+root.append(body);
+}
+function wlTopup(o){
+showModal(c=>{
+c.append(mel('h3','',wlName(o)+' · 充值'),mel('div','subnote','当前零钱 ¥'+yuan(W.bal[o])));
+const inp=mel('input');inp.type='number';inp.step='0.01';inp.inputMode='decimal';inp.placeholder='金额（元）';
+c.append(inp);
+const apply=mode=>{
+const v=inp.value;if(v==='')return toast('请先输入金额');
+const cents=Math.round(Number(v)*100);
+if(!(cents>=0)||(mode==='add'&&!(cents>0)))return toast('请输入有效金额');
+let delta,note;
+if(mode==='add'){delta=cents;W.bal[o]+=cents;note='充值 ¥'+yuan(cents)}
+else{delta=cents-W.bal[o];W.bal[o]=cents;note='余额改为 ¥'+yuan(cents)}
+W.tx.unshift({id:uid(),type:'adj',from:'sys',to:o,amt:delta,note,ts:Date.now(),st:'received',at:Date.now()});
+saveWallet();closeModal();plRender();toast(mode==='add'?'充值成功':'余额已更新');
+};
+const r=mel('div','row');
+r.append(btn('取消',closeModal),btn('改为此余额',()=>apply('set')),btn('充值',()=>apply('add'),'pri'));
+c.append(r);
+});
+}
+function plTxRow(t,o){
+const out=t.from===o,peer=out?t.to:t.from;
+const tn=t.type==='rp'?'红包':t.type==='tf'?'转账':'';
+let title,cls='na',sign='';
+if(t.type==='adj'||t.type==='kin'){title=t.note||(t.type==='kin'?'亲属卡':'余额调整');cls=t.amt>=0?'in':'out';sign=t.amt>=0?'+':'-'}
+else if(out){title=tn+' · 发给 '+wlName(peer);if(t.st!=='refunded'){cls='out';sign='-'}}
+else{title=tn+' · 来自 '+wlName(peer);if(t.st==='received'){cls='in';sign='+'}}
+const r=mel('div','txrow');const l=mel('div');
+l.append(mel('b','',title+(t.note&&t.type!=='adj'?' · '+t.note.slice(0,12):'')),mel('small','',fmtTime(t.ts)+' · '+(t.type==='adj'?'已到账':t.type==='kin'?'已完成':ST_NAME[t.st])));
+r.append(l,mel('div','amt '+cls,sign+'¥'+yuan(Math.abs(t.amt))));
+r.onclick=()=>openTxDetail(t.id);
+return r;
+}
+/* 零钱明细：只含转账 / 红包 / 充值，不含商城账单与亲属卡花费 */
+function plLedger(o){
+let f='all';
+const page=root=>{
+root.append(plHead('零钱明细'));
+const body=mel('div','pl-body');
+body.append(mel('div','pl-owner',wlName(o)+' 的零钱明细（转账 / 红包 / 充值）'));
+const tabs=mel('div','ios-tabs');
+[['all','全部'],['rp','红包'],['tf','转账'],['adj','充值'],['kin','亲属卡']].forEach(([k,n])=>{const b=mel('button',f===k?'on':'',n);b.onclick=()=>{f=k;plRender()};tabs.append(b)});
+body.append(tabs);
+const list=W.tx.filter(t=>t.to!=='shop'&&((t.from===o&&t.src!=='kin')||t.to===o)&&(f==='all'||t.type===f));
+if(!list.length)body.append(mel('div','empty-tip','暂无记录'));
+const wrap=mel('div');wrap.style.cssText='background:#fff;border-radius:16px;overflow:hidden';
+list.slice(0,200).forEach(t=>wrap.append(plTxRow(t,o)));
+body.append(wrap);root.append(body);
+};
+plOpen(page,true);
+}
+/* 账单：商城付款，与转账红包分开 */
+function plBills(o){
+plOpen(root=>{
+root.append(plHead('账单'));
+const body=mel('div','pl-body');
+body.append(mel('div','pl-owner',wlName(o)+' 的商城账单'));
+const list=W.tx.filter(t=>t.to==='shop'&&t.from===o);
+if(!list.length)body.append(mel('div','empty-tip','暂无商城账单'));
+const wrap=mel('div');wrap.style.cssText='background:#fff;border-radius:16px;overflow:hidden';
+list.slice(0,200).forEach(t=>{
+const r=mel('div','txrow');const l=mel('div');
+l.append(mel('b','',t.note||'商城付款'),mel('small','',fmtTime(t.ts)+' · '+(t.src==='kin'?'亲属卡':'零钱')));
+r.append(l,mel('div','amt out','-¥'+yuan(Math.abs(t.amt))));
+wrap.append(r);
+});
+body.append(wrap);root.append(body);
+},true);
+}
+
+/* ---- 转账 / 发红包（新流程：金额 → 选择支付方式 → 支付密码 → 支付成功） ---- */
+function openSendMoney(type){
+PL.stack=[];
+const st={buf:'',note:''};
+const page=root=>{
+root.append(plHead(type==='rp'?'发红包':'转账'));
+const body=mel('div','pl-amt-body');
+const av=mel('img','pl-av');setImg(av,petAv());
+body.append(av,mel('div','pl-conf-name',type==='rp'?'给 '+wechatName()+' 发红包':'向 '+wechatName()+' 转账'));
+const line=mel('div','pl-amt-line');
+const num=mel('span','pl-num');
+line.append(mel('span','pl-sym','¥'),num);
+const paint=()=>{num.textContent=st.buf||'0';num.classList.toggle('ph',!st.buf)};
+paint();
+const nb=mel('div','pl-note');
+const inp=mel('input');inp.placeholder=type==='rp'?'恭喜发财，大吉大利':'添加转账备注';inp.maxLength=30;inp.value=st.note;
+inp.oninput=()=>{st.note=inp.value};
+nb.append(mel('span','','✎'),inp);
+body.append(line,nb);
+const press=k=>{
+let b=st.buf;
+if(k==='del')b=b.slice(0,-1);
+else if(k==='.'){if(!b)b='0.';else if(!b.includes('.'))b+='.'}
+else{b=(b==='0')?k:b+k}
+const p=b.split('.');
+if(p[0].length>7||(p[1]!==undefined&&p[1].length>2))return;
+st.buf=b;paint();
+};
+const keys=mel('div','pl-amtwrap');
+['1','2','3','4','5','6','7','8','9','.','0','del'].forEach(k=>{
+const b=mel('button','',k==='del'?'⌫':k);
+b.onclick=()=>{if(navigator.vibrate)navigator.vibrate(6);press(k)};
+keys.append(b);
+});
+keys.append(btn('✓',()=>{
+const cents=Math.round(parseFloat(st.buf||'0')*100);
+if(!(cents>0))return toast('请输入大于 0 的金额');
+inp.blur();
+plConfirmPay(type,cents,st.note.trim());
+},'pl-amt-ok'));
+root.append(body,keys);
+};
+plOpen(page);
+}
+function plConfirmPay(type,cents,note){
+let sel={t:'cash'};
+const page=root=>{
+root.append(plHead(type==='rp'?'确认发红包':'确认付款'));
+const body=mel('div','pl-body pl-conf');
+const av=mel('img','pl-av');setImg(av,petAv());
+body.append(av,mel('div','pl-conf-name',type==='rp'?'给 '+wechatName()+' 发红包':'向 '+wechatName()+' 转账'),mel('div','pl-conf-amt','¥'+yuan(cents)));
+const box=mel('div','pl-methods');box.append(mel('div','pl-m-h','付款方式'));
+const add=(s,ico,name,right,dis,warn)=>{
+const b=mel('button','pl-m'+(dis?' dis':''));
+const ic=mel('span','pl-m-ic');ic.innerHTML=ico;
+const on=sel.t===s.t&&(s.t!=='kin'||sel.id===s.id);
+b.append(ic,mel('span','pl-m-n',name),mel('span','pl-m-r'+(warn?' warn':''),right),mel('span','pl-radio'+(on?' on':'')));
+b.onclick=()=>{if(dis)return toast('该付款方式额度不足');sel=s;plRender()};
+box.append(b);
+};
+add({t:'cash'},WI.wallet,'零钱',W.bal.me<cents?'余额不足 ¥'+yuan(W.bal.me):'余额 ¥'+yuan(W.bal.me),false,W.bal.me<cents);
+kinUsable('me').forEach(c=>{
+const low=kinRemain(c)<cents;
+add({t:'kin',id:c.id},WI.fam,'亲属卡',wlName(c.giver||'pet')+' 剩余 ¥'+yuan(kinRemain(c))+(low?'（不足）':''),low,low);
+});
+body.append(box);
+root.append(body);
+const foot=mel('div','pl-foot');
+foot.append(btn(type==='rp'?'✓ 确认发红包':'✓ 确认转账',()=>{
+if(sel.t==='cash'&&W.bal.me<cents)return toast('零钱余额不足，请先到钱包充值');
+if(sel.t==='kin'){const c=kinGet(sel.id);if(!c||kinRemain(c)<cents)return toast('亲属卡额度不足')}
+plAskPay({cents,sub:type==='rp'?'给 '+wechatName()+' 发红包':'向 '+wechatName()+' 转账',onOk:()=>{
+const r=plDoSend(type,cents,note,sel);
+if(r.err){plBack();return toast(r.err)}
+plReplace(plSuccess({cents,sub:type==='rp'?'红包已发出，待 '+wechatName()+' 领取':'待 '+wechatName()+' 确认收款',onDone:()=>{plClose();setScreen('chatScreen')}}));
+}});
+},'pl-big'));
+root.append(foot);
+};
+plOpen(page);
+}
+function plDoSend(type,cents,note,sel){
+const r=sendMoney(type,'me','pet',cents,note,sel.t==='kin'?{src:'kin',kid:sel.id}:{src:'cash'});
+if(r.err)return r;
+addMsg({m:1,k:type,tid:r.tx.id});
+lClaim(r.tx.id,randInt(3000,12000));
+scheduleReply();
+wxPayRecord({kind:type,cents,payee:wechatName(),remark:type==='rp'?'微信红包':'微信转账',method:sel,txid:r.tx.id});
+return r;
+}
+
 function lClaim(tid,delay){
 setTimeout(()=>{
 const tx=W.tx.find(t=>t.id===tid);
@@ -4179,6 +4885,482 @@ const r=sendMoney(kind,'pet','me',amt,trimEnd(randomCard()).slice(0,20));
 if(r.tx)addMsg({m:0,k:kind,tid:r.tx.id},{notify:true});
 }
 
+/* ================= 第2轮：亲属卡全功能 ================= */
+const KIN_MAX=3;
+const KIN_MSGS=['给你花 想买什么买什么 不够再跟我说','这张卡你随便刷，别替我省钱','想吃什么想买什么都记我账上','乖，喜欢什么就买，不够了告诉我','给你的零花钱，花完了再来找我','这个月的额度先给你，花得开心就好','买点好吃的，买点喜欢的，别委屈自己'];
+const KIN_REQ_TEXTS=[
+'宝宝，亲属卡里的额度好像不太够了，可以再给我加一点吗？',
+'那个……我想买点东西，亲属卡额度有点紧，能帮我加一点吗？',
+'老婆大人，这个月的零花钱快花完啦，求加额度～',
+'今天看到一个很喜欢的东西，可是额度不够了，能不能再给我一点？',
+'亲属卡余额告急！请求支援！',
+'我保证只买必需品（大概），能再给我加点额度吗？',
+'想给你买礼物，但是卡里额度不够了，帮我加一点好不好？',
+'有点不好意思开口……能再给亲属卡加一些额度吗？',
+'这个月花得有点快，亲属卡里只剩一点点了，可以补充一下吗？',
+'嘿嘿，额度见底了，想请你再投喂一点～',
+'宝宝，借我一点额度，下次请你吃好吃的！',
+'我看中了一件东西，就差一点额度，帮帮我吧？',
+'亲属卡额度不太够用了，你方便的话再加一点？',
+'可以给我的亲属卡再续一点额度吗？我会好好花的。',
+'今天想吃顿好的，额度不够啦，求加一点点～',
+'你给的额度我都花得差不多了，能不能再奖励我一点？'
+];
+const DEF_KIN_SPECIAL='520，1314';
+const getKinSpecialRaw=()=>{const v=ls('l_kin_special');return v==null?DEF_KIN_SPECIAL:v};
+const setKinSpecialRaw=v=>lsSet('l_kin_special',String(v));
+function kinSpecialList(){
+return String(getKinSpecialRaw()).split(/[，,、\s]+/).map(s=>Number(s.trim())).filter(n=>!isNaN(n)&&n>0).map(n=>Math.round(n*100));
+}
+/* 随机一笔额度（分）：先按「特殊金额概率」抽特殊金额，否则在设置的额度范围内随机；maxCents 为对方余额上限 */
+function kinPickCents(maxCents){
+if(!(maxCents>=100))return 0;
+const sp=kinSpecialList().filter(v=>v>=100&&v<=maxCents);
+if(sp.length&&chance(cfg('kinSpecial')))return pick(sp);
+let a=Math.round(cfg('kinMin')*100),b=Math.round(cfg('kinMax')*100);
+if(a>b)[a,b]=[b,a];
+b=Math.min(b,maxCents);a=Math.min(a,b);
+const lo=Math.max(1,Math.ceil(a/100)),hi=Math.floor(b/100);
+if(hi<1)return 0;
+return randInt(Math.min(lo,hi),hi)*100;
+}
+const kinNo=()=>{const g=()=>String(randInt(0,9999)).padStart(4,'0');return '8868 '+g()+' '+g()};
+const kinTail=c=>String(c.no||'').replace(/\D/g,'').slice(-4);
+const kinAv=w=>w==='me'?meAv():petAv();
+const kinCount=(g,h)=>(W.kin||[]).filter(c=>(c.giver||'pet')===g&&c.holder===h&&c.month===kinMonth()).length;
+function kinMonthEnd(c){
+const p=String(c.month||kinMonth()).split('-').map(Number);
+const d=new Date(p[0],p[1],0).getDate();
+return p[1]+'月'+d+'日';
+}
+function kinLedger(owner,amt,note){
+W.tx.unshift({id:uid(),type:'kin',from:owner,to:'kin',amt,note,ts:Date.now(),st:'received',at:Date.now()});
+}
+function kinCreate(giver,holder,cents,msg){
+const c={id:uid(),giver,holder,limit:cents,used:0,month:kinMonth(),ts:Date.now(),no:kinNo(),msg:(msg&&msg.trim())||pick(KIN_MSGS),log:[{ts:Date.now(),t:'gift',amt:cents}]};
+W.kin.push(c);
+return c;
+}
+function kinTxDetail(tx){
+showModal(c=>{
+c.append(mel('h3','','亲属卡'));
+c.append(mel('div','modal-big',(tx.amt>=0?'+':'-')+'¥'+yuan(Math.abs(tx.amt))));
+const line=(a,b)=>{const l=mel('div','modal-line');l.append(mel('span','',a),mel('span','',b));c.append(l)};
+line('说明',tx.note||'亲属卡');
+line('账户',nameOf(tx.from)+' 的零钱');
+line('时间',fmtTime(tx.ts));
+const row=mel('div','row');row.append(btn('关闭',closeModal));c.append(row);
+});
+}
+
+/* ---- 到期自动解除 / 手动解除 ---- */
+function kinSweep(){
+const cur=kinMonth();let ch=false;
+const keep=[];
+(W.kin||[]).forEach(c=>{
+if(c.month===cur){keep.push(c);return}
+const g=c.giver||'pet',rem=kinRemain(c);
+if(rem>0&&W.bal[g]!=null){W.bal[g]+=rem;kinLedger(g,rem,'亲属卡到期退回 · 尾号'+kinTail(c))}
+try{addMsg({k:'sys',t:(g==='me'?'你赠送给 '+wlName(c.holder)+' 的':wlName(g)+' 赠送给你的')+'亲属卡（尾号'+kinTail(c)+'）已到期自动解除'})}catch(e){}
+ch=true;
+});
+if(ch){
+W.kin=keep;
+if(W.kinReq&&!kinGet(W.kinReq.cid))W.kinReq=null;
+saveWallet();refreshMoneyViews();
+}
+}
+function kinDissolve(c){
+const g=c.giver||'pet';
+showModal(box=>{
+box.append(mel('h3','','解除亲属卡'));
+box.append(mel('div','subnote','尾号 '+kinTail(c)+' · '+wlName(g)+' → '+wlName(c.holder)));
+box.append(mel('div','subnote','解除后立即失效，未使用的额度 ¥'+yuan(kinRemain(c))+' 将退回 '+wlName(g)+' 的零钱。'));
+const r=mel('div','row');
+r.append(btn('取消',closeModal),btn('解除',()=>{
+const k=kinGet(c.id);
+if(!k){closeModal();return}
+W.kin=W.kin.filter(x=>x.id!==k.id);
+const rem=kinRemain(k);
+if(rem>0){W.bal[g]+=rem;kinLedger(g,rem,'亲属卡解除退回 · 尾号'+kinTail(k))}
+if(W.kinReq&&W.kinReq.cid===k.id)W.kinReq=null;
+saveWallet();closeModal();
+addMsg({k:'sys',t:'亲属卡（尾号'+kinTail(k)+'）已解除，未用额度已退回'+wlName(g)+'的零钱'});
+refreshMoneyViews();toast('已解除亲属卡');
+},'pri'));
+box.append(r);
+});
+}
+function kinLong(el,fn){
+let t=null,x0=0,y0=0;
+const cancel=()=>{if(t){clearTimeout(t);t=null}};
+el.addEventListener('pointerdown',e=>{
+if(e.target.closest('button'))return;
+x0=e.clientX;y0=e.clientY;cancel();
+t=setTimeout(()=>{t=null;if(navigator.vibrate)navigator.vibrate(12);fn()},650);
+});
+el.addEventListener('pointermove',e=>{if(t&&Math.hypot(e.clientX-x0,e.clientY-y0)>10)cancel()});
+['pointerup','pointercancel','pointerleave'].forEach(n=>el.addEventListener(n,cancel));
+el.addEventListener('contextmenu',e=>e.preventDefault());
+}
+
+/* ---- 金额页 / 确认页 / 通用支付流程（赠送、增加额度共用） ---- */
+function plAmountPage(o){
+const st={buf:'',note:''};
+return root=>{
+root.append(plHead(o.title));
+const body=mel('div','pl-amt-body');
+const av=mel('img','pl-av');setImg(av,o.av||petAv());
+body.append(av,mel('div','pl-conf-name',o.line||''));
+const line=mel('div','pl-amt-line');
+const num=mel('span','pl-num');
+line.append(mel('span','pl-sym','¥'),num);
+const paint=()=>{num.textContent=st.buf||'0';num.classList.toggle('ph',!st.buf)};
+paint();
+body.append(line);
+if(o.chips&&o.chips.length){
+const cr=mel('div','kin-chips');
+cr.append(mel('span','kin-chip-h','特殊金额'));
+o.chips.forEach(v=>{
+const t=v%100?yuan(v):String(v/100);
+const b=mel('button','',t);
+b.onclick=()=>{st.buf=t;paint()};
+cr.append(b);
+});
+body.append(cr);
+}
+let inp=null;
+if(o.noteOn){
+const nb=mel('div','pl-note');
+inp=mel('input');inp.placeholder=o.ph||'';inp.maxLength=30;inp.value=st.note;
+inp.oninput=()=>{st.note=inp.value};
+nb.append(mel('span','','✎'),inp);body.append(nb);
+}
+if(o.hint)body.append(mel('div','kin-hint',o.hint));
+const press=k=>{
+let b=st.buf;
+if(k==='del')b=b.slice(0,-1);
+else if(k==='.'){if(!b)b='0.';else if(!b.includes('.'))b+='.'}
+else{b=(b==='0')?k:b+k}
+const p=b.split('.');
+if(p[0].length>7||(p[1]!==undefined&&p[1].length>2))return;
+st.buf=b;paint();
+};
+const keys=mel('div','pl-amtwrap');
+['1','2','3','4','5','6','7','8','9','.','0','del'].forEach(k=>{
+const b=mel('button','',k==='del'?'⌫':k);
+b.onclick=()=>{if(navigator.vibrate)navigator.vibrate(6);press(k)};
+keys.append(b);
+});
+keys.append(btn('✓',()=>{
+const cents=Math.round(parseFloat(st.buf||'0')*100);
+if(!(cents>0))return toast('请输入大于 0 的金额');
+if(inp)inp.blur();
+o.onOk(cents,st.note.trim());
+},'pl-amt-ok'));
+root.append(body,keys);
+};
+}
+function plKinConfirm(o){
+return root=>{
+root.append(plHead(o.title||'确认付款'));
+const body=mel('div','pl-body pl-conf');
+const av=mel('img','pl-av');setImg(av,o.av||petAv());
+body.append(av,mel('div','pl-conf-name',o.name||''),mel('div','pl-conf-amt','¥'+yuan(o.cents)));
+const box=mel('div','pl-methods');box.append(mel('div','pl-m-h','付款方式'));
+const low=W.bal.me<o.cents;
+const b=mel('button','pl-m'+(low?' dis':''));
+const ic=mel('span','pl-m-ic');ic.innerHTML=WI.wallet;
+b.append(ic,mel('span','pl-m-n','零钱'),mel('span','pl-m-r'+(low?' warn':''),(low?'余额不足 ¥':'余额 ¥')+yuan(W.bal.me)),mel('span','pl-radio on'));
+b.onclick=()=>{if(low)toast('零钱余额不足，请先到钱包充值')};
+box.append(b);
+body.append(box);
+root.append(body);
+const foot=mel('div','pl-foot');
+foot.append(btn('✓ '+(o.btn||'确认付款'),()=>{
+if(W.bal.me<o.cents)return toast('零钱余额不足，请先到钱包充值');
+o.onGo();
+},'pl-big'));
+root.append(foot);
+};
+}
+/* o:{title,av,line,ph,noteOn,chips,hint,btn,confirmName,sub,check(cents)->错误文案,commit(cents,note)->{err}|{sub}} */
+function kinPayFlow(o){
+const base=PL.stack.length;
+const back=()=>{PL.stack.length=base;plRender()};
+plOpen(plAmountPage({title:o.title,av:o.av,line:o.line,ph:o.ph,noteOn:o.noteOn,chips:o.chips,hint:o.hint,onOk:(cents,note)=>{
+if(o.check){const e=o.check(cents);if(e)return toast(e)}
+plOpen(plKinConfirm({title:'确认付款',av:o.av,name:o.confirmName,cents,btn:o.btn,onGo:()=>{
+plAskPay({cents,sub:o.sub,onOk:()=>{
+const r=o.commit(cents,note);
+if(r&&r.err){plBack();return toast(r.err)}
+plReplace(plSuccess({cents,sub:r.sub,onDone:back}));
+}});
+}}));
+}}));
+}
+
+/* ---- 我赠送 L 亲属卡 ---- */
+function kinGiftNew(){
+if(kinCount('me','pet')>=KIN_MAX)return toast('每人最多赠送 '+KIN_MAX+' 张亲属卡');
+kinPayFlow({
+title:'赠送亲属卡',av:petAv(),
+line:'赠送 '+wechatName()+' 一张亲属卡（每月额度）',
+ph:'赠言（选填，默认随机一句）',noteOn:true,
+chips:kinSpecialList().slice(0,6),
+hint:'金额将从你的零钱扣除，转入这张亲属卡作为本月消费额度；次月自动解除，未用完的额度会退回零钱。',
+btn:'确认赠送',confirmName:'赠送 '+wechatName()+' 亲属卡',sub:'赠送 '+wechatName()+' 亲属卡',
+check:c=>W.bal.me<c?'零钱余额不足，请先到钱包充值':'',
+commit:(cents,note)=>{
+if(W.bal.me<cents)return{err:'零钱余额不足'};
+if(kinCount('me','pet')>=KIN_MAX)return{err:'每人最多赠送 '+KIN_MAX+' 张亲属卡'};
+W.bal.me-=cents;
+const c=kinCreate('me','pet',cents,note);
+kinLedger('me',-cents,'赠送亲属卡 · '+wechatName()+'（尾号'+kinTail(c)+'）');
+saveWallet();
+wxPayRecord({kind:'kin',cents,payee:wechatName(),remark:'赠送亲属卡',method:{t:'cash'}});
+addMsg({k:'sys',t:'你赠送了 '+wechatName()+' 一张亲属卡（每月 ¥'+yuan(cents)+'）'});
+setTimeout(()=>{try{scheduleReply()}catch(e){}},700);
+return{sub:'已赠送 '+wechatName()+' 一张亲属卡'};
+}
+});
+}
+/* ---- 我给自己赠送出去的卡追加额度 / 同意 L 的申请（fromReq） ---- */
+function kinTopUp(cid,fromReq){
+const c=kinGet(cid);
+if(!c||c.month!==kinMonth())return toast('这张亲属卡已失效');
+if((c.giver||'pet')!=='me')return toast('只能给自己赠送的亲属卡增加额度');
+const hn=wlName(c.holder);
+kinPayFlow({
+title:'增加额度',av:kinAv(c.holder),
+line:'为 '+hn+' 的亲属卡（尾号'+kinTail(c)+'）增加额度',
+chips:kinSpecialList().slice(0,6),
+hint:'金额将从你的零钱扣除，加入这张亲属卡本月额度。',
+btn:'确认增加',confirmName:'增加 '+hn+' 的亲属卡额度',sub:'增加亲属卡额度',
+check:v=>W.bal.me<v?'零钱余额不足，请先到钱包充值':'',
+commit:cents=>{
+const k=kinGet(cid);
+if(!k||k.month!==kinMonth())return{err:'亲属卡已失效'};
+if(W.bal.me<cents)return{err:'零钱余额不足'};
+W.bal.me-=cents;k.limit+=cents;
+(k.log=k.log||[]).push({ts:Date.now(),t:'add',amt:cents});
+kinLedger('me',-cents,'增加亲属卡额度 · '+hn+'（尾号'+kinTail(k)+'）');
+if(fromReq&&W.kinReq&&W.kinReq.cid===cid)W.kinReq=null;
+saveWallet();
+wxPayRecord({kind:'kin',cents,payee:hn,remark:'增加亲属卡额度',method:{t:'cash'}});
+addMsg({k:'sys',t:(fromReq?'你同意了 '+hn+' 的申请，':'你')+'为 '+hn+' 的亲属卡增加了 ¥'+yuan(cents)+' 额度'});
+return{sub:'已为 '+hn+' 的亲属卡增加额度'};
+}
+});
+}
+
+/* ---- 弹窗内容（头像 + 昵称 + 文案） ---- */
+function kinPeerModal(box,o){
+const av=mel('img','kq-av');setImg(av,o.av);
+box.append(av,mel('div','kq-name',o.name||''));
+if(o.text)box.append(mel('div','kq-text',o.text));
+if(o.spin){const s=mel('div','kq-spin');s.append(mel('i'),mel('i'),mel('i'));box.append(s)}
+if(o.big)box.append(mel('div','kq-big',o.big));
+if(o.sub)box.append(mel('div','subnote kq-sub',o.sub));
+if(o.btns){const r=mel('div','row');o.btns.forEach(([t,f,p])=>r.append(btn(t,f,p?'pri':'')));box.append(r)}
+}
+
+/* ---- 我请求 L 加额度 ---- */
+let KIN_ASKING=false;
+function kinAskMore(c){
+if(c.holder!=='me'||(c.giver||'pet')==='me')return;
+if(KIN_ASKING)return toast('正在等待对方回复…');
+KIN_ASKING=true;
+showModal(box=>kinPeerModal(box,{av:petAv(),name:wechatName(),text:'对方正在抉择…',spin:true}));
+setTimeout(()=>{
+KIN_ASKING=false;
+const k=kinGet(c.id);
+if(!k||k.month!==kinMonth()){closeModal();return toast('这张亲属卡已失效')}
+const reject=()=>showModal(box=>kinPeerModal(box,{av:petAv(),name:wechatName(),text:'他驳回了'+userName()+'的申请ᗜ֊ᗜ',btns:[['知道了',closeModal,true]]}));
+const bal=W.bal.pet;
+if(!(bal>=100)||!chance(cfg('kinAgree')))return reject();
+const amt=kinPickCents(bal);
+if(amt<100)return reject();
+W.bal.pet-=amt;k.limit+=amt;
+(k.log=k.log||[]).push({ts:Date.now(),t:'add',amt});
+kinLedger('pet',-amt,'增加亲属卡额度 · '+userName()+'（尾号'+kinTail(k)+'）');
+saveWallet();
+showModal(box=>kinPeerModal(box,{av:petAv(),name:wechatName(),text:'他同意了你的申请',big:'+¥'+yuan(amt),sub:'已加入这张亲属卡的本月额度',btns:[['好的',closeModal,true]]}));
+refreshMoneyViews();
+},randInt(2200,5200));
+}
+
+/* ---- L 请求我加额度 ---- */
+function kinReqModal(force){
+const r=W.kinReq;if(!r)return;
+const c=kinGet(r.cid);
+if(!c||c.month!==kinMonth()||(c.giver||'pet')!=='me'){W.kinReq=null;saveWallet();plRefresh();return}
+if(!force&&r.shown)return;
+if(!$('modal').classList.contains('hidden'))return;
+r.shown=true;saveWallet();
+showModal(box=>kinPeerModal(box,{
+av:petAv(),name:wechatName(),text:r.text,
+sub:'申请增加亲属卡额度 · 尾号 '+kinTail(c),
+btns:[['拒绝',kinReqReject,false],['同意',()=>{closeModal();kinTopUp(c.id,true)},true]]
+}));
+}
+function kinReqReject(){
+closeModal();
+W.kinReq=null;saveWallet();
+addMsg({k:'sys',t:'你拒绝了 '+wechatName()+' 的亲属卡额度申请'});
+plRefresh();
+}
+function kinNotifyNew(){
+const r=W.kinReq;if(!r)return;
+if(document.hidden){
+try{if('Notification' in window&&Notification.permission==='granted')new Notification(wechatName()+' 申请亲属卡额度',{body:r.text})}catch(e){}
+return;
+}
+kinReqModal();
+}
+
+/* ---- L 赠送我亲属卡 ---- */
+function kinPetGift(){
+const cents=kinPickCents(W.bal.pet);
+if(cents<100)return;
+W.bal.pet-=cents;
+const c=kinCreate('pet','me',cents,pick(KIN_MSGS));
+kinLedger('pet',-cents,'赠送亲属卡 · '+userName()+'（尾号'+kinTail(c)+'）');
+saveWallet();
+addMsg({k:'sys',t:wechatName()+' 赠送了你一张亲属卡（每月 ¥'+yuan(cents)+'）'});
+if(activeScreen!=='chatScreen'||document.hidden){unreadAdd('l_wx_unread');badges()}
+const text='赠送了你一张亲属卡，每月额度 ¥'+yuan(cents);
+inNotice({app:'微信',ic:'💬',name:wechatName(),av:petAv(),text,go:()=>{plWallet();plKin('me')}});
+try{if(document.hidden&&'Notification' in window&&Notification.permission==='granted')new Notification(wechatName(),{body:text})}catch(e){}
+refreshMoneyViews();
+}
+function kinAiTick(){
+if(kinCount('pet','me')<KIN_MAX&&chance(cfg('kinGift')))kinPetGift();
+if(!W.kinReq){
+const mine=(W.kin||[]).filter(c=>(c.giver||'pet')==='me'&&c.holder==='pet'&&c.month===kinMonth());
+if(mine.length&&chance(cfg('kinReq'))){
+const c=pick(mine);
+W.kinReq={id:uid(),cid:c.id,ts:Date.now(),text:pick(KIN_REQ_TEXTS),shown:false};
+saveWallet();plRefresh();kinNotifyNew();
+}
+}
+}
+function kinMinuteTick(){
+kinSweep();
+if(W.kinReq&&Date.now()-W.kinReq.ts>86400000){W.kinReq=null;saveWallet();plRefresh()}
+if(W.kinReq&&!W.kinReq.shown&&!document.hidden)kinReqModal();
+const now=Date.now(),last=Number(ls('l_kin_last'))||0;
+if(!last){lsSet('l_kin_last',String(now));return}
+if(now-last<Math.max(1,cfg('kinTick'))*60000)return;
+lsSet('l_kin_last',String(now));
+kinAiTick();
+}
+setInterval(kinMinuteTick,60000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){kinSweep();if(W.kinReq&&!W.kinReq.shown)setTimeout(kinReqModal,500)}});
+function kinBoot(){if(W.kinReq&&!W.kinReq.shown)setTimeout(kinReqModal,1500)}
+
+/* ---- 使用记录 ---- */
+function plKinUsage(arg){
+let kid=null;
+if(arg&&arg.limit!=null)kid=arg.id;
+else if(arg&&arg.kid)kid=arg.kid;
+else if(arg&&arg.txid){const tx=W.tx.find(t=>t.id===arg.txid);if(tx&&tx.kid)kid=tx.kid}
+plOpen(root=>{
+root.append(plHead('使用记录'));
+const body=mel('div','pl-body');
+const k=kid?kinGet(kid):null;
+body.append(mel('div','pl-owner',(k?'亲属卡 尾号 '+kinTail(k)+' · 本月已用 ¥'+yuan(k.used)+' · 剩余 ¥'+yuan(kinRemain(k))+'　':'')+'（与零钱明细、商城账单分开）'));
+const rows=[];
+W.tx.forEach(t=>{
+if(t.src!=='kin'||(kid&&t.kid!==kid))return;
+let title;
+if(t.to==='shop')title=t.note||'商城付款';
+else title=(t.type==='rp'?'红包':'转账')+' · 发给 '+wlName(t.to);
+rows.push({ts:t.ts,title,amt:-Math.abs(t.amt),tid:(t.to==='shop'?'':t.id),sub:t.st==='refunded'?'已退回':'',gray:t.st==='refunded'});
+});
+if(k)(k.log||[]).forEach(l=>rows.push({ts:l.ts,title:l.t==='gift'?'开通亲属卡 · 每月额度':'额度增加',amt:l.amt,sub:'额度变动'}));
+rows.sort((a,b)=>b.ts-a.ts);
+if(!rows.length)body.append(mel('div','empty-tip','暂无使用记录'));
+const wrap=mel('div');wrap.style.cssText='background:#fff;border-radius:16px;overflow:hidden';
+rows.slice(0,200).forEach(x=>{
+const r=mel('div','txrow');const l=mel('div');
+l.append(mel('b','',x.title),mel('small','',fmtTime(x.ts)+(x.sub?' · '+x.sub:'')));
+r.append(l,mel('div','amt '+(x.gray?'na':x.amt<0?'out':'in'),(x.amt<0?'-':'+')+'¥'+yuan(Math.abs(x.amt))));
+if(x.tid)r.onclick=()=>openTxDetail(x.tid);
+wrap.append(r);
+});
+body.append(wrap);root.append(body);
+},true);
+}
+
+/* ---- 亲属卡页面 ---- */
+function kinBar(c){
+const p=c.limit>0?Math.max(0,Math.min(100,kinRemain(c)/c.limit*100)):0;
+const b=mel('div','kin-bar');const i=mel('i');i.style.width=p+'%';b.append(i);return b;
+}
+function kinPendTag(c){
+if(W.kinReq&&W.kinReq.cid===c.id)return btn('● '+wechatName()+' 申请增加额度，点击处理',()=>kinReqModal(true),'kin-tag');
+return null;
+}
+function kinBigCard(c){
+const g=c.giver||'pet';
+const d=mel('div','kin-card');
+const hd=mel('div','kin-hd');const im=mel('img');setImg(im,kinAv(g));
+hd.append(im,mel('b','',c.holder==='me'?wlName(g)+' 赠送给你的亲属卡':wlName(g)+' 赠送给 '+wlName(c.holder)+' 的亲属卡'));
+d.append(hd,mel('div','kin-no',c.no));
+const am=mel('div','kin-amt');am.append(mel('small','','每月可用金额'),mel('b','','¥'+yuan(c.limit)));
+d.append(am,kinBar(c),mel('div','kin-use','本月已用 ¥'+yuan(c.used)+' · 剩余 ¥'+yuan(kinRemain(c))));
+const bt=mel('div','kin-btns');
+bt.append(btn('使用记录',()=>plKinUsage(c),'kin-b1'));
+if(c.holder==='me')bt.append(btn('请 TA 加额度',()=>kinAskMore(c),'kin-b2'));
+else if(g==='me')bt.append(btn('追加额度',()=>kinTopUp(c.id),'kin-b2'));
+d.append(bt);
+const tg=kinPendTag(c);if(tg)d.append(tg);
+d.append(mel('div','kin-msg','“'+(c.msg||KIN_MSGS[0])+'”'),mel('div','kin-exp','有效期至 '+kinMonthEnd(c)+'（次月自动解除）'));
+kinLong(d,()=>kinDissolve(c));
+return d;
+}
+function kinMiniCard(c){
+const g=c.giver||'pet';
+const d=mel('div','kin-mini');
+const top=mel('div','kin-mtop');
+const im=mel('img');setImg(im,kinAv(c.holder));
+const mid=mel('div','kin-mmid');
+mid.append(mel('b','','送给 '+wlName(c.holder)),mel('small','',kinTail(c)?'尾号 '+kinTail(c)+' · 有效期至 '+kinMonthEnd(c):''));
+top.append(im,mid,mel('div','kin-mamt','¥'+yuan(c.limit)+'/月'));
+d.append(top,kinBar(c),mel('div','kin-use2','本月已用 ¥'+yuan(c.used)+' · 剩余 ¥'+yuan(kinRemain(c))));
+const bt=mel('div','kin-mbtns');
+bt.append(btn('使用记录',()=>plKinUsage(c),'kin-mb'));
+if(g==='me')bt.append(btn('追加额度',()=>kinTopUp(c.id),'kin-mb on'));
+d.append(bt);
+const tg=kinPendTag(c);if(tg){tg.classList.add('mini');d.append(tg)}
+kinLong(d,()=>kinDissolve(c));
+return d;
+}
+function plKin(o){plOpen(kinPage(o),true)}
+function kinPage(o){
+return root=>{
+root.append(plHead('亲属卡'));
+const body=mel('div','pl-body');
+const cur=kinMonth();
+const held=(W.kin||[]).filter(c=>c.holder===o&&c.month===cur).sort((a,b)=>b.ts-a.ts);
+const given=(W.kin||[]).filter(c=>(c.giver||'pet')===o&&c.month===cur).sort((a,b)=>b.ts-a.ts);
+if(o==='pet')body.append(mel('div','pl-owner','当前查看的是 '+wechatName()+' 的亲属卡。'));
+body.append(mel('div','kin-sec',o==='me'?'TA 送我的':userName()+' 送 '+wlName(o)+' 的'));
+if(!held.length)body.append(mel('div','kin-empty',o==='me'?'还没有收到亲属卡':wlName(o)+' 还没有收到亲属卡'));
+held.forEach(c=>body.append(kinBigCard(c)));
+body.append(mel('div','kin-sec',o==='me'?'我送出的':wlName(o)+' 送出的'));
+const box=mel('div','kin-box');
+box.append(mel('span','kin-box-t',o==='me'?'给不同的 AI 都可以各开一张（本月已送 '+given.length+'/'+KIN_MAX+'）':'本月已送出 '+given.length+'/'+KIN_MAX+' 张'));
+if(o==='me')box.append(btn('送 TA 一张亲属卡',kinGiftNew,'kin-gift'));
+body.append(box);
+if(!given.length)body.append(mel('div','kin-empty dash',o==='me'?'还没有送出去 给 TA 开一张吧':'暂无送出的亲属卡'));
+given.forEach(c=>body.append(kinMiniCard(c)));
+body.append(mel('div','kin-foot','亲属卡每月可用金额为消费额度 花完后可添加额度 · 次月自动解除需重新赠送 · 每人最多送 '+KIN_MAX+' 张 · 长按卡片可解除'));
+root.append(body);
+};
+}
+
 let wFilter='all';
 function renderServiceWalletInto(box){
 const cards=mel('div','wallet-cards');
@@ -4203,7 +5385,7 @@ const r=mel('div','txrow');
 const l=mel('div');
 l.append(mel('b','',TYPE_NAME[t.type]+(t.note?' · '+t.note.slice(0,14):'')),mel('small','',`${nameOf(t.from)} → ${nameOf(t.to)} · ${fmtTime(t.ts)} · ${ST_NAME[t.st]}`));
 let cls='na',sign='';
-if(t.type==='adj'){cls=t.amt>=0?'in':'out';sign=t.amt>=0?'+':'-'}
+if(t.type==='adj'||t.type==='kin'){cls=t.amt>=0?'in':'out';sign=t.amt>=0?'+':'-'}
 else if(t.st!=='refunded'){
 if(t.from==='me'){cls='out';sign='-'}
 else if(t.to==='me'&&t.st==='received'){cls='in';sign='+'}
@@ -4463,6 +5645,7 @@ sBox.append(sInp);
 box.append(sBox);
 
 const listCard=mel('div','wx-list-card');
+wxPayChatRow(listCard);
 const nameStr=wechatName();
 const last=LOG.length?LOG[LOG.length-1]:null;
 const subStr=last?(last.k==='sys'?last.t:((last.m?'我：':'')+preview(last))):'点击开始聊天';
@@ -4485,7 +5668,7 @@ setScreen('chatScreen');
 };
 listCard.append(row);
 }else{
-listCard.append(mel('div','empty-tip','没有匹配的聊天记录'));
+if(!listCard.children.length)listCard.append(mel('div','empty-tip','没有匹配的聊天记录'));
 }
 box.append(listCard);
 }
@@ -4521,6 +5704,7 @@ friendCard.append(row);
 }else{
 friendCard.append(mel('div','empty-tip','没有找到该好友'));
 }
+if(!wxSearchQ||'微信支付'.includes(wxSearchQ))wxPayContactRow(friendCard);
 box.append(friendCard);
 box.append(mel('div','wx-count-foot','共 1 位好友'));
 }
@@ -4618,7 +5802,7 @@ r.onclick=onClick;
 menu.append(r);
 };
 
-addRow('🟢','#07c160','服务',0,()=>{wxSubPage='service';renderWechatSuite()});
+addRow('🟢','#07c160','钱包',0,()=>plWallet());
 addRow('🧊','#e67e22','收藏',FAVS.length,()=>{wxSubPage='favorites';renderWechatSuite()});
 addRow('🖼','#2979ff','朋友圈',0,()=>{wxSubPage='moments';renderWechatSuite()});
 addRow('⚙','#2c7be5','设置',0,()=>{wxSubPage='settings';renderWechatSuite()});
@@ -7312,7 +8496,7 @@ IM=[];saveIm();renderIm();toast('聊天记录已删除');
 
 /* ================= 角标与启动 ================= */
 function badges(){
-const wx=unreadN('l_wx_unread'),im=unreadN('l_im_unread'),wb=unreadN('l_wb_unread')+wbNotifUnread();
+const wx=unreadN('l_wx_unread')+unreadN('l_wxpay_unread'),im=unreadN('l_im_unread'),wb=unreadN('l_wb_unread')+wbNotifUnread();
 let ig=unreadN('l_ig_unread');try{ig+=igNotifUnread()}catch(e){}
 const letterUnread=Array.isArray(LET)?LET.filter(x=>x.from==='pet'&&!x.read).length:0;
 const mk=(n,dot)=>{const b=document.createElement('i');b.className='bdg'+(dot?' dot':'');if(!dot)b.textContent=bdgTxt(n);return b};
@@ -8993,6 +10177,7 @@ badges();
 scheduleIncoming();
 touchActive();
 settleTx();
+kinSweep();kinBoot();
 rdSweep();
 if(hasCookie())checkAccount(true);
 
