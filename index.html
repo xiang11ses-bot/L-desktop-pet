@@ -8029,10 +8029,7 @@ w.append(b);
 }
 if(rxs.length){const rx=mel('div','ig-rx',rxs.join(''));rx.onclick=e=>{e.stopPropagation();if(x.rx.me){delete x.rx.me;saveIg();renderIgChat()}};w.append(rx)}
 if(!x.m){
-const nx=IG.chat[ix+1];
-const endOfGroup=!nx||nx.m||(nx.ts-x.ts>600000);
-if(endOfGroup){const av=mel('img','ig-cav');av.src=igAv('pet');r.append(av)}
-else r.append(mel('span','ig-cav ghost'));
+const av=mel('img','ig-cav');av.src=igAv('pet');r.append(av);
 }
 r.append(w);if(x.m)r.append(rdTag(x));bd.append(r);
 });
