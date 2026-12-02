@@ -1230,6 +1230,30 @@ button{cursor:pointer}
 .avh-row img{width:44px;height:44px;border-radius:50%;object-fit:cover;background:#ddd;cursor:pointer}
 .avh-row .nm{flex:1;font-size:14px}.avh-row button{border:0;border-radius:12px;background:#f1e9e4;color:#6d554d;padding:7px 12px;font-size:12px}
 .avh-title{margin:14px 0 2px;font-size:13px;color:#8f6f64;font-weight:700}
+
+.ios-call{background:linear-gradient(#6f6370,#25212b)!important;overflow:hidden;padding:calc(env(safe-area-inset-top) + 64px) 0 calc(env(safe-area-inset-bottom) + 36px)!important;justify-content:flex-start!important}
+.ic-bg{position:absolute;inset:0;background-size:cover;background-position:center top}
+.ic-bg::after{content:"";position:absolute;inset:0;background:linear-gradient(#0006,#0000 38%,#0009)}
+.ic-top,.ic-av,.ic-grid,.ic-2,.ic-min{position:relative;z-index:1}
+.ic-top{text-align:center}.ic-status{font-size:20px;opacity:.92}
+.ic-name{font-size:46px;font-weight:600;margin-top:6px;padding:0 20px;word-break:break-all}
+.ic-av{width:120px;height:120px;border-radius:50%;object-fit:cover;margin:26px auto 0;box-shadow:0 8px 30px #0006;background:#ddd}
+.ringing .ic-av{animation:pulse 1.4s ease-in-out infinite}
+.ic-grid{margin-top:auto;display:grid;grid-template-columns:repeat(3,1fr);gap:26px 0;width:min(100%,340px);justify-items:center}
+.ic-2{margin-top:auto;display:flex;justify-content:space-around;width:min(100%,340px)}
+.ic-b{display:flex;flex-direction:column;align-items:center;gap:8px;font-size:15px}
+.ic-b button{width:78px;height:78px;border-radius:50%;border:0;color:#fff;font-size:30px;background:#ffffff2e;backdrop-filter:blur(14px)}
+.ic-b button.on{background:#fff;color:#111}.ic-b.dim{opacity:.45}
+.ic-b button.red{background:#ff3b30}.ic-b button.green{background:#34c759}
+.ic-min{position:absolute!important;top:calc(env(safe-area-inset-top) + 10px);left:16px}
+.ic-min button{border:0;border-radius:18px;padding:8px 14px;background:#ffffff33;color:#fff;font-size:14px}
+.inc-banner{position:fixed;z-index:60;left:0;right:0;margin:0 auto;top:calc(env(safe-area-inset-top) + 8px);width:min(94vw,480px);display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:24px;background:#222226f2;color:#fff;box-shadow:0 8px 30px #0006;animation:innIn .35s}
+.inc-banner.hidden{display:none}
+.inc-banner .ib-main{flex:1;min-width:0;display:flex;align-items:center;gap:12px;cursor:pointer}
+.inc-banner img{width:46px;height:46px;border-radius:12px;object-fit:cover;background:#ddd}
+.inc-banner .ib-t{min-width:0;display:flex;flex-direction:column}.inc-banner b{font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.inc-banner small{opacity:.7;font-size:12px}
+.inc-banner button{width:44px;height:44px;border-radius:50%;border:0;color:#fff;font-size:20px;flex:none}
+.inc-banner .red{background:#ff3b30}.inc-banner .green{background:#34c759}
 </style>
 </head>
 <body>
@@ -1641,26 +1665,27 @@ button{cursor:pointer}
 </section>
 
 <!-- 来电中 -->
-<div class="full-call ringing hidden" id="incomingCall">
-<img class="call-avatar" id="incAvatar" src="./cute.png?v=9" alt="L">
-<div class="call-name cname">L</div>
-<div class="call-clock" id="incStatus">来电中…</div>
-<div class="call-clock" id="incKind" style="font-size:13px;margin-top:0"></div>
-<div class="call-actions">
-<div class="cbtn"><button class="red" id="declineCall">✆</button><span>挂断</span></div>
-<div class="cbtn"><button class="green" id="acceptCall">✆</button><span>接听</span></div>
-</div>
+<div class="inc-banner hidden" id="incBanner"><div class="ib-main" id="ibTap"><img id="ibAv" src="./cute.png?v=9" alt=""><div class="ib-t"><b id="ibName">L</b><small id="ibKind">语音通话</small></div></div><button class="red" id="ibDecline">✆</button><button class="green" id="ibAccept">✆</button></div>
+<div class="full-call ios-call ringing hidden" id="incomingCall">
+<div class="ic-bg"></div>
+<div class="ic-top"><div class="ic-status" id="incKind"></div><div class="ic-name" id="incName">L</div><div class="ic-status" id="incStatus" style="font-size:15px;opacity:.7">来电中…</div></div>
+<img class="ic-av" id="incAvatar" src="./cute.png?v=9" alt="">
+<div class="ic-2"><div class="ic-b"><button class="red" id="declineCall">✆</button><span>拒绝</span></div><div class="ic-b"><button class="green" id="acceptCall">✆</button><span>接听</span></div></div>
 </div>
 
-<!-- 通话中 -->
-<div class="full-call hidden" id="fullCall">
-<img class="call-avatar" id="callAvatar" src="./cute.png?v=9" alt="L">
-<div class="call-name cname">L</div>
-<div class="call-clock" id="callStatus">正在呼叫…</div>
-<p style="font-size:12px;opacity:.6;text-align:center">这是网页内的陪伴通话，不接入真人、不播放语音。</p>
-<div class="call-actions">
-<div class="cbtn" id="minWrap"><button id="minimizeCall">⤢</button><span>缩小</span></div>
-<div class="cbtn"><button class="red" id="hangupCall">✆</button><span id="hangText">挂断</span></div>
+<!-- 拨出 / 语音通话中 -->
+<div class="full-call ios-call hidden" id="fullCall">
+<div class="ic-bg"></div>
+<div class="cbtn ic-min" id="minWrap"><button id="minimizeCall">⤢ 缩小</button></div>
+<div class="ic-top"><div class="ic-status" id="callStatus">正在呼叫…</div><div class="ic-name" id="callName">L</div></div>
+<img class="ic-av" id="callAvatar" src="./cute.png?v=9" alt="">
+<div class="ic-grid">
+<div class="ic-b"><button data-t="1">🔊</button><span>音讯</span></div>
+<div class="ic-b dim"><button>🎥</button><span>FaceTime</span></div>
+<div class="ic-b"><button data-t="1">🎙️</button><span>静音</span></div>
+<div class="ic-b"><button>⋯</button><span>更多</span></div>
+<div class="ic-b"><button class="red" id="hangupCall">✆</button><span id="hangText">结束</span></div>
+<div class="ic-b"><button>⌗</button><span>数字键盘</span></div>
 </div>
 </div>
 
@@ -2268,7 +2293,9 @@ const meAv=()=>ls('l_chat_me')||DEF_AV;
 const petAv=()=>ls('l_chat_pet')||DEF_AV;
 const youMusicAv=()=>ls('l_custom_avatar_you')||DEF_AV;
 const petMusicAv=()=>ls('l_custom_avatar_pet')||DEF_AV;
-const callImg=()=>ls('l_chat_pet')||DEF_CALL;
+const callImg=()=>ls('l_call_av')||DEF_CALL;
+const callNm=()=>ls('l_call_name')||petName();
+function applyCallSkin(){const bg=ls('l_call_bg');document.querySelectorAll('.ic-bg').forEach(e=>{e.style.backgroundImage=bg?'url('+bg+')':''});['callAvatar','incAvatar','miniAvatar','contactAvatar'].forEach(i=>{const e=$(i);if(e)setImg(e,callImg(),DEF_CALL)});const ib=$('ibAv');if(ib)setImg(ib,callImg(),DEF_CALL);['callName','incName','ibName'].forEach(i=>{const e=$(i);if(e)e.textContent=callNm()})}
 function setImg(img,src,fb){
 if(!img)return;
 img.onerror=()=>{img.onerror=null;img.src=fb||DEF_AV};
@@ -3287,7 +3314,7 @@ $('vcSend').onclick=vcSend;
 $('vcInput').addEventListener('keydown',e=>{if(e.key==='Enter')vcSend()});
 
 function syncMiniMeta(){
-$('miniLabel').textContent=(callKind==='video'?'视讯 · ':'语音 · ')+petName();
+$('miniLabel').textContent=(callKind==='video'?'视讯 · ':'语音 · ')+callNm();
 $('miniDuration').textContent=currentCallClockText();
 }
 
@@ -3303,11 +3330,11 @@ clampMiniCall();
 function expandCurrentCall(){
 if(!callState)return;
 showOverlay('miniCall',false);
-if(callKind==='video'){
+if(callKind==='video'&&callState==='active'){
 openVideo(true);
 }else{
+applyCallSkin();
 $('callStatus').textContent=currentCallClockText();
-$('hangText').textContent=callState==='active'?'挂断':'取消';
 $('minWrap').classList.toggle('hidden',callState!=='active');
 showOverlay('fullCall',true);
 }
@@ -3318,24 +3345,22 @@ if(callState)return toast('正在通话中');
 callKind=kind;
 callState='dialing';
 callDir='out';
-if(kind==='video'){
-openVideo(false);
-}else{
+applyCallSkin();
 $('callStatus').textContent='正在呼叫…';
-$('hangText').textContent='取消';
 $('minWrap').classList.add('hidden');
 showOverlay('fullCall',true);
-}
 dialTimer=setTimeout(()=>connectCall(),2000+Math.random()*3000);
 }
 function connectCall(){
 clearTimeout(dialTimer);
 callState='active';
 if(callKind==='video'){
+showOverlay('fullCall',false);
+openVideo(false);
+if(!$('miniCall').classList.contains('hidden'))showOverlay('videoCall',false);
 setVcInput(true);
 vcTimers.push(setTimeout(()=>{if(callState==='active'&&callKind==='video')addVc('pet',makeCardText())},1000));
 }else{
-$('hangText').textContent='挂断';
 $('minWrap').classList.remove('hidden');
 }
 startTimer();
@@ -3344,35 +3369,41 @@ function showIncoming(kind='voice'){
 if(callState)return;
 callKind=kind;
 callState='ringing';
-$('incStatus').textContent=kind==='video'?petName()+' 正在呼叫你':'来电中…';
+applyCallSkin();
+$('incStatus').textContent=kind==='video'?callNm()+' 正在呼叫你':'来电中…';
 $('incKind').textContent=kind==='video'?'视讯通话':'语音通话';
-showOverlay('incomingCall',true);
+$('ibKind').textContent=kind==='video'?'视讯通话':'语音通话';
+showOverlay('incBanner',true);
 if(navigator.vibrate)navigator.vibrate([300,200,300,200,300]);
 if(document.hidden&&'Notification'in window&&Notification.permission==='granted'){
 new Notification(petName()+(kind==='video'?' 视讯来电':' 来电'),{body:petName()+' 正在呼叫你',icon:'./avatar.png'});
 }
 ringTimeout=setTimeout(()=>{
 if(callState!=='ringing')return;
-showOverlay('incomingCall',false);
+hideInc();
 callState=null;
 logCall('missed',0);
 toast(petName()+' 的未接来电');
 if(activeScreen==='callScreen')renderRecents();
 },30000);
 }
+function hideInc(){showOverlay('incomingCall',false);showOverlay('incBanner',false)}
+$('ibTap').onclick=()=>{showOverlay('incBanner',false);showOverlay('incomingCall',true)};
+$('ibAccept').onclick=()=>$('acceptCall').onclick();
+$('ibDecline').onclick=()=>$('declineCall').onclick();
+document.querySelectorAll('#fullCall .ic-b button[data-t]').forEach(b=>b.onclick=()=>b.classList.toggle('on'));
 $('acceptCall').onclick=()=>{
 if(callState!=='ringing')return;
 clearTimeout(ringTimeout);
-showOverlay('incomingCall',false);
+hideInc();
 callDir='in';
-if(callKind==='video')openVideo(false);
-else showOverlay('fullCall',true);
+if(callKind!=='video'){applyCallSkin();showOverlay('fullCall',true)}
 connectCall();
 };
 $('declineCall').onclick=()=>{
 if(callState!=='ringing')return;
 clearTimeout(ringTimeout);
-showOverlay('incomingCall',false);
+hideInc();
 callState=null;
 logCall('declined',0);
 if(activeScreen==='callScreen')renderRecents();
@@ -3538,6 +3569,11 @@ r.append(im,mel('div','nm',g+' · '+(n==='L'?'L 的头像':n==='我'?'我的头�
 box.append(r);
 });
 });
+box.append(mel('div','avh-title','通话界面（来电 / 拨出 / 语音通话通用）'));
+{const rr=mel('div','avh-row');const im=mel('img');im.src=callImg();const pk=()=>pickImg(420,v=>{lsSet('l_call_av',v);applyCallSkin();renderAvHub()});im.onclick=pk;rr.append(im,mel('div','nm','通话头像'),btn('更换',pk),btn('清除',()=>{lsSet('l_call_av','');applyCallSkin();renderAvHub()}));box.append(rr)}
+{const rr=mel('div','avh-row');const im=mel('img');im.src=ls('l_call_bg')||DEF_AV;const pk=()=>pickImg(900,v=>{lsSet('l_call_bg',v);applyCallSkin();renderAvHub()});im.onclick=pk;rr.append(im,mel('div','nm','通话背景图'),btn('更换',pk),btn('清除',()=>{lsSet('l_call_bg','');applyCallSkin();renderAvHub()}));box.append(rr)}
+{const rr=mel('div','avh-row');const inp=mel('input');inp.value=ls('l_call_name')||'';inp.placeholder='通话昵称（留空=L 的名字）';inp.style.cssText='flex:1;border:1px solid #e5dcd6;border-radius:10px;padding:8px 10px;font-size:14px';inp.onchange=()=>{lsSet('l_call_name',inp.value.trim());applyCallSkin();toast('通话昵称已保存')};rr.append(mel('div','nm','通话昵称'),inp);box.append(rr)}
+
 }
 function showSec(id){
 curSec=id||'';
@@ -3851,7 +3887,7 @@ if($('imInfoTitle'))$('imInfoTitle').textContent=imName();
 if($('imRemarkVal'))$('imRemarkVal').textContent=(imRemark()||imBaseName())+' ›';
 if($('imNickVal'))$('imNickVal').textContent=(imNick()||imBaseName())+' ›';
 document.querySelectorAll('.cname').forEach(e=>e.textContent=petName());
-if(callState)$('miniLabel').textContent=(callKind==='video'?'视讯 · ':'语音 · ')+petName();
+if(callState)$('miniLabel').textContent=(callKind==='video'?'视讯 · ':'语音 · ')+callNm();
 if(activeScreen==='weiboScreen')renderWeibo();
 if(activeScreen==='wechatScreen')renderWechatSuite();
 if(activeScreen==='imsgContactsScreen')renderImContacts();
