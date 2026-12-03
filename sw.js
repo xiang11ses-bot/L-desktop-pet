@@ -1,11 +1,15 @@
+
 /* L · Pocket Companion — Service Worker（离线优先 · 安全更新）
  * 改了 sw.js 本身或想强制所有设备换新缓存时，把 VERSION 加 1 即可。 */
-const VERSION='v9';
+const VERSION='v10';
 const CACHE='l-companion-'+VERSION;          // 程序外壳（随版本更换）
 const RUNTIME='l-companion-runtime';         // 运行时资源（图片、字体等，跨版本保留）
 const KEEP=[CACHE,RUNTIME];
 const RUNTIME_MAX=150;                       // 运行时缓存最多条数，防止撑爆 iPhone 存储
 const CORE=['./index.html','./manifest.json','./idle.png','./avatar.png'];
+/* 页面里实际使用的是带 ?v=9 的地址，且表情立绘会随机切换：一并预缓存，首次联网后断网也能完整显示 */
+const MOODS=['idle','happy','cute','shy','smile','worry','okfine','eyes_closed','side','cry'];
+const ASSETS=['avatar','cute'].concat(MOODS).map(n=>'./'+n+'.png?v=9').concat(['./avatar.png','./cute.png']);
 const FONT_HOSTS=['fonts.googleapis.com','fonts.gstatic.com'];
 /* 同源下的 AI / 接口路径：永远不缓存、不拦截，避免旧缓存伪装成功 */
 const NO_CACHE=/^\/(api|v1|ai|chat|completions?)(\/|$)/i;
@@ -20,7 +24,7 @@ const res=await fetch('./index.html',{cache:'reload'});
 if(!res.ok)throw new Error('index.html 预缓存失败');
 await cache.put('./index.html',res.clone());
 await cache.put('./',res);
-for(const f of CORE.slice(1)){try{await cache.add(new Request(f,{cache:'reload'}))}catch(_){}}
+for(const f of CORE.slice(1).concat(ASSETS)){try{await cache.add(new Request(f,{cache:'reload'}))}catch(_){}}   // 单个资源失败不影响整体安装
 }catch(err){
 try{await caches.delete(CACHE)}catch(_){}
 throw err; // 安装失败 → 浏览器继续使用旧版 Service Worker，不影响现有使用
@@ -58,7 +62,7 @@ if(req.mode==='navigate'){event.respondWith(handleNavigate(event));return}
 event.respondWith(handleAsset(event,req,sameOrigin));
 });
 
-const isCore=url=>CORE.some(f=>new URL(f,self.location).href===url)||url===new URL('./',self.location).href;
+const isCore=url=>CORE.concat(ASSETS).some(f=>new URL(f,self.location).href===url)||url===new URL('./',self.location).href;
 
 /* 打开页面：外壳优先读缓存，同时后台检查更新 */
 async function handleNavigate(event){
@@ -96,7 +100,7 @@ cs.forEach(c=>c.postMessage({type:'SHELL_UPDATED',version:VERSION}));
 
 /* 其他资源：优先缓存，同时后台刷新（stale-while-revalidate） */
 async function handleAsset(event,req,sameOrigin){
-const cached=await caches.match(req);
+const cached=(await caches.match(req))||(sameOrigin?await caches.match(req,{ignoreSearch:true}):undefined);   // 版本参数变化时仍可离线回退
 const fetching=fetch(req,{cache:'no-cache'}).then(async res=>{
 if(res&&(res.status===200||res.type==='opaque')){
 const name=sameOrigin&&isCore(req.url)?CACHE:RUNTIME;
