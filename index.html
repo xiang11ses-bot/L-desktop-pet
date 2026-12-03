@@ -9537,7 +9537,8 @@ uAv.onclick=()=>pickImg(420,v=>{WB_PROF[contactId]=WB_PROF[contactId]||{};WB_PRO
 uBox.append(uAv,mel('b','',partnerName));
 const pinBox=mel('label','wb-pin-sw');
 {const sw=mel('span','pin-sw');const ck=mel('input');ck.type='checkbox';ck.checked=pinGet('wb_'+contactId);ck.onchange=()=>{pinSet('wb_'+contactId,ck.checked);toast(ck.checked?'已置顶该聊天室':'已取消置顶')};sw.append(ck,mel('i'));pinBox.append(mel('span','','置顶'),sw)}
-head.append(backB,uBox,pinBox);
+const bubB=btn('气泡',()=>wbThemePicker());bubB.style.cssText='border:1px solid #e4ddd8;background:#f7f5f3;border-radius:999px;padding:4px 10px;font-size:12px;flex:none';
+head.append(backB,uBox,bubB,pinBox);
 dmWrap.append(head);
 const th=mel('div','wb-dm-thread');
 if(!thread.length)th.append(mel('div','empty-tip','还没有私信消息，发一条试试吧'));
@@ -11015,15 +11016,17 @@ const BUB=[
 {id:'ios_blue',name:'iOS 蓝',o:{bg:'#e9e9eb',tx:'#000'},m:{bg:'#0a84ff',tx:'#fff'}},
 {id:'ios_green',name:'iOS 绿',o:{bg:'#e9e9eb',tx:'#000'},m:{bg:'#34c759',tx:'#fff'}},
 {id:'glass',name:'磨砂玻璃',
- o:{bg:'linear-gradient(150deg,#f4f4f7cc,#cfcfd78c)',tx:'#4a4a52',bd:'1px solid #ffffffe6',sh:'0 3px 10px #0000001f,inset 0 1px 2px #fff,inset 0 -2px 5px #0000000d',bf:'blur(14px) saturate(1.2)'},
- m:{bg:'linear-gradient(150deg,#9fbdecd9,#7b9ad199)',tx:'#fff',bd:'1px solid #ffffffb3',sh:'0 3px 10px #0000001f,inset 0 1px 2px #ffffff99,inset 0 -2px 5px #0000000d',bf:'blur(14px) saturate(1.2)'}},
-{id:'gray_black',name:'灰黑',o:{bg:'#bcbcbf',tx:'#fff'},m:{bg:'#7c7c80',tx:'#fff'}},
+ o:{bg:'linear-gradient(165deg,#fdfdffee,#e4e4ebf2)',tx:'#4a4a52',bd:'1px solid #d3d3dc',sh:'0 3px 10px #00000026,inset 0 1px 2px #fff,inset 0 -2px 5px #0000000f',bf:'blur(14px) saturate(1.2)'},
+ m:{bg:'linear-gradient(150deg,#aac5ee,#86a4d8)',tx:'#fff',bd:'1px solid #ffffffb3',sh:'0 3px 10px #0000002b,inset 0 1px 2px #ffffff99,inset 0 -2px 5px #0000000f',bf:'blur(14px) saturate(1.2)'}},
+{id:'gray_black',name:'灰黑',o:{bg:'#d0d0d3',tx:'#707075'},m:{bg:'#808084',tx:'#fff'}},
 {id:'white_pink',name:'白粉',o:{bg:'#fff',tx:'#3d2c32',bd:'1px solid #f7d6e0'},m:{bg:'#f7b6c9',tx:'#361e26'}},
 {id:'lavender',name:'浅紫',o:{bg:'#f1ecfa',tx:'#332b45'},m:{bg:'#b8a4e3',tx:'#fff'}},
 {id:'pink_black',name:'粉黑',o:{bg:'#2c2227',tx:'#ffd6e5'},m:{bg:'#d96b94',tx:'#fff'}},
 {id:'mint_choco',name:'薄荷巧克',o:{bg:'#6e584d',tx:'#fff8f3'},m:{bg:'#d9efe6',tx:'#243b33'}},
 {id:'guava',name:'芭乐粉',o:{bg:'#ffe5e5',tx:'#4a2b2d'},m:{bg:'#f28b82',tx:'#fff'}},
-{id:'apple',name:'苹果风',o:{bg:'#f4e6a6',tx:'#6b5a2a'},m:{bg:'#dd8a84',tx:'#fff'}},
+{id:'apple',name:'苹果风',
+ o:{bg:'linear-gradient(160deg,#f7edc6,#eedaa2)',tx:'#6b5a2a',bd:'1px solid #e6d393',tl:'🍏',dc:'#b9c98a'},
+ m:{bg:'linear-gradient(160deg,#e6a097,#d57f78)',tx:'#fff',bd:'1px solid #cf7a73',tl:'🍎',dc:'#d57f78'}},
 {id:'pink_brown',name:'粉棕',o:{bg:'#ead8d0',tx:'#3c2a24'},m:{bg:'#d89ca8',tx:'#2f1d22'}},
 /* ---- 韩系 ---- */
 {id:'kr_candy',name:'韩系软兔糖',
@@ -11094,6 +11097,9 @@ css+=rule(im+' .im-row:not(.mine) .im-b,'+im+' .im-preview-row:not(.mine) .im-pr
 css+=rule(im+' .im-row.mine .im-b,'+im+' .im-preview-row.mine .im-preview-bub',t.m);
 css+=rule(ig+' .ig-row:not(.mine) .ig-b',t.o);
 css+=rule(ig+' .ig-row.mine .ig-b',t.m);
+const wb='html[data-wb="'+t.id+'"]';
+css+=rule(wb+' .dm-row:not(.me) .dm-bub',t.o);
+css+=rule(wb+' .dm-row.me .dm-bub',t.m);
 });
 const st=document.createElement('style');st.id='bubThemes';st.textContent=css;document.head.append(st);
 })();
@@ -13007,6 +13013,23 @@ const id=igThemeId(),el=document.documentElement;
 ['--igo-bg','--igo-tx','--igo-bd','--igm-bg','--igm-tx','--igm-bd'].forEach(k=>el.style.removeProperty(k));
 if(id==='default')el.removeAttribute('data-ig');else el.setAttribute('data-ig',id);
 }
+/* ===== 微博私信：气泡样式（与 iMessage / Instagram 共用样式库） ===== */
+const WB_THEMES=[{id:'default',name:'微博默认'}].concat(BUB.map(t=>({id:t.id,name:t.name})));
+const wbThemeId=()=>{const v=ls('l_wb_style')||'default';return WB_THEMES.some(t=>t.id===v)?v:'default'};
+function wbApplyTheme(){const id=wbThemeId(),el=document.documentElement;if(id==='default')el.removeAttribute('data-wb');else el.setAttribute('data-wb',id)}
+function wbThemePicker(){
+showModal(c=>{
+c.append(mel('h3','','微博私信气泡样式'));
+const pills=mel('div','ig-style-pills');pills.style.maxHeight='46vh';pills.style.overflowY='auto';
+const pv=mel('div','ig-prev wb-prev');
+const drawPv=()=>{pv.replaceChildren();[['','对方消息预览'],[' me','我的消息预览']].forEach(([cl,tx])=>{const r=mel('div','dm-row'+cl);r.append(mel('div','dm-bub',tx));pv.append(r)})};
+const draw=()=>{pills.replaceChildren();WB_THEMES.forEach(t=>{const p=mel('button','im-style-pill'+(t.id===wbThemeId()?' on':''),t.name);p.onclick=()=>{lsSet('l_wb_style',t.id);wbApplyTheme();draw();drawPv();toast('已切换为「'+t.name+'」')};pills.append(p)})};
+draw();drawPv();
+const row=mel('div','row');row.style.marginTop='10px';row.append(btn('完成',closeModal));
+c.append(pills,pv,row);
+});
+}
+wbApplyTheme();
 let igPinIdx=0;
 const igPins=()=>IG.chat.filter(x=>x.pin).sort((a,b)=>a.pin-b.pin);
 function renderIgPin(){
