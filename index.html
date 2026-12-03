@@ -1861,6 +1861,36 @@ button{cursor:pointer}
 .cg-shot{width:72px;height:72px;border-radius:50%;border:4px solid #fff;background:#ffffffcc;padding:0}
 .cg-flip{width:46px;height:46px;border-radius:50%;border:0;background:#ffffff40;color:#fff;font-size:22px;padding:0}
 .cg-fb{border:0;border-radius:24px;background:#fff;color:#222;padding:13px 26px;font-size:15px}
+.o6-wxn{gap:8px;margin-bottom:4px;align-items:flex-start}
+.o6-wxn-av{width:34px;height:34px;border-radius:6px}
+.o6-wxn-c{flex:none;width:min(70%,260px);border-radius:8px;padding:8px 10px;background:#fff}
+.o6-wxn-h{font-size:13px;margin-bottom:4px}
+.o6-wxn-p{font-size:11px;line-height:1.45;margin-bottom:4px}
+.o6-wxn-r{font-size:11px;gap:6px;padding:1px 0;line-height:1.45}
+.o6-wxn-r span{width:46px}
+.o6-wxn-b{border-radius:6px;padding:6px;font-size:12px;margin:6px 0 4px}
+.o6-wxn-f{font-size:9.5px;line-height:1.45;margin:0 -10px -8px;padding:6px 10px;border-radius:0 0 8px 8px}
+/* ===== 第7轮：商城退款 / 售后 ===== */
+.rf-page{flex:1;min-height:0;display:flex;flex-direction:column;background:#f5f5f5}
+.rf-sc{flex:1;min-height:0;overflow:auto;padding:10px 10px 16px}
+.rf-c{background:#fff;border-radius:12px;padding:12px 14px;margin-bottom:10px}
+.rf-h{font-size:14px;font-weight:700;color:#222;margin-bottom:8px}
+.rf-it{display:flex;gap:10px;align-items:center;padding:4px 0}.rf-it img{width:56px;height:56px;border-radius:8px;object-fit:cover;background:#eee;flex:none}.rf-it>div{flex:1;min-width:0;font-size:13px;color:#222}.rf-it small{display:block;color:#999;font-size:11px;margin-top:3px}.rf-it b{font-size:13px;font-weight:500;flex:none}
+.rf-opt{display:flex;gap:10px;align-items:center;border:1.5px solid #eee;border-radius:10px;padding:10px 12px;margin-bottom:8px;cursor:pointer}.rf-opt:last-child{margin-bottom:0}.rf-opt.on{border-color:#ff5000;background:#fff6f1}.rf-opt .ck{flex:none;width:18px;height:18px;border-radius:50%;border:1.5px solid #ccc;display:grid;place-items:center;font-size:11px;color:#fff}.rf-opt.on .ck{background:#ff5000;border-color:#ff5000}.rf-opt b{display:block;font-size:14px;color:#222}.rf-opt small{display:block;font-size:11px;color:#999;margin-top:2px}
+.rf-chips{display:flex;flex-wrap:wrap;gap:8px}.rf-chip{border:1px solid #e5e5e5;background:#f7f7f7;color:#555;border-radius:16px;padding:6px 12px;font-size:12px}.rf-chip.on{border-color:#ff5000;background:#fff1ea;color:#ff5000;font-weight:600}
+.rf-amt{display:flex;align-items:baseline;gap:4px;border-bottom:1px solid #f0f0f0;padding-bottom:6px}.rf-amt span{font-size:20px;color:#ff5000;font-weight:700}.rf-amt input{flex:1;min-width:0;border:0;outline:0;background:none;font-size:24px;font-weight:700;color:#ff5000;padding:0}
+.rf-note{font-size:11px;color:#999;margin-top:6px;line-height:1.5}
+.rf-ta{width:100%;min-height:72px;border:1px solid #eee;border-radius:10px;background:#fafafa;padding:8px 10px;font-size:13px;resize:none;outline:0;color:#222}
+.rf-sel{width:100%;border:1px solid #eee;border-radius:10px;background:#fafafa;padding:10px;font-size:14px;color:#222;outline:0}
+.rf-bar{flex:none;display:flex;gap:10px;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:#fff;border-top:1px solid #eee}.rf-bar button{flex:1;border:1px solid #ddd;background:#fff;border-radius:22px;padding:11px 6px;font-size:14px;color:#555}.rf-bar button.pri{background:linear-gradient(90deg,#ff7a2f,#ff5000);border-color:#ff5000;color:#fff;font-weight:700}
+.rf-bn{background:linear-gradient(135deg,#ff5000,#ff8a3d);color:#fff;padding:18px 16px 22px}.rf-bn b{display:block;font-size:20px}.rf-bn small{display:block;font-size:12px;opacity:.92;margin-top:6px;line-height:1.5}
+.rf-bn.ok{background:linear-gradient(135deg,#1aa34a,#4cc472)}.rf-bn.no{background:linear-gradient(135deg,#777,#9a9a9a)}.rf-bn.cs{background:linear-gradient(135deg,#3b82f6,#60a5fa)}
+.rf-tag{display:inline-block;font-style:normal;font-size:10px;font-weight:400;border-radius:4px;padding:0 5px;margin-right:6px;vertical-align:1px}.rf-tag.me{background:#fff1ea;color:#ff5000}.rf-tag.mer{background:#e8f0ff;color:#2b6cd4}.rf-tag.cs{background:#e6f7ec;color:#1aa34a}.rf-tag.sys{background:#f0f0f0;color:#777}
+.rf-big{font-size:24px;font-weight:700;color:#ff5000}
+.rf-c .o6-n-t b{font-size:14px}
+.o6-tabs button{font-size:13px;padding:12px 0}
+.pl-layer .o6-wxn-b{color:#fff}
+.o6-rfline{font-size:12px;color:#ff5000;background:#fff6f1;border-radius:8px;padding:6px 8px;margin:2px 0 6px}
 </style>
 </head>
 <body>
@@ -3239,7 +3269,7 @@ cardMix:30,mixMin:2,mixMax:3,sticker:5,pat:5,quote:5,recall:3,
 cg:5,cgTick:60,cgRefuse:30,rp:3,tf:3,tfRefuse:10,rpRefuse:10,tfMin:1,rpMin:1,meaningfulProb:10,vid:5,kinMin:100,kinMax:500,kinSpecial:20,kinGift:8,kinReq:20,kinAgree:70,kinTick:30,
 momPost:20,momGapMin:30,momGapMax:180,momNMin:2,momNMax:4,momLike:60,momCm:30,
 letter:15,letGapMin:6,letGapMax:24,letNMin:1,letterReply:70,
-musicInvite:15,musicAccept:80,musicPetLike:40,musicPetSwitch:10,musicPetPause:8,shopBuy:10,shopSelf:50,shopGift:50,wbPost:25,wbGapMin:30,wbGapMax:180,wbNMin:2,wbNMax:4,wbLike:65,wbCm:35,wbCmLike:55,wbCmReply:40,igReact:40,igStory:20,igStGapMin:30,igStGapMax:240,igStNMin:1,igStNMax:3,igNoteReply:60,igNote:25,igNoteGapMin:30,igNoteGapMax:360,wbRepost:15,wbFan:25,wbFanGapMin:60,wbFanGapMax:720
+musicInvite:15,musicAccept:80,musicPetLike:40,musicPetSwitch:10,musicPetPause:8,shopBuy:10,shopSelf:50,shopGift:50,rfAgree:70,rfAgreeRet:70,rfCs:50,wbPost:25,wbGapMin:30,wbGapMax:180,wbNMin:2,wbNMax:4,wbLike:65,wbCm:35,wbCmLike:55,wbCmReply:40,igReact:40,igStory:20,igStGapMin:30,igStGapMax:240,igStNMin:1,igStNMax:3,igNoteReply:60,igNote:25,igNoteGapMin:30,igNoteGapMax:360,wbRepost:15,wbFan:25,wbFanGapMin:60,wbFanGapMax:720
 };
 const cfgAll=()=>J('l_cfg',{});
 const cfg=k=>{const v=cfgAll()[k];return typeof v==='number'?v:CFG_DEF[k]};
@@ -3325,6 +3355,9 @@ const PROB_UI=[
 {t:'prob',k:'shopBuy',l:'【商城】L 主动购物概率（每 30 分钟判定一次，24 小时最多 3 单）'},
 {t:'prob',k:'shopSelf',l:'【商城】L 买给自己概率'},
 {t:'prob',k:'shopGift',l:'【商城】L 赠送商品给我概率'},
+{t:'prob',k:'rfAgree',l:'【商城退款】商家同意「仅退款」申请的概率（拒绝概率 = 100% − 同意概率）'},
+{t:'prob',k:'rfAgreeRet',l:'【商城退款】商家同意「退货退款」申请的概率（拒绝概率 = 100% − 同意概率）'},
+{t:'prob',k:'rfCs',l:'【商城退款】商家拒绝后，你申请客服介入，客服判定支持你（强制退款）的概率'},
 {t:'prob',k:'igReact',l:'【Instagram】L 用 emoji 回应你消息的概率'},
 {t:'prob',k:'igStory',l:'【Instagram】L 主动发布限时动态概率（每个间隔判定一次）'},
 {t:'range',k:['igStGapMin','igStGapMax'],l:'【Instagram】限时动态两次判定的随机间隔（分钟）',min:1,max:10080},
@@ -3364,7 +3397,7 @@ if(/^mom/.test(k))return 'moments';
 if(/^let/.test(k))return 'letter';
 if(/^wb/.test(k))return 'weibo';
 if(/^music/.test(k))return 'music';
-if(/^shop/.test(k))return 'shop';
+if(/^shop|^rf/.test(k))return 'shop';
 if(/^ig/.test(k))return 'ig';
 return 'common';
 }
@@ -4586,13 +4619,37 @@ $('trackList').append(b);
 $('musicStatus').textContent=`我的歌单共 ${pls.length} 个，点一个载入`;
 }catch(e){$('musicStatus').textContent='获取歌单失败：'+e.message}
 };
-async function loadPlaylist(id){
-$('musicStatus').textContent='正在载入歌单…';
-const d=await api('/playlist/track/all?id='+id+'&limit=300&timestamp='+Date.now(),hasCookie());
-const songs=d.songs||[];
-if(!songs.length)throw Error('歌单为空，或为私密歌单（请先登录）');
+/* ---- 歌单缓存（IndexedDB）：先秒开缓存，再后台刷新 ---- */
+function mcDB(){return new Promise((res,rej)=>{const r=indexedDB.open('l_mc',1);r.onupgradeneeded=()=>r.result.createObjectStore('c');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
+async function mcGet(k){try{const d=await mcDB();return await new Promise((res,rej)=>{const q=d.transaction('c').objectStore('c').get(k);q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)})}catch(e){return null}}
+async function mcSet(k,v){try{const d=await mcDB();await new Promise((res,rej)=>{const t=d.transaction('c','readwrite');t.objectStore('c').put(v,k);t.oncomplete=()=>res();t.onerror=()=>rej(t.error)})}catch(e){}}
+let curPlId=null;
+const plSig=s=>s.length+':'+(s[0]&&s[0].id)+':'+(s[s.length-1]&&s[s.length-1].id);
+function softUpdateTracks(songs){
+const cur=musicTracks[trackIndex];
 renderTracks(songs);
+if(cur){const k=songs.findIndex(s=>s.id===cur.id);trackIndex=k}
 $('musicStatus').textContent=`已载入歌单，共 ${songs.length} 首`;
+}
+async function loadPlaylist(id){
+curPlId=id;
+const st=$('musicStatus');st.textContent='正在载入歌单…';
+const key='pl:'+id,c=await mcGet(key);
+const url=n=>'/playlist/track/all?id='+id+'&limit='+n+'&offset=0&timestamp='+Date.now();
+let err=null;
+const fullS=api(url(300),hasCookie()).then(d=>d.songs||[]).catch(e=>{err=e;return[]});
+fullS.then(s=>{if(s.length)mcSet(key,s)});
+if(c&&c.length){
+renderTracks(c);st.textContent=`已载入歌单，共 ${c.length} 首`;
+fullS.then(s=>{if(curPlId===id&&s.length&&plSig(s)!==plSig(c))softUpdateTracks(s)});
+return;
+}
+const quick=api(url(30),hasCookie()).then(d=>d.songs||[]).catch(()=>[]);
+let first=await Promise.race([quick,fullS]);
+if(!first.length)first=await fullS;
+if(!first.length)throw (err||Error('歌单为空，或为私密歌单（请先登录）'));
+renderTracks(first);st.textContent=`已载入歌单，共 ${first.length} 首`;
+fullS.then(s=>{if(curPlId===id&&s.length>first.length)softUpdateTracks(s)});
 }
 async function loadSong(id){
 const d=await api('/song/detail?ids='+id,hasCookie());
@@ -5179,7 +5236,8 @@ return page;
 let WXPAY=J('l_wxpay',[]);
 if(!Array.isArray(WXPAY))WXPAY=[];
 const saveWxPay=()=>{if(WXPAY.length>300)WXPAY=WXPAY.slice(-300);S('l_wxpay',WXPAY)};
-const WXPAY_KIND={tf:'微信转账',rp:'微信红包',shop:'商城订单',kin:'亲属卡'};
+const WXPAY_KIND={tf:'微信转账',rp:'微信红包',shop:'商城订单',kin:'亲属卡',refund:'商城退款'};
+const wxPayText=m=>m.kind==='refund'?'微信支付凭证 已退款¥'+yuan(m.cents)+' 钱已退回'+m.method:'微信支付凭证 已支付¥'+yuan(m.cents)+' 收款方 '+m.payee;
 /* o:{kind,cents,payee,remark,method:{t:'cash'|'kin'},txid,oid} */
 function wxPayRecord(o){
 const m={id:uid(),ts:Date.now(),kind:o.kind,cents:o.cents,payee:o.payee,remark:o.remark||WXPAY_KIND[o.kind]||'',
@@ -5188,7 +5246,7 @@ WXPAY.push(m);saveWxPay();
 const wxViewing=PL.stack.some(x=>x.isWxMsgs);
 if(!wxViewing){unreadAdd('l_wxpay_unread')}
 badges();
-const text='微信支付凭证 已支付¥'+yuan(o.cents)+' 收款方 '+o.payee;
+const text=wxPayText(m);
 inNotice({app:'微信',ic:'💬',name:'微信支付',av:WXPAY_ICON,text,go:()=>openWxPayMsgs()});
 try{if(document.hidden&&'Notification'in window&&Notification.permission==='granted')new Notification('微信支付',{body:text})}catch(e){}
 if(wxViewing)plRefresh();
@@ -5197,7 +5255,7 @@ return m;
 }
 function wxPayChatRow(){
 const last=WXPAY[WXPAY.length-1];
-const sub=last?('微信支付凭证 已支付¥'+yuan(last.cents)+' 收款方 '+last.payee):'暂无支付消息';
+const sub=last?wxPayText(last):'暂无支付消息';
 if(wxSearchQ&&!('微信支付'.includes(wxSearchQ)||sub.toLowerCase().includes(wxSearchQ.toLowerCase())))return null;
 const row=mel('button','wx-contact-row');
 const av=mel('img','av');av.src=WXPAY_ICON;av.alt='微信支付';
@@ -5232,7 +5290,8 @@ const row=mel('div','pm-row');
 const ic=mel('img','pm-av');ic.src=WXPAY_ICON;
 const card=mel('div','pm-card');
 const hd=mel('div','pm-hd');const hi=mel('img');hi.src=WXPAY_ICON;hd.append(hi,mel('span','','微信支付'));
-card.append(hd,mel('div','pm-sub','支付成功 · '+(WXPAY_KIND[m.kind]||'')),mel('div','pm-amt','-¥'+yuan(m.cents)),mel('div','pm-to','收款方：'+m.payee),btn('查看详情 ›',()=>openWxPayDetail(m.id),'pm-more'));
+if(m.kind==='refund'){const am=mel('div','pm-amt','+¥'+yuan(m.cents));am.style.color='#07c160';card.append(hd,mel('div','pm-sub','退款成功 · 商城退款'),am,mel('div','pm-to','已退款 ¥'+yuan(m.cents)+'，钱已回到'+m.method+'\n退款来源：'+m.payee),btn('查看详情 ›',()=>openWxPayDetail(m.id),'pm-more'));card.querySelector('.pm-to').style.whiteSpace='pre-line'}
+else card.append(hd,mel('div','pm-sub','支付成功 · '+(WXPAY_KIND[m.kind]||'')),mel('div','pm-amt','-¥'+yuan(m.cents)),mel('div','pm-to','收款方：'+m.payee),btn('查看详情 ›',()=>openWxPayDetail(m.id),'pm-more'));
 row.append(ic,card);body.append(row);
 });
 root.append(body);
@@ -5247,21 +5306,27 @@ plOpen(root=>{
 root.append(plHead('支付凭证'));
 const sc=mel('div','pl-body');sc.style.padding='0 0 24px';
 const top=mel('div','pd-top');const im=mel('img');im.src=WXPAY_ICON;
-top.append(im,mel('div','a','支付成功'),mel('div','b','¥'+yuan(m.cents)));
+const rfd=m.kind==='refund';
+top.append(im,mel('div','a',rfd?'退款成功':'支付成功'),mel('div','b',(rfd?'+':'')+'¥'+yuan(m.cents)));
 const card=mel('div','pd-card');
 const ln=(a,b)=>{const l=mel('div','pd-line');l.append(mel('span','',a),mel('span','',b));card.append(l)};
+if(rfd){
+ln('当前状态','退款成功');ln('退款来源',m.payee);ln('退款说明',m.remark||'商城退款');
+ln('退回方式',m.method+(m.method==='亲属卡'?'额度':'（钱包）'));ln('到账时间',fmtDetailTime(m.ts));ln('退款单号',m.no);
+}else{
 ln('当前状态','支付成功');
 ln('收款方',m.payee);
 ln('收款方备注',m.remark||WXPAY_KIND[m.kind]||'');
 ln('支付方式',m.method);
 ln('交易时间',fmtDetailTime(m.ts));
 ln(m.kind==='shop'?'交易单号':'转账单号',m.no);
+}
 sc.append(top,card,mel('div','pd-sec','账单服务'));
 const list=mel('div','pd-list');
 const row=(ico,t,fn)=>{const r=mel('button','wl-row');const i=mel('span');i.innerHTML=WI[ico];r.append(i.firstChild,mel('span','wl-t',t),mel('span','wl-a','›'));r.onclick=fn;list.append(r)};
 row('rcpt','账单明细',()=>{
-if(m.kind==='shop'&&m.method==='亲属卡'&&typeof plKinUsage==='function')plKinUsage(m);
-else if(m.kind==='shop')plBills('me');
+if((m.kind==='shop'||m.kind==='refund')&&m.method==='亲属卡'&&typeof plKinUsage==='function')plKinUsage(m);
+else if(m.kind==='shop'||m.kind==='refund')plBills('me');
 else if(m.method==='亲属卡'&&typeof plKinUsage==='function')plKinUsage(m);
 else plLedger('me');
 });
@@ -5270,7 +5335,7 @@ const r2=mel('button','wl-row');r2.append(hs.firstChild,mel('span','wl-t','联�
 r2.onclick=()=>{plClose();setScreen('chatScreen')};list.append(r2);
 row('doc','查看往来记录',()=>plDealings());
 row('wallet','分享凭证',()=>{
-const t='微信支付凭证\n金额：¥'+yuan(m.cents)+'\n收款方：'+m.payee+'\n支付方式：'+m.method+'\n时间：'+fmtDetailTime(m.ts)+'\n单号：'+m.no;
+const t=(rfd?'微信支付退款凭证\n退款金额：¥'+yuan(m.cents)+'\n退款来源：'+m.payee+'\n退回方式：'+m.method:'微信支付凭证\n金额：¥'+yuan(m.cents)+'\n收款方：'+m.payee+'\n支付方式：'+m.method)+'\n时间：'+fmtDetailTime(m.ts)+'\n单号：'+m.no;
 try{navigator.clipboard.writeText(t);toast('凭证内容已复制')}catch(e){toast('当前环境无法复制')}
 });
 sc.append(list);
@@ -5377,7 +5442,7 @@ body.append(mel('div','pl-owner',wlName(o)+' 的零钱明细（转账 / 红包 /
 const tabs=mel('div','ios-tabs');
 [['all','全部'],['rp','红包'],['tf','转账'],['adj','充值'],['kin','亲属卡']].forEach(([k,n])=>{const b=mel('button',f===k?'on':'',n);b.onclick=()=>{f=k;plRender()};tabs.append(b)});
 body.append(tabs);
-const list=W.tx.filter(t=>t.to!=='shop'&&((t.from===o&&t.src!=='kin')||t.to===o)&&(f==='all'||t.type===f));
+const list=W.tx.filter(t=>!t.shopRefund&&t.to!=='shop'&&((t.from===o&&t.src!=='kin')||t.to===o)&&(f==='all'||t.type===f));
 if(!list.length)body.append(mel('div','empty-tip','暂无记录'));
 const wrap=mel('div');wrap.style.cssText='background:#fff;border-radius:16px;overflow:hidden';
 list.slice(0,200).forEach(t=>wrap.append(plTxRow(t,o)));
@@ -5391,11 +5456,12 @@ plOpen(root=>{
 root.append(plHead('账单'));
 const body=mel('div','pl-body');
 body.append(mel('div','pl-owner',wlName(o)+' 的商城账单（零钱支付 · 亲属卡花费请到亲属卡使用记录查看）'));
-const list=W.tx.filter(t=>t.to==='shop'&&t.from===o&&t.src!=='kin');
+const list=W.tx.filter(t=>(t.to==='shop'&&t.from===o&&t.src!=='kin')||(t.shopRefund&&t.to===o&&t.src!=='kin'));
 if(!list.length)body.append(mel('div','empty-tip','暂无商城账单'));
 const wrap=mel('div');wrap.style.cssText='background:#fff;border-radius:16px;overflow:hidden';
 list.slice(0,200).forEach(t=>{
 const r=mel('div','txrow');const l=mel('div');
+if(t.shopRefund){l.append(mel('b','',t.note||'商城退款'),mel('small','',fmtTime(t.ts)+' · 退款到账 · 零钱'));r.append(l,mel('div','amt in','+¥'+yuan(Math.abs(t.amt))));r.onclick=()=>openRefundDetail(t.oid);wrap.append(r);return}
 l.append(mel('b','',t.note||'商城付款'),mel('small','',fmtTime(t.ts)+' · '+(t.src==='kin'?'亲属卡':'零钱')));
 r.append(l,mel('div','amt out','-¥'+yuan(Math.abs(t.amt))));
 r.onclick=()=>plShopBill(t.id);
@@ -5922,6 +5988,7 @@ body.append(mel('div','pl-owner',(k?'亲属卡 尾号 '+kinTail(k)+' · 本月�
 const rows=[];
 W.tx.forEach(t=>{
 if(t.src!=='kin'||(kid&&t.kid!==kid))return;
+if(t.shopRefund){rows.push({ts:t.ts,title:t.note||'商城退款',amt:Math.abs(t.amt),tid:'',shop:'',rf:t.oid,sub:'退款到账'});return}
 let title;
 if(t.to==='shop')title=t.note||'商城付款';
 else title=(t.type==='rp'?'红包':'转账')+' · 发给 '+wlName(t.to);
@@ -5935,7 +6002,7 @@ rows.slice(0,200).forEach(x=>{
 const r=mel('div','txrow');const l=mel('div');
 l.append(mel('b','',x.title),mel('small','',fmtTime(x.ts)+(x.sub?' · '+x.sub:'')));
 r.append(l,mel('div','amt '+(x.gray?'na':x.amt<0?'out':'in'),(x.amt<0?'-':'+')+'¥'+yuan(Math.abs(x.amt))));
-if(x.tid)r.onclick=()=>openTxDetail(x.tid);else if(x.shop)r.onclick=()=>plShopBill(x.shop);
+if(x.tid)r.onclick=()=>openTxDetail(x.tid);else if(x.shop)r.onclick=()=>plShopBill(x.shop);else if(x.rf)r.onclick=()=>openRefundDetail(x.rf);
 wrap.append(r);
 });
 body.append(wrap);root.append(body);
@@ -7483,7 +7550,7 @@ addMsg({m:0,k:'logi',oid:o.id,t:'[物流] '+petName()+' 送你「'+nm+'」'});
 function ordTick(){
 const now=Date.now();let ch=false;
 ORD.forEach(o=>{
-if(!o.sch)return;const f=o.fl=o.fl||{};
+if(!o.sch||o.closed)return;const f=o.fl=o.fl||{};
 if(!f.acc&&now>=o.sch.acc){f.acc=1;o.logs.push({t:'商家已接单',ts:o.sch.acc,note:'商家正在为您备货'});ch=true}
 if(f.acc&&!f.ship&&now>=o.sch.ship){f.ship=1;o.st='shipped';o.logs.push({t:'商品已发货',ts:o.sch.ship,note:'您的商品已由商家发出，承运：'+o.co});ch=true;ordNotify(o,'ship')}
 if(f.ship&&!f.mid&&now>=o.sch.mid){f.mid=1;o.logs.push({t:'运输中',ts:o.sch.mid,note:'包裹已到达分拨中心，正在派送途中'});ch=true}
@@ -7493,10 +7560,298 @@ if(ch){saveOrd();try{if(activeScreen==='ordersScreen')RENDER.ordersScreen();plRe
 }
 setTimeout(ordTick,1500);setInterval(ordTick,4000);
 function ordConfirm(o){
+if(rfActive(o))return toast('该订单正在退款中，暂不能确认收货');
 if(!confirm('确认已收到商品？'))return;
 const t=Date.now();o.st='done';o.fl=Object.assign(o.fl||{},{acc:1,ship:1,mid:1,arr:1});
 o.logs.push({t:'已收货',ts:t,note:'手动确认收货'});saveOrd();
 try{RENDER.ordersScreen();plRefresh()}catch(e){}
+}
+
+/* ===== 第7轮：商城退款 / 售后（仅退款 · 退货退款 · 商家处理 · 客服介入） ===== */
+/* 处理时间（秒，随机区间）：商家处理 / 商家收到退货 / 客服处理，可按需调整 */
+const RF_T={mer:[15,45],recv:[20,60],cs:[20,60]};
+const RF_NS=['不想要了','拍错了／多拍了','地址／规格信息填错','商家缺货／迟迟未发货','协商一致退款','其他原因'];
+const RF_RC=['商品质量问题','少件／漏发','与描述不符','发错货','不喜欢／不合适','七天无理由退货','其他原因'];
+const RF_REJECT=['商品已按订单发出，不支持仅退款，如有问题请先联系客服协商','经核实，该商品不存在质量问题，暂不支持退款','已发货的商品暂不支持无理由退款，请收货后再申请售后','您的申请理由与实际情况不符，请与我们协商一致后再提交','该商品为定制／特价商品，不支持退款'];
+const RF_CS_WHY=['商家无理拒绝退款','商品与描述严重不符','商家迟迟未发货','商家态度恶劣／拒绝协商','其他'];
+const RF_ST_NAME={pending:'等待商家处理',agreed:'商家同意，待退货',returning:'商家待收货',rejected:'商家已拒绝',cs:'客服介入中',done:'退款成功',closed:'退款已关闭'};
+const rfActive=o=>!!(o&&o.rf&&['pending','agreed','returning','cs'].includes(o.rf.st));
+const rfType=rf=>rf.type==='only'?'仅退款':'退货退款';
+function rfCan(o){
+if(!o||o.buyer!=='me'||o.closed)return false;
+if(!o.rf)return true;
+return o.rf.st==='closed'&&!o.rf.csDenied;
+}
+const rfLabel=o=>{const rf=o.rf;if(!rf)return '';return (rf.st==='closed'&&rf.csDenied?'客服不支持退款':RF_ST_NAME[rf.st])+(rf.st==='done'?' ¥'+yuan(rf.amt):'')};
+function rfBackInfo(o){
+const t=W.tx.find(x=>x.id===o.payTx);
+if(o.pay==='k'&&t&&t.kid){const c=kinGet(t.kid);if(c)return{t:'kin',kid:c.id,txt:'亲属卡'+(kinTail(c)?'（尾号'+kinTail(c)+'）':'')+' · 原路退回'}}
+return{t:'cash',kid:'',txt:'零钱 · 原路退回'+(o.pay==='k'?'（原亲属卡已失效，退回零钱）':'')};
+}
+function shopRfNote(o,type){
+const nm=ordName(o),rf=o.rf;
+const T={
+agree:['商家同意了退货退款','「'+nm+'」商家已同意你的退货退款申请，请尽快寄回商品并填写物流信息。'],
+done:['退款成功','「'+nm+'」退款 ¥'+yuan(rf.amt)+' 已原路退回至'+(rf.back&&rf.back.t==='kin'?'亲属卡':'零钱')+'。'],
+reject:['商家拒绝了退款申请','「'+nm+'」商家拒绝了你的退款申请，你可以修改申请或申请客服介入。'],
+csno:['客服介入结果','「'+nm+'」经平台客服核实，本次退款申请未获支持，售后已关闭。']
+}[type];
+if(!T)return;
+const wx=type==='done';
+const m={id:uid(),ts:Date.now(),oid:o.id,type:'rf',title:T[0],text:T[1],rd:0,wx};
+SHOPMSG.push(m);saveShopMsg();
+if(wx){unreadAdd('l_wxshop_unread');badges();inNotice({app:'微信',ic:'💬',name:'商城到货通知',av:SHOP_ICON,text:T[1],go:()=>openWxShopMsgs()});try{if(activeScreen==='wechatScreen'&&wxTab==='chats'&&!wxSubPage)renderWechatSuite()}catch(e){}}
+else inNotice({app:'商城',ic:'🛍',name:T[0],av:SHOP_ICON,text:T[1],go:()=>openRefundDetail(o.id)});
+try{if(document.hidden&&'Notification'in window&&Notification.permission==='granted')new Notification('商城 · '+T[0],{body:T[1]})}catch(e){}
+try{navBadges()}catch(e){}
+}
+/* 退款到账：零钱支付 → 回零钱；亲属卡支付 → 回亲属卡额度 */
+function rfSucceed(o){
+const rf=o.rf,now=Date.now(),bk=rfBackInfo(o);
+if(bk.t==='kin'){const c=kinGet(bk.kid);c.used=Math.max(0,c.used-rf.amt)}
+else W.bal.me+=rf.amt;
+const rt={id:uid(),type:'adj',from:'shop',to:'me',amt:rf.amt,note:'商城退款：'+ordName(o),ts:now,st:'received',at:now,shopRefund:1,oid:o.id};
+if(bk.t==='kin'){rt.src='kin';rt.kid=bk.kid}
+W.tx.unshift(rt);saveWallet();
+rf.st='done';rf.next=0;rf.doneTs=now;rf.back={t:bk.t,kid:bk.kid,txt:bk.txt};
+rf.logs.push({t:'退款成功',ts:now,who:'sys',note:'¥'+yuan(rf.amt)+' 已原路退回至'+bk.txt.replace(' · 原路退回','')});
+if(rf.amt>=o.price){
+o.closed=true;o.logs.push({t:'退款成功，订单已关闭',ts:now,note:'¥'+yuan(rf.amt)+' 已原路退回'});
+try{ordItems(o).forEach(it=>{const g=SHOP.find(x=>x.id===it.gid);if(g){g.stock=gStock(g)+it.qty;g.sales=Math.max(0,(g.sales||0)-it.qty)}});saveShop()}catch(e){}
+}else{o.logs.push({t:'部分退款成功',ts:now,note:'¥'+yuan(rf.amt)+' 已原路退回'})}
+saveOrd();
+if(o.to==='pet'){try{addMsg({k:'sys',t:'🧾 你给'+petName()+'买的「'+ordName(o)+'」已退款'})}catch(e){}}
+try{refreshMoneyViews()}catch(e){}
+try{wxPayRecord({kind:'refund',cents:rf.amt,payee:o.shop||'商城',remark:'商城退款：'+ordName(o),method:{t:bk.t},txid:rt.id,oid:o.id})}catch(e){}
+shopRfNote(o,'done');
+}
+function rfSubmit(o,F,isEdit){
+const now=Date.now(),cents=Math.round(parseFloat(F.amt)*100);
+const rf=isEdit&&o.rf?o.rf:{id:'RF'+now+String(Math.floor(Math.random()*1000)).padStart(3,'0'),logs:[],rejN:0};
+Object.assign(rf,{type:F.type,goods:F.goods,reason:F.reason,desc:(F.desc||'').trim(),amt:cents,ts:now,st:'pending',next:now+rnd(RF_T.mer[0],RF_T.mer[1])*1000});
+rf.logs.push({t:isEdit?'买家修改了退款申请':'买家发起了'+rfType(rf)+'申请',ts:now,who:'me',note:'退款原因：'+rf.reason+'\n退款金额：¥'+yuan(cents)+(rf.desc?'\n退款说明：'+rf.desc:'')});
+o.rf=rf;saveOrd();
+}
+function rfTick(){
+const now=Date.now();let ch=false;
+ORD.forEach(o=>{
+const rf=o.rf;if(!rf||!rf.next||now<rf.next)return;
+rf.next=0;ch=true;
+if(rf.st==='pending'){
+if(chance(cfg(rf.type==='only'?'rfAgree':'rfAgreeRet'))){
+if(rf.type==='only'){rf.logs.push({t:'商家同意退款',ts:now,who:'mer',note:'商家已同意你的仅退款申请'});rfSucceed(o)}
+else{rf.st='agreed';rf.logs.push({t:'商家同意退货退款',ts:now,who:'mer',note:'请寄回商品并填写退货物流信息\n退货地址：'+(o.shop||'商城')+' 售后仓 · 浙江省杭州市余杭区仓前街道 88 号'});shopRfNote(o,'agree')}
+}else{
+rf.st='rejected';rf.rejN=(rf.rejN||0)+1;rf.rejWhy=pick(RF_REJECT);
+rf.logs.push({t:'商家拒绝了退款申请',ts:now,who:'mer',note:rf.rejWhy});shopRfNote(o,'reject');
+}
+}else if(rf.st==='returning'){
+rf.logs.push({t:'商家已收到退货',ts:now,who:'mer',note:'商家确认收货，正在处理退款'});rfSucceed(o);
+}else if(rf.st==='cs'){
+if(chance(cfg('rfCs'))){rf.logs.push({t:'客服判定：支持买家',ts:now,who:'cs',note:'经平台核实，支持你的退款诉求，已强制处理，无需继续退货'});rfSucceed(o)}
+else{rf.st='closed';rf.csDenied=true;rf.logs.push({t:'客服判定：不支持退款',ts:now,who:'cs',note:'经平台核实，商家处理合理，本次售后已关闭'});shopRfNote(o,'csno')}
+}
+});
+if(ch){saveOrd();try{if(activeScreen==='ordersScreen')RENDER.ordersScreen();plRefresh();if(activeScreen==='shopMeScreen')RENDER.shopMeScreen()}catch(e){}}
+}
+setTimeout(rfTick,2000);setInterval(rfTick,4000);
+
+/* ---------- 申请退款 / 修改申请 ---------- */
+function openRefundApply(id,edit){
+const o0=ORD.find(x=>x.id===id);if(!o0)return;
+if(!edit&&!rfCan(o0))return toast('该订单暂不能申请退款');
+const old=edit&&o0.rf?o0.rf:null;
+const F={type:old?old.type:'only',goods:old?old.goods:(o0.st==='done'?'rc':'ns'),reason:old?old.reason:'',amt:yuan(old?old.amt:o0.price),desc:old?(old.desc||''):''};
+if(o0.st==='paid'){F.type='only';F.goods='ns'}
+plOpen(root=>{
+const o=ORD.find(x=>x.id===id);if(!o){plBack();return}
+root.append(plHead(edit?'修改退款申请':'申请退款'));
+const pg=mel('div','rf-page'),sc=mel('div','rf-sc');
+const c0=mel('div','rf-c');
+c0.append(mel('div','rf-h','🏪 '+(o.shop||'商城')));
+ordItems(o).forEach(it=>{
+const r=mel('div','rf-it');const im=mel('img');im.src=it.img||'';
+const t=mel('div');t.append(mel('span','',it.name),mel('small','',(it.specTxt||'')+(it.specTxt?'  ':'')+'× '+it.qty));
+r.append(im,t,mel('b','',money(it.price)));c0.append(r);
+});
+sc.append(c0);
+/* 服务类型 */
+const c1=mel('div','rf-c');c1.append(mel('div','rf-h','选择服务类型'));
+const opts=o.st==='paid'?[['only','仅退款','商品还没发出，直接退款，无需退货']]:[['only','仅退款','没收到货，或与商家协商一致不用退货'],['ret','退货退款','已收到货，需要先退还商品，商家收货后退款']];
+opts.forEach(([k,n,d])=>{
+const r=mel('div','rf-opt'+(F.type===k?' on':''));
+const ck=mel('span','ck',F.type===k?'✓':'');const tx=mel('div');tx.append(mel('b','',n),mel('small','',d));
+r.append(ck,tx);r.onclick=()=>{F.type=k;if(k==='ret')F.goods='rc';else if(o.st==='paid')F.goods='ns';F.reason='';plRender()};c1.append(r);
+});
+sc.append(c1);
+/* 货物状态 */
+if(o.st==='shipped'&&F.type==='only'){
+const cg=mel('div','rf-c');cg.append(mel('div','rf-h','货物状态'));
+const ch=mel('div','rf-chips');
+[['ns','未收到货'],['rc','已收到货']].forEach(([k,n])=>{const b=mel('button','rf-chip'+(F.goods===k?' on':''),n);b.onclick=()=>{F.goods=k;F.reason='';plRender()};ch.append(b)});
+cg.append(ch);sc.append(cg);
+}
+/* 原因 */
+const c2=mel('div','rf-c');c2.append(mel('div','rf-h','退款原因（必选）'));
+const chips=mel('div','rf-chips');
+(F.goods==='rc'?RF_RC:RF_NS).forEach(n=>{const b=mel('button','rf-chip'+(F.reason===n?' on':''),n);b.onclick=()=>{F.reason=n;plRender()};chips.append(b)});
+c2.append(chips);sc.append(c2);
+/* 金额 */
+const c3=mel('div','rf-c');c3.append(mel('div','rf-h','退款金额'));
+const am=mel('div','rf-amt');am.append(mel('span','','¥'));
+const ai=document.createElement('input');ai.type='text';ai.inputMode='decimal';ai.value=F.amt;ai.oninput=()=>{F.amt=ai.value.replace(/[^\d.]/g,'')};am.append(ai);
+c3.append(am,mel('div','rf-note','最多可退 '+money(o.price)+(o.ship>0?'（含运费 '+money(o.ship)+'）':'')+'。全额退款成功后订单将关闭。'));
+sc.append(c3);
+/* 说明 */
+const c4=mel('div','rf-c');c4.append(mel('div','rf-h','退款说明（选填）'));
+const ta=document.createElement('textarea');ta.className='rf-ta';ta.maxLength=100;ta.placeholder='请补充描述你遇到的问题，最多 100 字';ta.value=F.desc;ta.oninput=()=>{F.desc=ta.value};
+c4.append(ta);sc.append(c4);
+/* 退回方式 */
+const c5=mel('div','rf-c');const bk=rfBackInfo(o);
+const rw=mel('div','o6-row');rw.append(mel('span','','退款方式'),mel('b','',bk.txt));c5.append(rw);
+sc.append(c5);
+pg.append(sc);
+const bar=mel('div','rf-bar');
+bar.append(btn('取消',plBack),btn(edit?'重新提交':'提交申请',()=>{
+if(!F.reason)return toast('请选择退款原因');
+const cents=Math.round(parseFloat(F.amt)*100);
+if(!(cents>0))return toast('请输入正确的退款金额');
+if(cents>o.price)return toast('退款金额不能超过 '+money(o.price));
+rfSubmit(o,F,!!edit);
+if(edit){plBack()}else{plBack();openRefundDetail(o.id)}
+toast('退款申请已提交');
+},'pri'));
+pg.append(bar);root.append(pg);
+});
+}
+
+/* ---------- 填写退货物流 ---------- */
+function openRefundShip(id){
+const o0=ORD.find(x=>x.id===id);if(!o0||!o0.rf)return;
+const F={co:pick(LOGI_CO),no:'TH'+new Date().toISOString().slice(2,10).replace(/-/g,'')+String(Math.floor(Math.random()*1e6)).padStart(6,'0')};
+plOpen(root=>{
+root.append(plHead('填写退货物流'));
+const pg=mel('div','rf-page'),sc=mel('div','rf-sc');
+const c=mel('div','rf-c');
+c.append(mel('div','rf-h','退货地址'),mel('div','rf-note',(o0.shop||'商城')+' 售后仓 · 浙江省杭州市余杭区仓前街道 88 号'));
+sc.append(c);
+const c2=mel('div','rf-c');c2.append(mel('div','rf-h','物流公司'));
+const sel=document.createElement('select');sel.className='rf-sel';
+LOGI_CO.forEach(n=>{const op=document.createElement('option');op.value=n;op.textContent=n;if(n===F.co)op.selected=true;sel.append(op)});
+sel.onchange=()=>{F.co=sel.value};c2.append(sel);
+c2.append(mel('div','rf-h','物流单号'));c2.lastChild.style.marginTop='12px';
+const inp=document.createElement('input');inp.className='rf-sel';inp.value=F.no;inp.oninput=()=>{F.no=inp.value.trim()};c2.append(inp);
+c2.append(mel('div','rf-note','已为你随机生成一个单号，也可以自己修改。以上为本地模拟，不是真实快递。'));
+sc.append(c2);pg.append(sc);
+const bar=mel('div','rf-bar');
+bar.append(btn('取消',plBack),btn('提交',()=>{
+const o=ORD.find(x=>x.id===id);if(!o||!o.rf||o.rf.st!=='agreed')return plBack();
+if(!F.no)return toast('请填写物流单号');
+const now=Date.now();
+o.rf.st='returning';o.rf.ret={co:F.co,no:F.no,ts:now};o.rf.next=now+rnd(RF_T.recv[0],RF_T.recv[1])*1000;
+o.rf.logs.push({t:'买家已寄回商品',ts:now,who:'me',note:F.co+'  '+F.no});
+saveOrd();plBack();toast('已提交退货物流');
+},'pri'));
+pg.append(bar);root.append(pg);
+});
+}
+
+/* ---------- 申请客服介入 ---------- */
+function openRefundCS(id){
+const o0=ORD.find(x=>x.id===id);if(!o0||!o0.rf||o0.rf.st!=='rejected')return;
+const F={why:'',desc:''};
+plOpen(root=>{
+root.append(plHead('申请客服介入'));
+const pg=mel('div','rf-page'),sc=mel('div','rf-sc');
+const c=mel('div','rf-c');c.append(mel('div','rf-h','你的诉求'));
+const ch=mel('div','rf-chips');
+RF_CS_WHY.forEach(n=>{const b=mel('button','rf-chip'+(F.why===n?' on':''),n);b.onclick=()=>{F.why=n;plRender()};ch.append(b)});
+c.append(ch);sc.append(c);
+const c2=mel('div','rf-c');c2.append(mel('div','rf-h','补充说明（选填）'));
+const ta=document.createElement('textarea');ta.className='rf-ta';ta.maxLength=100;ta.placeholder='请描述商家拒绝的情况，最多 100 字';ta.value=F.desc;ta.oninput=()=>{F.desc=ta.value};
+c2.append(ta);sc.append(c2);
+const c3=mel('div','o6-info','ⓘ 客服会根据双方情况判定，并不保证一定支持退款；每笔订单仅能申请一次客服介入，判定后不可再次申请。');
+sc.append(c3);pg.append(sc);
+const bar=mel('div','rf-bar');
+bar.append(btn('取消',plBack),btn('提交',()=>{
+if(!F.why)return toast('请选择你的诉求');
+const o=ORD.find(x=>x.id===id);if(!o||!o.rf||o.rf.st!=='rejected')return plBack();
+const now=Date.now();
+o.rf.st='cs';o.rf.csUsed=true;o.rf.next=now+rnd(RF_T.cs[0],RF_T.cs[1])*1000;
+o.rf.logs.push({t:'买家申请客服介入',ts:now,who:'me',note:'诉求：'+F.why+(F.desc.trim()?'\n说明：'+F.desc.trim():'')});
+o.rf.logs.push({t:'客服已受理',ts:now,who:'cs',note:'平台客服正在核实双方信息，请耐心等待'});
+saveOrd();plBack();toast('已提交，客服正在处理');
+},'pri'));
+pg.append(bar);root.append(pg);
+});
+}
+
+/* ---------- 退款详情 ---------- */
+function openRefundDetail(id){
+if(!ORD.find(x=>x.id===id))return;
+plOpen(root=>{
+const o=ORD.find(x=>x.id===id);if(!o||!o.rf){plBack();return}
+const rf=o.rf;
+root.append(plHead('退款详情'));
+const pg=mel('div','rf-page'),sc=mel('div','rf-sc');
+sc.style.padding='0 0 16px';
+const T={
+pending:['等待商家处理','商家正在处理你的申请，请耐心等待','',],
+agreed:['商家已同意，请退货','请将商品寄回，并填写退货物流信息','',],
+returning:['等待商家收货','你已寄回商品，商家确认收货后将立即退款','',],
+rejected:['商家拒绝了退款申请',rf.rejWhy||'','no'],
+cs:['客服介入处理中','平台客服正在核实双方信息，请耐心等待','cs'],
+done:['退款成功','¥'+yuan(rf.amt)+' 已'+((rf.back&&rf.back.txt)||'原路退回'),'ok'],
+closed:rf.csDenied?['客服不支持退款','经平台核实，本次售后已关闭','no']:['退款已关闭','你已撤销本次退款申请','no']
+}[rf.st];
+const bn=mel('div','rf-bn '+(T[2]||''));bn.append(mel('b','',T[0]),mel('small','',T[1]));
+sc.append(bn);
+const body=mel('div');body.style.padding='10px 10px 0';
+/* 退款信息 */
+const c1=mel('div','rf-c');
+const row=(a,b)=>{const r=mel('div','o6-row');r.append(mel('span','',a),mel('b','',b));c1.append(r)};
+const hr=mel('div','rf-h','退款信息');c1.append(hr);
+const big=mel('div','rf-big','¥'+yuan(rf.amt));big.style.marginBottom='8px';c1.append(big);
+row('服务类型',rfType(rf)+(rf.type==='only'?(rf.goods==='ns'?'（未收到货）':'（已收到货）'):''));
+row('退款原因',rf.reason||'—');
+if(rf.desc)row('退款说明',rf.desc);
+row('退款方式',rf.st==='done'&&rf.back?rf.back.txt:rfBackInfo(o).txt);
+row('申请时间',fmtDetailTime(rf.ts));
+if(rf.doneTs)row('到账时间',fmtDetailTime(rf.doneTs));
+row('退款编号',rf.id);
+if(rf.ret)row('退货物流',rf.ret.co+' '+rf.ret.no);
+body.append(c1);
+/* 商品 */
+const c2=mel('div','rf-c');c2.append(mel('div','rf-h','🏪 '+(o.shop||'商城')));
+ordItems(o).forEach(it=>{
+const r=mel('div','rf-it');const im=mel('img');im.src=it.img||'';
+const t=mel('div');t.append(mel('span','',it.name),mel('small','',(it.specTxt||'')+(it.specTxt?'  ':'')+'× '+it.qty));
+r.append(im,t,mel('b','',money(it.price)));c2.append(r);
+});
+body.append(c2);
+/* 协商记录 */
+const c3=mel('div','rf-c');c3.append(mel('div','rf-h','协商记录'));
+const tl=mel('div','o6-tl');
+const WHO={me:'我',mer:'商家',cs:'客服',sys:'平台'};
+rf.logs.slice().reverse().forEach((g,i)=>{
+const n=mel('div','o6-n'+(i===0?' new':''));n.append(mel('span','o6-dot',i===0?'✓':'·'));
+const t=mel('div','o6-n-t');const b=mel('b');b.append(mel('i','rf-tag '+(g.who||'sys'),WHO[g.who]||'平台'),document.createTextNode(g.t));
+const nt=mel('small','',g.note||'');nt.style.whiteSpace='pre-line';
+t.append(b,mel('small','',fmtDetailTime(g.ts)),nt);n.append(t);tl.append(n);
+});
+c3.append(tl);body.append(c3);
+sc.append(body);pg.append(sc);
+/* 操作 */
+const acts=[];
+const cancel=()=>{if(!confirm('确定撤销本次退款申请吗？'))return;const n=Date.now();rf.st='closed';rf.next=0;rf.logs.push({t:'买家撤销了退款申请',ts:n,who:'me',note:''});saveOrd();plRender()};
+if(rf.st==='pending')acts.push(btn('撤销申请',cancel));
+if(rf.st==='agreed'){acts.push(btn('撤销申请',cancel));acts.push(btn('填写退货物流',()=>openRefundShip(o.id),'pri'))}
+if(rf.st==='rejected'){acts.push(btn('撤销申请',cancel));acts.push(btn('修改申请',()=>openRefundApply(o.id,true)));if(!rf.csUsed)acts.push(btn('申请客服介入',()=>openRefundCS(o.id),'pri'))}
+if(rf.st==='closed'&&rfCan(o))acts.push(btn('重新申请',()=>{plBack();openRefundApply(o.id)},'pri'));
+if(rf.st==='done'||rf.st==='closed'||rf.st==='returning'||rf.st==='cs')acts.unshift(btn('查看订单',()=>openOrderInfo(o.id)));
+if(acts.length){const bar=mel('div','rf-bar');acts.forEach(a=>bar.append(a));pg.append(bar)}
+root.append(pg);
+},true);
 }
 
 /* ---------- 对方（宠物）购买 / 赠送 ---------- */
@@ -7631,7 +7986,7 @@ var ORD_TAB='all';
 function ordCard(o){
 const c=mel('div','o6-card');
 const h=mel('div','o6-card-h');
-h.append(mel('b','','🏪 '+(o.shop||'商城')),mel('span','o6-st '+o.st,({paid:'待发货',shipped:'待收货',done:'已收货'}[o.st])));
+h.append(mel('b','','🏪 '+(o.shop||'商城')),mel('span','o6-st '+(o.closed?'done':o.st),o.closed?'已关闭':({paid:'待发货',shipped:'待收货',done:'已收货'}[o.st])));
 c.append(h,mel('div','o6-kind',ordKind(o)));
 ordItems(o).forEach(it=>{
 const r=mel('div','o6-it');const im=mel('img');im.src=it.img||'';
@@ -7641,26 +7996,28 @@ r.append(im,t,p);c.append(r);
 });
 const last=o.logs[o.logs.length-1];
 if(last)c.append(mel('div','o6-last','🚚 '+last.t+' · '+fmtTime(last.ts)));
+if(o.rf)c.append(mel('div','o6-rfline','↩ 退款：'+rfLabel(o)));
 const f=mel('div','o6-card-f');
 f.append(mel('span','',fmtTime(o.ts)),(()=>{const s=mel('span','','实付 ');s.append(mel('b','',money(o.price)));return s})());
 c.append(f);
 const bt=mel('div','o6-btns');
 bt.append(btn('查看物流',e=>{e.stopPropagation();openOrderDetail(o.id)}));
-if(o.st==='shipped'&&o.to==='me')bt.append(btn('确认收货',e=>{e.stopPropagation();ordConfirm(o)},'pri'));
+if(o.st==='shipped'&&o.to==='me'&&!o.closed&&!rfActive(o))bt.append(btn('确认收货',e=>{e.stopPropagation();ordConfirm(o)},'pri'));
+if(o.buyer==='me'){if(rfCan(o))bt.append(btn('申请退款',e=>{e.stopPropagation();openRefundApply(o.id)}));else if(o.rf)bt.append(btn('退款详情',e=>{e.stopPropagation();openRefundDetail(o.id)},rfActive(o)?'pri':''))}
 c.append(bt);
 c.onclick=()=>openOrderDetail(o.id);
 return c;
 }
 buildSub('ordersScreen','我的订单',b=>{
 const tabs=mel('div','o6-tabs');
-[['all','全部'],['paid','待发货'],['shipped','待收货'],['done','已收货']].forEach(([k,l])=>{
+[['all','全部'],['paid','待发货'],['shipped','待收货'],['done','已收货'],['rf','退款/售后']].forEach(([k,l])=>{
 const t=mel('button',ORD_TAB===k?'on':'',l);
-const n=k==='all'?0:ORD.filter(o=>o.st===k).length;if(n)t.append(mel('i','',String(n)));
+const n=k==='all'?0:k==='rf'?ORD.filter(rfActive).length:ORD.filter(o=>o.st===k&&!o.closed).length;if(n)t.append(mel('i','',String(n)));
 t.onclick=()=>{ORD_TAB=k;RENDER.ordersScreen()};tabs.append(t);
 });
 b.append(tabs);
-const list=ORD.filter(o=>ORD_TAB==='all'||o.st===ORD_TAB);
-if(!list.length){b.append(mel('div','empty-tip',ORD.length?'该分类下暂无订单':'还没有订单'));return}
+const list=ORD.filter(o=>ORD_TAB==='all'||(ORD_TAB==='rf'?!!o.rf:(o.st===ORD_TAB&&!o.closed)));
+if(!list.length){b.append(mel('div','empty-tip',ORD_TAB==='rf'?'暂无退款/售后记录':ORD.length?'该分类下暂无订单':'还没有订单'));return}
 list.forEach(o=>b.append(ordCard(o)));
 });
 {const hb=$('ordersScreen').querySelector('.appbar button');if(hb)hb.onclick=()=>setScreen(['shopScreen','shopMeScreen'].includes(lastScreenId)?lastScreenId:'wechatScreen')}
@@ -7678,7 +8035,7 @@ const l=mel('div');
 const ol=mel('div','o6-ono');ol.append(mel('small','','订单号'),mel('b','','#'+o.ono));
 const cp1=btn('⧉',()=>cpTxt(o.ono),'o6-cp');ol.append(cp1);
 l.append(ol,mel('small','o6-time','下单时间：'+fmtTime(o.ts)));
-const sp=mel('span','o6-pill '+o.st,({paid:'📦 待发货',shipped:'🚚 待收货',done:'✅ 已收货'}[o.st]));
+const sp=mel('span','o6-pill '+(o.closed?'done':o.st),o.closed?'🔒 已关闭':({paid:'📦 待发货',shipped:'🚚 待收货',done:'✅ 已收货'}[o.st]));
 top.append(l,sp);c1.append(top);
 ordItems(o).forEach(it=>{
 const r=mel('div','o6-pr');const im=mel('img');im.src=it.img||'';
@@ -7700,7 +8057,7 @@ const t=mel('div','o6-n-t');t.append(mel('b','',g.t),mel('small','',fmtTime(g.ts
 n.append(t);if(i===0)n.append(mel('em','o6-new','最新'));
 tl.append(n);
 });
-if(o.st!=='done'&&o.sch){
+if(o.st!=='done'&&o.sch&&!o.closed){
 const n=mel('div','o6-n wait');n.append(mel('span','o6-dot','◷'));
 const t=mel('div','o6-n-t');t.append(mel('b','','等待送达'),mel('small','','预计 '+fmtETA(o.sch.arr)+' 前送达'));
 n.append(t,mel('em','o6-wait','敬请期待'));tl.append(n);
@@ -7710,6 +8067,7 @@ sc.append(c2);
 w.append(sc);
 const bar=mel('div','o6-bar');
 bar.append(btn('🔔 物流通知：'+(o.notify===false?'关':'开'),()=>{o.notify=o.notify===false;saveOrd();toast(o.notify?'已开启物流通知':'已关闭物流通知');plRender()}),btn('📦 查看订单详情',()=>openOrderInfo(o.id),'pri'));
+if(o.buyer==='me'){if(rfCan(o))bar.append(btn('↩ 申请退款',()=>openRefundApply(o.id)));else if(o.rf)bar.append(btn('↩ 退款详情',()=>openRefundDetail(o.id)))}
 w.append(bar);root.append(w);
 },true);
 }
@@ -7725,7 +8083,7 @@ rows.forEach(([a,b])=>{const r=mel('div','o6-row');r.append(mel('span','',a),mel
 body.append(c);
 };
 const a=o.addr;
-box('订单信息',[['订单号',o.ono],['物流单号',(o.co||'')+' '+(o.lid||'')],['订单类型',ordKind(o)],['下单时间',fmtDetailTime(o.ts)],['支付方式',ordPay(o)],['订单状态',({paid:'待发货',shipped:'待收货',done:'已收货'}[o.st])]]);
+box('订单信息',[['订单号',o.ono],['物流单号',(o.co||'')+' '+(o.lid||'')],['订单类型',ordKind(o)],['下单时间',fmtDetailTime(o.ts)],['支付方式',ordPay(o)],['订单状态',o.closed?'已关闭（已退款）':({paid:'待发货',shipped:'待收货',done:'已收货'}[o.st])]].concat(o.rf?[['退款状态',rfLabel(o)]]:[]));
 body.append(mel('div','o6-sec','商品明细'));
 const c=mel('div','o6-c');
 ordItems(o).forEach(it=>{const r=mel('div','o6-row');r.append(mel('span','',it.name.slice(0,18)+(it.specTxt?'（'+it.specTxt+'）':'')),mel('b','',money(it.price)+' × '+it.qty));c.append(r)});
@@ -7750,7 +8108,7 @@ SHOPMSG.slice().reverse().forEach(m=>{
 const c=mel('div','o6-nt');
 const ic=mel('img');ic.src=SHOP_ICON;
 const t=mel('div');t.append(mel('b','',m.title),mel('div','o6-nt-x',m.text),mel('small','',fmtTime(m.ts)));
-c.append(ic,t);c.onclick=()=>openOrderDetail(m.oid);body.append(c);
+c.append(ic,t);c.onclick=()=>m.type==='rf'?openRefundDetail(m.oid):openOrderDetail(m.oid);body.append(c);
 });
 root.append(body);
 });
@@ -7760,7 +8118,7 @@ root.append(body);
 const wxShopList=()=>((typeof SHOPMSG!=='undefined'&&SHOPMSG)||[]).filter(m=>m.wx);
 function wxShopChatRow(){
 const l=wxShopList(),last=l[l.length-1];
-const sub=last?'到货通知 '+last.text:'暂无到货通知';
+const sub=last?(last.type==='rf'?'退款通知 ':'到货通知 ')+last.text:'暂无到货通知';
 if(wxSearchQ&&!('商城到货通知'.includes(wxSearchQ)||sub.includes(wxSearchQ)))return null;
 const row=mel('button','wx-contact-row');
 const av=mel('img','av');av.src=SHOP_ICON;av.alt='商城到货通知';
@@ -7782,7 +8140,7 @@ lsSet('l_wxshop_unread','0');badges();
 PL.stack=[];
 const page=root=>{
 root.append(plHead('商城到货通知'));
-const body=mel('div','pl-body');
+const body=mel('div','pl-body pl-msgs');
 const L=wxShopList();
 if(!L.length)body.append(mel('div','empty-tip','暂无到货通知'));
 L.forEach(m=>{
@@ -7791,6 +8149,14 @@ body.append(mel('div','pm-time',fmtTime(m.ts)));
 const row=mel('div','o6-wxn');
 const av=mel('img','o6-wxn-av');av.src=SHOP_ICON;
 const card=mel('div','o6-wxn-c');
+if(m.type==='rf'){
+const rf=o&&o.rf;
+card.append(mel('div','o6-wxn-h','退款成功'),mel('div','o6-wxn-p','亲爱的会员您好：\n您的商城订单已退款成功，款项已原路退回，请注意查收，谢谢。'));
+[['商品',o?ordName(o):'—'],['退款金额','¥'+yuan(rf?rf.amt:0)],['退回方式',rf&&rf.back?rf.back.txt.replace(' · 原路退回',''):'零钱'],['到账时间',fmtDetailTime(m.ts)],['备注','钱已回到'+(rf&&rf.back&&rf.back.t==='kin'?'亲属卡':'钱包')+'，可查看资金流水']].forEach(([a,b])=>{const r=mel('div','o6-wxn-r');r.append(mel('span','',a),mel('b','',b));card.append(r)});
+card.append(btn('查看退款详情',()=>{if(o&&o.rf)openRefundDetail(o.id)},'o6-wxn-b'));
+card.append(mel('div','o6-wxn-f','为什么会收到这个消息？\n您的商城账户已绑定微信，因此收到此通知型讯息。'));
+row.append(av,card);body.append(row);return;
+}
 card.append(mel('div','o6-wxn-h','到货通知'),mel('div','o6-wxn-p','亲爱的会员您好：\n您订购的商城商品已送达，请查收，谢谢。'));
 const rows=[['商品',o?ordName(o):'—'],['收件人',o&&o.addr?(o.addr.name||userName()):userName()],['物流单号',o?(o.lid||''):''],['送达时间',fmtDetailTime(m.ts)],['备注',o&&o.buyer==='pet'?petName()+' 送你的礼物，注意查收':'请及时取件，妥善保管包裹']];
 rows.forEach(([a,b])=>{const r=mel('div','o6-wxn-r');r.append(mel('span','',a),mel('b','',b));card.append(r)});
@@ -7829,7 +8195,7 @@ card.append(mel('b','',userName()+' · 商城会员'),mel('small','','已省 '+m
 b.append(card);
 const row=mel('div','o6-stat');
 [['paid','待发货','📦'],['shipped','待收货','🚚'],['done','已收货','✅'],['all','全部订单','🧾']].forEach(([k,l,ic])=>{
-const x=mel('button','');const n=k==='all'?0:ORD.filter(o=>o.st===k).length;
+const x=mel('button','');const n=k==='all'?0:ORD.filter(o=>o.st===k&&!o.closed).length;
 const i=mel('span','ic',ic);if(n)i.append(mel('i','',String(n)));
 x.append(i,mel('span','',l));x.onclick=()=>{ORD_TAB=k;setScreen('ordersScreen')};row.append(x);
 });
@@ -10732,10 +11098,22 @@ $('prevSong').onclick=()=>{const n=musicTracks.length;if(!n)return;playTrack(get
 let myLists=null,queueView='tracks',curListName='';
 async function loadMyLists(){
 if(!hasCookie())throw Error('请先在网易云设置里扫码登录');
+if(!myLists){
+const c=await mcGet('lists');
+if(c&&c.length){
+myLists=c;
+loadMyListsNet().then(()=>{if(!$('queueOv').classList.contains('hidden')&&queueView==='lists')drawQueue()}).catch(()=>{});
+return;
+}
+}
+await loadMyListsNet();
+}
+async function loadMyListsNet(){
 let uid=LSX.getItem('l_netease_uid');
 if(!uid){await checkAccount(false);uid=LSX.getItem('l_netease_uid');if(!uid)throw Error('无法获取账号信息')}
 const d=await api('/user/playlist?uid='+uid+'&limit=60&timestamp='+Date.now(),true);
 myLists=d.playlist||[];
+if(myLists.length)mcSet('lists',myLists);
 }
 function drawQueue(){
 const box=$('queueList');box.replaceChildren();
@@ -10786,7 +11164,11 @@ if(musicTracks.length){curListName='搜索结果';openQueue('tracks')}
 else toast($('musicStatus').textContent||'没有找到歌曲');
 };
 $('searchInput').addEventListener('keydown',e=>{if(e.key==='Enter')$('searchButton').click()});
-$('myPlaylists').onclick=()=>{myLists=null;setScreen('musicScreen');openQueue('lists')};
+$('myPlaylists').onclick=()=>{
+setScreen('musicScreen');openQueue('lists');
+if(myLists)loadMyListsNet().then(()=>{if(!$('queueOv').classList.contains('hidden')&&queueView==='lists')drawQueue()}).catch(()=>{});
+};
+setTimeout(()=>{if(hasCookie())loadMyLists().catch(()=>{})},2500);
 
 /* ===== 定时发布（朋友圈/微博/写信，刷新页面也不会重置） ===== */
 function runScheduler(){
@@ -12422,6 +12804,17 @@ addMsg({m:1,k:'cg',src,ph:pend.ph,nm:pend.nm});
 scheduleReply();
 toast('照片已传给 '+wechatName());
 }
+/* 摄像头流只申请一次：用完只「暂停」不销毁，下次直接复用，不会再弹系统授权 */
+const CG_CAM={};
+async function cgGetStream(facing){
+let s=CG_CAM[facing];
+if(s&&s.getVideoTracks().some(t=>t.readyState==='live')){s.getVideoTracks().forEach(t=>{t.enabled=true});return s}
+s=await navigator.mediaDevices.getUserMedia({video:{facingMode:facing},audio:false});
+CG_CAM[facing]=s;lsSet('l_cg_cam_ok','1');
+s.getVideoTracks().forEach(t=>t.addEventListener('ended',()=>{if(CG_CAM[facing]===s)delete CG_CAM[facing]}));
+return s;
+}
+function cgPark(s){if(s)s.getVideoTracks().forEach(t=>{t.enabled=false})}
 function cgCamera(pend){
 window.__cgLock=1;
 const ov=mel('div','cg-cam');cgGuard(ov);
@@ -12429,7 +12822,7 @@ const vid=mel('video');vid.setAttribute('playsinline','');vid.muted=true;vid.aut
 const tip=mel('div','cg-tip','请现场拍一张照片传给对方');
 const bar=mel('div','cg-bar'),shot=mel('button','cg-shot'),flip=mel('button','cg-flip','⟲');
 let stream=null,facing='user';
-const stop=()=>{if(stream)stream.getTracks().forEach(t=>t.stop())};
+const stop=()=>cgPark(stream);
 const done=src=>{stop();ov.remove();cgFinish(src,pend)};
 const fallback=()=>{
 tip.textContent='无法直接打开相机，请点下方按钮用相机拍照';
@@ -12444,8 +12837,8 @@ bar.append(fb);
 };
 const start=async()=>{
 try{
-stop();
-stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:facing},audio:false});
+cgPark(stream);
+stream=await cgGetStream(facing);
 vid.srcObject=stream;vid.style.transform=facing==='user'?'scaleX(-1)':'none';
 await vid.play().catch(()=>{});
 }catch(e){fallback()}
