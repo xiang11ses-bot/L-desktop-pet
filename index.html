@@ -12919,5 +12919,20 @@ if(hasCookie())checkAccount(true);
 window.__appReady=1;
 var __ls=document.getElementById("lockScreen");if(__ls)__ls.classList.remove("booting");
 </script>
+<script>
+/* Service Worker：页面完全加载后再注册，不影响开屏 / 解锁 / 点击；注册失败不影响任何功能 */
+(function(){
+if(!('serviceWorker' in navigator)||!/^https?:$/.test(location.protocol))return;
+navigator.serviceWorker.addEventListener('message',function(e){
+var d=e.data||{};
+if(d.type==='SHELL_UPDATED'){try{toast('新版本已下载，完全关闭后重新打开 APP 即可生效')}catch(_){}}
+});
+function reg(){
+navigator.serviceWorker.register('./sw.js').then(function(r){try{r.update()}catch(_){}}).catch(function(){});
+}
+if(document.readyState==='complete')setTimeout(reg,2500);
+else window.addEventListener('load',function(){setTimeout(reg,2500)});
+})();
+</script>
 </body>
 </html>
