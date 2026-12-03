@@ -7941,9 +7941,9 @@ if(!Array.isArray(WB_HOT)){
 }
 const saveWbHot=()=>S('l_wb_hot',WB_HOT);
 
-const wbAv=w=>(WB_PROF[w]||{}).av||DEF_AV;
+const wbAv=w=>String(w).startsWith('x:')?wbSvgAv(w):((WB_PROF[w]||{}).av||DEF_AV);
 const wbBanner=w=>(WB_PROF[w]||{}).banner||'';
-const wbName=w=>(WB_PROF[w]||{}).nick||(w==='me'?userName():w==='co'?(userName()+' & '+petName()):petName());
+const wbName=w=>String(w).startsWith('x:')?String(w).slice(2):(WB_PROF[w]||{}).nick||(w==='me'?userName():w==='co'?(userName()+' & '+petName()):petName());
 const wbBio=w=>(WB_PROF[w]||{}).bio||(w==='me'?'记录生活与日常碎碎念':w==='co'?'我们一起经营的共同账号':'一直在，想说什么都可以。');
 
 let wbTab='home',wbSub='all',wbDetailId=null,wbDmContact=null,wbMineAcct='me',wbTopicId=null;
@@ -7987,6 +7987,7 @@ saveWb();
 }
 
 function pickWbAvatarForAuthor(author){
+if(String(author).startsWith('x:'))return wbAv(author);
 if(author==='me')return wbAv('me');
 if(author==='co')return wbAv('co');
 return wbAv('pet');
@@ -8003,6 +8004,7 @@ im.src=pickWbAvatarForAuthor(p.w);
 im.title='点击更换头像';
 im.onclick=ev=>{
 ev.stopPropagation();
+if(String(p.w).startsWith('x:'))return;
 const profKey=p.w==='me'?'me':(p.w==='co'?'co':'pet');
 pickImg(420,v=>{
 WB_PROF[profKey]=WB_PROF[profKey]||{};
@@ -8014,6 +8016,7 @@ toast('头像已更新');
 };
 const info=mel('div');info.style.flex='1';info.style.minWidth='0';
 const nameLine=mel('b','',wbName(p.w));
+{const vv=p.star?wbMkV('#e6162d'):wbXV(p.w);if(vv)nameLine.append(vv)}
 if(p.w==='co'){
 nameLine.append(mel('span','co-badge','共同账号'));
 }
@@ -8035,12 +8038,12 @@ if(p.repost){const rep=mel('div','wb-repost','转发自 '+p.repost);clickArea.ap
 card.append(clickArea);
 
 const stats=mel('div','wb-stats');
-stats.append(mel('span','','转发 '+(p.rp||0)),mel('span','','评论 '+wbCmCount(p)),mel('span','','赞 '+(p.lk||[]).length));
+stats.append(mel('span','','转发 '+(p.rp||0)),mel('span','','评论 '+wbCmCount(p)),mel('span','','赞 '+wbLkS(p)));
 card.append(stats);
 
 const acts=mel('div','wb-acts');
 const liked=(p.lk||[]).includes('me');
-const bLike=btn(liked?'♥ '+(p.lk.length||1):'♡ '+(p.lk.length||0),()=>{
+const bLike=btn(liked?'♥ '+wbLkS(p):'♡ '+wbLkS(p),()=>{
 p.lk=p.lk||[];
 p.lk=liked?p.lk.filter(v=>v!=='me'):[...p.lk,'me'];
 saveWb();renderWeibo();
@@ -8556,7 +8559,17 @@ group([bg]);
 RENDER.wbProfScreen=renderWbProfEdit;
 
 function wbDock(bar){const scr=$('weiboScreen');bar.classList.add('wb-dock');scr.insertBefore(bar,scr.querySelector('.wb-tabs'))}
+let wbScrollMem={},wbPrevKey='';
+function wbViewKey(){return wbDetailId?'d:'+wbDetailId:(wbTab==='dm'&&wbDmContact?'dm:'+wbDmContact:'l:'+wbTab+':'+wbSub+':'+(wbTopicId||'')+(wbTopicMine?'m':'')+(wbNotifView||''))}
 function renderWeibo(){
+const bd0=$('wbBody');
+if(bd0&&wbPrevKey&&bd0.offsetParent!==null)wbScrollMem[wbPrevKey]=bd0.scrollTop;
+renderWeiboInner();
+const k=wbViewKey(),bd1=$('wbBody');
+if(bd1){const enterDetail=k!==wbPrevKey&&k.startsWith('d:');bd1.scrollTop=enterDetail?0:(wbScrollMem[k]||0)}
+wbPrevKey=k;
+}
+function renderWeiboInner(){
 ensureWbSeed();
 let scr=$('weiboScreen');
 if(!scr){
@@ -8602,15 +8615,20 @@ wbDetailId=null;
 
 if(wbTab==='home'){
 const pills=mel('div','pill-row');
-[['all','全部'],['pet',petName()],['co','共同账号'],['fav','收藏']].forEach(([k,n])=>{
+[['all','全部'],['sq','广场'],['pet',petName()],['co','共同账号'],['fav','收藏']].forEach(([k,n])=>{
 const p=mel('button','pill'+(wbSub===k?' on':''),n);
 p.onclick=()=>{wbSub=k;renderWeibo()};
 pills.append(p);
 });
 bd.append(pills);
-const list=WB.filter(x=>wbSub==='all'||(wbSub==='fav'?x.fav:x.w===wbSub));
+if(wbSub==='sq')bd.append(btn('↻ 刷新，看看新微博',()=>{wbSqGen(randInt(8,14),true);wbSqLim=30;wbScrollMem[wbViewKey()]=0;renderWeibo()},'pill'));
+const isX=x=>String(x.w).startsWith('x:');
+const list=WB.filter(x=>wbSub==='sq'?isX(x):(isX(x)?(wbSub==='fav'&&x.fav):(wbSub==='all'||(wbSub==='fav'?x.fav:x.w===wbSub))));
 if(!list.length)bd.append(mel('div','empty-tip','暂无微博内容'));
-list.forEach(x=>bd.append(renderWbCard(x,{showTopicBadge:true})));
+if(wbSub==='sq')list.sort((a,b)=>b.ts-a.ts);
+const shownL=wbSub==='sq'?list.slice(0,wbSqLim):list;
+shownL.forEach(x=>bd.append(renderWbCard(x,{showTopicBadge:true})));
+if(wbSub==='sq'&&list.length>shownL.length)bd.append(btn('加载更多（还有 '+(list.length-shownL.length)+' 条）',()=>{wbSqLim+=30;renderWeibo()},'pill'));
 }else if(wbTab==='super'){
 renderWbSuper(bd);
 }else if(wbTab==='hot'){
@@ -8655,11 +8673,11 @@ try{new Notification(who+' '+tx,{body:text||'',icon:'./avatar.png'})}catch(e){}
 }
 function wbNotifActor(a){
 if(a==='pet')return{name:wbName('pet'),av:wbAv('pet')};
-return{name:String(a).replace(/^x:/,''),av:DEF_AV};
+return{name:String(a).replace(/^x:/,''),av:String(a).startsWith('x:')?wbSvgAv(a):DEF_AV};
 }
 function wbNewFan(){
 const nm=pick(WB_FAN_NAMES)+randInt(1,99);
-wbNotify('fo','x:'+nm,'','');
+wbNotify('fo','x:'+nm,'','');wbBump('fans',1);
 }
 function wbNotifLine(n){
 if(n.type==='lk')return n.cl?'赞了你的评论':'赞了你的微博';
@@ -8737,6 +8755,282 @@ if(mine&&chance(cfg('wbRepost'))){p.rp=(p.rp||0)+1;wbNotify('rp','pet',p.id,join
 saveWb();if(activeScreen==='weiboScreen')renderWeibo();
 },randInt(4000,25000));
 }
+/*WBX*/
+/* ===== 微博：路人互动 / 广场 / 粉丝增长 ===== */
+const wbFanNum=v=>{v=String(v==null?'0':v).trim();const m=v.match(/^([\d.,]+)\s*(万|w|W|k|K)?$/);if(!m)return 0;let n=parseFloat(m[1].replace(/,/g,''))||0;const u=m[2]||'';if(u==='万'||/w/i.test(u))n*=1e4;else if(/k/i.test(u))n*=1e3;return Math.round(n)};
+function wbBump(key,k){
+const o=WB_PROF.me=WB_PROF.me||{};const cur=String(o[key]==null?'0':o[key]);
+let base=(o[key+'Shown']===cur&&o[key+'N']!=null)?o[key+'N']:wbFanNum(cur);
+base+=k;o[key+'N']=base;
+const f=base>=10000?(base/10000).toFixed(base>=1e6?0:2)+'万':String(base);
+o[key]=f;o[key+'Shown']=f;saveWb();
+}
+const wbCnt=n=>n>=10000?(n/10000).toFixed(1)+'万':String(n);
+const wbLkS=p=>wbCnt((p.lk||[]).length+(p.xl||0));
+const WB_NICK_A=['小','阿','大','今天','一只','半个','路过的','爱吃','想睡','喜欢','别叫我','快乐','摸鱼','晚睡','早起'];
+const WB_NICK_B=['橘猫','汽水','芝士','月亮','小鹿','奶茶','打工人','咸鱼','柠檬','雨天','麦子','团子','云朵','海盐','山楂','布丁','星星','土豆','茶茶','阿柴'];
+const wbNick=()=>pick(WB_NICK_A)+pick(WB_NICK_B)+(chance(55)?String(randInt(1,9999)):'');
+function wbSvgAv(w){
+const nm=String(w).replace(/^x:/,'');const h=wbHash(nm)%360;
+const svg="<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 80'><rect width='80' height='80' fill='hsl("+h+",42%,78%)'/><text x='40' y='54' font-size='38' text-anchor='middle' fill='#fff' font-family='sans-serif'>"+(nm[0]||'路').replace(/[<>&]/g,'')+"</text></svg>";
+return 'data:image/svg+xml;utf8,'+encodeURIComponent(svg);
+}
+const WB_CM_G=['哈哈哈哈哈笑死','太真实了','同感，我也是','这个我也想去','好可爱啊','啊啊啊羡慕了','说到我心坎里了','求链接','蹲一个后续','真的假的？','笑不活了','我先收藏了','懂的都懂','好好看','太会了吧','看着就好吃','今天也辛苦啦','加油呀','哈哈哈我也遇到过','路过，顺手点个赞','这也太治愈了','有被可爱到','离谱','确实','我也想要','好家伙','绝了','打卡','学到了','mark一下','评论区好多同道中人','看完心情好多了','啥时候出啊','期待','好暖','太强了','这个角度我没想到','笑着笑着就哭了','好像在哪见过','你说得对','懂你','抱抱','哈哈哈哈哈哈哈哈','啊这','我也是这么想的','建议多发点','今天的快乐是你给的'];
+const WB_CM_E=['[笑哭]','[哇]','[赞]','[爱你]','[doge]','[吃瓜]','😂','🥹','✨'];
+function wbAddStrangerCm(p,ts){
+p.cm=p.cm||[];const used=new Set(p.cm.map(c=>c.t.replace(/\[[^\]]+\]|[\u{1F300}-\u{1FAFF}✨]/gu,'')));
+let base=pick(WB_CM_G),k=0;while(used.has(base)&&k++<8)base=pick(WB_CM_G);
+const t=base+(chance(28)?pick(WB_CM_E):'');
+const c={id:uid(),w:'x:'+wbNick(),t,ts:Math.min(ts||Date.now(),Date.now()),likes:Math.floor(Math.pow(Math.random(),3)*60),replies:[]};
+if(p.cm.length&&chance(18)){const tg=pick(p.cm);const rp={id:uid(),w:'x:'+wbNick(),t:pick(['哈哈哈对','我也觉得','+1','真的','笑死','确实','哈哈是吧']),ts:Math.min(c.ts+rnd(60,900)*1000,Date.now()),likes:randInt(0,8),to:tg.w};(tg.replies=tg.replies||[]).push(rp)}
+p.cm.push(c);return c;
+}
+/* ================= 微博广场 v2：追星向 · 粉丝/明星发帖 · 评论按需生成（数量=真实条数） ================= */
+const WB_STAR_RAW=[
+'宋威龙|m|龙龙,威龙,Weilong|weilong||龙龙的小尾巴;威龙今天营业了吗',
+'敖瑞鹏|m|敖敖,瑞鹏,敖敖敖|ruipeng||敖敖敖_喜欢ruipeng;敖敖的小饼干',
+'白敬亭|m|小白,白敬亭,敬亭|jingting|小白鸽|白敬亭的小白鸽;想看小白演戏的鸽子',
+'鞠婧祎|f|婧祎,鞠婧祎,小鞠|jingyi||婧祎的快乐小狗;鞠婧祎超话签到中',
+'杨超越|f|越越,杨超越,超越|chaoyue||越越的小跟班;杨超越今天也很可爱',
+'田曦薇|f|薇薇,曦薇,小田|xiwei||薇薇的小迷妹;田曦薇的摇头草',
+'赵今麦|f|麦麦,今麦,小麦|jinmai||麦麦的小麦田;赵今麦今天营业了吗',
+'何与|m|何与,与与,小何|heyu||何与的专属粉丝;想和何与一起追剧',
+'檀健次|m|健次,檀健次,檀檀|jianci||檀檀的小尾巴;健次今日份快乐',
+'虞书欣|f|欣欣,书欣,虞书欣|shuxin||欣欣的头号粉丝;书欣的小可爱',
+'王一博|m|一博,博博,王一博|yibo||一博的守护者;博博的小跟班',
+'肖战|m|肖战,战战,小战|xiaozhan||战战的小尾巴;肖战超话签到中',
+'迪丽热巴|f|热巴,迪丽热巴,巴巴|reba||热巴的小迷妹;巴巴的快乐小狗',
+'杨紫|f|杨紫,紫紫,小紫|yangzi||紫紫的专属粉丝;杨紫今日营业了吗',
+'赵露思|f|露思,思思,赵露思|lusi||露思的小跟班;思思的摇头草',
+'张凌赫|m|凌赫,赫赫,张凌赫|linghe||凌赫的小尾巴;赫赫今日份快乐',
+'王鹤棣|m|鹤棣,棣棣,王鹤棣|hedi||鹤棣的头号粉丝;棣棣的小可爱',
+'陈哲远|m|哲远,远远,陈哲远|zheyuan||哲远的守护者;远远的小跟班',
+'张婧仪|f|婧仪,仪仪,张婧仪|jingyi||婧仪的小迷妹;仪仪的快乐小狗',
+'谭松韵|f|松韵,韵韵,谭松韵|songyun||松韵的专属粉丝;韵韵今天营业了吗',
+'吴磊|m|吴磊,磊磊,小磊|wulei||磊磊的小尾巴;吴磊超话签到中',
+'易烊千玺|m|千玺,玺玺,易烊千玺|qianxi||千玺的守护者;玺玺的小跟班',
+'周深|m|周深,深深,小深|zhoushen||深深的头号粉丝;周深的小可爱',
+'刘宇宁|m|宇宁,宁宁,刘宇宁|yuning||宇宁的小尾巴;宁宁今日份快乐',
+'任嘉伦|m|嘉伦,伦伦,任嘉伦|jialun||嘉伦的专属粉丝;伦伦的摇头草',
+'张若昀|m|若昀,昀昀,张若昀|ruoyun||若昀的小迷妹;昀昀今天营业了吗',
+'李现|m|李现,现现,小李|lixian||现现的小跟班;李现超话签到中',
+'丁禹兮|m|禹兮,兮兮,丁禹兮|yuxi||禹兮的守护者;兮兮的小尾巴',
+'张极|m|张极,极极,小极|zhangji||极极的头号粉丝;张极今日份快乐',
+'张彬彬|m|彬彬,张彬彬,小彬|binbin||彬彬的小可爱;张彬彬今天营业了吗',
+'乔欣|f|乔欣,欣欣,小乔|qiaoxin||乔欣的专属粉丝;小乔的小迷妹',
+'关晓彤|f|晓彤,彤彤,关晓彤|xiaotong||彤彤的小尾巴;晓彤的快乐小狗',
+'吴宣仪|f|宣仪,仪仪,吴宣仪|xuanyi||宣仪的小跟班;仪仪今日营业了吗',
+'张艺兴|m|艺兴,兴兴,张艺兴|yixing||艺兴的守护者;兴兴的头号粉丝',
+'孙千|f|孙千,千千,小孙|sunqian||千千的小迷妹;孙千今日份快乐'
+];
+const WB_STARS=WB_STAR_RAW.map(s=>{const a=s.split('|');const tk=a[2].split(',');return{n:a[0],g:a[1],tk,s:tk[0],py:a[3]||'',fan:a[4]||'',nk:(a[5]||'').split(';').filter(Boolean)}});
+const wbRng=seed=>{let a=seed>>>0;return()=>{a=(a+0x6D2B79F5)|0;let t=Math.imul(a^(a>>>15),1|a);t=(t+Math.imul(t^(t>>>7),61|t))^t;return((t^(t>>>14))>>>0)/4294967296}};
+const wbRp=(a,r)=>a[Math.floor(r()*a.length)];
+const WB_FNS=['的小跟班','的小迷妹','的快乐小狗','的守护者','女友粉','事业粉','的摇头草','的专属粉丝','后援会打卡处','的小尾巴','的头号粉丝','不能没有你','今天营业了吗','的人间观察员','的小可爱','超话签到中'];
+const WB_FN_THING=['小橘猫','汽水','奶茶','打工人','咸鱼','柠檬','小布丁','云朵','月亮','团子','小饼干','星星'];
+function wbFanNick(st,r){
+const t=wbRp(st.tk,r),p=r();let nm;
+if(st.nk.length&&p<.14)nm=wbRp(st.nk,r);
+else if(p<.24&&st.fan)nm=st.n+'的'+st.fan;
+else if(p<.38)nm=t+'_喜欢'+(st.py||t);
+else if(p<.52)nm=t+wbRp(WB_FNS,r);
+else if(p<.63)nm='爱'+t+'的'+wbRp(WB_FN_THING,r);
+else if(p<.72)nm=(st.py||t)+'的'+wbRp(WB_FN_THING,r);
+else if(p<.80)nm='蹲'+t+'新剧的'+wbRp(WB_FN_THING,r);
+else if(p<.88)nm=wbRp(WB_NICK_A,r)+t;
+else if(p<.94)nm='只想看'+t+'演戏';
+else nm=t+'的'+wbRp(['今日份快乐','小太阳','月亮','云朵','摇头草'],r);
+if(r()<.35)nm+=String(Math.floor(r()*999)+1);
+return nm;
+}
+const wbNickR=r=>wbRp(WB_NICK_A,r)+wbRp(WB_NICK_B,r)+(r()<.55?String(Math.floor(r()*9999)+1):'');
+const WB_EMO=['✨','💕','🥹','😭','🥰','😍','🌟','[爱你]','[心]','[哇]','[赞]','[打call]','[笑哭]','🔥','🎉','🫶'];
+const wbFill=(s,st,sn)=>s.replace(/\{s\}/g,sn).replace(/\{n\}/g,st.n).replace(/\{c\}/g,st.g==='m'?'哥哥':'姐姐').replace(/\{j\}/g,st.g==='m'?'帅':'美').replace(/\{t\}/g,st.g==='m'?'他':'她');
+/* 粉丝发帖（按类别，每类十余句，再叠加开头/结尾/表情/话题，组合后基本不会重复） */
+const WB_SQ_FAN={
+love:['{c}今天的状态{j}到我了，{s}你到底还要{j}多少次','刚刷到{s}的新照片，{c}真的是{j}得毫无死角','{s}笑起来的时候我整个人都化了，{c}能不能多笑笑','谁懂啊，{s}随便一个侧脸都能当壁纸','每天睡前看一眼{s}的视频，今天也被{c}{j}到了','{s}这张图我能看一整天，{t}是怎么做到每个角度都在线的','我宣布{s}是今年最{j}的人，不接受反驳','{c}的眼睛里有星星，我反复确认过了','{s}的气质真的绝了，往那一站就是氛围感拉满','今天也是被{s}{j}晕的一天，{c}请对我负责','把{s}的照片设成了手机壁纸，同事问这是谁，我骄傲地介绍了半小时','{s}真的是越看越{j}的类型，一开始没发现，后来直接入坑','能不能让{s}天天营业，我想每天都刷到{c}','{n}这张脸是怎么长的，建议申请非遗','{c}好{j}啊啊啊，我的心又被{t}偷走了'],
+drama:['{s}的新剧到底什么时候播啊，我的期待值已经拉满了','已经开始倒数{s}待播剧的上线时间了，每天打开软件看一眼有没有定档','{s}这次的角色预告看了五遍，{c}的造型也太{j}了','等{s}新剧等到花都谢了，制作方快发定档吧求求了','想看{s}演技大爆发，听说这次的剧本很好，拭目以待','{s}待播剧的花絮出了，{c}在片场好敬业，更期待了','提前准备好了零食，就等{s}的新剧开播当晚追更','{s}和搭档的对手戏预告我已经嗑上了，求快点播','每次{s}的剧开播我都要熬夜追，这次也不例外，已经预约了','谁来告诉我{s}的新剧几号开播，我要提前请好假','{n}的新剧剧照一出，评论区全是“终于等到了”','看了{s}新剧的定妆照，造型和气质都是我喜欢的，爱了','{s}的待播剧我已经在心里追完一百遍了，快上线吧'],
+sight:['今天在机场远远看到了{s}，真人比镜头里{j}太多，我手抖到拍糊了','蹲到了{s}的路透，{t}还对我们挥手了，我可以原地升天了','去了{s}的见面会，现场{c}一出场尖叫声差点把屋顶掀了','抢到了{s}的活动门票！手速第一次这么快，感谢我的网络','在探班现场见到{s}，{t}对每个粉丝都很温柔，我哭了','{s}今天的机场look我愿称之为教科书，街拍都这么{j}','没抢到{s}的见面会门票，我选择在家云应援，加油','{s}的签售会排队三小时，看到{t}的那一刻值了','今天被{s}看了一眼，我决定开心一个星期','{s}的应援物我做好了，等一个见面会送出去','{c}从我面前走过去的那一刻，我忘了所有想说的话'],
+works:['重温{s}以前的作品，才发现{c}的演技进步了好多','二刷{s}的旧剧，每一次都有新发现，真的是宝藏演员','安利一下{s}演的那部剧，没追过的姐妹真的可以补一下','{s}演的角色看完后劲太大了，连着失眠两天','翻出{s}几年前的采访，当时的{t}和现在一样认真','{s}的名场面我能循环一整晚，每个眼神都是戏','有没有和我一样回头补{s}所有作品的，已经补到第四部了','{s}演的角色真的很入戏，看完一时出不来','{s}的舞台我反复刷，这个现场真的太炸了','给不认识{s}的朋友安利一波：演技在线，人也很好','{s}早期的作品也很值得看，能看出{t}一路走来多不容易'],
+support:['今日份给{s}打榜打卡完成，大家记得每天投票呀','{s}的数据要加油了，姐妹们把今天的任务做一下','今天也在为{s}应援，小小的力量汇聚起来也能很大','给{s}做了一个应援手幅，等见面会拿出来','{s}的超话今日签到完成，一起把等级刷起来','冲冲冲，{s}的榜单还差一点，大家再投一票','晒一下我给{s}集的周边，已经快放不下了','{s}生日应援策划中，想一起出点子的来评论区','{s}的微博评论抢到前排了，开心一整天','一起好好支持{s}，理性追星，快乐最重要'],
+daily:['今天又给{s}花钱了，钱包说它不想说话','每天最开心的事就是下班回家刷{s}的更新','同事问我为什么手机屏保是{s}，我说因为{j}','追{s}以后连早起都有动力了，因为要打卡','在地铁上刷到{s}的视频笑出声，被旁边的人看了','我妈都被我安利成{s}的粉丝了，现在比我还积极','{s}今天更新了，我先看了三遍再去工作','失眠了，刷了一晚上{s}的剪辑，天亮了','有{s}的日子，生活也变得有盼头了','给朋友推了{s}，现在她也入坑了，欢迎新粉'],
+fanfun:['今天遇到一个也喜欢{s}的陌生人，我们聊了一路','{s}粉丝的素质真的很高，路人缘也好，骄傲','我们{s}的粉丝群太好玩了，每天都在发表情包','{s}的粉丝名我终于想好怎么叫了，大家来投票吧','看到有人夸{s}，我比自己被夸还开心','路人转粉{s}只需要看一个视频，我就是证据','{s}的表情包我存了三百多个，聊天全靠它','姐妹们，{s}上热搜了，快去看，是好事']
+};
+const WB_SQ_PRE=['救命，','真的，','姐妹们，','忍不住发一条：','打卡！','今日份：','','','','','',''];
+/* 明星本人发帖 */
+const WB_SQ_STAR={
+daily:['今天天气真好，出门走了一圈','刚吃完饭，今天的菜特别好吃','健身打卡完成，大家今天也要元气满满','今天在家看了一部电影，推荐给你们','给大家分享一下今天的午后时光','喝了杯咖啡，继续加油','最近在听一首很好听的歌，循环了好多遍','路上看到一只很可爱的小猫，开心了一整天','今天早起了，奖励自己一杯热饮','下雨了，窝在房间里看书的一天'],
+work:['新作品快和大家见面了，希望你们喜欢','今天又在片场度过了充实的一天，感谢工作人员的辛苦付出','最近在准备新的角色，每天都在学习新的东西','杀青啦，感谢一路陪伴的剧组伙伴们','新剧的拍摄告一段落，谢谢大家的等待','今天的排练结束了，期待和大家见面的那一天','新的工作开始了，请多指教','最近行程有点满，但是想到大家的鼓励就有力量了','待播的新剧正在后期，大家再等等我们','今天拍到很晚，但是拍到了很满意的镜头'],
+thanks:['谢谢大家今天的留言，我都认真看了','感谢一直以来陪着我的你们，爱你们','这段时间收到了很多温暖，真的很感谢','谢谢每一个为我加油的人，我会继续努力的','收到了大家寄来的小礼物，很感动，谢谢你们','今天看到好多留言，心里暖暖的'],
+night:['晚安，大家早点休息','夜深了，愿你们都有个好梦','今天辛苦了，晚安','睡前看了会儿星星，晚安好梦','忙完了，大家今天过得好吗']
+};
+const WB_SQ_STAR_TAG={daily:'#日常#',work:'#新剧待播#',thanks:'#感谢有你#',night:'#晚安#'};
+let wbSqBag=[],wbSqLast=-1;
+function wbSqPickStar(){
+if(!wbSqBag.length){wbSqBag=WB_STARS.map((_,i)=>i);for(let i=wbSqBag.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[wbSqBag[i],wbSqBag[j]]=[wbSqBag[j],wbSqBag[i]]}}
+let i=wbSqBag.pop();if(i===wbSqLast&&wbSqBag.length)i=wbSqBag.pop();wbSqLast=i;return i;
+}
+const wbIsXp=p=>String(p.w).startsWith('x:');
+function wbMkV(c){const e=mel('span','wb-v','V');e.style.background=c;return e}
+function wbXV(w){if(!String(w).startsWith('x:'))return null;const h=wbHash(String(w))%100;return h<4?wbMkV('#ff8200'):h<10?wbMkV('#f5c400'):null}
+function wbSqMake(ts,exist){
+const seen=exist||new Set(WB.filter(wbIsXp).map(p=>p.t));
+const si=wbSqPickStar(),st=WB_STARS[si];
+const isStar=chance(26);let t='',cat='',w='';
+for(let k=0;k<30;k++){
+const sn=chance(72)?st.s:st.n;
+if(isStar){
+cat=pick(Object.keys(WB_SQ_STAR));
+t=pick(WB_SQ_STAR[cat])+(chance(60)?pick(WB_EMO):'');const tg=WB_SQ_STAR_TAG[cat];if(tg&&chance(45))t+=' '+tg;
+}else{
+cat=pick(Object.keys(WB_SQ_FAN));
+t=pick(WB_SQ_PRE)+wbFill(pick(WB_SQ_FAN[cat]),st,sn)+(chance(65)?pick(WB_EMO):'');
+if(chance(42))t+=' #'+st.n+'#';
+}
+if(!seen.has(t))break;
+}
+seen.add(t);
+w=isStar?'x:'+st.n:'x:'+wbFanNick(st,Math.random);
+const age=Math.max(0,(Date.now()-ts)/60000);
+const frac=Math.max(.03,1-Math.exp(-age/150));
+const xlT=isStar?Math.floor(Math.pow(Math.random(),1.6)*40000)+randInt(800,4000):Math.floor(Math.pow(Math.random(),2.2)*2600)+randInt(15,220);
+const xcT=isStar?Math.min(randInt(120,700),Math.floor(xlT*rnd(.01,.03))):Math.floor(xlT*rnd(.04,.18))+randInt(0,6);
+const xl=Math.floor(xlT*frac),xc=Math.floor(xcT*frac);
+return{id:uid(),w,topic:'',t,repost:'',img:'',ts,lk:[],cm:[],rp:Math.floor(xl*rnd(.02,.1)),fav:false,xl,xc,xlT,xcT,sk:si,cat,sq:1,sq2:1,star:isStar?1:0};
+}
+function wbSqTrim(){let k=0;WB=WB.filter(p=>!wbIsXp(p)||++k<=170)}
+function wbSqGen(n,force){
+const now=Date.now(),ps=[],seen=new Set(WB.filter(wbIsXp).map(p=>p.t));
+for(let i=0;i<n;i++)ps.push(wbSqMake(now-rnd(0,force?90:600)*1000,seen));
+WB.unshift(...ps);wbSqTrim();saveWb();
+}
+function wbSqSched(){
+if(!ls('l_sq_v2')){
+WB=WB.filter(p=>!wbIsXp(p));
+const now=Date.now(),ps=[],seen=new Set();
+for(let i=0;i<80;i++)ps.push(wbSqMake(now-rnd(1,2200)*60000,seen));
+ps.sort((a,b)=>b.ts-a.ts);WB.push(...ps);WB.sort((a,b)=>b.ts-a.ts);saveWb();
+lsSet('l_sq_v2','1');lsSet('l_sq_seeded','1');lsSet('l_next_wbsq',String(now+randInt(1,3)*60000));
+if(activeScreen==='weiboScreen'&&wbTab==='home'&&wbSub==='sq'&&!wbDetailId&&!document.hidden)renderWeibo();
+return;
+}
+const now=Date.now(),due=Number(ls('l_next_wbsq'))||0;
+if(!due){lsSet('l_next_wbsq',String(now+randInt(1,3)*60000));return}
+if(now>=due){
+wbSqGen(Math.min(14,randInt(3,6)+Math.floor((now-due)/180000)));
+lsSet('l_next_wbsq',String(now+randInt(1,4)*60000));
+if(activeScreen==='weiboScreen'&&wbTab==='home'&&wbSub==='sq'&&!wbDetailId&&!document.hidden)renderWeibo();
+}
+}
+/* ===== 评论：按帖子内容 / 明星生成，条数 = 显示的评论数；点进详情时按需生成并分页 ===== */
+const WB_CM_STAR=['{c}好{j}啊','{c}今天也好{j}','啊啊啊{c}发微博了','{s}终于更新了，等你好久','期待{s}的新剧','待播剧什么时候定档呀','{c}辛苦了，注意休息','{s}加油，我们一直在','晚安{s}，好梦','{c}多发点日常吧求求了','{s}的笑容治愈了我','抢到前排了','{s}今天也要开心','看到{s}更新我的一天就圆满了','{s}本人是不是比照片还{j}','有被{s}可爱到','{c}要好好吃饭呀','{s}不要太累，我们等你','爱你{s}','我们{s}永远最{j}','{c}好{j}，我又可以了','新剧我已经预约了','{s}今天的状态也好好','等{s}的作品等了好久好久','{c}晚安，明天也要开心呀','{s}注意身体，我们都在','{c}看起来心情不错，我也跟着开心了','来{s}这里报到','每天来{s}这里打卡是我的快乐','{n}永远值得','{c}的微博我都要看三遍','{s}拍戏辛苦了，等你回来','{c}就是我的快乐源泉','{s}今天也有好好吃饭吗','看完{s}的微博去睡觉了','好想见到{s}本人呀'];
+const WB_CM_FAN_G=['我也是！','同款姐妹','真的假的好羡慕','太懂了','{s}真的值得','我也在等{s}的消息','{c}真的{j}','蹲一个后续','姐妹有图吗求看','加入你们','同好请举手','我也是{s}的粉丝','{s}的粉丝都好有爱','{s}加油冲','爱了爱了','这就是{s}的魅力吧','好好笑哈哈哈','抱走了','路过的{s}粉丝来打卡','感谢分享，我也想去','{s}真的太好了','说到我心坎里了','我也被{s}圈粉了','{c}值得被更多人看到','每个字我都认同','{s}看到会开心的','互相关注一下吧同好','同担贴贴','我们{s}真的很优秀'];
+const WB_CM_FAN={
+drama:['我也在等新剧','听说这次的剧本很好','定档了第一时间告诉我','预约了预约了','求快播','期待{s}的演技','这次的造型我真的爱了','{s}演什么我都追','等不及了，快点播吧','新剧一定要大火','我已经提前请好假了','预告片我看了好几遍'],
+sight:['真人比镜头还{j}吗','好羡慕你','求图求图','手抖没关系，能见到就很幸福了','你运气真好','我也想去现场','下次带上我','{c}真的好温柔','你们现场也太幸福了吧','看到{s}的那一刻值了','没去成现场只能看你们的了','记得给我们讲讲细节'],
+support:['已打卡','投完了','一起加油','今日份已完成','数据冲冲冲','应援物好用心','我也做了','{s}值得','我们一起努力','超话签到完成','任务完成，明天继续','感谢组织者辛苦了'],
+works:['这部我也看了，后劲真的大','二刷三刷了','求推荐类似的','{s}演技在线','我要去补剧了','名场面循环中','这个角色真的太适合{s}了','看完久久不能平静','{s}的作品都值得一看','重温的时候还是会哭','我也是被这部入坑的'],
+love:['{c}真的{j}','同意！','看{s}一眼就心情好','颜值天花板','我也想看看新图','求原图','壁纸+1','{s}怎么这么{j}','{c}值得所有的夸奖','太{j}了吧','无法反驳','每个角度都好看'],
+daily:['我也是这样','追星使我快乐','哈哈哈太真实了','{s}真的会让人变开心','追星的快乐你不懂','我也想去打卡','钱包：我不想说话','懂的都懂','我也被安利成功了','欢迎入坑'],
+fanfun:['太好玩了哈哈','我们{s}粉丝最棒','这就是同好的快乐','真的好暖','路人缘好真的骄傲','同好贴贴','我也想加群','哈哈哈我也存了好多表情包','这个必须点赞','{s}的粉丝都很可爱']
+};
+const WB_CM_PRE=['啊啊啊，','呜呜呜，','救命，','真的，','天哪，','','','','','','','','',''];
+const WB_CM_SUF=['！','！！！','～','哈哈哈','！我又可以了','，爱了','','','','','','','',''];
+const WB_REPLY_FAN=['哈哈哈同感','我也是！','姐妹说得对','+1','确实','笑死','一起冲','懂你','太对了','抱抱','{s}会看到的','同好贴贴','对对对','哈哈哈哈哈','爱了','我们{s}真的很好','蹲一个同好','谢谢姐妹','说得太好了'];
+const WB_REPLY_G=['哈哈哈对','我也觉得','+1','真的','笑死','确实','哈哈是吧','同感','懂了','我也是','赞同','哈哈哈哈'];
+function wbCmText(p,st,r,used){
+let pool,fill=s=>s;
+if(st){
+const sn=r()<.75?st.s:st.n;
+pool=p.star?WB_CM_STAR:(WB_CM_FAN[p.cat]||[]).concat(WB_CM_FAN_G,WB_CM_FAN_G);
+fill=s=>wbFill(s,st,sn);
+}else pool=WB_CM_G;
+let t='';
+for(let k=0;k<24;k++){
+t=wbRp(WB_CM_PRE,r)+fill(wbRp(pool,r))+wbRp(WB_CM_SUF,r)+(r()<.42?wbRp(WB_EMO,r):'');
+if(!used.has(t))break;
+}
+if(used.has(t))t+=String.fromCodePoint(0x1F600+Math.floor(r()*60));
+used.add(t);return t;
+}
+const wbVcCache=new Map();
+function wbVirtual(p){
+const n=p.xc||0;if(n<=0)return[];
+const xpid=p.xpid||{},xrid=p.xrid||{},xlk=p.xlk||{};
+const sig=n+'|'+(p.xp||0)+'|'+Object.keys(xpid).length+'|'+Object.keys(xrid).length+'|'+Object.keys(xlk).length;
+const hit=wbVcCache.get(p.id);if(hit&&hit.sig===sig)return hit.list;
+const r=wbRng(wbHash(p.id)^0x5bd1e995);
+const st=(p.sk!=null&&WB_STARS[p.sk])?WB_STARS[p.sk]:null;
+const now=Date.now(),span=Math.max(120000,Math.min(now-p.ts,86400000));
+const pop=Math.max(30,p.xlT||p.xl||30),maxLk=Math.min(600,Math.round(pop*.05)+8);
+const used=new Set(),list=[];let cnt=0,i=0;
+const nick=()=>st&&r()<.7?wbFanNick(st,r):wbNickR(r);
+while(cnt<n&&i<n+80){
+i++;const id=p.id+'v'+i;
+const c={id,v:1,w:'x:'+nick(),t:wbCmText(p,st,r,used),ts:Math.min(now,p.ts+Math.floor(Math.pow(r(),2.2)*span)),likes:Math.floor(Math.pow(r(),3)*maxLk),replies:[]};
+cnt++;
+if(r()<.3&&cnt<n){
+const k=Math.min(n-cnt,1+Math.floor(Math.pow(r(),2)*5));
+for(let j=1;j<=k;j++){
+const rid=id+'r'+j;
+const rp={id:rid,v:1,w:'x:'+nick(),t:(st?wbFill(wbRp(WB_REPLY_FAN,r),st,r()<.75?st.s:st.n):wbRp(WB_REPLY_G,r))+(r()<.3?wbRp(WB_EMO,r):''),ts:Math.min(now,c.ts+Math.floor(r()*3600000)),likes:Math.floor(Math.pow(r(),3)*Math.min(40,maxLk)),to:c.w};
+cnt++;
+if(xrid[rid])continue;
+if(xlk[rid]===1){rp.liked=true;rp.likes++}
+c.replies.push(rp);
+}
+}
+if(xpid[id])continue;
+if(xlk[id]===1){c.liked=true;c.likes++}
+list.push(c);
+}
+wbVcCache.set(p.id,{sig,list});return list;
+}
+function wbAllCm(p){return(p.cm||[]).concat(wbVirtual(p))}
+function wbPromote(post,c){
+if(!c.v)return;
+const cnt=1+(c.replies||[]).length;
+c.v=0;(c.replies||[]).forEach(x=>{x.v=0});
+post.cm=post.cm||[];post.cm.push(c);
+(post.xpid=post.xpid||{})[c.id]=1;post.xp=(post.xp||0)+cnt;
+wbVcCache.delete(post.id);
+}
+let wbCurAll=null,wbCmLim=30,wbCmLimFor='',wbSqLim=30;
+
+function wbStrangerTick(){
+const now=Date.now();let ch=false,redo=false;
+WB.forEach(p=>{
+if(String(p.w).startsWith('x:')){
+if(!p.sq2||!p.xlT)return;
+const ag=(now-p.ts)/60000;if(ag>2880)return;
+const fr=1-Math.exp(-ag/150);const wl=Math.floor(p.xlT*fr),wc=Math.floor((p.xcT||0)*fr);
+if(wl>(p.xl||0)){p.xl=(p.xl||0)+Math.min(wl-(p.xl||0),randInt(3,80));ch=true}
+if(wc>(p.xc||0)){p.xc=(p.xc||0)+Math.min(wc-(p.xc||0),randInt(1,30));ch=true}
+p.rp=Math.max(p.rp||0,Math.floor((p.xl||0)*.04));
+return;
+}
+const age=(now-p.ts)/60000;if(age>2160)return;
+if(p.xt==null){p.xt=Math.floor(Math.pow(Math.random(),2)*(p.w==='me'?400:900))+randInt(12,60);p.xl=p.xl||0;p.xcT=randInt(3,14);p.xcN=0}
+const frac=1-Math.exp(-age/90);
+const want=Math.floor(p.xt*frac);
+if(want>p.xl){
+const add=Math.min(want-p.xl,randInt(1,8));p.xl+=add;ch=true;
+p.xc=Math.max(p.xc||0,Math.floor(p.xl*.05));p.rp=Math.max(p.rp||0,Math.floor(p.xl*.03));
+if(p.w==='me'){wbBump('likes',add);if(chance(30))wbNotify('lk','x:'+wbNick(),p.id);if(chance(5))wbNewFan()}
+if(p.id===wbDetailId)redo=true;
+}
+if(p.xcN<Math.floor(p.xcT*frac)&&chance(35)){
+const c=wbAddStrangerCm(p,now);p.xcN++;ch=true;
+if(p.w==='me'&&chance(70))wbNotify('cm',c.w,p.id,c.t,{cid:c.id,reply:false});
+if(p.id===wbDetailId)redo=true;
+}
+});
+if(ch){saveWb();if(redo&&activeScreen==='weiboScreen'&&!document.hidden)renderWeibo()}
+}
+setTimeout(()=>{try{wbSqSched();wbStrangerTick()}catch(e){}},2000);
+setInterval(()=>{try{wbSqSched()}catch(e){}},25000);
+setInterval(()=>{try{wbStrangerTick()}catch(e){}},30000);
+
 function lPostWb(topic=''){
 WB.unshift({id:uid(),w:'pet',topic,t:joinCards(randInt(cfg('wbNMin'),cfg('wbNMax'))),repost:'',img:'',ts:Date.now(),lk:[],cm:[],rp:0,fav:false});
 saveWb();if(activeScreen==='weiboScreen')renderWeibo();
@@ -8816,9 +9110,9 @@ return w;
 function wbHash(s){let h=0;String(s).split('').forEach(c=>{h=(h*31+c.charCodeAt(0))>>>0});return h}
 function wbLoc(w){const o=WB_PROF[w]||{};return o.loc||WB_PROVS[wbHash(w)%WB_PROVS.length]}
 function wbCmTime(ts){const d=new Date(ts||Date.now());const p=n=>String(n).padStart(2,'0');return p(d.getMonth()+1)+'-'+p(d.getDate())+' '+p(d.getHours())+':'+p(d.getMinutes())}
-function wbCmCount(p){return(p.cm||[]).reduce((n,c)=>n+1+((c.replies||[]).length),0)}
+function wbCmCount(p){return(p.cm||[]).reduce((n,c)=>n+1+((c.replies||[]).length),0)+Math.max(0,(p.xc||0)-(p.xp||0))}
 function wbSortedCm(post){
-const a=(post.cm||[]).slice();
+const a=wbAllCm(post).slice();
 const heat=c=>(c.likes||0)+(c.replies||[]).length*2;
 if(wbCmSort==='hot')a.sort((x,y)=>heat(y)-heat(x)||x.ts-y.ts);else a.sort((x,y)=>y.ts-x.ts);
 return a;
@@ -8841,11 +9135,16 @@ m.append(r);
 }
 function wbDelCm(post,c,rep){
 if(!confirm(rep?'确定删除这条回复？':'确定删除这条评论？'))return;
+if(rep?rep.v:c.v){
+if(rep){(post.xrid=post.xrid||{})[rep.id]=1;post.xp=(post.xp||0)+1}
+else{(post.xpid=post.xpid||{})[c.id]=1;post.xp=(post.xp||0)+1+(c.replies||[]).length}
+wbVcCache.delete(post.id);saveWb();renderWeibo();toast('已删除');return;
+}
 if(rep)c.replies=(c.replies||[]).filter(x=>x!==rep);
 else post.cm=(post.cm||[]).filter(x=>x!==c);
 saveWb();renderWeibo();toast('已删除');
 }
-function wbToggleLike(t){t.liked=!t.liked;t.likes=Math.max(0,(t.likes||0)+(t.liked?1:-1));saveWb();renderWeibo()}
+function wbToggleLike(t,post){t.liked=!t.liked;t.likes=Math.max(0,(t.likes||0)+(t.liked?1:-1));if(t.v&&post){(post.xlk=post.xlk||{})[t.id]=t.liked?1:0;wbVcCache.delete(post.id)}saveWb();renderWeibo()}
 function wbReactMine(post,c,rep){
 setTimeout(()=>{
 const tgt=rep||c;
@@ -8875,6 +9174,7 @@ const ri=mel('input');ri.placeholder='输入回复内容…';m.append(ri);
 const rr=mel('div','row');
 rr.append(btn('取消',closeModal),btn('发送',()=>{
 const v=ri.value.trim();if(!v)return toast('请输入回复内容');
+if(c.v)wbPromote(post,c);
 c.replies=c.replies||[];
 const r={id:uid(),w:'me',t:v,ts:Date.now(),to:rep?rep.w:''};
 c.replies.push(r);wbCmOpen.add(c.id);
@@ -8892,7 +9192,7 @@ ops.append(b);
 function wbCmBody(post,c,rep){
 const t=rep||c;const main=mel('div','wbc-main');
 const nm=mel('div','wbc-nm');
-nm.append(mel('span','wbc-name',wbName(t.w)),mel('span','wbc-fan','铁粉'+(1+wbHash(t.w+'f')%5)));
+nm.append(mel('span','wbc-name',wbName(t.w)));{const xv=wbXV(t.w);if(xv)nm.append(xv)}nm.append(mel('span','wbc-fan','铁粉'+(1+wbHash(t.w+'f')%5)));
 if(post.w===t.w)nm.append(mel('span','wbc-host','博主'));
 main.append(nm);
 const bub=mel('div','wbc-bub'+(t.deco?' wbd-'+t.deco:(!rep&&t.w==='me'?' hl':'')));
@@ -8904,13 +9204,13 @@ const ft=mel('div','wbc-ft');
 const left=mel('span','',wbCmTime(t.ts)+' 來自 '+wbLoc(t.w));
 const dl=mel('button','wbc-del','删除');dl.onclick=ev=>{ev.stopPropagation();wbDelCm(post,c,rep)};
 left.append(dl);
-{const heat0=x=>(x.likes||0)+(x.replies||[]).length*2;const al=post.cm||[];const autoHot=!rep&&al.length>1&&c===al.reduce((m,x)=>(!m||heat0(x)>heat0(m))?x:m,null)&&heat0(c)>0;
+{const heat0=x=>(x.likes||0)+(x.replies||[]).length*2;const al=wbCurAll||post.cm||[];const autoHot=!rep&&al.length>1&&c===al.reduce((m,x)=>(!m||heat0(x)>heat0(m))?x:m,null)&&heat0(c)>0;
 const sb=mel('button','wbc-set','设置');sb.onclick=ev=>{ev.stopPropagation();wbCmSettings(t,!rep,autoHot,()=>{saveWb();renderWeibo()})};left.append(sb)}
 const ops=mel('div','ops');
 wbCmAct(ops,WBC_ICO.face,'','',()=>toast('已收到你的反馈'));
 wbCmAct(ops,WBC_ICO.share,'','',()=>{try{navigator.clipboard.writeText(t.t||'')}catch(e){}toast('已复制评论')});
 wbCmAct(ops,WBC_ICO.cmt,'','',()=>wbReplyModal(post,c,rep));
-wbCmAct(ops,WBC_ICO.like,t.liked?'on':'',(t.likes||0)>0?String(t.likes):'',()=>wbToggleLike(t));
+wbCmAct(ops,WBC_ICO.like,t.liked?'on':'',(t.likes||0)>0?String(t.likes):'',()=>wbToggleLike(t,post));
 ft.append(left,ops);main.append(ft);
 return main;
 }
@@ -8920,18 +9220,20 @@ const div=mel('div');div.style.marginTop='8px';
 div.append(renderWbCard(post,{noDetail:true,showTopicBadge:true}));
 const card=mel('div','wbc-card');
 const tabs=mel('div','wbc-tabs');
-tabs.append(mel('span','','转发 '+(post.rp||0)),mel('b','','评论 '+wbCmCount(post)),mel('span','gr','赞 '+(post.lk||[]).length));
+tabs.append(mel('span','','转发 '+(post.rp||0)),mel('b','','评论 '+wbCmCount(post)),mel('span','gr','赞 '+wbLkS(post)));
 card.append(tabs);
 const sort=mel('div','wbc-sort');
 const sb=mel('button','',wbCmSort==='hot'?'⇅ 按熱度':'⇅ 按時間');
 sb.onclick=()=>{wbCmSort=wbCmSort==='hot'?'time':'hot';renderWeibo()};
 sort.append(sb);card.append(sort);
-const all=post.cm||[];
+const all=wbAllCm(post);wbCurAll=all;
 if(!all.length)card.append(mel('div','empty-tip','还没有评论，来抢沙发吧'));
 const heat=c=>(c.likes||0)+(c.replies||[]).length*2;
 const first=all.reduce((m,c)=>(!m||c.ts<m.ts)?c:m,null);
 const hot=all.reduce((m,c)=>(!m||heat(c)>heat(m))?c:m,null);
-wbSortedCm(post).forEach(c=>{
+const sortedAll=wbSortedCm(post);
+if(wbCmLimFor!==post.id){wbCmLimFor=post.id;wbCmLim=30}
+sortedAll.slice(0,wbCmLim).forEach(c=>{
 const it=mel('div','wbc-it');
 const row=mel('div','wbc');
 const av=mel('img','wbc-av');av.src=wbAv(c.w);
@@ -8954,6 +9256,7 @@ main.append(rb);
 }
 it.append(row);card.append(it);
 });
+if(sortedAll.length>wbCmLim){const mb2=mel('button','wbc-more','展开更多评论（还有 '+(sortedAll.length-wbCmLim)+' 条顶层评论） ›');mb2.style.cssText='display:block;margin:12px auto;padding:8px 18px';mb2.onclick=()=>{wbCmLim+=40;renderWeibo()};card.append(mb2)}
 div.append(card);
 box.append(div);
 const bar=mel('div','wbc-input');
