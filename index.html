@@ -2005,6 +2005,8 @@ button{cursor:pointer}
 <div class="row"><label class="filebtn">更换播放背景<input type="file" accept="image/*" id="musicBgFile"></label><button id="musicBgClear">默认背景</button><button id="musicEndTogether">结束一起听</button></div>
 <div class="row" style="margin-top:7px"><input id="importInput" placeholder="粘贴歌单 / 歌曲链接或 ID"><button id="importBtn">导入</button></div>
 <div class="row" style="margin-top:7px"><select id="qualitySel"><option value="standard">标准音质</option><option value="exhigh" selected>极高音质</option><option value="lossless">无损音质</option></select><button id="myPlaylists">我的歌单</button></div>
+<div class="row" style="margin-top:7px"><button id="mcCachedBtn">📥 已缓存歌曲</button><button id="mcAutoBtn">自动缓存：开</button><button id="mcClearBtn">清理</button></div>
+<div id="mcInfo" class="subnote"></div>
 <div class="row" style="margin-top:7px"><button id="qrLogin">扫码登录</button><button id="checkAccount">检查账号</button><button id="logoutBtn">退出登录</button></div>
 <div id="accountInfo" class="subnote">未登录</div>
 <div class="row" style="margin-top:7px"><button id="musicMore">更多设置</button></div>
@@ -2166,7 +2168,7 @@ button{cursor:pointer}
 </div>
 <div id="wgtMoreBox"></div>
 </div>
-<div class="set-sec hidden" id="sec-data"><div class="settings-card"><h3>数据管理与备份</h3><p>将所有 APP 数据、设置、图片素材及立绘一起备份为 JSON。备份可能包含个人聊天、账号设置等资料，请妥善保管。导入会替换当前 APP 数据，请先确认。</p><div class="backup-actions"><button class="pri" id="exportFullBackup">⬇ 导出完整备份</button><button id="chooseFullBackup">⬆ 导入备份</button></div><input id="fullBackupInput" type="file" accept=".json,application/json" style="display:none"><div id="backupStatus" class="subnote" style="margin-top:10px">尚未执行备份操作</div></div></div>
+<div class="set-sec hidden" id="sec-data"><div class="settings-card"><h3>数据管理与备份</h3><p>将所有 APP 数据、设置、图片素材及立绘一起备份为 JSON。备份可能包含个人聊天、账号设置等资料，请妥善保管。导入会替换当前 APP 数据，请先确认。</p><div class="backup-actions"><button class="pri" id="exportFullBackup">⬇ 导出完整备份</button><button id="chooseFullBackup">⬆ 导入备份</button></div><input id="fullBackupInput" type="file" accept=".json,application/json" style="display:none"><div id="backupStatus" class="subnote" style="margin-top:10px">尚未执行备份操作</div></div><div class="settings-card" style="margin-top:12px"><h3>网络与本地数据状态</h3><div id="offStatus" class="subnote" style="white-space:pre-line">检测中…</div><div class="backup-actions"><button id="offPersist">申请持久化存储</button><button id="offCheck">检查本地数据</button></div></div></div>
 <!-- 机率 -->
 <div class="set-sec hidden" id="sec-probs">
 <div id="probMenu" class="nav-list"></div>
@@ -2421,7 +2423,15 @@ var t=db.transaction('kv','readonly'),c=t.objectStore('kv').openCursor();
 c.onsuccess=function(){var cur=c.result;if(cur){map.set(cur.key,cur.value);cur.continue()}else done()};
 c.onerror=function(){reject(c.error)};
 var pending=Promise.resolve();
-function run(fn){pending=pending.then(function(){return new Promise(function(res){try{var tx=db.transaction('kv','readwrite');fn(tx.objectStore('kv'));tx.oncomplete=res;tx.onerror=res;tx.onabort=res}catch(e){res()}})})}
+function bad(){window.__lsxFail=(window.__lsxFail||0)+1;try{window.dispatchEvent(new Event('lsx-fail'))}catch(e){}}
+function run(fn){var p=new Promise(function(res){
+function go(d,retry){try{var tx=d.transaction('kv','readwrite');fn(tx.objectStore('kv'));tx.oncomplete=res;tx.onerror=function(){res()};tx.onabort=function(){bad();res()}}catch(e){
+if(retry&&e&&e.name==='InvalidStateError'){var q=indexedDB.open('lpc_kv',1);q.onsuccess=function(){db=q.result;go(db,false)};q.onerror=function(){bad();res()}}else{bad();res()}}}
+go(db,true)});
+pending=Promise.all([pending,p]).then(function(){})}
+var q=[],qs=false;
+function enq(o){q.push(o);if(!qs){qs=true;Promise.resolve().then(drain)}}
+function drain(){qs=false;if(!q.length)return;var ops=q;q=[];run(function(st){for(var i=0;i<ops.length;i++){var o=ops[i];if(o.t===0)st.put(o.v,o.k);else if(o.t===1)st.delete(o.k);else st.clear()}})}
 function done(){
 if(!map.size&&real&&real.length){
 for(var i=0;i<real.length;i++){var k=real.key(i);map.set(k,real.getItem(k))}
@@ -2429,12 +2439,12 @@ run(function(st){map.forEach(function(v,k){st.put(v,k)})});
 }
 resolve({
 getItem:function(k){k=String(k);return map.has(k)?map.get(k):null},
-setItem:function(k,v){k=String(k);v=String(v);map.set(k,v);run(function(st){st.put(v,k)})},
-removeItem:function(k){k=String(k);map.delete(k);run(function(st){st.delete(k)})},
-clear:function(){map.clear();run(function(st){st.clear()})},
+setItem:function(k,v){k=String(k);v=String(v);map.set(k,v);enq({t:0,k:k,v:v})},
+removeItem:function(k){k=String(k);map.delete(k);enq({t:1,k:k})},
+clear:function(){map.clear();enq({t:2})},
 key:function(i){var a=Array.from(map.keys());return i<a.length?a[i]:null},
 get length(){return map.size},
-flush:function(){return pending}
+flush:function(){drain();return pending}
 });
 }
 };
@@ -4675,7 +4685,7 @@ if(r.type==='playlist')await loadPlaylist(r.id);
 else if(r.type==='song')await loadSong(r.id);
 else{try{await loadPlaylist(r.id)}catch{await loadSong(r.id)}}
 $('importInput').value='';
-}catch(e){$('musicStatus').textContent='导入失败：'+e.message}
+}catch(e){$('musicStatus').textContent=navigator.onLine===false?'当前离线：这个歌单还没有缓存。可点「已缓存歌曲」播放已保存的歌':'导入失败：'+e.message}
 };
 audio.addEventListener('ended',()=>musicAutoNext());
 let playReq=0,stallT=null,stallN=0;
@@ -4695,13 +4705,76 @@ throw e;
 }
 return req===playReq?'ok':'stale';
 }
-async function playTrack(i){
+/* ===== 离线音乐缓存：播放成功后在后台保存整首歌，之后断网也能播放 =====
+   数据库 l_music_audio：a = 音频文件(Blob)，m = 元数据（歌曲信息、大小、最近播放时间），互不拖累。
+   限制：最多 40 首 / 400MB，超出自动清理最久没播放的；缓存不进 JSON 备份（可重新联网缓存）。 */
+const MAC_MAX_N=40,MAC_MAX_B=400*1024*1024;
+let macUrl=null,macCoverUrl=null;const macBusy=new Set();
+function macDB(){return new Promise((res,rej)=>{const r=indexedDB.open('l_music_audio',1);
+ r.onupgradeneeded=()=>{const d=r.result;if(!d.objectStoreNames.contains('a'))d.createObjectStore('a');if(!d.objectStoreNames.contains('m'))d.createObjectStore('m',{keyPath:'id'})};
+ r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
+const macOn=()=>LSX.getItem('l_mac_off')!=='1';
+function macRevoke(){if(macUrl){try{URL.revokeObjectURL(macUrl)}catch(e){}macUrl=null}if(macCoverUrl){try{URL.revokeObjectURL(macCoverUrl)}catch(e){}macCoverUrl=null}}
+async function macTx(stores,mode,fn){const d=await macDB();try{return await new Promise((res,rej)=>{const t=d.transaction(stores,mode);const out=fn(t);t.oncomplete=()=>res(out&&typeof out==='object'&&'result' in out?out.result:out);t.onerror=()=>rej(t.error);t.onabort=()=>rej(t.error||new Error('缓存写入中断'))})}finally{d.close()}}
+async function macGet(id){try{const [m,b]=await macTx(['m','a'],'readonly',t=>{const x=t.objectStore('m').get(id),y=t.objectStore('a').get(id);return{get result(){return[x.result,y.result]}}});return(m&&b)?{meta:m,blob:b}:null}catch(e){return null}}
+async function macHas(id){try{return!!(await macTx('m','readonly',t=>t.objectStore('m').getKey(id)))}catch(e){return false}}
+async function macMetas(){try{return(await macTx('m','readonly',t=>t.objectStore('m').getAll()))||[]}catch(e){return[]}}
+async function macTouch(id){try{const m=await macTx('m','readonly',t=>t.objectStore('m').get(id));if(m){m.ts=Date.now();await macTx('m','readwrite',t=>t.objectStore('m').put(m))}}catch(e){}}
+async function macInfo(){
+ const el=$('mcInfo');if(!el)return;
+ const ms=await macMetas(),sz=ms.reduce((a,m)=>a+(m.size||0),0);
+ el.textContent=(macOn()?'':'自动缓存已关闭 · ')+'已缓存 '+ms.length+' 首'+(ms.length?'，约 '+(sz/1048576).toFixed(1)+'MB（离线可播放）':'；播放成功的歌会自动保存，断网后可在「已缓存歌曲」里播放');
+}
+async function macEvict(keepId){
+ const ms=(await macMetas()).sort((a,b)=>a.ts-b.ts);let n=ms.length,sz=ms.reduce((a,m)=>a+(m.size||0),0);
+ const drop=[];for(const m of ms){if(n<=MAC_MAX_N&&sz<=MAC_MAX_B)break;if(m.id===keepId)continue;drop.push(m.id);n--;sz-=(m.size||0)}
+ if(drop.length)await macTx(['m','a'],'readwrite',t=>{drop.forEach(id=>{t.objectStore('m').delete(id);t.objectStore('a').delete(id)})});
+}
+async function macSave(s,url,level,weak){
+ if(!macOn())return;const id=String(s.id);if(macBusy.has(id))return;macBusy.add(id);
+ try{
+  if(await macHas(id))return;
+  if(navigator.onLine===false)return;
+  try{if(navigator.storage&&navigator.storage.estimate){const e=await navigator.storage.estimate();if(e.quota&&e.quota-e.usage<60*1048576)return}}catch(e){}
+  const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),240000);
+  let r;try{r=await fetch(url,{signal:ac.signal})}finally{clearTimeout(tm)}
+  if(!r.ok)throw Error('HTTP '+r.status);
+  const blob=await r.blob();
+  if(blob.size<(weak?1048576:200*1024))return;                       // 太小：多半是试听片段或错误页，不保存
+  if(blob.type&&!/audio|mpeg|octet|mp4|aac|flac|ogg|wav/i.test(blob.type))return;
+  let cover=null;const cu=httpsUrl((s.al&&s.al.picUrl)||'');
+  if(cu){try{const cr=await fetch(cu);if(cr.ok)cover=await cr.blob()}catch(e){}}
+  const meta={id,song:s,size:blob.size+(cover?cover.size:0),ts:Date.now(),level:level||''};
+  await macTx(['m','a'],'readwrite',t=>{t.objectStore('a').put(blob,id);if(cover)t.objectStore('a').put(cover,id+':c');t.objectStore('m').put(meta)});
+  await macEvict(id);macInfo();
+ }catch(e){
+  if(e&&e.name==='QuotaExceededError'){const el=$('mcInfo');if(el)el.textContent='存储空间不足，未能缓存这首歌'}
+  else if(e instanceof TypeError){window.__macCors=(window.__macCors||0)+1;const el=$('mcInfo');if(el&&window.__macCors>=2)el.textContent='这个音源不允许保存到本地（浏览器跨域限制），暂时无法离线缓存'}
+ }finally{macBusy.delete(id)}
+}
+async function macCoverOffline(id){try{const b=await macTx('a','readonly',t=>t.objectStore('a').get(id+':c'));if(b&&$('albumArt')){macCoverUrl=URL.createObjectURL(b);$('albumArt').src=macCoverUrl}}catch(e){}}
+$('mcCachedBtn').onclick=async()=>{
+ const ms=(await macMetas()).sort((a,b)=>b.ts-a.ts);
+ if(!ms.length)return toast('还没有缓存的歌曲，联网播放后会自动保存');
+ curPlId=null;renderTracks(ms.map(m=>m.song));
+ $('musicStatus').textContent='已缓存歌曲 '+ms.length+' 首（离线可播放）';
+};
+const macBtn=()=>{$('mcAutoBtn').textContent='自动缓存：'+(macOn()?'开':'关')};
+$('mcAutoBtn').onclick=()=>{macOn()?lsSet('l_mac_off','1'):LSX.removeItem('l_mac_off');macBtn();macInfo()};
+$('mcClearBtn').onclick=async()=>{
+ if(!await bkAsk('清理全部离线缓存的歌曲？\n清理后需要联网重新播放才会再次缓存。歌单和其他数据不受影响。','确定清理'))return;
+ try{await macTx(['m','a'],'readwrite',t=>{t.objectStore('m').clear();t.objectStore('a').clear()});toast('已清理离线缓存')}catch(e){toast('清理失败：'+e.message)}
+ macInfo();
+};
+macBtn();macInfo();
+async function playTrack(i,auto){
 trackIndex=i;
 const s=musicTracks[i];
 if(!s)return;
 const req=++playReq;
 clearTimeout(stallT);stallN=0;
 try{audio.pause()}catch(e){}
+macRevoke();
 vinylSpin(false);
 $('songTitle').textContent=s.name;
 $('songArtist').textContent=(s.ar||[]).map(a=>a.name).join(' / ');
@@ -4715,9 +4788,19 @@ const it=d.data?.[0];
 if(!it||!it.url)throw Error('没有播放地址（可能无版权，或需要登录 VIP 账号）');
 return{u:httpsUrl(it.url),trial:!!it.freeTrialInfo};
 };
-const sources=[()=>fromApi(lv)];
+const cached=await macGet(String(s.id));
+if(req!==playReq)return;
+if(!cached&&navigator.onLine===false){
+/* 离线且这首没缓存：自动切歌/下一首时跳到下一首已缓存的；否则明确提示 */
+if(auto&&musicTracks.length>1){const n=musicTracks.length;for(let st=1;st<n;st++){const j=(i+st)%n;if(await macHas(String(musicTracks[j].id))){return playTrack(j,false)}}}
+$('musicStatus').textContent='当前离线：这首歌还没有缓存，无法播放';toast('离线中，这首歌没有缓存');return;
+}
+const sources=[];
+if(cached)sources.push(async()=>{macTouch(String(s.id));macUrl=URL.createObjectURL(cached.blob);return{u:macUrl,cache:1}});
+sources.push(()=>fromApi(lv));
 if(lv!=='standard')sources.push(()=>fromApi('standard'));
-sources.push(async()=>({u:'https://music.163.com/song/media/outer/url?id='+s.id+'.mp3'}));
+sources.push(async()=>({u:'https://music.163.com/song/media/outer/url?id='+s.id+'.mp3',weak:true}));
+if(cached&&navigator.onLine===false)macCoverOffline(String(s.id));
 let lastErr=null;
 for(let k=0;k<sources.length;k++){
 try{
@@ -4731,8 +4814,9 @@ $('playPause').textContent='▶';
 toast('浏览器拦截了自动播放，点播放键即可');
 return;
 }
-$('musicStatus').textContent=it.trial?'仅能试听片段：账号不是 VIP，或登录已失效':'正在播放';
+$('musicStatus').textContent=it.cache?'正在播放（离线缓存）':it.trial?'仅能试听片段：账号不是 VIP，或登录已失效':'正在播放';
 if(it.trial)toast('这首只能试听片段');
+if(!it.cache&&!it.trial)macSave(s,it.u,lv,!!it.weak);
 return;
 }catch(e){
 if(req!==playReq)return;
@@ -4848,51 +4932,153 @@ async function idbReplaceAll(items){
   tx.oncomplete=()=>res();tx.onerror=()=>rej(tx.error);tx.onabort=()=>rej(tx.error||new Error('IndexedDB 写入中断'));
  });
 }
-function collectLocalData(){
+/* ================= 完整备份 v2（含相册、视频；排除登录凭证；导入全程可回滚） ================= */
+const BK_FORMAT='L-Pocket-Companion-Full-Backup',BK_VER=2;
+const bkSecret=k=>/cookie|token|secret|api[_-]?key|passw/i.test(k);
+function bkFnv(s){let h=0x811c9dc5;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,0x01000193)>>>0}return h.toString(16)}
+function collectLocalData(withSecrets){
  const out={};
- for(let i=0;i<LSX.length;i++){const k=LSX.key(i);if(k&&k.startsWith('l_'))out[k]=LSX.getItem(k)}
+ for(let i=0;i<LSX.length;i++){const k=LSX.key(i);if(k&&k.startsWith('l_')&&(withSecrets||!bkSecret(k)))out[k]=LSX.getItem(k)}
  return out;
 }
+const bkOpen=(name,stores)=>new Promise((res,rej)=>{
+ const r=indexedDB.open(name,1);
+ r.onupgradeneeded=()=>{stores.forEach(s=>{if(!r.result.objectStoreNames.contains(s.n))r.result.createObjectStore(s.n,s.o)})};
+ r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error);r.onblocked=()=>rej(new Error('数据库被占用，请关闭其他标签页后重试'));
+});
+const BK_GAL=[{n:'items',o:{keyPath:'id'}},{n:'full',o:{keyPath:'id'}}],BK_VID=[{n:'v'}];
+async function bkGalAll(){
+ const db=await bkOpen('lpc_ig_gallery',BK_GAL);
+ return new Promise((res,rej)=>{const t=db.transaction(['items','full']);const a=t.objectStore('items').getAll(),b=t.objectStore('full').getAll();
+  t.oncomplete=()=>{db.close();res({items:a.result,full:b.result})};t.onerror=()=>{db.close();rej(t.error)};t.onabort=()=>{db.close();rej(t.error||new Error('读取相册失败'))}});
+}
+async function bkVidAll(){
+ const db=await bkOpen('l_vid',BK_VID);
+ return new Promise((res,rej)=>{const t=db.transaction('v');const s=t.objectStore('v');const k=s.getAllKeys(),v=s.getAll();
+  t.oncomplete=()=>{db.close();res(k.result.map((id,i)=>({id,v:v.result[i]})))};t.onerror=()=>{db.close();rej(t.error)};t.onabort=()=>{db.close();rej(t.error||new Error('读取视频失败'))}});
+}
+/* 一个事务内「清空+写入」：失败则整体回退，旧数据不受影响 */
+async function bkGalReplace(items,full){
+ const db=await bkOpen('lpc_ig_gallery',BK_GAL);
+ return new Promise((res,rej)=>{const t=db.transaction(['items','full'],'readwrite');const a=t.objectStore('items'),b=t.objectStore('full');
+  a.clear();b.clear();items.forEach(x=>a.put(x));full.forEach(x=>b.put(x));
+  t.oncomplete=()=>{db.close();res()};t.onerror=()=>{};t.onabort=()=>{db.close();rej(t.error||new Error('写入相册失败（可能存储空间不足）'))}});
+}
+async function bkVidReplace(recs){
+ const db=await bkOpen('l_vid',BK_VID);
+ return new Promise((res,rej)=>{const t=db.transaction('v','readwrite');const s=t.objectStore('v');
+  s.clear();recs.forEach(r=>s.put(r.blob,r.id));
+  t.oncomplete=()=>{db.close();res()};t.onerror=()=>{};t.onabort=()=>{db.close();rej(t.error||new Error('写入视频失败（可能存储空间不足）'))}});
+}
+const bkB2U=b=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=()=>rej(r.error);r.readAsDataURL(b)});
+function bkU2B(d){
+ const m=/^data:([^;,]*)(;base64)?,([\s\S]*)$/.exec(String(d));if(!m)throw new Error('媒体数据格式异常');
+ const bin=m[2]?atob(m[3]):decodeURIComponent(m[3]);const u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);
+ return new Blob([u],{type:m[1]||'application/octet-stream'});
+}
+/* 相册 full 记录的 data 可能是 dataURL 字符串或 Blob：Blob 打包成带标记的 dataURL */
+async function bkPackFull(x){return(x&&x.data instanceof Blob)?{id:x.id,data:await bkB2U(x.data),__blob:1}:x}
+function bkUnpackFull(x){return(x&&x.__blob)?{id:x.id,data:bkU2B(x.data)}:x}
+function bkDownload(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.append(a);a.click();setTimeout(()=>{a.remove();URL.revokeObjectURL(a.href)},60000)}
+/* 不依赖原生 confirm（被自定义弹窗接管后在文件选择器场景会反复触发），用 Promise 弹窗 */
+function bkAsk(msg,okTxt){return new Promise(ok=>{
+ const ov=document.createElement('div');ov.style.cssText='position:fixed;inset:0;z-index:99999;background:#0007;display:grid;place-items:center';
+ const card=document.createElement('div');card.style.cssText='width:min(86vw,320px);background:#fff;border-radius:16px;padding:20px 18px 14px;color:#302b29;text-align:center';
+ const p=document.createElement('div');p.style.cssText='font-size:15px;line-height:1.55;margin-bottom:16px;white-space:pre-wrap;text-align:left';p.textContent=msg;
+ const row=document.createElement('div');row.style.cssText='display:flex;gap:10px';
+ const mk=(txt,v,pri)=>{const b=document.createElement('button');b.textContent=txt;b.style.cssText='flex:1;padding:11px;border-radius:12px;border:0;font-size:15px;'+(pri?'background:#302b29;color:#fff':'background:#eee;color:#302b29');b.onclick=()=>{ov.remove();ok(v)};return b};
+ row.append(mk('取消',false),mk(okTxt||'确定导入',true,true));card.append(p,row);ov.append(card);document.body.append(ov);
+})}
+let bkLast=null;
 if($('exportFullBackup'))$('exportFullBackup').onclick=async()=>{
- const status=$('backupStatus');
+ const status=$('backupStatus'),say=m=>{if(status)status.textContent=m};
  try{
-  if(status)status.textContent='正在整理全部数据与立绘素材…';
-  const data=collectLocalData();
+  say('正在整理全部数据…');
+  const data=collectLocalData(false);
   const portraits=await idbAll();
-  const backup={format:'L-Pocket-Companion-Full-Backup',version:1,exportedAt:new Date().toISOString(),storage:data,indexedDB:{portraits}};
-  const stamp=new Date().toISOString().replace(/[:.]/g,'-');
-  dl('L-Pocket-Companion-完整备份-'+stamp+'.json',JSON.stringify(backup),'application/json;charset=utf-8');
-  if(status)status.textContent='备份完成：'+Object.keys(data).length+' 项本地资料、'+portraits.length+' 张立绘素材。';
- }catch(err){if(status)status.textContent='备份失败：'+err.message;toast('备份失败：'+err.message)}
+  const gal=await bkGalAll();
+  const vids=await bkVidAll();
+  const iso=new Date().toISOString();
+  const storageStr=JSON.stringify(data);
+  const counts={storage:Object.keys(data).length,portraits:portraits.length,galleryItems:gal.items.length,galleryFull:gal.full.length,videos:vids.length};
+  const parts=['{"format":'+JSON.stringify(BK_FORMAT)+',"version":'+BK_VER+',"app":"L Pocket Companion","createdAt":"'+iso+'","exportedAt":"'+iso+'","excluded":"登录 Cookie / 令牌 / API Key 等凭证未导出","counts":'+JSON.stringify(counts)+',"checksum":"'+bkFnv(storageStr)+'","storage":'+storageStr+',"indexedDB":{"portraits":'+JSON.stringify(portraits)+',"gallery":{"items":'+JSON.stringify(gal.items)+',"full":['];
+  for(let i=0;i<gal.full.length;i++){if(i)parts.push(',');parts.push(JSON.stringify(await bkPackFull(gal.full[i])));if(i%10===9){say('正在打包相册 '+(i+1)+'/'+gal.full.length+'…');await sleep(0)}}
+  parts.push(']},"videos":[');
+  for(let i=0;i<vids.length;i++){
+   say('正在打包视频 '+(i+1)+'/'+vids.length+'…');await sleep(0);
+   const v=vids[i].v;if(i)parts.push(',');
+   parts.push(JSON.stringify({id:vids[i].id,type:(v&&v.type)||'video/mp4',data:(v instanceof Blob)?await bkB2U(v):String(v||'')}));
+  }
+  parts.push(']}}');
+  const blob=new Blob(parts,{type:'application/json'});
+  const name='L-Pocket-Companion-完整备份-'+iso.replace(/[:.]/g,'-')+'.json';
+  bkLast={blob,name};
+  bkDownload(blob,name);
+  lsSet('l_last_backup',iso);
+  say('备份完成（'+Math.round(blob.size/1024/1024*10)/10+'MB）：'+counts.storage+' 项资料、'+counts.portraits+' 张立绘、'+counts.galleryItems+' 张相册、'+counts.videos+' 个视频。\n凭证（登录 Cookie 等）未包含。若没有弹出保存，可点下方「存到文件 App」。');
+  const row=document.querySelector('#sec-data .backup-actions');
+  if(row&&!$('bkShareBtn')){const b=document.createElement('button');b.id='bkShareBtn';b.textContent='📁 存到「文件」App';b.onclick=async()=>{
+   if(!bkLast)return;const f=new File([bkLast.blob],bkLast.name,{type:'application/json'});
+   try{if(navigator.canShare&&navigator.canShare({files:[f]}))await navigator.share({files:[f],title:bkLast.name});else toast('当前浏览器不支持分享，请使用已下载的文件')}catch(e){if(e&&e.name!=='AbortError')toast('分享失败：'+e.message)}
+  };row.append(b)}
+ }catch(err){say('备份失败：'+err.message);toast('备份失败：'+err.message)}
 };
 if($('chooseFullBackup'))$('chooseFullBackup').onclick=()=>$('fullBackupInput').click();
 if($('fullBackupInput'))$('fullBackupInput').onchange=async e=>{
  const file=((e&&e.target&&e.target.files)||[])[0];if(!file)return;
- const status=$('backupStatus');
+ const status=$('backupStatus'),say=m=>{if(status)status.textContent=m};
  try{
-  const parsed=JSON.parse(await file.text());
-  if(!parsed||parsed.format!=='L-Pocket-Companion-Full-Backup'||parsed.version!==1||!parsed.storage||typeof parsed.storage!=='object'||Array.isArray(parsed.storage))throw new Error('不是有效的完整备份文件或版本不受支持');
-  for(const [k,v] of Object.entries(parsed.storage)){if(typeof k!=='string'||typeof v!=='string')throw new Error('备份数据格式异常')}
-  const portraits=(parsed.indexedDB&&parsed.indexedDB.portraits)||[];if(!Array.isArray(portraits))throw new Error('立绘素材数据格式异常');
-  if(!confirm('确定导入这份备份吗？\n备份时间：'+(parsed.exportedAt||'未知')+'\n本次将替换当前 APP 的全部本地数据与立绘素材。建议先导出当前备份。'))return;
-  if(status)status.textContent='正在导入，请勿关闭页面…';
-  const oldStorage=collectLocalData();const oldPortraits=await idbAll();const skipped=[];
+  say('正在读取并检查备份文件…');
+  let parsed;try{parsed=JSON.parse(await file.text())}catch{throw new Error('文件不是有效的 JSON，可能已损坏或未完整下载')}
+  if(!parsed||parsed.format!==BK_FORMAT)throw new Error('不是 L · Pocket Companion 的完整备份文件');
+  const ver=parsed.version;if(ver!==1&&ver!==2)throw new Error('备份版本 '+ver+' 不受支持');
+  if(!parsed.storage||typeof parsed.storage!=='object'||Array.isArray(parsed.storage))throw new Error('备份缺少本地资料');
+  const store={};
+  for(const [k,v] of Object.entries(parsed.storage)){if(typeof v!=='string')throw new Error('备份数据格式异常：'+k);if(!bkSecret(k))store[k]=v}
+  const idb=parsed.indexedDB||{};
+  const portraits=idb.portraits||[];if(!Array.isArray(portraits))throw new Error('立绘素材数据格式异常');
+  const hasMedia=ver>=2;
+  let gItems=[],gFull=[],vRaw=[];
+  if(hasMedia){
+   const g=idb.gallery||{};gItems=g.items||[];gFull=g.full||[];vRaw=idb.videos||[];
+   if(!Array.isArray(gItems)||!Array.isArray(gFull)||!Array.isArray(vRaw))throw new Error('相册或视频数据格式异常');
+   const c=parsed.counts||{};
+   if(c.portraits!=null&&c.portraits!==portraits.length)throw new Error('立绘数量与备份记录不符，文件可能不完整');
+   if(c.galleryItems!=null&&c.galleryItems!==gItems.length)throw new Error('相册数量与备份记录不符，文件可能不完整');
+   if(c.videos!=null&&c.videos!==vRaw.length)throw new Error('视频数量与备份记录不符，文件可能不完整');
+   if(parsed.checksum&&parsed.checksum!==bkFnv(JSON.stringify(parsed.storage)))throw new Error('校验失败：文件内容已被改动或损坏');
+  }
+  const ok=await bkAsk('导入这份备份？\n备份时间：'+(parsed.createdAt||parsed.exportedAt||'未知')+'\n版本：v'+ver+'\n包含：'+Object.keys(store).length+' 项资料、'+portraits.length+' 张立绘'+(hasMedia?'、'+gItems.length+' 张相册、'+vRaw.length+' 个视频':'')+'\n\n将替换当前 APP 的本地数据（登录凭证不受影响）。如失败会自动恢复到导入前。建议先导出一份当前备份。');
+  if(!ok){say('已取消导入');return}
+  say('正在检查媒体数据…');
+  const fullRecs=[];for(const x of gFull){if(!x||x.id==null)throw new Error('相册数据缺少编号');fullRecs.push(bkUnpackFull(x))}
+  const vidRecs=[];for(const v of vRaw){if(!v||v.id==null||typeof v.data!=='string')throw new Error('视频数据格式异常');vidRecs.push({id:v.id,blob:bkU2B(v.data)});await sleep(0)}
+  say('正在导入，请勿关闭页面…');
+  const oldStorage=collectLocalData(false),oldPortraits=await idbAll();
+  const oldGal=hasMedia?await bkGalAll():null;
+  const failBefore=window.__lsxFail||0;
   try{
    for(const k of Object.keys(oldStorage))LSX.removeItem(k);
-   const ents=Object.entries(parsed.storage).sort((a,b)=>a[1].length-b[1].length);
-   let okN=0,lastErr=null;
-   for(const [k,v] of ents){try{LSX.setItem(k,v);okN++}catch(er){lastErr=er;skipped.push(k+'（'+Math.round(v.length/1024)+'KB）')}}
-   if(!okN&&ents.length)throw lastErr||new Error('无法写入本地存储');
-   await idbReplaceAll(portraits);
+   for(const [k,v] of Object.entries(store))LSX.setItem(k,v);
    if(LSX.flush)await LSX.flush();
+   if((window.__lsxFail||0)>failBefore)throw Object.assign(new Error('本地存储写入失败（可能空间不足）'),{name:'QuotaExceededError'});
+   await idbReplaceAll(portraits);
+   if(hasMedia){await bkGalReplace(gItems,fullRecs);await bkVidReplace(vidRecs)}
   }catch(err){
-   try{for(const k of Object.keys(parsed.storage))LSX.removeItem(k);for(const [k,v] of Object.entries(oldStorage))LSX.setItem(k,v);await idbReplaceAll(oldPortraits)}catch(rollbackErr){console.error('恢复导入前快照失败',rollbackErr)}
+   try{
+    for(const k of Object.keys(store))LSX.removeItem(k);
+    for(const [k,v] of Object.entries(oldStorage))LSX.setItem(k,v);
+    if(LSX.flush)await LSX.flush();
+    await idbReplaceAll(oldPortraits);
+    if(oldGal)await bkGalReplace(oldGal.items,oldGal.full);
+   }catch(rb){console.error('回滚失败',rb)}
    throw err;
   }
-  if(skipped.length){const m='已导入，但有 '+skipped.length+' 项因浏览器存储空间不足被跳过：'+skipped.join('、')+'。页面即将重新载入…';if(status)status.textContent=m;toast('部分数据因空间不足未导入');setTimeout(()=>location.reload(),6000)}
-  else{if(status)status.textContent='导入成功，页面即将重新载入…';toast('完整备份导入成功');setTimeout(()=>location.reload(),700)}
- }catch(err){const n=err&&err.name,m=n==='QuotaExceededError'?'浏览器存储空间不足':n==='SecurityError'?'当前环境禁止使用本地存储（可能在预览窗口或无痕模式中，请用正常浏览器打开）':(err&&err.message)||String(err);if(status)status.textContent='导入失败：'+m;toast('导入失败：'+m)}
- finally{if(e&&e.target)e.target.value=''}
+  say('导入成功，页面即将重新载入…');toast('完整备份导入成功');setTimeout(()=>location.reload(),700);
+ }catch(err){
+  const n=err&&err.name,m=n==='QuotaExceededError'?'浏览器存储空间不足':n==='SecurityError'?'当前环境禁止使用本地存储（可能在预览窗口或无痕模式中）':(err&&err.message)||String(err);
+  say('导入失败，已保持/恢复为导入前的数据：'+m);toast('导入失败：'+m);
+ }finally{if(e&&e.target)e.target.value=''}
 };
 function renderPortraits(){
 const g=$('portGrid');g.replaceChildren();
@@ -4943,6 +5129,7 @@ const ST_NAME={pending:'待领取',received:'已领取',refunded:'已退还'};
 function sendMoney(type,from,to,cents,note,o){
 if(!(cents>0))return{err:'金额须大于 0'};
 o=o||{};
+{const l=W.tx[0];if(l&&l.type===type&&l.from===from&&l.to===to&&l.amt===cents&&(l.note||'')===(note||'')&&Date.now()-l.ts<1200)return{err:'请勿重复提交'}}
 if(o.src==='kin'){
 const c=(W.kin||[]).find(x=>x.id===o.kid);
 if(!c||c.limit-c.used<cents)return{err:'亲属卡额度不足'};
@@ -7078,7 +7265,16 @@ try{if(RENDER.ordersScreen)RENDER.ordersScreen()}catch(e){}
 }
 
 /* 扣款 → 记账 → 生成订单 → 发微信支付通知 */
+let _coLast=null;
 function coCommit(lines,opts,st){
+let sig='';try{sig=JSON.stringify([(lines||[]).map(l=>[l.cid||'',(l.g&&l.g.id)||l.gid||'',l.qty||1]),st&&st.sel])}catch(e){}
+const nw=Date.now();
+if(sig&&_coLast&&_coLast.sig===sig&&nw-_coLast.ts<3000&&!_coLast.r.err)return _coLast.r;   /* 3 秒内相同订单重复提交：返回上次结果，不再扣款 */
+const r=coCommit_raw(lines,opts,st);
+if(sig)_coLast={sig,ts:nw,r};
+return r;
+}
+function coCommit_raw(lines,opts,st){
 const B=coBuild(lines);
 if(!B.gs.length)return{err:'商品已下架'};
 for(const gr of B.gs)for(const it of gr.items)if(gStock(it.g)<it.qty)return{err:'「'+it.g.name.slice(0,12)+'」库存不足'};
@@ -7429,6 +7625,8 @@ c.append(r,btn('取消',closeModal));
 return;
 }
 const way=payWay||(who==='pet'?'w':'b');
+const _bk=g.id+'|'+who+'|'+way+'|'+kind;
+if(window.__buyLast&&window.__buyLast.k===_bk&&Date.now()-window.__buyLast.t<2500)return toast('请勿重复提交');
 if(way==='b'){
 if(W.bal[who]<g.price)return toast('余额不足');
 W.bal[who]-=g.price;
@@ -7437,7 +7635,7 @@ saveWallet();
 }
 const now=Date.now();
 const o={id:uid(),gid:g.id,name:g.name,img:g.img,price:g.price,buyer:who,to:kind==='gift'?(who==='me'?'pet':'me'):who,kind,pay:way,st:'paid',ts:now,logs:[{t:'已付款',ts:now,note:'支付方式：'+PAY[way]}]};
-ORD.unshift(o);saveOrd();closeModal();
+ORD.unshift(o);saveOrd();closeModal();window.__buyLast={k:_bk,t:Date.now()};
 if(who==='me'&&way==='f'){
 addMsg({m:1,k:'t',t:'帮我付一下这单好不好：「'+g.name+'」'});
 setTimeout(()=>{
@@ -8213,8 +8411,9 @@ shopNav('shopScreen','home');shopNav('shopMeScreen','me');
 setInterval(navBadges,1500);setTimeout(navBadges,500);
 
 
+let gameReady=false;
 let tttBoard,tttTurn,tttOver;
-function tttInit(){tttBoard=Array(9).fill('');tttTurn='me';tttOver=false}
+function tttInit(){tttBoard=Array(9).fill('');tttTurn='me';tttOver=false;gameSave()}
 tttInit();
 const TTT_WIN=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
 const tttWinner=b=>{for(const[a,x,c]of TTT_WIN)if(b[a]&&b[a]===b[x]&&b[a]===b[c])return b[a];return b.every(Boolean)?'draw':null};
@@ -8223,17 +8422,43 @@ if(tttOver||tttBoard[i])return;
 tttBoard[i]=who==='me'?'X':'O';
 const w=tttWinner(tttBoard);
 if(w){
-tttOver=true;
+tttOver=true;gameHistAdd('ttt',w==='draw'?'draw':w==='X'?'win':'lose',tttBoard.filter(Boolean).length);
 addMsg({m:0,k:'t',t:w==='draw'?'这局井字棋平局啦，下次再分胜负。':w==='X'?'你赢了这局井字棋，厉害。':'这局井字棋我赢啦。'});
 }else tttTurn=who==='me'?'pet':'me';
-RENDER.miniScreen();
+gameSave();RENDER.miniScreen();
 if(!tttOver&&tttTurn==='pet')setTimeout(()=>{const empty=tttBoard.map((v,idx)=>v?'':idx).filter(v=>v!=='');if(empty.length)tttMove(pick(empty),'pet')},500);
 }
 let miniGame=null;
 const GM_N=15,GM_DIRS=[[1,0],[0,1],[1,1],[1,-1]];
 let gmB,gmTurn,gmOver,gmLast,gmWin,gmDraw;
-function gmInit(){gmB=Array.from({length:GM_N},()=>Array(GM_N).fill(0));gmTurn='me';gmOver=false;gmLast=null;gmWin=null;gmDraw=false}
-gmInit();
+function gmInit(){gmB=Array.from({length:GM_N},()=>Array(GM_N).fill(0));gmTurn='me';gmOver=false;gmLast=null;gmWin=null;gmDraw=false;gameSave()}
+/* ---- 棋局持久化：每一步都保存（l_game_state），结束的对局进入战绩（l_game_hist）；重开 APP 自动恢复未完成棋局 ---- */
+function gameSave(){
+ if(!gameReady)return;
+ try{S('l_game_state',{v:1,mini:miniGame,ttt:{b:tttBoard,turn:tttTurn,over:tttOver},gm:{b:gmB,turn:gmTurn,over:gmOver,last:gmLast,win:gmWin,draw:gmDraw},ts:Date.now()})}catch(e){}
+}
+function gameHistAdd(g,res,moves){
+ try{const h=J('l_game_hist',[]);h.unshift({id:uid(),g,res,moves,ts:Date.now()});S('l_game_hist',h.slice(0,300))}catch(e){}
+}
+function gameRecord(g){const h=J('l_game_hist',[]).filter(x=>x.g===g);return{w:h.filter(x=>x.res==='win').length,l:h.filter(x=>x.res==='lose').length,d:h.filter(x=>x.res==='draw').length}}
+function gameRestore(){
+ try{
+  const s=J('l_game_state',null);
+  if(s&&s.v===1){
+   if(s.ttt&&Array.isArray(s.ttt.b)&&s.ttt.b.length===9&&s.ttt.b.every(x=>x===''||x==='X'||x==='O')){tttBoard=s.ttt.b;tttTurn=s.ttt.turn==='pet'?'pet':'me';tttOver=!!s.ttt.over}
+   const g=s.gm;
+   if(g&&Array.isArray(g.b)&&g.b.length===GM_N&&g.b.every(r=>Array.isArray(r)&&r.length===GM_N&&r.every(x=>x===0||x===1||x===2))){gmB=g.b;gmTurn=g.turn==='pet'?'pet':'me';gmOver=!!g.over;gmLast=Array.isArray(g.last)?g.last:null;gmWin=Array.isArray(g.win)?g.win:null;gmDraw=!!g.draw}
+   if(s.mini==='ttt'||s.mini==='gm')miniGame=s.mini;
+  }
+ }catch(e){}
+ gameReady=true;
+ /* 恢复时如果正好轮到 L 落子，补上这一步 */
+ setTimeout(()=>{try{
+  if(tttTurn==='pet'&&!tttOver&&tttBoard.some(Boolean)){const em=tttBoard.map((v,i)=>v?'':i).filter(v=>v!=='');if(em.length)tttMove(pick(em),'pet')}
+  if(gmTurn==='pet'&&!gmOver&&gmB.some(r=>r.some(Boolean))){const m=gmPetMove();if(m)gmPlay(m[0],m[1],'pet')}
+ }catch(e){}},1200);
+}
+gmInit();gameRestore();
 const gmIn=(r,c)=>r>=0&&r<GM_N&&c>=0&&c<GM_N;
 function gmCheck(r,c,v){
 for(const[dr,dc]of GM_DIRS){
@@ -8273,10 +8498,11 @@ if(gmOver||gmB[r][c])return;
 const v=who==='me'?1:2;
 gmB[r][c]=v;gmLast=[r,c];
 const w=gmCheck(r,c,v);
-if(w){gmOver=true;gmWin=w}
-else if(gmB.every(row=>row.every(Boolean))){gmOver=true;gmDraw=true}
+const mv=gmB.reduce((a,row)=>a+row.filter(Boolean).length,0);
+if(w){gmOver=true;gmWin=w;gameHistAdd('gm',who==='me'?'win':'lose',mv)}
+else if(gmB.every(row=>row.every(Boolean))){gmOver=true;gmDraw=true;gameHistAdd('gm','draw',mv)}
 else gmTurn=who==='me'?'pet':'me';
-RENDER.miniScreen();
+gameSave();RENDER.miniScreen();
 if(!gmOver&&gmTurn==='pet')setTimeout(()=>{
 if(miniGame!=='gm'||gmOver||gmTurn!=='pet')return;
 const m=gmPetMove();if(m)gmPlay(m[0],m[1],'pet');
@@ -8323,7 +8549,9 @@ const ic=mel('span','',ico);ic.style.cssText='font-size:28px;min-width:56px;text
 const tx=mel('div');tx.append(mel('b','',name),document.createElement('br'),mel('small','',desc));
 tx.querySelector('small').style.opacity='.6';
 c.append(ic,tx);
-c.onclick=()=>{miniGame=key;if(key==='ttt')tttInit();else gmInit();RENDER.miniScreen()};
+{const un=key==='ttt'?(!tttOver&&tttBoard.some(Boolean)):(!gmOver&&gmB.some(r=>r.some(Boolean)));const rc=gameRecord(key);
+tx.querySelector('small').textContent=un?'有未完成的棋局，点此继续':desc+(rc.w+rc.l+rc.d?' · 战绩 '+rc.w+'胜 '+rc.l+'负 '+rc.d+'平':'');
+c.onclick=()=>{miniGame=key;if(!un){if(key==='ttt')tttInit();else gmInit()}else gameSave();RENDER.miniScreen()};}
 box.append(c);
 });
 b.append(box);return;
@@ -8351,7 +8579,7 @@ tttBoard.forEach((v,i)=>{const cell=mel('button','ttt-cell',v);cell.onclick=()=>
 b.append(g);
 }
 const r=mel('div','row');r.style.cssText='justify-content:center;padding:10px;gap:10px';
-r.append(btn('重新开始',()=>{if(isGm)gmInit();else tttInit();RENDER.miniScreen()},'pri'),btn('换游戏',()=>{miniGame=null;RENDER.miniScreen()}));
+r.append(btn('重新开始',()=>{if(isGm)gmInit();else tttInit();RENDER.miniScreen()},'pri'),btn('换游戏',()=>{miniGame=null;gameSave();RENDER.miniScreen()}));
 b.append(r);
 });
 document.querySelector('#miniScreen .appbar button').onclick=()=>{if(miniGame){miniGame=null;RENDER.miniScreen()}else setScreen('wechatScreen')};
@@ -11091,9 +11319,9 @@ function musicAutoNext(){
 const n=musicTracks.length;if(!n)return;
 const m=getMode();
 if(m==='one'){audio.currentTime=0;audio.play().catch(()=>{});return}
-playTrack(m==='shuffle'?randOther():(trackIndex+1)%n);
+playTrack(m==='shuffle'?randOther():(trackIndex+1)%n,true);
 }
-$('nextSong').onclick=()=>{const n=musicTracks.length;if(!n)return;playTrack(getMode()==='shuffle'?randOther():(trackIndex+1)%n)};
+$('nextSong').onclick=()=>{const n=musicTracks.length;if(!n)return;playTrack(getMode()==='shuffle'?randOther():(trackIndex+1)%n,true)};
 $('prevSong').onclick=()=>{const n=musicTracks.length;if(!n)return;playTrack(getMode()==='shuffle'?randOther():(trackIndex-1+n)%n)};
 let myLists=null,queueView='tracks',curListName='';
 async function loadMyLists(){
@@ -12918,6 +13146,69 @@ if(hasCookie())checkAccount(true);
 
 window.__appReady=1;
 var __ls=document.getElementById("lockScreen");if(__ls)__ls.classList.remove("booting");
+</script>
+<script>
+/* 离线状态模块：网络 / 本地数据 / 持久化存储 / 写入失败提醒。独立运行，出错不影响 APP */
+(function(){
+try{
+var $=function(i){return document.getElementById(i)};
+var fmt=function(n){return n>=1048576?(n/1048576).toFixed(1)+'MB':Math.round(n/1024)+'KB'};
+var say=function(m){try{if(typeof toast==='function')toast(m)}catch(e){}};
+var persisted=null,est=null,bad=0;
+function checkData(){
+ var n=0,bd=[],warn=[];if(!window.LSX)return{n:0,bad:[],warn:[]};
+ for(var i=0;i<LSX.length;i++){var k=LSX.key(i),v=LSX.getItem(k);if(!k||k.indexOf('l_')!==0||typeof v!=='string')continue;n++;
+  var c=v.charAt(0);if(c==='{'||c==='['){try{JSON.parse(v)}catch(e){bd.push(k)}}}
+ try{
+  var W=JSON.parse(LSX.getItem('l_wallet')||'null'),O=JSON.parse(LSX.getItem('l_ord')||'[]');
+  if(W&&Array.isArray(W.tx)&&Array.isArray(O)){
+   var tid={},oid={};W.tx.forEach(function(x){if(x&&x.id)tid[x.id]=1});O.forEach(function(o){if(o&&o.id)oid[o.id]=1});
+   var a=O.filter(function(o){return o&&o.payTx&&!tid[o.payTx]}).length;
+   var b=0;W.tx.forEach(function(x){if(x&&Array.isArray(x.oids))x.oids.forEach(function(i){if(!oid[i])b++})});
+   if(a)warn.push(a+' 笔订单找不到对应的付款记录');
+   if(b)warn.push(b+' 条付款记录指向的订单不存在（可能已被删除）');
+   if(typeof W.bal!=='object'||W.bal.me!==W.bal.me||W.bal.pet!==W.bal.pet)warn.push('钱包余额异常');
+  }
+ }catch(e){}
+ return{n:n,bad:bd,warn:warn};
+}
+function render(){
+ var el=$('offStatus');if(!el)return;
+ var on=navigator.onLine!==false;
+ var kind=(window.LSX&&LSX.flush)?'IndexedDB':'localStorage（降级，容量小）';
+ var L=['网络：'+(on?'在线':'离线（本地功能照常使用；音乐等联网功能暂不可用）'),
+  '本地存储：'+kind+(est&&est.quota?'，已用 '+fmt(est.usage||0)+' / 约 '+fmt(est.quota):''),
+  '持久化保护：'+(persisted===true?'已授权':persisted===false?'未授权（iPhone 请「添加到主屏幕」后再申请；仍建议定期导出备份）':'未知'),
+  '写入失败：'+(window.__lsxFail||0)+' 次'+((window.__lsxFail||0)?'（请尽快导出备份）':''),
+  '同步队列：本 APP 的聊天、商城、物流、游戏均在本地完成，无待同步任务'];
+ var lb=window.LSX&&LSX.getItem('l_last_backup');if(lb)L.push('上次备份：'+lb.replace('T',' ').slice(0,16));
+ el.textContent=L.join('\n');
+}
+function refresh(){
+ var p=[];
+ try{if(navigator.storage&&navigator.storage.estimate)p.push(navigator.storage.estimate().then(function(e){est=e}))}catch(e){}
+ try{if(navigator.storage&&navigator.storage.persisted)p.push(navigator.storage.persisted().then(function(v){persisted=v}))}catch(e){}
+ Promise.all(p).catch(function(){}).then(render);
+}
+function persist(){
+ try{if(navigator.storage&&navigator.storage.persist)return navigator.storage.persist().then(function(v){persisted=v;return v}).catch(function(){return false})}catch(e){}
+ return Promise.resolve(false);
+}
+window.addEventListener('online',function(){say('网络已恢复');refresh()});
+window.addEventListener('offline',function(){say('当前离线，本地功能不受影响');refresh()});
+window.addEventListener('lsx-fail',function(){if(!bad){bad=1;say('本地存储写入失败，建议立即导出备份')}render()});
+document.addEventListener('visibilitychange',function(){if(!document.hidden)refresh()});
+var iv=setInterval(function(){
+ if(!window.__appReady||!window.LSX)return;clearInterval(iv);
+ var pb=$('offPersist'),cb=$('offCheck');
+ if(pb)pb.onclick=function(){persist().then(function(v){say(v?'已授权持久化存储':'浏览器未授予（添加到主屏幕后更容易成功）');refresh()})};
+ if(cb)cb.onclick=function(){var r=checkData();say(r.bad.length?'发现 '+r.bad.length+' 项数据格式异常：'+r.bad.slice(0,3).join('、'):r.warn.length?'检查完成：'+r.warn.join('；'):'检查完成：'+r.n+' 项本地数据均正常，钱包与订单一致');render()};
+ persist().then(refresh);
+ setTimeout(function(){var r=checkData();if(r.bad.length)say('启动检查：'+r.bad.length+' 项数据异常，建议到设置检查并导入备份')},3000);
+ render();
+},300);
+}catch(e){}
+})();
 </script>
 <script>
 /* Service Worker：页面完全加载后再注册，不影响开屏 / 解锁 / 点击；注册失败不影响任何功能 */
