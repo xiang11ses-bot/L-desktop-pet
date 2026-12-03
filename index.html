@@ -380,28 +380,6 @@ button{cursor:pointer}
 .im-quote-bar span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .im-quote-bar button{border:0;background:none;color:#8e8e93;font-size:16px}
 
-.im-theme-ios_blue .im-row:not(.mine) .im-b{background:#e9e9eb;color:#000}
-.im-theme-ios_blue .im-row.mine .im-b{background:#0a84ff;color:#fff}
-.im-theme-ios_green .im-row:not(.mine) .im-b{background:#e9e9eb;color:#000}
-.im-theme-ios_green .im-row.mine .im-b{background:#34c759;color:#fff}
-.im-theme-glass .im-row:not(.mine) .im-b{background:#ffffffb8;backdrop-filter:blur(12px);border:1px solid #ffffffd0;color:#262322}
-.im-theme-glass .im-row.mine .im-b{background:#7ea6e0b8;backdrop-filter:blur(12px);border:1px solid #ffffff80;color:#fff}
-.im-theme-gray_black .im-row:not(.mine) .im-b{background:#3a3a3c;color:#f5f5f7}
-.im-theme-gray_black .im-row.mine .im-b{background:#1c1c1e;color:#fff}
-.im-theme-white_pink .im-row:not(.mine) .im-b{background:#fff;border:1px solid #f7d6e0;color:#3d2c32}
-.im-theme-white_pink .im-row.mine .im-b{background:#f7b6c9;color:#361e26}
-.im-theme-lavender .im-row:not(.mine) .im-b{background:#f1ecfa;color:#332b45}
-.im-theme-lavender .im-row.mine .im-b{background:#b8a4e3;color:#fff}
-.im-theme-pink_black .im-row:not(.mine) .im-b{background:#2c2227;color:#ffd6e5}
-.im-theme-pink_black .im-row.mine .im-b{background:#d96b94;color:#fff}
-.im-theme-mint_choco .im-row:not(.mine) .im-b{background:#6e584d;color:#fff8f3}
-.im-theme-mint_choco .im-row.mine .im-b{background:#d9efe6;color:#243b33}
-.im-theme-guava .im-row:not(.mine) .im-b{background:#ffe5e5;color:#4a2b2d}
-.im-theme-guava .im-row.mine .im-b{background:#f28b82;color:#fff}
-.im-theme-apple .im-row:not(.mine) .im-b{background:#f2f2f7;color:#1d1d1f}
-.im-theme-apple .im-row.mine .im-b{background:#007aff;color:#fff}
-.im-theme-pink_brown .im-row:not(.mine) .im-b{background:#ead8d0;color:#3c2a24}
-.im-theme-pink_brown .im-row.mine .im-b{background:#d89ca8;color:#2f1d22}
 
 .im-info-hero{display:flex;flex-direction:column;align-items:center;padding:12px 0 16px}
 .im-info-hero img{width:68px;height:68px;border-radius:50%;object-fit:cover;background:#ddd;box-shadow:0 4px 14px #0002;cursor:pointer}
@@ -654,6 +632,29 @@ button{cursor:pointer}
 #musicScreen .duo-time{margin-top:4px;font-family:'Cormorant Garamond',Georgia,'PingFang SC','Noto Serif SC',serif;font-variant-numeric:oldstyle-nums;font-size:12.5px;color:#f0e6e3;white-space:nowrap}
 #musicScreen .duo-dist{margin-top:5px;font-size:10.5px;color:#d9c8c4;opacity:.9}
 #musicScreen .duo-dist button{background:none;border:0;color:#f1d8cc;font-size:13px;padding:0 2px;vertical-align:middle}
+
+#musicScreen .m-tg-btn{position:absolute;top:58px;right:14px;z-index:6;width:34px;height:34px;padding:0;border:0;border-radius:50%;display:grid;place-items:center;background:#ffffff1f;color:#f1d8cc;backdrop-filter:blur(8px)}
+#musicScreen .m-tg-btn svg{width:20px;height:20px}
+#musicScreen .m-tg-btn:active{background:#ffffff38}
+
+/* 一起听结算气泡（韩系情侣卡片） */
+.tg-card{width:min(64vw,232px);border-radius:22px;padding:13px 14px 10px;text-align:center;color:#6e4b46;background:linear-gradient(165deg,#fffaf6 0%,#f8e8e1 100%);border:1px solid #efd6cd;box-shadow:0 6px 16px #b9807414,inset 0 0 0 3px #ffffffa8;position:relative}
+.tg-top{font-family:'Cormorant Garamond',Georgia,serif;font-style:italic;font-size:12px;letter-spacing:.12em;color:#c99a8f}
+.tg-avs{display:flex;align-items:center;justify-content:center;margin:9px 0 8px;position:relative}
+.tg-avs img{width:46px;height:46px;border-radius:50%;object-fit:cover;border:2.5px solid #fff;background:#eadad5;box-shadow:0 2px 8px #b980742e;flex:none}
+.tg-avs img:first-child{margin-right:-6px}
+.tg-avs img:last-child{margin-left:-6px}
+.tg-heart{position:relative;z-index:2;width:18px;height:18px;border-radius:50%;background:#f3b8b4;color:#fff;font-size:10px;line-height:18px;text-align:center;border:2px solid #fff;margin:0 -2px;transform:translateY(10px);flex:none}
+.tg-line{display:flex;align-items:center;justify-content:center;gap:7px;margin:2px 0 9px}
+.tg-line i{display:block;flex:1;height:0;border-top:1px dashed #e4c3ba}
+.tg-line span{font-size:10px;letter-spacing:.14em;color:#b98f86;white-space:nowrap}
+.tg-grid{display:flex;align-items:center;justify-content:center;background:#ffffffb8;border-radius:14px;padding:8px 4px}
+.tg-cell{flex:1;min-width:0}
+.tg-sep{width:1px;height:30px;background:#ecd3ca;flex:none}
+.tg-k{font-size:10px;color:#b98f86;margin-bottom:3px;letter-spacing:.06em}
+.tg-v{font-size:15px;font-weight:700;color:#7a4f48;font-variant-numeric:tabular-nums;white-space:nowrap}
+.tg-v small{font-size:10px;font-weight:500;margin-left:1px}
+.tg-foot{margin-top:8px;font-family:'Cormorant Garamond',Georgia,serif;font-size:10.5px;letter-spacing:.14em;color:#c3a49c}
 /* 导航栏里的搜索 */
 #musicScreen .appbar{gap:6px;padding:0 10px}
 #musicScreen .appbar>button[data-home]{font-size:22px;padding:4px 6px;line-height:1}
@@ -1436,6 +1437,36 @@ button{cursor:pointer}
 .pl-st3{font-size:34px;font-weight:800;font-variant-numeric:tabular-nums}
 .pl-done{flex:none;margin:0 44px calc(20px + env(safe-area-inset-bottom));border:0;border-radius:20px;background:#ededed;color:#555;font-size:15px;padding:12px}
 .pl-layer.white{background:#fff}
+
+/* ===== 红包 / 转账 领取页（跟随系统深浅色） ===== */
+.txp{--bg:#fff;--fg:#111;--sub:#888;--line:#ececec;--ic:#4baef2;--amt:#111;--link:#576b95;--go:#57c361;--dlg:#fff;--mask:#0006;--dlgline:#e5e5e5;position:absolute;inset:0;z-index:5;background:var(--bg);color:var(--fg);display:flex;flex-direction:column;align-items:center;padding:0 22px calc(22px + env(safe-area-inset-bottom));overflow:auto}
+@media (prefers-color-scheme:dark){.txp{--bg:#191919;--fg:#e6e6e6;--sub:#8b8b8b;--line:#2c2c2c;--ic:#4a9ee0;--amt:#dcdcdc;--link:#7d90a9;--go:#2f7a49;--dlg:#2c2c2c;--mask:#0009;--dlgline:#3d3d3d}}
+.txp-back{align-self:flex-start;border:0;background:none;font-size:22px;line-height:1;padding:4px 8px 4px 0;margin:2px 0 0 -8px;color:var(--fg);flex:none}
+.txp-ic{width:34px;height:34px;margin-top:clamp(18px,5vh,40px);color:var(--ic);flex:none}
+.txp-ic svg{width:100%;height:100%;display:block}
+.txp-ic.back{color:var(--sub)}
+.txp-st{margin-top:14px;font-size:12px;text-align:center;line-height:1.5;flex:none}
+.txp-amt{margin-top:10px;display:flex;align-items:baseline;justify-content:center;gap:5px;color:var(--amt);font-weight:600;font-size:26px;max-width:100%;word-break:break-all;flex:none}
+.txp-amt .sym{font-size:.72em}
+.txp-amt .num{letter-spacing:1px;font-variant-numeric:tabular-nums}
+.txp-bal{border:0;background:none;color:var(--link);font-size:11px;margin-top:10px;padding:4px 8px}
+.txp-info{width:100%;margin-top:18px;border-top:1px solid var(--line);padding-top:6px;flex:none}
+.txp-row{display:flex;justify-content:space-between;gap:12px;padding:5px 0;font-size:11px}
+.txp-row .k{color:var(--sub);flex:none}
+.txp-row .v{text-align:right;font-variant-numeric:tabular-nums;word-break:break-all}
+.txp-sp{flex:1;min-height:24px}
+.txp-go{width:min(100%,140px);border:0;border-radius:6px;background:var(--go);color:#fff;font-size:12px;font-weight:500;padding:6px 0;flex:none}
+.txp-go:active{opacity:.85}
+.txp-hint{margin-top:10px;font-size:10px;color:var(--sub);text-align:center;flex:none}
+.txp-link{border:0;background:none;color:var(--link);font-size:10px;padding:0}
+.txp-mask{position:absolute;inset:0;background:var(--mask);display:flex;align-items:center;justify-content:center;z-index:9}
+.txp-dlg{width:min(70%,230px);background:var(--dlg);border-radius:12px;overflow:hidden;text-align:center}
+.txp-dt{padding:14px 16px 4px;font-size:13px;font-weight:600}
+.txp-dd{padding:0 16px 12px;font-size:11px;color:var(--sub);line-height:1.5}
+.txp-dr{display:flex;border-top:1px solid var(--dlgline)}
+.txp-dr button{flex:1;border:0;background:none;padding:8px 0;font-size:13px}
+.txp-dr .cancel{border-right:1px solid var(--dlgline)}
+.txp-dr .ok{color:#07c160;font-weight:600}
 /* 微信支付消息 */
 .pl-msgs{background:#ededed;padding:8px 10px calc(16px + env(safe-area-inset-bottom))}
 .pm-time{text-align:center;font-size:11px;color:#aaa;margin:10px 0 6px}
@@ -1979,6 +2010,7 @@ button{cursor:pointer}
 <!-- 音乐 -->
 <section class="screen app-screen" id="musicScreen">
 <header class="appbar"><button data-home title="主屏幕">‹</button><div class="m-search"><span>🔍</span><input id="searchInput" placeholder="搜索歌名或歌手"><button id="searchButton">搜索</button></div><span class="mbar-btns"><button id="musicInviteBtn" title="邀请一起听" style="font-size:13px">邀请</button><button id="vinylStyleBtn" title="黑胶样式">◐</button><button id="musicSettingsOpen">⚙</button></span></header>
+<button id="musicTgOpen" class="m-tg-btn" title="一起听记录" aria-label="一起听记录"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5.5l3.5 2"/></svg></button>
 <div class="m-ov hidden" id="musicOv"><div class="m-card" id="musicOvCard"></div></div>
 <div class="q-ov hidden" id="queueOv"><div class="q-card"><button class="q-x" id="queueX">✕</button><div class="q-head"><button class="q-back hidden" id="queueBack">‹ 歌单</button><b id="queueTitle">歌单</b></div><div class="q-list" id="queueList"></div></div></div>
 <div class="app-body">
@@ -2176,7 +2208,7 @@ button{cursor:pointer}
 </div>
 <div id="wgtMoreBox"></div>
 </div>
-<div class="set-sec hidden" id="sec-data"><div class="settings-card"><h3>数据管理与备份</h3><p>将所有 APP 数据、设置、图片素材及立绘一起备份为 JSON。备份可能包含个人聊天、账号设置等资料，请妥善保管。导入会替换当前 APP 数据，请先确认。</p><div class="backup-actions"><button class="pri" id="exportFullBackup">⬇ 导出完整备份</button><button id="chooseFullBackup">⬆ 导入备份</button></div><input id="fullBackupInput" type="file" accept=".json,application/json" style="display:none"><div id="backupStatus" class="subnote" style="margin-top:10px">尚未执行备份操作</div></div><div class="settings-card" style="margin-top:12px"><h3>网络与本地数据状态</h3><div id="offStatus" class="subnote" style="white-space:pre-line">检测中…</div><div class="backup-actions"><button id="offPersist">申请持久化存储</button><button id="offCheck">检查本地数据</button></div></div></div>
+<div class="set-sec hidden" id="sec-data"><div class="settings-card"><h3>数据管理与备份</h3><p>将所有 APP 数据、设置、图片素材及立绘一起备份为 JSON。备份可能包含个人聊天、账号设置等资料，请妥善保管。导入会替换当前 APP 数据，请先确认。</p><div class="backup-actions"><button class="pri" id="exportFullBackup">⬇ 导出完整备份</button><button id="chooseFullBackup">⬆ 导入备份</button><button id="mergeChatBackup">🔀 合并旧备份（补缺不覆盖）</button></div><input id="fullBackupInput" type="file" accept=".json,application/json" style="display:none"><input id="mergeChatInput" type="file" accept=".json,application/json" style="display:none"><p class="subnote" style="margin-top:8px">「合并旧备份」：把旧备份里缺少的聊天、商城订单（物流卡片）、转账/红包/亲属卡明细，以及聊天用到的图片、视频一起补回来；已有的记录和当前余额、设置都不会被覆盖。</p><div id="backupStatus" class="subnote" style="margin-top:10px">尚未执行备份操作</div></div><div class="settings-card" style="margin-top:12px"><h3>网络与本地数据状态</h3><div id="offStatus" class="subnote" style="white-space:pre-line">检测中…</div><div class="backup-actions"><button id="offPersist">申请持久化存储</button><button id="offCheck">检查本地数据</button></div></div></div>
 <!-- 机率 -->
 <div class="set-sec hidden" id="sec-probs">
 <div id="probMenu" class="nav-list"></div>
@@ -2415,7 +2447,7 @@ window.addEventListener('error',function(e){if(!window.__bootErr)window.__bootEr
 var l=document.getElementById('lockScreen'),h=document.getElementById('unlockHint'),e=document.getElementById('lockTime');
 try{var d=new Date();if(e)e.textContent=d.getHours()+':'+(d.getMinutes()<10?'0':'')+d.getMinutes()}catch(x){}
 function fail(){window.__showFail=fail;if(window.__appReady)return;if(l){l.classList.remove('booting');l.dataset.failed='1'}if(h)h.textContent='加载失败'+(window.__bootErr?'：'+String(window.__bootErr).slice(0,80):'，请检查文件是否完整')}
-window.__showFail=fail;setTimeout(fail,7000);
+window.__showFail=fail;setTimeout(fail,30000);
 var iv=setInterval(function(){if(window.__appReady){clearInterval(iv);if(l){l.classList.remove('booting');delete l.dataset.failed}if(h)h.textContent='点击任意位置进入'}},250);
 })();
 function initIDB(){
@@ -2460,8 +2492,19 @@ flush:function(){drain();return pending}
 }
 var force=/[?&]ls=1/.test(location.search);
 if(force||!window.indexedDB){start(null);return}
-var timer=setTimeout(function(){start(null)},3500);
-initIDB().then(function(shim){clearTimeout(timer);start(shim);try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}}).catch(function(){clearTimeout(timer);start(null)});
+/* 数据都在 IndexedDB 里：重新打开 / 清后台后 IndexedDB 偶尔会慢几秒，绝不能因为慢就改用空的 localStorage（那样聊天记录会“消失”）。
+   这里最多重试 4 次、总共等待约 30 秒；只有彻底打不开才降级。 */
+var tries=0;
+function attempt(){
+tries++;var n=tries;
+var t=setTimeout(function(){if(started)return;if(n<4)attempt();else{window.__lsxDegraded=1;start(null)}},n<4?6000:8000);
+initIDB().then(function(shim){clearTimeout(t);start(shim);try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}}).catch(function(){clearTimeout(t);if(started)return;if(n<3&&tries<=n){setTimeout(attempt,600)}else if(tries<=n){window.__lsxDegraded=1;start(null)}});
+}
+attempt();
+/* 退到后台 / 关闭页面前，立刻把待写入的数据落盘 */
+function fl(){try{if(window.LSX&&LSX.flush)LSX.flush()}catch(e){}}
+document.addEventListener('visibilitychange',function(){if(document.hidden)fl();else{try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}}});
+window.addEventListener('pagehide',fl);
 })();
 </script>
 <script type="text/plain" id="mainApp">
@@ -3602,15 +3645,14 @@ toast('已添加到「我 → 收藏」');
 /* ================= 微信聊天室与消息 ================= */
 function loadLog(){
 const a=J('l_chat_log',[]);
-return (Array.isArray(a)?a:[]).map(x=>({id:x.id||uid(),m:x.m?1:0,k:x.k||'t',t:x.t||'',q:x.q||null,sid:x.sid,n:x.n,tid:x.tid,rd:x.rd,ts:x.ts||0}));
+return (Array.isArray(a)?a:[]).filter(x=>x&&typeof x==='object').map(x=>Object.assign({},x,{id:x.id||uid(),m:x.m?1:0,k:x.k||'t',t:x.t==null?'':x.t,q:x.q||null,ts:x.ts||0}));
 }
 let LOG=loadLog();
 function saveLog(){
-if(LOG.length>300)LOG=LOG.slice(-300);
 lsSet('l_chat_log',JSON.stringify(LOG));
 if(activeScreen==='wechatScreen'&&wxTab==='chats'&&!wxSubPage)renderWechatSuite();
 }
-const preview=x=>x.k==='s'?'[表情包]':x.k==='d'?'[骰子]':x.k==='rp'?'[红包]':x.k==='tf'?'[转账]':x.k==='img'?'[图片]':x.k==='vid'?'[视频]':x.k==='cg'?'[查岗照片]':x.k==='logi'?'[物流]':String(x.t).slice(0,40);
+const preview=x=>x.k==='s'?'[表情包]':x.k==='d'?'[骰子]':x.k==='rp'?'[红包]':x.k==='tf'?'[转账]':x.k==='img'?'[图片]':x.k==='vid'?'[视频]':x.k==='cg'?'[查岗照片]':x.k==='logi'?'[物流]':x.k==='tg'?'[一起听结算]':String(x.t).slice(0,40);
 
 $('wxBackList').onclick=()=>{wxSubPage=null;setScreen('wechatScreen')};
 
@@ -3633,9 +3675,9 @@ setImg(av,x.m?meAv():petAv());
 
 const colWrap=document.createElement('div');
 let body;
-if(x.k==='rp'||x.k==='tf'){body=moneyCard(x)}else if(x.k==='logi'){body=logiCard(x)}else if(x.k==='cg'){
+if(x.k==='rp'||x.k==='tf'){body=moneyCard(x)}else if(x.k==='logi'){body=logiCard(x)}else if(x.k==='tg'){body=tgCard(x)}else if(x.k==='cg'){
 body=document.createElement('div');body.className='chat-cg';
-const gi=document.createElement('img');gi.src=x.src;gi.onclick=()=>chatImgView(x.src);
+const gi=document.createElement(x.src?'img':'div');if(x.src){gi.src=x.src;gi.onclick=()=>chatImgView(x.src)}else{gi.textContent='🖼 照片数据缺失（可用「合并旧备份」补回）';gi.style.cssText='padding:18px 12px;font-size:12px;color:#a88;text-align:center'}
 body.append(mel('div','cgh','📍 '+(x.nm||'查岗')+' · 查岗回传'),mel('div','cgp',x.ph||''),gi,mel('div','cgf','现场拍摄 · '+fmtClockOnly(x.ts||Date.now())));
 }else if(x.k==='vid'){
 body=document.createElement('div');body.className='chat-img chat-vid';
@@ -5088,6 +5130,114 @@ if($('fullBackupInput'))$('fullBackupInput').onchange=async e=>{
   say('导入失败，已保持/恢复为导入前的数据：'+m);toast('导入失败：'+m);
  }finally{if(e&&e.target)e.target.value=''}
 };
+
+/* ===== 合并旧备份：只补缺、不覆盖（聊天 + 订单 + 转账/亲属卡详情 + 图片/视频素材）===== */
+(function(){
+const LABEL={l_chat_log:'微信聊天',l_imsg_log:'短信聊天',l_wxpay:'转账红包流水',l_shopmsg:'商城消息',l_call_log:'通话记录',l_ord:'商城订单（物流卡片）',l_wallet:'钱包交易/亲属卡详情'};
+const ARR_KEYS=['l_chat_log','l_imsg_log','l_wxpay','l_shopmsg','l_call_log','l_ord'];
+const isEmpty=v=>v==null||v===''||(Array.isArray(v)&&!v.length);
+const isObj=x=>x&&typeof x==='object'&&!Array.isArray(x);
+/* 同一条记录：当前的为准，但当前缺失/为空的字段（如查岗照片 src、订单物流 logs）用旧备份补回 */
+function fillObj(cur,old){const r=Object.assign({},cur);for(const k of Object.keys(old)){if(!(k in r)||isEmpty(r[k]))r[k]=old[k]}return r}
+const idSig=x=>(x&&x.id!=null)?'id:'+x.id:null;
+const ctSig=x=>(x&&x.ts>0)?'ct:'+[x.ts,x.k||x.type||'',x.m?1:0,x.t||x.note||'',x.oid||x.tid||x.nm||x.amt||''].join('|'):null;
+function mergeList(cur,old,forceDesc){
+ const hasTs=cur.concat(old).some(x=>x&&x.ts>0);
+ const probe=cur.length>1?cur:old;
+ const desc=forceDesc||probe.length>1&&(probe[0]&&probe[0].ts||0)>(probe[probe.length-1]&&probe[probe.length-1].ts||0);
+ const ent=[],byId=new Map(),byCt=new Map();let order=0,added=0;
+ cur.forEach(x=>{if(!isObj(x))return;const e={o:order++,v:x,old:false};ent.push(e);const i=idSig(x),c=ctSig(x);if(i)byId.set(i,e);if(c&&!byCt.has(c))byCt.set(c,e)});
+ const oldOnly=[];
+ old.forEach(x=>{if(!isObj(x))return;const i=idSig(x),c=ctSig(x);
+  const h=(i&&byId.get(i))||(c&&byCt.get(c));
+  if(h){h.v=fillObj(h.v,x)}
+  else{const e={o:order++,v:x,old:true};oldOnly.push(e);added++;if(i)byId.set(i,e);if(c)byCt.set(c,e)}});
+ const all=ent.concat(oldOnly);
+ if(hasTs){all.sort((p,q)=>desc?(((q.v.ts||0)-(p.v.ts||0))||(p.o-q.o)):(((p.v.ts||0)-(q.v.ts||0))||(p.o-q.o)))}
+ else if(!desc){all.sort((p,q)=>(p.old===q.old)?(p.o-q.o):(p.old?-1:1))}
+ return {list:all.map(e=>e.v),added};
+}
+function parseJ(s){if(s==null||s==='')return undefined;try{return JSON.parse(s)}catch{return null}}
+function mergeArr(curStr,oldStr){
+ const c=parseJ(curStr),o=parseJ(oldStr);
+ if(!Array.isArray(o))return null;
+ if(c!==undefined&&!Array.isArray(c))return null;
+ const r=mergeList(c||[],o);
+ return {json:JSON.stringify(r.list),total:r.list.length,added:r.added};
+}
+/* 钱包：交易明细(tx)、亲属卡(kin)按 id 合并；当前余额等一律保持不变 */
+function mergeWallet(curStr,oldStr){
+ const c=parseJ(curStr),o=parseJ(oldStr);
+ if(!isObj(o))return null;
+ const cur=isObj(c)?c:{bal:{me:100000,pet:100000},tx:[]};
+ const res=Object.assign({},cur);let added=0;
+ ['tx','kin'].forEach(k=>{
+  const oa=Array.isArray(o[k])?o[k]:[];if(!oa.length&&!Array.isArray(cur[k]))return;
+  const r=mergeList(Array.isArray(cur[k])?cur[k]:[],oa,k==='tx');res[k]=r.list;added+=r.added;
+ });
+ for(const k of Object.keys(o)){if(!(k in res))res[k]=o[k]}
+ return {json:JSON.stringify(res),total:(res.tx||[]).length+(res.kin||[]).length,added};
+}
+/* 图片/视频/立绘素材：只追加缺少的编号，不清空 */
+async function addGallery(items,full){
+ const db=await bkOpen('lpc_ig_gallery',BK_GAL);
+ return new Promise((res,rej)=>{const t=db.transaction(['items','full'],'readwrite');const a=t.objectStore('items'),b=t.objectStore('full');
+  const ka=a.getAllKeys(),kb=b.getAllKeys();
+  t.oncomplete=()=>{db.close();res()};t.onabort=()=>{db.close();rej(t.error||new Error('写入相册失败（可能存储空间不足）'))};
+  ka.onsuccess=()=>{const have=new Set(ka.result);items.forEach(x=>{if(x&&x.id!=null&&!have.has(x.id))a.put(x)})};
+  kb.onsuccess=()=>{const have=new Set(kb.result);full.forEach(x=>{if(x&&x.id!=null&&!have.has(x.id))b.put(x)})};
+ });
+}
+async function addVideos(recs){
+ const db=await bkOpen('l_vid',BK_VID);
+ return new Promise((res,rej)=>{const t=db.transaction('v','readwrite');const s=t.objectStore('v');const kk=s.getAllKeys();
+  t.oncomplete=()=>{db.close();res()};t.onabort=()=>{db.close();rej(t.error||new Error('写入视频失败（可能存储空间不足）'))};
+  kk.onsuccess=()=>{const have=new Set(kk.result);recs.forEach(r=>{if(!have.has(r.id))s.put(r.blob,r.id)})};
+ });
+}
+const btn=$('mergeChatBackup'),inp=$('mergeChatInput');
+if(btn&&inp){
+ btn.onclick=()=>inp.click();
+ inp.onchange=async e=>{
+  const file=((e&&e.target&&e.target.files)||[])[0];if(!file)return;
+  const status=$('backupStatus'),say=m=>{if(status)status.textContent=m};
+  try{
+   say('正在读取旧备份…');
+   let parsed;try{parsed=JSON.parse(await file.text())}catch{throw new Error('文件不是有效的 JSON')}
+   if(!parsed||parsed.format!==BK_FORMAT||!parsed.storage)throw new Error('不是 L · Pocket Companion 的备份文件');
+   const plan=[];
+   for(const k of ARR_KEYS){
+    const ov=parsed.storage[k];if(typeof ov!=='string')continue;
+    const r=mergeArr(LSX.getItem(k),ov);if(r)plan.push({k,r});
+   }
+   if(typeof parsed.storage.l_wallet==='string'){const r=mergeWallet(LSX.getItem('l_wallet'),parsed.storage.l_wallet);if(r)plan.push({k:'l_wallet',r})}
+   const idb=parsed.indexedDB||{};
+   const gItems=(idb.gallery&&Array.isArray(idb.gallery.items))?idb.gallery.items:[];
+   const gFull=(idb.gallery&&Array.isArray(idb.gallery.full))?idb.gallery.full:[];
+   const vRaw=Array.isArray(idb.videos)?idb.videos:[];
+   const pRaw=Array.isArray(idb.portraits)?idb.portraits:[];
+   if(!plan.length&&!gItems.length&&!vRaw.length)throw new Error('这份备份里没有找到可合并的记录');
+   const lines=plan.map(p=>(LABEL[p.k]||p.k)+'：合并后共 '+p.r.total+' 条，补回 '+p.r.added+' 条');
+   if(gItems.length||vRaw.length||pRaw.length)lines.push('图片/视频素材：备份含 '+gItems.length+' 张相册、'+vRaw.length+' 个视频、'+pRaw.length+' 张立绘，只补回当前缺少的');
+   const ok=await bkAsk('把旧备份里缺少的内容合并进当前数据？\n\n'+lines.join('\n')+'\n\n只增加缺少的旧记录；同一条记录里当前缺失的内容（如查岗照片、订单物流）会用旧备份补全。不会删除或覆盖你现在的聊天、余额和设置。','确定合并');
+   if(!ok){say('已取消合并');return}
+   say('正在补回图片/视频素材…');
+   const vidRecs=[];for(const v of vRaw){if(!v||v.id==null||typeof v.data!=='string')continue;try{vidRecs.push({id:v.id,blob:bkU2B(v.data)})}catch{}await sleep(0)}
+   const fullRecs=[];for(const x of gFull){if(!x||x.id==null)continue;try{fullRecs.push(bkUnpackFull(x))}catch{}}
+   if(gItems.length||fullRecs.length)await addGallery(gItems,fullRecs);
+   if(vidRecs.length)await addVideos(vidRecs);
+   if(pRaw.length){const have=new Set((await idbAll()).map(x=>x.id));for(const p of pRaw){if(p&&p.id!=null&&!have.has(p.id))await idbPut(p)}}
+   say('正在合并聊天、订单与钱包记录…');
+   const failBefore=window.__lsxFail||0;
+   for(const p of plan)LSX.setItem(p.k,p.r.json);
+   if(LSX.flush)await LSX.flush();
+   if((window.__lsxFail||0)>failBefore)throw Object.assign(new Error('本地存储写入失败（可能空间不足）'),{name:'QuotaExceededError'});
+   say('合并成功，页面即将重新载入…');toast('旧记录合并成功');setTimeout(()=>location.reload(),700);
+  }catch(err){say('合并失败，聊天/订单/钱包数据没有改动：'+((err&&err.message)||err));toast('合并失败：'+((err&&err.message)||err))}
+  finally{if(e&&e.target)e.target.value=''}
+ };
+}
+})();
 function renderPortraits(){
 const g=$('portGrid');g.replaceChildren();
 $('portCount').textContent=PORT.length?`共 ${PORT.length} 张立绘`:'素材库为空，将使用内置表情立绘';
@@ -5220,36 +5370,90 @@ msgBox.addEventListener('click',e=>{
 const m=e.target.closest('.chat-money');
 if(m&&m.dataset.tid)openTxDetail(m.dataset.tid);
 });
+function returnTx(id){
+const tx=W.tx.find(t=>t.id===id);
+if(!tx||tx.st!=='pending'||tx.to!=='me')return false;
+refundTx(tx);tx.st='refunded';tx.returned=true;tx.at=Date.now();saveWallet();
+addMsg({k:'sys',t:'你已退还'+wechatName()+'的'+TYPE_NAME[tx.type]});
+refreshMoneyViews();
+return true;
+}
 function openTxDetail(id){
 const tx=W.tx.find(t=>t.id===id);
 if(!tx)return toast('找不到这笔记录');
 if(tx.type==='kin')return kinTxDetail(tx);
-showModal(c=>{
-c.append(mel('h3','',TYPE_NAME[tx.type]+'详情'));
-c.append(mel('div','modal-big','¥'+yuan(tx.amt)));
-const line=(a,b)=>{const l=mel('div','modal-line');l.append(mel('span','',a),mel('span','',b));c.append(l)};
-line('类型',TYPE_NAME[tx.type]);
-line('发送方',nameOf(tx.from));
-line('接收方',nameOf(tx.to));
-line('备注',tx.note||'无');
-line('时间',fmtTime(tx.ts));
-line('状态',ST_NAME[tx.st]+(tx.at&&tx.st!=='pending'?'（'+fmtTime(tx.at)+'）':''));
-const row=mel('div','row');
-if(tx.st==='pending'&&tx.to==='me'&&tx.type!=='adj'){
-const b=mel('button','pri','领取');
+const isRp=tx.type==='rp';
+const nm=isRp?'红包':'转账';
+const page=root=>{
+const t=W.tx.find(x=>x.id===id)||tx;
+const toMe=t.to==='me';
+const wrap=mel('div','txp');
+const back=btn('‹',()=>plBack(),'txp-back');
+wrap.append(back);
+let icon='clock',title='',sub='',showBtn=false,hint=null,link=null;
+if(t.st==='pending'){
+if(toMe){title=isRp?'待你领取':'待你收款';showBtn=true;hint='1天内未'+(isRp?'领取':'确认')+'，将退还给对方。';link='退还'}
+else{title='待'+wechatName()+(isRp?'领取':'收款');hint='1天内对方未'+(isRp?'领取':'收款')+'，将退还给你。'}
+}else if(t.st==='received'){
+icon='ok';
+if(toMe){title='你已'+(isRp?'领取红包':'收款')+'，资金已存入零钱';sub='link'}
+else title=wechatName()+'已'+(isRp?'领取':'收款');
+}else{
+icon='back';
+if(t.returned)title='你已退还'+(isRp?'红包':'收款');
+else if(t.refused)title=wechatName()+'已拒收，资金已退还至你的零钱';
+else title=toMe?'已过期，资金已退还给对方':'已过期，资金已退还';
+}
+const ic=mel('div','txp-ic '+icon);
+ic.innerHTML=icon==='clock'?'<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="29" fill="none" stroke="currentColor" stroke-width="3.6"/><path d="M32 16v17l11 11" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+:icon==='ok'?'<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="32" fill="#07c160"/><path d="M18 33l10 10 19-21" fill="none" stroke="#1b1b1b" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" class="txp-tick"/></svg>'
+:'<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="29" fill="none" stroke="currentColor" stroke-width="3.6"/><path d="M40 22H27l-8 9 8 9h13M19 31h22" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round" transform="translate(0 0)"/></svg>';
+wrap.append(ic,mel('div','txp-st',title));
+const am=mel('div','txp-amt');
+am.append(mel('span','sym','¥'),mel('span','num',yuan(t.amt)));
+const len=yuan(t.amt).length;if(len>9)am.style.fontSize=Math.max(18,Math.floor(240/(len*0.62)))+'px';
+wrap.append(am);
+if(sub==='link'){const l=mel('button','txp-bal','零钱余额');l.onclick=()=>{PL.stack=[];plRender();plWallet()};wrap.append(l)}
+const info=mel('div','txp-info');
+const row=(a,b)=>{const r=mel('div','txp-row');r.append(mel('span','k',a),mel('span','v',b));info.append(r)};
+const full=ts=>{const d=new Date(ts),p=n=>String(n).padStart(2,'0');return d.getFullYear()+'年'+p(d.getMonth()+1)+'月'+p(d.getDate())+'日 '+p(d.getHours())+':'+p(d.getMinutes())+':'+p(d.getSeconds())};
+row((isRp?'发红包时间':'转账时间'),full(t.ts));
+if(t.st==='received'&&t.at)row((isRp?'领取时间':'收款时间'),full(t.at));
+if(t.st==='refunded'&&t.at)row('退还时间',full(t.at));
+if(t.note&&!(isRp&&t.note==='恭喜发财，大吉大利'))row('备注',t.note);
+wrap.append(info);
+const sp=mel('div','txp-sp');wrap.append(sp);
+if(showBtn){
+const b=mel('button','txp-go',isRp?'领取':'收款');
 b.onclick=()=>{
-if(claimTx(tx.id,'me')){
-addMsg({k:'sys',t:'你已领取'+wechatName()+'的'+TYPE_NAME[tx.type]});
-refreshMoneyViews();closeModal();toast('已领取 ¥'+yuan(tx.amt));
+if(claimTx(t.id,'me')){
+addMsg({k:'sys',t:'你已领取'+wechatName()+'的'+nm});
+refreshMoneyViews();toast('已存入零钱 ¥'+yuan(t.amt));
 }
 };
-row.append(b);
-}else if(tx.st==='pending'){
-c.append(mel('div','subnote','对方领取后才会入账，24 小时未领取将退回你的余额。'));
+wrap.append(b);
 }
-const cl=mel('button','','关闭');cl.onclick=closeModal;row.append(cl);
-c.append(row);
-});
+if(hint){
+const h=mel('div','txp-hint');h.append(document.createTextNode(hint));
+if(link){
+const a=mel('button','txp-link',link);
+a.onclick=()=>{
+const m=mel('div','txp-mask'),d=mel('div','txp-dlg');
+d.append(mel('div','txp-dt','确认退还'+nm+'？'),mel('div','txp-dd','退还后，资金将原路返回给 '+wechatName()+'。'));
+const r=mel('div','txp-dr');
+const c=btn('取消',()=>m.remove(),'cancel');
+const o=btn('退还',()=>{m.remove();if(returnTx(t.id))toast('已退还')},'ok');
+r.append(c,o);d.append(r);m.append(d);
+m.onclick=e=>{if(e.target===m)m.remove()};
+wrap.append(m);
+};
+h.append(a);
+}
+wrap.append(h);
+}
+root.append(wrap);
+};
+plOpen(page,true);
 }
 /* ================= 第1轮：支付层 / 新钱包 / 转账红包 / 支付密码 / 微信支付 ================= */
 var PL={stack:[],el:null};
@@ -5430,7 +5634,7 @@ return page;
 /* ---- 微信支付：消息记录 / 通知 / 详情 ---- */
 let WXPAY=J('l_wxpay',[]);
 if(!Array.isArray(WXPAY))WXPAY=[];
-const saveWxPay=()=>{if(WXPAY.length>300)WXPAY=WXPAY.slice(-300);S('l_wxpay',WXPAY)};
+const saveWxPay=()=>{S('l_wxpay',WXPAY)};
 const WXPAY_KIND={tf:'微信转账',rp:'微信红包',shop:'商城订单',kin:'亲属卡',refund:'商城退款'};
 const wxPayText=m=>m.kind==='refund'?'微信支付凭证 已退款¥'+yuan(m.cents)+' 钱已退回'+m.method:'微信支付凭证 已支付¥'+yuan(m.cents)+' 收款方 '+m.payee;
 /* o:{kind,cents,payee,remark,method:{t:'cash'|'kin'},txid,oid} */
@@ -7694,7 +7898,7 @@ const p2=n=>String(n).padStart(2,'0');
 const cpTxt=t=>{try{navigator.clipboard.writeText(String(t))}catch(e){}toast('已复制')};
 function fmtETA(ts){const d=new Date(ts),n=new Date();const hm=p2(d.getHours())+':'+p2(d.getMinutes());return d.toDateString()===n.toDateString()?'今天 '+hm:(d.getMonth()+1)+'月'+d.getDate()+'日 '+hm}
 var SHOPMSG=J('l_shopmsg',[]);if(!Array.isArray(SHOPMSG))SHOPMSG=[];
-const saveShopMsg=()=>{if(SHOPMSG.length>200)SHOPMSG=SHOPMSG.slice(-200);S('l_shopmsg',SHOPMSG)};
+const saveShopMsg=()=>{S('l_shopmsg',SHOPMSG)};
 var PADDR=J('l_paddr',null);
 if(!Array.isArray(PADDR)||!PADDR.length){PADDR=[{id:'pa1',name:'',phone:'139****0000',region:'上海市 浦东新区',detail:'世纪大道 100 号',def:true}];S('l_paddr',PADDR)}
 const savePaddr=()=>S('l_paddr',PADDR);
@@ -8084,6 +8288,31 @@ addMsg({m:0,k:'t',t:pick(['这次先不送啦，下次吧。','嗯……这个�
 }
 
 /* ---------- 聊天里的物流卡片 ---------- */
+function tgCard(x){
+const pd=n=>String(n).padStart(2,'0');
+const dur=sec=>{sec=Math.max(0,Math.round(sec||0));const h=Math.floor(sec/3600),m=Math.floor(sec%3600/60),z=sec%60;return h?h+'小时'+m+'分':(m?m+'分'+z+'秒':z+'秒')};
+const d=mel('div','tg-card');
+const top=mel('div','tg-top','♡ listening together ♡');
+const avs=mel('div','tg-avs');
+const a1=mel('img'),a2=mel('img');
+const swap=ls('l_swap_avatars')==='1';
+setImg(a1,swap?petAv():meAv());setImg(a2,swap?meAv():petAv());
+const hb=mel('span','tg-heart','♥');
+avs.append(a1,hb,a2);
+const line=mel('div','tg-line');line.append(mel('i'),mel('span','','今日份的耳机共享'),mel('i'));
+const g=mel('div','tg-grid');
+const cell=(k,v,u)=>{const c=mel('div','tg-cell');const vv=mel('div','tg-v',v);if(u)vv.append(mel('small','',u));c.append(mel('div','tg-k',k),vv);return c};
+const sec=Math.max(0,Math.round(x.sec||0));
+const h=Math.floor(sec/3600),m=Math.floor(sec%3600/60),z=sec%60;
+let dv,du='';
+if(h){dv=h+' h '+m+' m'}else if(m){dv=m+' m '+z+' s'}else{dv=z+' s'}
+g.append(cell('一起听了',dv),mel('span','tg-sep'),cell('听了',String(x.songs||0),' 首歌'));
+const dt=new Date(x.ts||Date.now());
+const foot=mel('div','tg-foot',dt.getFullYear()+'.'+pd(dt.getMonth()+1)+'.'+pd(dt.getDate())+' · '+pd(dt.getHours())+':'+pd(dt.getMinutes())+(x.abn?' · 意外中断已记录':''));
+d.append(top,avs,line,g,foot);
+d.title=dur(sec)+' · '+(x.songs||0)+'首';
+return d;
+}
 function logiCard(x){
 const o=ORD.find(v=>v.id===x.oid);
 const d=mel('div','o6-lc');
@@ -10777,24 +11006,99 @@ renderIcityMe(bd);
 RENDER.icityScreen=renderIcity;
 
 /* ================= iMessage（联系人 / 头像换图 / 备注昵称 / 气泡样式 / 表情包 / 长按菜单） ================= */
-const IM_BUBBLE_STYLES=[
-{id:'ios_blue',name:'iOS 蓝'},
-{id:'ios_green',name:'iOS 绿'},
-{id:'glass',name:'磨砂玻璃'},
-{id:'gray_black',name:'灰黑'},
-{id:'white_pink',name:'白粉'},
-{id:'lavender',name:'浅紫'},
-{id:'pink_black',name:'粉黑'},
-{id:'mint_choco',name:'薄荷巧克'},
-{id:'guava',name:'芭乐粉'},
-{id:'apple',name:'苹果风'},
-{id:'pink_brown',name:'粉棕'}
+/* ===== 气泡样式总库（iMessage 与 Instagram 共用） ===== */
+const BUB=[
+{id:'ios_blue',name:'iOS 蓝',o:{bg:'#e9e9eb',tx:'#000'},m:{bg:'#0a84ff',tx:'#fff'}},
+{id:'ios_green',name:'iOS 绿',o:{bg:'#e9e9eb',tx:'#000'},m:{bg:'#34c759',tx:'#fff'}},
+{id:'glass',name:'磨砂玻璃',
+ o:{bg:'linear-gradient(150deg,#f4f4f7cc,#cfcfd78c)',tx:'#4a4a52',bd:'1px solid #ffffffe6',sh:'0 3px 10px #0000001f,inset 0 1px 2px #fff,inset 0 -2px 5px #0000000d',bf:'blur(14px) saturate(1.2)'},
+ m:{bg:'linear-gradient(150deg,#9fbdecd9,#7b9ad199)',tx:'#fff',bd:'1px solid #ffffffb3',sh:'0 3px 10px #0000001f,inset 0 1px 2px #ffffff99,inset 0 -2px 5px #0000000d',bf:'blur(14px) saturate(1.2)'}},
+{id:'gray_black',name:'灰黑',o:{bg:'#bcbcbf',tx:'#fff'},m:{bg:'#7c7c80',tx:'#fff'}},
+{id:'white_pink',name:'白粉',o:{bg:'#fff',tx:'#3d2c32',bd:'1px solid #f7d6e0'},m:{bg:'#f7b6c9',tx:'#361e26'}},
+{id:'lavender',name:'浅紫',o:{bg:'#f1ecfa',tx:'#332b45'},m:{bg:'#b8a4e3',tx:'#fff'}},
+{id:'pink_black',name:'粉黑',o:{bg:'#2c2227',tx:'#ffd6e5'},m:{bg:'#d96b94',tx:'#fff'}},
+{id:'mint_choco',name:'薄荷巧克',o:{bg:'#6e584d',tx:'#fff8f3'},m:{bg:'#d9efe6',tx:'#243b33'}},
+{id:'guava',name:'芭乐粉',o:{bg:'#ffe5e5',tx:'#4a2b2d'},m:{bg:'#f28b82',tx:'#fff'}},
+{id:'apple',name:'苹果风',o:{bg:'#f4e6a6',tx:'#6b5a2a'},m:{bg:'#dd8a84',tx:'#fff'}},
+{id:'pink_brown',name:'粉棕',o:{bg:'#ead8d0',tx:'#3c2a24'},m:{bg:'#d89ca8',tx:'#2f1d22'}},
+/* ---- 韩系 ---- */
+{id:'kr_candy',name:'韩系软兔糖',
+ o:{bg:'linear-gradient(160deg,#fff7f9,#ffe3ea)',tx:'#8a5a68',bd:'1.5px solid #f6bccd',tl:'🎀',br:'✦',dc:'#f2a3bb'},
+ m:{bg:'linear-gradient(160deg,#ffe1ea,#ffc6d6)',tx:'#7c4558',bd:'1.5px solid #f2a7bd',tl:'🎀',br:'✦',dc:'#f2a3bb'}},
+{id:'kr_elephant',name:'韩系小灰象',
+ o:{bg:'linear-gradient(160deg,#f5f9ff,#e3eefc)',tx:'#56708f',bd:'1.5px solid #bcd4f3',tl:'✧',br:'⭐',dc:'#8fb4e8'},
+ m:{bg:'linear-gradient(160deg,#dcebfc,#c3d9f6)',tx:'#41597a',bd:'1.5px solid #a8c7f0',tl:'✧',br:'⭐',dc:'#8fb4e8'}},
+{id:'kr_pinkstar',name:'韩系粉色星星',
+ o:{bg:'linear-gradient(180deg,#ffe6ec,#ffd0dc)',tx:'#8d5666',sh:'inset 0 2px 3px #ffffffcc,inset 0 -3px 5px #f3a8bb55',tl:'★',br:'✧',dc:'#b9a9ae'},
+ m:{bg:'linear-gradient(180deg,#fbbccb,#f29db3)',tx:'#fff',sh:'inset 0 2px 3px #ffffff99,inset 0 -3px 5px #d9708a55',tl:'★',br:'✧',dc:'#b9a9ae'}},
+{id:'kr_graystar',name:'韩系灰白星星',
+ o:{bg:'linear-gradient(180deg,#f3f3f5,#dedee2)',tx:'#666',sh:'inset 0 2px 3px #fff,inset 0 -3px 5px #0000001a',tl:'★',br:'✧',dc:'#a2a2a8'},
+ m:{bg:'linear-gradient(180deg,#cfcfd4,#b3b3ba)',tx:'#fff',sh:'inset 0 2px 3px #ffffffaa,inset 0 -3px 5px #0000001f',tl:'★',br:'✧',dc:'#a2a2a8'}},
+{id:'kr_bow',name:'韩系蝴蝶结',
+ o:{bg:'linear-gradient(160deg,#fffcea,#fff2bd)',tx:'#7a6a3a',bd:'1.5px solid #efe2a6',tl:'🎀',br:'⭐',dc:'#e0c45a'},
+ m:{bg:'linear-gradient(160deg,#fff0b4,#ffe28e)',tx:'#6a5827',bd:'1.5px solid #ecd27a',tl:'🎀',br:'⭐',dc:'#e0c45a'}},
+{id:'kr_wing',name:'韩系灰白翅膀',
+ o:{bg:'linear-gradient(180deg,#f2f2f4,#e0e0e4)',tx:'#6a6a70',sh:'inset 0 2px 3px #fff',tl:'🕊️',br:'🤍',dc:'#aaa'},
+ m:{bg:'linear-gradient(180deg,#d6d6db,#bebec4)',tx:'#fff',sh:'inset 0 2px 3px #ffffff99',tl:'🕊️',br:'🤍',dc:'#aaa'}},
+{id:'kr_pegasus',name:'韩系小飞马',
+ o:{bg:'linear-gradient(160deg,#fffdeb,#fff4c4)',tx:'#76683e',bd:'1.5px solid #f1e5ac',tl:'🦄',br:'⭐',dc:'#e0c45a'},
+ m:{bg:'linear-gradient(160deg,#fff2bc,#ffe699)',tx:'#66572a',bd:'1.5px solid #ecd27a',tl:'🦄',br:'⭐',dc:'#e0c45a'}},
+{id:'kr_angel',name:'韩系天使日记',
+ o:{bg:'#fff',tx:'#77777d',bd:'1.5px solid #d9d9de',tl:'😇',br:'♡',dc:'#f0a7b8'},
+ m:{bg:'#f6f6f8',tx:'#6c6c72',bd:'1.5px solid #cfcfd6',tl:'😇',br:'♡',dc:'#f0a7b8'}},
+/* ---- ins 系列 ---- */
+{id:'ins_mint',name:'ins薄巧',
+ o:{bg:'linear-gradient(160deg,#f6fcf9,#dff2ea)',tx:'#4c5b55',bd:'1.5px solid #cbe6dc',tl:'♪',br:'★',dc:'#8a6a5c'},
+ m:{bg:'linear-gradient(160deg,#ecdcd2,#dcc5b7)',tx:'#5b463c',bd:'1.5px solid #cdb3a6',tl:'♪',br:'★',dc:'#8a6a5c'}},
+{id:'ins_snow',name:'ins白雪',
+ o:{bg:'#fff',tx:'#666',bd:'1.5px solid #e1e1e6',tl:'❄️',br:'🎀',dc:'#aaa'},
+ m:{bg:'linear-gradient(160deg,#f1f1f4,#e3e3e8)',tx:'#5a5a62',bd:'1.5px solid #d6d6dc',tl:'❄️',br:'🎀',dc:'#aaa'}},
+{id:'ins_blackpink',name:'ins粉墨',
+ o:{bg:'linear-gradient(160deg,#47474c,#333337)',tx:'#ffdbe7',tl:'♥',br:'★',dc:'#f2a9c1'},
+ m:{bg:'linear-gradient(160deg,#fbd2e0,#f3b3c9)',tx:'#4a2b36',tl:'♥',br:'★',dc:'#e58aa9'}},
+{id:'ins_cream',name:'ins奶黄',
+ o:{bg:'linear-gradient(160deg,#fffcee,#fff0c2)',tx:'#6e6240',bd:'1.5px solid #f0e4b5',tl:'🐾',br:'✦',dc:'#d9b954'},
+ m:{bg:'linear-gradient(160deg,#fbecb2,#f4dc8e)',tx:'#5f5230',bd:'1.5px solid #e8d48c',tl:'🐾',br:'✦',dc:'#d9b954'}},
+{id:'ins_amethyst',name:'ins灰紫',
+ o:{bg:'linear-gradient(160deg,#f6f2fb,#e8e0f3)',tx:'#5a5070',bd:'1.5px solid #d9d0ea',tl:'🎀',br:'✦',dc:'#a994d3'},
+ m:{bg:'linear-gradient(160deg,#d9cfee,#c5b8e2)',tx:'#463b60',bd:'1.5px solid #b9aada',tl:'🎀',br:'✦',dc:'#a994d3'}},
+{id:'ins_leopard',name:'ins豹纹',
+ o:{bg:'radial-gradient(circle at 18% 30%,#c4a07a 0 2.5px,transparent 3.5px),radial-gradient(circle at 52% 68%,#c4a07a 0 2.5px,transparent 3.5px),radial-gradient(circle at 84% 28%,#c4a07a 0 2.5px,transparent 3.5px),#f7ead4',tx:'#5e4632',bd:'1.5px solid #e6cfae',tl:'✝︎',br:'🎀',dc:'#8a6a4a'},
+ m:{bg:'radial-gradient(circle at 20% 66%,#a98563 0 2.5px,transparent 3.5px),radial-gradient(circle at 56% 28%,#a98563 0 2.5px,transparent 3.5px),radial-gradient(circle at 86% 70%,#a98563 0 2.5px,transparent 3.5px),#ecd7b6',tx:'#4f3a29',bd:'1.5px solid #d6b98f',tl:'✝︎',br:'🎀',dc:'#8a6a4a'}},
+{id:'ins_note',name:'ins音符',
+ o:{bg:'#f7f7f9',tx:'#66666c',bd:'1.5px solid #dcdce2',tl:'♫',br:'✦',dc:'#8d8d94'},
+ m:{bg:'linear-gradient(160deg,#e9e9ee,#d9d9e0)',tx:'#55555c',bd:'1.5px solid #cacad2',tl:'♫',br:'✦',dc:'#8d8d94'}},
+{id:'ins_salt',name:'ins海盐',
+ o:{bg:'linear-gradient(160deg,#f3fafe,#dff0f9)',tx:'#4f6b78',bd:'1.5px solid #cde8f4',tl:'🐾',br:'☁️',dc:'#8fc0dc'},
+ m:{bg:'linear-gradient(160deg,#d3ebf8,#bcdff2)',tx:'#3f5c6b',bd:'1.5px solid #a9d3e8',tl:'🐾',br:'☁️',dc:'#8fc0dc'}},
+{id:'ins_dot',name:'ins波点',
+ o:{bg:'radial-gradient(#f3c4d1 1.3px,transparent 1.8px) 0 0/9px 9px,#fff',tx:'#5f5559',bd:'2px solid #bfbabc',sh:'inset 0 0 0 1.5px #fff',tl:'🎀',br:'✕',dc:'#b5aeb1'},
+ m:{bg:'radial-gradient(#fff 1.2px,transparent 1.7px) 0 0/9px 9px,#f6d9e1',tx:'#7a4e5c',bd:'2px solid #eab9c9',sh:'inset 0 0 0 1.5px #fff6',tl:'🎀',br:'♡',dc:'#e58aa9'}}
 ];
+(function(){
+const rule=(sel,p)=>{
+let c=sel+'{background:'+p.bg+';color:'+p.tx+';border:'+(p.bd||'0')+';'+(p.sh?'box-shadow:'+p.sh+';':'')+(p.bf?'backdrop-filter:'+p.bf+';-webkit-backdrop-filter:'+p.bf+';':'')+((p.tl||p.br)?'position:relative;border-radius:16px;':'')+'}';
+const dc=p.dc||'inherit';
+if(p.tl)c+=sel+'::before{content:"'+p.tl+'";position:absolute;left:-7px;top:-9px;font-size:12px;line-height:1;color:'+dc+';pointer-events:none}';
+if(p.br)c+=sel+'::after{content:"'+p.br+'";position:absolute;right:-6px;bottom:-8px;font-size:11px;line-height:1;color:'+dc+';pointer-events:none}';
+return c;
+};
+let css='';
+BUB.forEach(t=>{
+const im='.im-theme-'+t.id,ig='html[data-ig="'+t.id+'"]';
+css+=rule(im+' .im-row:not(.mine) .im-b,'+im+' .im-preview-row:not(.mine) .im-preview-bub',t.o);
+css+=rule(im+' .im-row.mine .im-b,'+im+' .im-preview-row.mine .im-preview-bub',t.m);
+css+=rule(ig+' .ig-row:not(.mine) .ig-b',t.o);
+css+=rule(ig+' .ig-row.mine .ig-b',t.m);
+});
+const st=document.createElement('style');st.id='bubThemes';st.textContent=css;document.head.append(st);
+})();
+const IM_BUBBLE_STYLES=BUB.map(t=>({id:t.id,name:t.name}));
 
 let IM=J('l_imsg_log',[]);
 if(!Array.isArray(IM))IM=[];
-IM=IM.map(x=>({id:x.id||uid(),m:x.m?1:0,k:x.k||'t',t:x.t||'',sid:x.sid,q:x.q||null,rd:x.rd,ts:x.ts||0}));
-const saveIm=()=>{if(IM.length>300)IM=IM.slice(-300);S('l_imsg_log',IM)};
+IM=IM.filter(x=>x&&typeof x==='object').map(x=>Object.assign({},x,{id:x.id||uid(),m:x.m?1:0,k:x.k||'t',t:x.t==null?'':x.t,q:x.q||null,ts:x.ts||0}));
+const saveIm=()=>{S('l_imsg_log',IM)};
 
 const imPetAv=()=>ls('l_imsg_pet')||DEF_AV;
 const imBubbleStyle=()=>{
@@ -11203,6 +11507,118 @@ e.target.value='';
 };
 $('musicBgClear').onclick=()=>{LSX.removeItem('l_music_bg');applyMusicBg();toast('已恢复默认背景')};
 $('musicEndTogether').onclick=()=>{musicTogether=false;musicSolo=false;applyTogether();toast('已结束一起听')};
+/* ===== 一起听记录（本次时长 / 本次歌曲数；后台被杀等异常中断也会补记） ===== */
+{
+const TG_REC='l_tg_records',TG_ACT='l_tg_active';
+const p2=n=>String(n).padStart(2,'0');
+const readRecs=()=>{try{const a=JSON.parse(ls(TG_REC)||'[]');return Array.isArray(a)?a:[]}catch{return[]}};
+const writeRecs=a=>lsSet(TG_REC,JSON.stringify(a.slice(0,300)));
+const fmtDur=sec=>{sec=Math.max(0,Math.round(sec));const h=Math.floor(sec/3600),m=Math.floor(sec%3600/60),x=sec%60;return h?h+' 小时 '+m+' 分':(m?m+' 分 '+x+' 秒':x+' 秒')};
+const fmtTime=ts=>{const d=new Date(ts);return d.getFullYear()+'.'+p2(d.getMonth()+1)+'.'+p2(d.getDate())+' '+p2(d.getHours())+':'+p2(d.getMinutes())};
+let sess=null,lastTick=0,lastSave=0;
+function saveActive(force){
+  if(!sess)return;
+  const now=Date.now();
+  if(!force&&now-lastSave<1500)return;
+  lastSave=now;sess.upd=now;
+  lsSet(TG_ACT,JSON.stringify(sess));
+}
+function commit(sObj,abn){
+  if(!sObj||(sObj.sec<1&&sObj.songs<1))return;
+  const a=readRecs();
+  if(a.some(r=>r.id===sObj.id))return;
+  const rec={id:sObj.id,start:sObj.start,end:abn?(sObj.upd||Date.now()):Date.now(),sec:Math.round(sObj.sec),songs:sObj.songs,abn:!!abn};
+  a.unshift(rec);
+  writeRecs(a);
+  sendSettle(rec);
+}
+/* 结算消息：发送到微信聊天室（韩系情侣卡片气泡） */
+function sendSettle(rec){
+  try{
+    addMsg({k:'tg',m:1,ts:rec.end,sec:rec.sec,songs:rec.songs,abn:rec.abn,t:'[一起听结算] 本次一起听了 '+fmtDur(rec.sec)+'，共 '+rec.songs+' 首歌'});
+  }catch(e){}
+}
+function recoverActive(){
+  /* 启动时：上次若没有正常结束（后台被关 / 崩溃 / 断电），补记一条“异常中断” */
+  let o=null;try{o=JSON.parse(ls(TG_ACT)||'null')}catch{}
+  if(o&&o.id){commit(o,true)}
+  try{LSX.removeItem(TG_ACT)}catch{}
+}
+function startSess(){
+  sess={id:uid(),start:Date.now(),upd:Date.now(),sec:0,songs:0,lastId:null};
+  lastTick=Date.now();saveActive(true);
+}
+function endSess(abn){
+  if(!sess)return;
+  sess.upd=Date.now();
+  commit(sess,abn);
+  sess=null;
+  try{LSX.removeItem(TG_ACT)}catch{}
+  tgRefreshIfOpen();
+}
+function tick(){
+  const now=Date.now();
+  if(musicTogether&&!sess)startSess();
+  if(!musicTogether&&sess){endSess(false);return}
+  if(!sess){lastTick=now;return}
+  const dt=Math.min(Math.max((now-lastTick)/1000,0),180);
+  lastTick=now;
+  if(!audio.paused&&!audio.ended){
+    sess.sec+=dt;
+    const id=curSongId();
+    if(id&&id!==sess.lastId){sess.lastId=id;sess.songs++}
+  }
+  saveActive(false);
+  tgRefreshIfOpen();
+}
+audio.addEventListener('ended',()=>{if(sess)sess.lastId=null;saveActive(true)});
+audio.addEventListener('pause',()=>{tick();saveActive(true)});
+audio.addEventListener('play',()=>{lastTick=Date.now()});
+['pagehide','freeze'].forEach(ev=>window.addEventListener(ev,()=>{try{tick();saveActive(true)}catch(e){}}));
+document.addEventListener('visibilitychange',()=>{try{if(document.hidden){tick();saveActive(true)}else{lastTick=Date.now()}}catch(e){}});
+recoverActive();
+setInterval(tick,1000);
+
+/* 记录页 */
+const tgScr=mel('section','screen app-screen');tgScr.id='musicTgScreen';
+const tgHd=mel('header','appbar');
+tgHd.append(btn('‹ 网易云',()=>setScreen('musicScreen')),mel('strong','','一起听记录'),mel('span'));
+const tgBody=mel('div','app-body');tgBody.id='musicTgBody';
+tgScr.append(tgHd,tgBody);$('phone').append(tgScr);
+const CLK='<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px"><circle cx="12" cy="12" r="9"/><path d="M12 7v5.5l3.5 2"/></svg>';
+const NOTE='<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px"><path d="M9 18V6l11-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/></svg>';
+function card(title,sec,songs,tag,live){
+  const d=mel('div','settings-card');
+  d.style.padding='12px 14px';
+  const top=mel('div','');top.style.cssText='display:flex;justify-content:space-between;align-items:center;font-size:12px;color:#8c817c;margin-bottom:8px';
+  const l=mel('span','',title),r=mel('span','');
+  if(tag){r.textContent=tag;r.style.color=live?'#34c759':'#d9822b'}
+  top.append(l,r);
+  const g=mel('div','');g.style.cssText='display:flex;gap:10px';
+  const cell=(ic,k,v)=>{const c=mel('div','');c.style.cssText='flex:1;background:#f7f2ee;border-radius:12px;padding:9px 10px;min-width:0';
+    const a=mel('div','');a.innerHTML=ic+' '+k;a.style.cssText='font-size:11px;color:#8c817c;margin-bottom:3px';
+    const b=mel('div','',v);b.style.cssText='font-size:15px;font-weight:600;word-break:break-all';c.append(a,b);return c};
+  g.append(cell(CLK,'一起听了',fmtDur(sec)),cell(NOTE,'听了几首歌',songs+' 首'));
+  d.append(top,g);return d;
+}
+function renderTg(){
+  const body=$('musicTgBody');if(!body)return;
+  body.replaceChildren();
+  const recs=readRecs();
+  if(sess){
+    body.append(card('本次（正在进行 · '+fmtTime(sess.start)+' 开始）',sess.sec,sess.songs,'● 进行中',true));
+  }else if(!recs.length){
+    const e=mel('div','subnote','还没有一起听的记录。和 '+petName()+' 一起听歌后，每一次的时长和歌曲数都会记录在这里。');e.style.textAlign='center';e.style.marginTop='30px';body.append(e);
+  }
+  if(recs.length){
+    const h=mel('div','subnote','历史记录（每次一起听单独计算）');h.style.margin='4px 2px 8px';body.append(h);
+    recs.forEach(r=>{body.append(card(fmtTime(r.start)+' – '+p2(new Date(r.end).getHours())+':'+p2(new Date(r.end).getMinutes()),r.sec,r.songs,r.abn?'意外中断 · 已记录':'',false))});
+  }
+}
+function tgRefreshIfOpen(){if(typeof activeScreen!=='undefined'&&activeScreen==='musicTgScreen')renderTg()}
+$('musicTgOpen').onclick=()=>{renderTg();setScreen('musicTgScreen')};
+}
+
 setInterval(()=>{
 if(musicTogether||ls('l_music_invite')==='1')return;
 if(!chance(cfg('musicInvite')))return;
@@ -12580,25 +12996,12 @@ add('🗑','对你删除',()=>{if(!confirm('确定删除这条消息？'))return
 col.append(m);ov.append(col);document.body.append(ov);
 try{getSelection().removeAllRanges()}catch(_){}
 }
-const IG_THEMES=[
-{id:'default',name:'Instagram 默认',o:['#efefef','#111'],m:['#000','#fff']},
-{id:'ios_blue',name:'iOS 蓝',o:['#e9e9eb','#000'],m:['#0a84ff','#fff']},
-{id:'ios_green',name:'iOS 绿',o:['#e9e9eb','#000'],m:['#34c759','#fff']},
-{id:'glass',name:'磨砂玻璃',o:['#ffffffb8','#262322','1px solid #ffffffd0'],m:['#7ea6e0b8','#fff','1px solid #ffffff80']},
-{id:'gray_black',name:'灰黑',o:['#3a3a3c','#f5f5f7'],m:['#1c1c1e','#fff']},
-{id:'white_pink',name:'白粉',o:['#fff','#3d2c32','1px solid #f7d6e0'],m:['#f7b6c9','#361e26']},
-{id:'lavender',name:'浅紫',o:['#f1ecfa','#332b45'],m:['#b8a4e3','#fff']},
-{id:'pink_black',name:'粉黑',o:['#2c2227','#ffd6e5'],m:['#d96b94','#fff']},
-{id:'mint_choco',name:'薄荷巧克',o:['#6e584d','#fff8f3'],m:['#d9efe6','#243b33']},
-{id:'guava',name:'芭乐粉',o:['#ffe5e5','#4a2b2d'],m:['#f28b82','#fff']},
-{id:'apple',name:'苹果风',o:['#f2f2f7','#1d1d1f'],m:['#007aff','#fff']},
-{id:'pink_brown',name:'粉棕',o:['#ead8d0','#3c2a24'],m:['#d89ca8','#2f1d22']}
-];
+const IG_THEMES=[{id:'default',name:'Instagram 默认'}].concat(BUB.map(t=>({id:t.id,name:t.name})));
 const igThemeId=()=>{const v=ls('l_ig_style')||'default';return IG_THEMES.some(t=>t.id===v)?v:'default'};
 function igApplyTheme(){
-const t=IG_THEMES.find(x=>x.id===igThemeId()),st=document.documentElement.style;
-st.setProperty('--igo-bg',t.o[0]);st.setProperty('--igo-tx',t.o[1]);st.setProperty('--igo-bd',t.o[2]||'0');
-st.setProperty('--igm-bg',t.m[0]);st.setProperty('--igm-tx',t.m[1]);st.setProperty('--igm-bd',t.m[2]||'0');
+const id=igThemeId(),el=document.documentElement;
+['--igo-bg','--igo-tx','--igo-bd','--igm-bg','--igm-tx','--igm-bd'].forEach(k=>el.style.removeProperty(k));
+if(id==='default')el.removeAttribute('data-ig');else el.setAttribute('data-ig',id);
 }
 let igPinIdx=0;
 const igPins=()=>IG.chat.filter(x=>x.pin).sort((a,b)=>a.pin-b.pin);
