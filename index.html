@@ -6308,6 +6308,8 @@ renderWechatSuite();
 /* ================= 商城 / 订单 / 小程序 / 写信 / 问卷 ================= */
 let SHOP=J('l_shop',[]),ORD=J('l_ord',[]),CAT=J('l_shop_cat','全部');
 const saveShop=()=>S('l_shop',SHOP),saveOrd=()=>S('l_ord',ORD);
+if(!Array.isArray(SHOP))SHOP=(SHOP&&typeof SHOP==='object')?Object.values(SHOP).filter(x=>x&&typeof x==='object'&&x.name):[];
+if(!Array.isArray(ORD))ORD=(ORD&&typeof ORD==='object')?Object.values(ORD).filter(x=>x&&typeof x==='object'):[];
 const PAY={w:'微信支付',b:'余额支付',f:'好友代付'};
 const ST={paid:'待发货',shipped:'待收货',done:'已收货'};
 
