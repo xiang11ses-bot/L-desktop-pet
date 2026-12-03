@@ -1776,6 +1776,14 @@ button{cursor:pointer}
 /* ===== 网易云：播放控制贴底，去掉底部空白 ===== */
 #musicScreen{padding-bottom:0}
 #musicScreen .app-body,#musicScreen.solo .app-body{padding-bottom:calc(8px + env(safe-area-inset-bottom)*.4)}
+/* ===== 网易云：歌曲资讯 / 进度 / 控制键 固定在最底部（单人听、双人听一致） ===== */
+#musicScreen .music-panel{justify-content:flex-start}
+/* 黑胶在上方剩余空间里居中，吸收多余空白，让下方播放区始终贴底 */
+#musicScreen .vinyl-wrap{margin-top:auto;margin-bottom:auto}
+#musicScreen.solo .vinyl-wrap{margin:auto}
+/* 显示歌词时，歌词框撑满，歌曲资讯依然贴底 */
+#musicScreen .lyric-box:not(.hidden)~.song-row{margin-top:auto}
+#musicScreen .song-row,#musicScreen .progress,#musicScreen .time-row,#musicScreen .player-controls{flex:none}
 /* ===== 转账金额过长不再溢出 ===== */
 .chat-money .ma{word-break:break-all;overflow-wrap:anywhere;line-height:1.25}
 .chat-money{max-width:100%}
