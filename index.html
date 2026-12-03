@@ -8,6 +8,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="manifest" href="manifest.json">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;1,500&display=swap" rel="stylesheet">
 <title>L · Pocket Companion</title>
 <style>
 :root{--ink:#302b29;--muted:#847874;--accent:#8f6f64;--glass:#fffaf0d9;--line:#ffffff75;--wallpaper:linear-gradient(150deg,#f9ede7,#d7c5c0 55%,#a58a85);--wx-font:15px}
@@ -630,7 +631,51 @@ button{cursor:pointer}
 #musicScreen .vinyl-disc:after{display:none}
 #musicScreen .vinyl-wrap img{inset:16%;width:68%;height:68%;mix-blend-mode:normal;opacity:1;z-index:2;animation:spin 8s linear infinite;animation-play-state:paused}
 #musicScreen .vinyl-wrap.playing img{animation-play-state:running}
-#musicScreen.vinyl-clear .vinyl-disc{background:transparent;box-shadow:none;border:1px solid #ffffff40}
+#musicScreen.vinyl-clear .vinyl-disc{background:repeating-radial-gradient(circle at center,#ffffff10 0 1px,transparent 1px 6px),#ffffff1f;-webkit-backdrop-filter:blur(16px) saturate(1.25);backdrop-filter:blur(16px) saturate(1.25);border:1px solid #ffffff59;box-shadow:inset 0 0 24px #ffffff2e,inset 0 1px 0 #ffffff80,0 10px 28px #0004}
+#musicScreen.vinyl-clear .vinyl-wrap:after{content:"";position:absolute;inset:0;border-radius:50%;background:linear-gradient(135deg,#ffffff47,transparent 38%,transparent 70%,#ffffff1a);pointer-events:none;z-index:3}
+/* 双人头像 · 耳机线 */
+#musicScreen .together-card{position:relative;z-index:3;width:300px;max-width:100%;height:200px;margin:0 auto;display:block;text-align:center;padding:0;color:#efe6e4;flex:none}
+#musicScreen .duo-cord{position:absolute;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;overflow:visible}
+#musicScreen .duo-music{position:relative;z-index:1;font-family:'Cormorant Garamond',Georgia,'Times New Roman',serif;font-style:italic;font-size:21px;line-height:26px;letter-spacing:.5px;color:#f1e9e7}
+#musicScreen .duo-avatars{position:relative;z-index:1;justify-content:center;gap:20px;margin-top:2px}
+#musicScreen .duo-avatars img{width:84px;height:84px;border:2px solid #ffffffd9;box-shadow:0 4px 16px #0004;background:#eee}
+#musicScreen .duo-avatars img+img,#musicScreen .duo-avatars.swapped img+img{margin-left:0;margin-right:0}
+#musicScreen .together-copy{position:relative;z-index:1;margin-top:6px}
+#musicScreen .duo-name{font-family:'Cormorant Garamond',Georgia,'Times New Roman',serif;font-size:15px;letter-spacing:.3px;color:#e9dcd9}
+#musicScreen .duo-time{margin-top:4px;font-family:'Cormorant Garamond',Georgia,'PingFang SC','Noto Serif SC',serif;font-variant-numeric:oldstyle-nums;font-size:12.5px;color:#f0e6e3;white-space:nowrap}
+#musicScreen .duo-dist{margin-top:5px;font-size:10.5px;color:#d9c8c4;opacity:.9}
+#musicScreen .duo-dist button{background:none;border:0;color:#f1d8cc;font-size:13px;padding:0 2px;vertical-align:middle}
+/* 导航栏里的搜索 */
+#musicScreen .appbar{gap:6px;padding:0 10px}
+#musicScreen .appbar>button[data-home]{font-size:22px;padding:4px 6px;line-height:1}
+#musicScreen .appbar .m-search{flex:1;min-width:0;height:32px;margin:0;padding:0 4px 0 10px;gap:6px}
+#musicScreen .appbar .m-search input{font-size:13px}
+#musicScreen .appbar .m-search button{padding:4px 9px;font-size:11px}
+#musicScreen .mbar-btns{display:flex;align-items:center;flex:none}
+#musicScreen .mbar-btns button{padding:6px 5px}
+/* 一屏放下：头像卡 → 黑胶(自适应高度) → 歌名 → 进度 → 控制 */
+#musicScreen .app-body{display:flex;flex-direction:column;padding:2px 14px calc(10px + env(safe-area-inset-bottom))}
+#musicScreen .music-panel{flex:1;min-height:0;display:flex;flex-direction:column}
+#musicScreen .vinyl-wrap{flex:1 1 0;min-height:96px;width:100%;margin:0;aspect-ratio:auto}
+#musicScreen .lyric-box{flex:1 1 0;height:auto;min-height:0;margin:0;padding:60px 8px}
+#musicScreen .song-row{margin-top:8px;flex:none}
+#musicScreen .song-row>div:first-child{min-width:0;flex:1}
+#musicScreen .song-title,#musicScreen .song-artist{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#musicScreen .song-title{font-size:16px}
+#musicScreen .progress{margin:6px 0 0;flex:none}
+#musicScreen .time-row{font-size:11px;margin:0;flex:none}
+#musicScreen .player-controls{margin:4px 0 0;flex:none}
+#musicScreen .player-controls button{width:40px;height:40px}
+#musicScreen .player-controls .play{width:50px;height:50px}
+@supports (width:1cqw){
+#musicScreen .vinyl-wrap{container-type:size}
+#musicScreen .vinyl-wrap .vinyl-disc{width:min(100cqw,100cqh);height:min(100cqw,100cqh)}
+#musicScreen .vinyl-wrap img{inset:0;margin:auto;width:calc(min(100cqw,100cqh)*.68);height:calc(min(100cqw,100cqh)*.68)}
+#musicScreen.vinyl-clear .vinyl-wrap:after{inset:0;margin:auto;width:min(100cqw,100cqh);height:min(100cqw,100cqh)}
+}
+@supports not (width:1cqw){
+#musicScreen .vinyl-wrap{flex:none;width:min(52vw,200px);aspect-ratio:1;margin:0 auto}
+}
 .song-row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:6px}
 .song-row .song-title,.song-row .song-artist{text-align:left}
 .like-btn{border:0;background:none;color:#f1d8cc;font-size:26px;padding:6px;white-space:nowrap;position:relative}
@@ -1719,20 +1764,20 @@ button{cursor:pointer}
 
 <!-- 音乐 -->
 <section class="screen app-screen" id="musicScreen">
-<header class="appbar"><button data-home>‹ 主屏幕</button><strong>网易云 · 一起听</strong><span><button id="musicInviteBtn" title="邀请一起听" style="font-size:13px">邀请</button><button id="vinylStyleBtn" title="黑胶样式">◐</button><button id="musicSettingsOpen">⚙</button></span></header>
+<header class="appbar"><button data-home title="主屏幕">‹</button><div class="m-search"><span>🔍</span><input id="searchInput" placeholder="搜索歌名或歌手"><button id="searchButton">搜索</button></div><span class="mbar-btns"><button id="musicInviteBtn" title="邀请一起听" style="font-size:13px">邀请</button><button id="vinylStyleBtn" title="黑胶样式">◐</button><button id="musicSettingsOpen">⚙</button></span></header>
 <div class="m-ov hidden" id="musicOv"><div class="m-card" id="musicOvCard"></div></div>
 <div class="q-ov hidden" id="queueOv"><div class="q-card"><button class="q-x" id="queueX">✕</button><div class="q-head"><button class="q-back hidden" id="queueBack">‹ 歌单</button><b id="queueTitle">歌单</b></div><div class="q-list" id="queueList"></div></div></div>
 <div class="app-body">
 <div class="music-panel">
-<div class="m-search"><span>🔍</span><input id="searchInput" placeholder="搜索歌名或歌手"><button id="searchButton">搜索</button></div>
 <div class="together-card">
+<svg class="duo-cord" viewBox="0 0 300 200" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="cordFade" gradientUnits="userSpaceOnUse" x1="0" y1="80" x2="0" y2="204"><stop offset="0" stop-color="#fff" stop-opacity=".62"/><stop offset=".55" stop-color="#fff" stop-opacity=".5"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs><path d="M46 80C38 125 36 165 54 204" fill="none" stroke="url(#cordFade)" stroke-width="1.3" stroke-linecap="round"/><path d="M254 80C262 125 264 165 246 204" fill="none" stroke="url(#cordFade)" stroke-width="1.3" stroke-linecap="round"/><path transform="translate(32 -14)" d="M13 84q8-10 15-2 1 9-6 13-9 1-9-11z" fill="#ffffffd9"/><path transform="translate(-32 -14)" d="M287 84q-8-10-15-2-1 9 6 13 9 1 9-11z" fill="#ffffffd9"/></svg>
+<div class="duo-music">Music</div>
 <div class="duo-avatars" id="duoAvatars"><img id="youAvatar" src="./avatar.png?v=9" alt="你"><img id="petAvatar" src="./avatar.png?v=9" alt="L"></div>
 <div class="together-copy">
-<div class="together-title">你和 L 正在一起听</div>
-<div class="together-meta" id="listenTime">一起听了 0 小时 0 分钟</div>
-<div class="together-meta">氛围距离 <span id="distanceValue">3.2</span> km</div>
+<div class="duo-name">ʚ::Load &amp; Xiang::ɞ</div>
+<div class="duo-time" id="listenTime">˙.˖ ꒰ა 一起听了 0 个小时 0 分 ໒꒱ ˖.˙</div>
+<div class="duo-dist">氛围距离 <span id="distanceValue">3.2</span> km <button id="distanceRandom" title="换一个距离">⟳</button></div>
 </div>
-<button id="distanceRandom">⟳</button>
 </div>
 <div class="vinyl-wrap" id="vinylWrap"><img id="albumArt" src="" alt=""><div class="vinyl-disc" id="vinylDisc"></div></div>
 <div class="lyric-box hidden" id="lyricBox"></div>
@@ -4113,7 +4158,7 @@ let listenTimer=null;
 function renderListen(){
 const h=Math.floor(listenSeconds/3600);
 const m=Math.floor(listenSeconds%3600/60);
-$('listenTime').textContent=`一起听了 ${h} 小时 ${m} 分钟`;
+$('listenTime').textContent=`˙.˖ ꒰ა 一起听了 ${h} 个小时 ${m} 分 ໒꒱ ˖.˙`;
 }
 renderListen();
 audio.addEventListener('play',()=>{
@@ -10263,7 +10308,7 @@ c.append(list,r);
 $('musicInviteBtn').onclick=openMusicInvitePick;
 $('vinylStyleBtn').onclick=()=>{
 const clear=ls('l_vinyl_style')==='clear';
-lsSet('l_vinyl_style',clear?'black':'clear');applyVinylStyle();toast(clear?'黑胶：黑色':'黑胶：透明');
+lsSet('l_vinyl_style',clear?'black':'clear');applyVinylStyle();toast(clear?'黑胶：黑色':'黑胶：磨砂玻璃');
 };
 $('musicBgFile').onchange=async e=>{
 const f=e.target.files&&e.target.files[0];if(!f)return;
