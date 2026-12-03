@@ -1899,6 +1899,10 @@ button{cursor:pointer}
 .cg-bar{position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 28px);display:flex;justify-content:center;align-items:center;gap:46px}
 .cg-shot{width:72px;height:72px;border-radius:50%;border:4px solid #fff;background:#ffffffcc;padding:0}
 .cg-flip{width:46px;height:46px;border-radius:50%;border:0;background:#ffffff40;color:#fff;font-size:22px;padding:0}
+.cg-cam.cg-sys{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:#0b0b0c;padding:0 28px}
+.cg-sys-tip{color:#fff;font-size:17px;font-weight:600;text-align:center}
+.cg-sys-sub{color:#ffffffa8;font-size:13px;text-align:center;min-height:18px}
+.cg-cam.cg-sys .cg-fb{margin-top:10px}
 .cg-fb{border:0;border-radius:24px;background:#fff;color:#222;padding:13px 26px;font-size:15px}
 .o6-wxn{gap:8px;margin-bottom:4px;align-items:flex-start}
 .o6-wxn-av{width:34px;height:34px;border-radius:6px}
@@ -13454,45 +13458,51 @@ s.getVideoTracks().forEach(t=>t.addEventListener('ended',()=>{if(CG_CAM[facing]=
 return s;
 }
 function cgPark(s){if(s)s.getVideoTracks().forEach(t=>{t.enabled=false})}
+async function cgIsFront(f){
+/* 读照片 EXIF 里的镜头信息：含 front 视为前置；含 back/rear 视为后置；读不到时按前置处理（默认就是前置镜头） */
+try{
+const b=new Uint8Array(await f.slice(0,262144).arrayBuffer());
+let t='';for(let i=0;i<b.length;i++){const c=b[i];t+=(c>=32&&c<127)?String.fromCharCode(c):' '}
+if(/front camera|front-facing|front/i.test(t))return true;
+if(/back camera|back dual|back triple|back ultra|rear/i.test(t))return false;
+}catch(e){}
+return true;
+}
+function cgMirror(src){
+return new Promise((res,rej)=>{
+const im=new Image();im.onerror=rej;
+im.onload=()=>{const c=document.createElement('canvas');c.width=im.width;c.height=im.height;const x=c.getContext('2d');x.translate(c.width,0);x.scale(-1,1);x.drawImage(im,0,0);res(c.toDataURL('image/jpeg',.85))};
+im.src=src;
+});
+}
 function cgCamera(pend){
 window.__cgLock=1;
-const ov=mel('div','cg-cam');cgGuard(ov);
-const vid=mel('video');vid.setAttribute('playsinline','');vid.muted=true;vid.autoplay=true;
-const tip=mel('div','cg-tip','请现场拍一张照片传给对方');
-const bar=mel('div','cg-bar'),shot=mel('button','cg-shot'),flip=mel('button','cg-flip','⟲');
-let stream=null,facing='user';
-const stop=()=>cgPark(stream);
-const done=src=>{stop();ov.remove();cgFinish(src,pend)};
-const fallback=()=>{
-tip.textContent='无法直接打开相机，请点下方按钮用相机拍照';
-shot.style.display='none';flip.style.display='none';
+/* 使用系统相机（和 iOS 自带相机界面一致）；前置镜头拍的照片左右镜像后传出（像自拍预览那样），后置镜头不镜像 */
+const ov=mel('div','cg-cam cg-sys');cgGuard(ov);
+const tip=mel('div','cg-sys-tip','请现场拍一张照片传给对方');
+const sub=mel('div','cg-sys-sub','点下方按钮，打开系统相机拍照');
 const fb=mel('button','cg-fb','打开相机拍照');
-fb.onclick=()=>{
+const done=src=>{ov.remove();cgFinish(src,pend)};
+const open=()=>{
 const i=document.createElement('input');i.type='file';i.accept='image/*';i.setAttribute('capture','user');
-i.onchange=async()=>{const f=i.files[0];if(!f)return;try{done(await readImage(f,720))}catch(e){toast('照片读取失败，请重新拍')}};
+i.style.cssText='position:fixed;left:-9999px;top:0;opacity:0';
+document.body.append(i);
+const cleanup=()=>setTimeout(()=>{try{i.remove()}catch(e){}},1000);
+i.onchange=async()=>{
+const f=i.files&&i.files[0];cleanup();
+if(!f){sub.textContent='没有拍到照片，请再点一次按钮拍照';return}
+sub.textContent='正在处理照片…';fb.disabled=true;
+try{let src=await readImage(f,1080);if(await cgIsFront(f))src=await cgMirror(src);done(src)}catch(e){fb.disabled=false;sub.textContent='照片读取失败，请重新拍';toast('照片读取失败，请重新拍')}
+};
+i.addEventListener('cancel',()=>{sub.textContent='需要拍一张照片才能继续，请再点一次按钮';cleanup()});
 i.click();
 };
-bar.append(fb);
-};
-const start=async()=>{
-try{
-cgPark(stream);
-stream=await cgGetStream(facing);
-vid.srcObject=stream;vid.style.transform=facing==='user'?'scaleX(-1)':'none';
-await vid.play().catch(()=>{});
-}catch(e){fallback()}
-};
-shot.onclick=()=>{
-if(!vid.videoWidth)return;
-const s=Math.min(1,720/Math.max(vid.videoWidth,vid.videoHeight)),c=document.createElement('canvas');
-c.width=Math.round(vid.videoWidth*s);c.height=Math.round(vid.videoHeight*s);
-c.getContext('2d').drawImage(vid,0,0,c.width,c.height);
-done(c.toDataURL('image/jpeg',.85));
-};
-flip.onclick=()=>{facing=facing==='user'?'environment':'user';start()};
-bar.append(flip,shot);ov.append(vid,tip,bar);document.body.append(ov);
-if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)fallback();else start();
+fb.onclick=open;
+ov.append(tip,sub,fb);document.body.append(ov);
+/* 若系统允许（无需手势）则直接弹出系统相机；被拦截时点按钮即可 */
+try{open()}catch(e){}
 }
+
 function cgShow(pend){
 if($('cgModal'))return;
 window.__cgLock=1;
