@@ -340,12 +340,23 @@ button{cursor:pointer}
 .modal-big{font-size:24px;font-weight:600;text-align:center;margin:8px 0}
 .modal-line{display:flex;justify-content:space-between;font-size:13px;padding:6px 0;border-bottom:1px solid #f2ece8;gap:12px}
 .modal-line span:last-child{text-align:right;word-break:break-all}
-.chat-money{width:186px;border-radius:7px;color:#fff;background:#fa9d3b;padding:9px 12px;cursor:pointer;-webkit-user-select:none;user-select:none}
-.chat-money.tf{background:#f4a22d}
-.chat-money.done{opacity:.6}
+.chat-money{--mc:#fa9d3b;--mc2:#f58a1f;width:196px;border-radius:9px;color:#fff;background:linear-gradient(135deg,var(--mc),var(--mc2));padding:10px 12px 8px;cursor:pointer;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;box-shadow:0 1px 3px #0000001f}
+.chat-money.tf{--mc:#fa9d3b;--mc2:#f58a1f}
+.chat-money.rp{--mc:#ee5a4f;--mc2:#d63a32}
+/* 已领取 / 已收款：实色（不透明），换成沉稳的深一档颜色 */
+.chat-money.tf.done{--mc:#f2c183;--mc2:#ecb26b}
+.chat-money.rp.done{--mc:#f09d94;--mc2:#e68b81}
+/* 已退还 / 已过期 / 已拒收：实色灰 */
+.chat-money.back{--mc:#bdb8b3;--mc2:#b0aba6}
+.chat-money .mh{display:flex;align-items:center;gap:9px}
+.chat-money .mi{width:34px;height:34px;border-radius:50%;background:#ffffff2e;display:grid;place-items:center;flex:none}
+.chat-money .mi svg{width:20px;height:20px;display:block;fill:none;stroke:#fff;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.chat-money .mb{min-width:0;flex:1}
 .chat-money .mn{font-size:13px;line-height:1.35;word-break:break-all}
 .chat-money .ma{font-size:17px;font-weight:600;margin-top:2px}
-.chat-money .ms{font-size:10px;opacity:.92;margin-top:8px;border-top:1px solid #fff5;padding-top:6px}
+.chat-money .ms{font-size:10px;opacity:.95;margin-top:8px;border-top:1px solid #ffffff55;padding-top:5px}
+.chat-money.done .ms,.chat-money.back .ms{font-weight:600;letter-spacing:.02em}
+.chat-money.done .mn,.chat-money.done .ma,.chat-money.done .ms,.chat-money.back .mn,.chat-money.back .ma,.chat-money.back .ms{text-shadow:0 1px 1px #0000001f}
 .wallet-cards{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
 .wcard{background:linear-gradient(145deg,#07c160,#059c4d);color:#fff;border-radius:14px;padding:11px 12px;font-size:12px}
 .wcard small{opacity:.88}
@@ -1439,29 +1450,29 @@ button{cursor:pointer}
 .txp{--bg:#fff;--fg:#111;--sub:#888;--line:#ececec;--ic:#4baef2;--amt:#111;--link:#576b95;--go:#57c361;--dlg:#fff;--mask:#0006;--dlgline:#e5e5e5;position:absolute;inset:0;z-index:5;background:var(--bg);color:var(--fg);display:flex;flex-direction:column;align-items:center;padding:0 22px calc(22px + env(safe-area-inset-bottom));overflow:auto}
 @media (prefers-color-scheme:dark){.txp{--bg:#191919;--fg:#e6e6e6;--sub:#8b8b8b;--line:#2c2c2c;--ic:#4a9ee0;--amt:#dcdcdc;--link:#7d90a9;--go:#2f7a49;--dlg:#2c2c2c;--mask:#0009;--dlgline:#3d3d3d}}
 .txp-back{align-self:flex-start;border:0;background:none;font-size:22px;line-height:1;padding:4px 8px 4px 0;margin:2px 0 0 -8px;color:var(--fg);flex:none}
-.txp-ic{width:34px;height:34px;margin-top:clamp(18px,5vh,40px);color:var(--ic);flex:none}
+.txp-ic{width:46px;height:46px;margin-top:clamp(22px,6vh,46px);color:var(--ic);flex:none}
 .txp-ic svg{width:100%;height:100%;display:block}
 .txp-ic.back{color:var(--sub)}
-.txp-st{margin-top:14px;font-size:12px;text-align:center;line-height:1.5;flex:none}
-.txp-amt{margin-top:10px;display:flex;align-items:baseline;justify-content:center;gap:5px;color:var(--amt);font-weight:600;font-size:26px;max-width:100%;word-break:break-all;flex:none}
+.txp-st{margin-top:16px;font-size:14.5px;text-align:center;line-height:1.5;flex:none}
+.txp-amt{margin-top:10px;display:flex;align-items:baseline;justify-content:center;gap:5px;color:var(--amt);font-weight:600;font-size:34px;max-width:100%;word-break:break-all;flex:none}
 .txp-amt .sym{font-size:.72em}
 .txp-amt .num{letter-spacing:1px;font-variant-numeric:tabular-nums}
-.txp-bal{border:0;background:none;color:var(--link);font-size:11px;margin-top:10px;padding:4px 8px}
-.txp-info{width:100%;margin-top:18px;border-top:1px solid var(--line);padding-top:6px;flex:none}
-.txp-row{display:flex;justify-content:space-between;gap:12px;padding:5px 0;font-size:11px}
+.txp-bal{border:0;background:none;color:var(--link);font-size:13px;margin-top:12px;padding:5px 10px}
+.txp-info{width:100%;margin-top:22px;border-top:1px solid var(--line);padding-top:8px;flex:none}
+.txp-row{display:flex;justify-content:space-between;gap:12px;padding:6px 0;font-size:13px}
 .txp-row .k{color:var(--sub);flex:none}
 .txp-row .v{text-align:right;font-variant-numeric:tabular-nums;word-break:break-all}
 .txp-sp{flex:1;min-height:24px}
-.txp-go{width:min(100%,140px);border:0;border-radius:6px;background:var(--go);color:#fff;font-size:12px;font-weight:500;padding:6px 0;flex:none}
+.txp-go{width:min(100%,176px);border:0;border-radius:8px;background:var(--go);color:#fff;font-size:15px;font-weight:500;padding:10px 0;flex:none}
 .txp-go:active{opacity:.85}
-.txp-hint{margin-top:10px;font-size:10px;color:var(--sub);text-align:center;flex:none}
-.txp-link{border:0;background:none;color:var(--link);font-size:10px;padding:0}
+.txp-hint{margin-top:12px;font-size:12px;color:var(--sub);text-align:center;flex:none}
+.txp-link{border:0;background:none;color:var(--link);font-size:12px;padding:0}
 .txp-mask{position:absolute;inset:0;background:var(--mask);display:flex;align-items:center;justify-content:center;z-index:9}
-.txp-dlg{width:min(70%,230px);background:var(--dlg);border-radius:12px;overflow:hidden;text-align:center}
-.txp-dt{padding:14px 16px 4px;font-size:13px;font-weight:600}
-.txp-dd{padding:0 16px 12px;font-size:11px;color:var(--sub);line-height:1.5}
+.txp-dlg{width:min(78%,270px);background:var(--dlg);border-radius:12px;overflow:hidden;text-align:center}
+.txp-dt{padding:18px 16px 6px;font-size:15px;font-weight:600}
+.txp-dd{padding:0 16px 16px;font-size:12.5px;color:var(--sub);line-height:1.5}
 .txp-dr{display:flex;border-top:1px solid var(--dlgline)}
-.txp-dr button{flex:1;border:0;background:none;padding:8px 0;font-size:13px}
+.txp-dr button{flex:1;border:0;background:none;padding:11px 0;font-size:15px}
 .txp-dr .cancel{border-right:1px solid var(--dlgline)}
 .txp-dr .ok{color:#07c160;font-weight:600}
 /* 微信支付消息 */
@@ -3786,7 +3797,7 @@ if(!e.target.closest('#plusMenu')&&e.target.id!=='plusBtn')$('plusMenu').classLi
 },true);
 let lp=null;
 function lpStart(e){
-const el=e.target.closest('.chat-bubble,.chat-sticker');
+const el=e.target.closest('.chat-bubble,.chat-sticker,.chat-money');
 if(!el)return;
 const row=el.closest('.chat-message');
 const pt=e.touches?e.touches[0]:e;
@@ -3807,7 +3818,7 @@ msgBox.addEventListener('mousedown',lpStart);
 msgBox.addEventListener('mousemove',lpMove);
 msgBox.addEventListener('mouseup',lpEnd);
 msgBox.addEventListener('contextmenu',e=>{
-const el=e.target.closest('.chat-bubble,.chat-sticker');
+const el=e.target.closest('.chat-bubble,.chat-sticker,.chat-money');
 if(!el)return;
 e.preventDefault();
 showMsgMenu(el.closest('.chat-message').dataset.id,el);
@@ -5314,7 +5325,7 @@ const now=Date.now();let changed=false;
 W.tx.forEach(tx=>{
 if(tx.st!=='pending')return;
 if(tx.to==='pet'&&now-tx.ts>15000){claimTx(tx.id,'pet');changed=true;return}
-if(now-tx.ts>EXPIRE_MS){refundTx(tx);tx.st='refunded';tx.at=now;changed=true}
+if(now-tx.ts>EXPIRE_MS){refundTx(tx);tx.st='refunded';tx.at=now;changed=true;wxRefundNote(tx,'超过1天未'+(tx.type==='rp'?'领取':'收款'))}
 });
 if(changed){saveWallet();refreshMoneyViews()}
 }
@@ -5357,11 +5368,20 @@ $('modal').addEventListener('click',e=>{if(e.target.id==='modal')closeModal()});
 
 function moneyCard(x){
 const tx=W.tx.find(t=>t.id===x.tid);
-const d=mel('div','chat-money '+x.k+(tx&&tx.st!=='pending'?' done':''));
+const stt=tx?tx.st:'pending';
+const cls=!tx||stt==='pending'?'':(stt==='received'?' done':' back');
+const d=mel('div','chat-money '+x.k+cls);
 d.dataset.tid=x.tid||'';
 const note=tx?.note||(x.k==='rp'?'恭喜发财，大吉大利':'转账');
-d.append(mel('div','mn',note));
-if(x.k==='tf'&&tx){const ma=mel('div','ma','¥'+yuan(tx.amt));const nn=ma.textContent.length;if(nn>11)ma.style.fontSize=Math.max(9,Math.min(17,Math.floor(150/(nn*0.6))))+'px';d.append(ma)}
+const ICO={rp:'<svg viewBox="0 0 24 24"><rect x="4.5" y="3.5" width="15" height="17" rx="2.5"/><path d="M4.5 9.5c4.5 3 10.5 3 15 0"/><circle cx="12" cy="11.5" r="1.4"/></svg>',
+tf:'<svg viewBox="0 0 24 24"><path d="M4 8h14l-3-3M20 16H6l3 3"/></svg>',
+ok:'<svg viewBox="0 0 24 24"><path d="M5.5 12.5l4.2 4.2L18.5 7.8"/></svg>',
+back:'<svg viewBox="0 0 24 24"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>'};
+const mh=mel('div','mh'),mi=mel('div','mi'),mb=mel('div','mb');
+mi.innerHTML=cls===' done'?ICO.ok:cls===' back'?ICO.back:ICO[x.k];
+mb.append(mel('div','mn',note));
+if(x.k==='tf'&&tx){const ma=mel('div','ma','¥'+yuan(tx.amt));const nn=ma.textContent.length;if(nn>11)ma.style.fontSize=Math.max(9,Math.min(17,Math.floor(150/(nn*0.6))))+'px';mb.append(ma)}
+mh.append(mi,mb);d.append(mh);
 let st='记录不存在';
 if(tx)st=tx.st==='pending'?(tx.to==='me'?'待你领取':'待对方领取'):(tx.refused&&tx.st==='refunded'?'已拒收':ST_NAME[tx.st]);
 d.append(mel('div','ms',(x.k==='rp'?'微信红包 · ':'微信转账 · ')+st));
@@ -5369,7 +5389,7 @@ return d;
 }
 msgBox.addEventListener('click',e=>{
 const m=e.target.closest('.chat-money');
-if(m&&m.dataset.tid)openTxDetail(m.dataset.tid);
+if(m&&m.dataset.tid){if(Date.now()-menuOpenAt<700)return;openTxDetail(m.dataset.tid)}
 });
 function returnTx(id){
 const tx=W.tx.find(t=>t.id===id);
@@ -5641,7 +5661,7 @@ const wxPayText=m=>m.kind==='refund'?'微信支付凭证 已退款¥'+yuan(m.cen
 /* o:{kind,cents,payee,remark,method:{t:'cash'|'kin'},txid,oid} */
 function wxPayRecord(o){
 const m={id:uid(),ts:Date.now(),kind:o.kind,cents:o.cents,payee:o.payee,remark:o.remark||WXPAY_KIND[o.kind]||'',
-method:(o.method&&o.method.t==='kin')?'亲属卡':'零钱',no:wxPayNo(),txid:o.txid||'',oid:o.oid||''};
+method:(o.method&&o.method.t==='kin')?'亲属卡':'零钱',no:wxPayNo(),txid:o.txid||'',oid:o.oid||'',rsub:o.rsub||''};
 WXPAY.push(m);saveWxPay();
 const wxViewing=PL.stack.some(x=>x.isWxMsgs);
 if(!wxViewing){unreadAdd('l_wxpay_unread')}
@@ -5652,6 +5672,11 @@ try{if(document.hidden&&'Notification'in window&&Notification.permission==='gran
 if(wxViewing)plRefresh();
 if(activeScreen==='wechatScreen'&&wxTab==='chats'&&!wxSubPage)renderWechatSuite();
 return m;
+}
+function wxRefundNote(tx,why){
+if(!tx||tx.from!=='me')return;
+const isRp=tx.type==='rp';
+try{wxPayRecord({kind:'refund',cents:tx.amt,payee:wechatName(),remark:(isRp?'微信红包退回：':'微信转账退回：')+why,method:{t:tx.src==='kin'?'kin':'cash'},txid:tx.id,rsub:isRp?'红包退回':'转账退回'})}catch(e){}
 }
 function wxPayChatRow(){
 const last=WXPAY[WXPAY.length-1];
@@ -5690,7 +5715,7 @@ const row=mel('div','pm-row');
 const ic=mel('img','pm-av');ic.src=WXPAY_ICON;
 const card=mel('div','pm-card');
 const hd=mel('div','pm-hd');const hi=mel('img');hi.src=WXPAY_ICON;hd.append(hi,mel('span','','微信支付'));
-if(m.kind==='refund'){const am=mel('div','pm-amt','+¥'+yuan(m.cents));am.style.color='#07c160';card.append(hd,mel('div','pm-sub','退款成功 · 商城退款'),am,mel('div','pm-to','已退款 ¥'+yuan(m.cents)+'，钱已回到'+m.method+'\n退款来源：'+m.payee),btn('查看详情 ›',()=>openWxPayDetail(m.id),'pm-more'));card.querySelector('.pm-to').style.whiteSpace='pre-line'}
+if(m.kind==='refund'){const am=mel('div','pm-amt','+¥'+yuan(m.cents));am.style.color='#07c160';card.append(hd,mel('div','pm-sub','退款成功 · '+(m.rsub||'商城退款')),am,mel('div','pm-to','已退款 ¥'+yuan(m.cents)+'，钱已回到'+m.method+'\n退款来源：'+m.payee),btn('查看详情 ›',()=>openWxPayDetail(m.id),'pm-more'));card.querySelector('.pm-to').style.whiteSpace='pre-line'}
 else card.append(hd,mel('div','pm-sub','支付成功 · '+(WXPAY_KIND[m.kind]||'')),mel('div','pm-amt','-¥'+yuan(m.cents)),mel('div','pm-to','收款方：'+m.payee),btn('查看详情 ›',()=>openWxPayDetail(m.id),'pm-more'));
 row.append(ic,card);body.append(row);
 });
@@ -5726,7 +5751,7 @@ const list=mel('div','pd-list');
 const row=(ico,t,fn)=>{const r=mel('button','wl-row');const i=mel('span');i.innerHTML=WI[ico];r.append(i.firstChild,mel('span','wl-t',t),mel('span','wl-a','›'));r.onclick=fn;list.append(r)};
 row('rcpt','账单明细',()=>{
 if((m.kind==='shop'||m.kind==='refund')&&m.method==='亲属卡'&&typeof plKinUsage==='function')plKinUsage(m);
-else if(m.kind==='shop'||m.kind==='refund')plBills('me');
+else if(m.kind==='shop'||(m.kind==='refund'&&!m.rsub))plBills('me');
 else if(m.method==='亲属卡'&&typeof plKinUsage==='function')plKinUsage(m);
 else plLedger('me');
 });
@@ -5969,6 +5994,7 @@ if(!tx||tx.st!=='pending'||tx.to!=='pet')return;
 if(chance(cfg(tx.type==='rp'?'rpRefuse':'tfRefuse'))){
 refundTx(tx);tx.st='refunded';tx.refused=true;tx.at=Date.now();saveWallet();
 addMsg({k:'sys',t:wechatName()+(tx.type==='rp'?' 拒收了你的红包，已退还':' 拒收了你的转账，已退还')});
+wxRefundNote(tx,'对方已拒收');
 refreshMoneyViews();return;
 }
 claimTx(tid,'pet');
