@@ -11016,8 +11016,8 @@ const BUB=[
 {id:'ios_blue',name:'iOS 蓝',o:{bg:'#e9e9eb',tx:'#000'},m:{bg:'#0a84ff',tx:'#fff'}},
 {id:'ios_green',name:'iOS 绿',o:{bg:'#e9e9eb',tx:'#000'},m:{bg:'#34c759',tx:'#fff'}},
 {id:'glass',name:'磨砂玻璃',
- o:{bg:'linear-gradient(165deg,#fdfdffee,#e4e4ebf2)',tx:'#4a4a52',bd:'1px solid #d3d3dc',sh:'0 3px 10px #00000026,inset 0 1px 2px #fff,inset 0 -2px 5px #0000000f',bf:'blur(14px) saturate(1.2)'},
- m:{bg:'linear-gradient(150deg,#aac5ee,#86a4d8)',tx:'#fff',bd:'1px solid #ffffffb3',sh:'0 3px 10px #0000002b,inset 0 1px 2px #ffffff99,inset 0 -2px 5px #0000000f',bf:'blur(14px) saturate(1.2)'}},
+ o:{bg:'linear-gradient(180deg,#ffffff99,#ffffff4d 60%,#ffffff66)',tx:'#55555c',bd:'1.5px solid #ffffffd9',r:'22px',sh:'0 3px 10px #0000001f,0 0 0 .5px #0000001a,inset 0 2px 4px #ffffffcc,inset 0 -3px 6px #0000001a',bf:'blur(12px) saturate(1.2)'},
+ m:{bg:'linear-gradient(180deg,#ffffff99,#ffffff4d 60%,#ffffff66)',tx:'#55555c',bd:'1.5px solid #ffffffd9',r:'22px',sh:'0 3px 10px #0000001f,0 0 0 .5px #0000001a,inset 0 2px 4px #ffffffcc,inset 0 -3px 6px #0000001a',bf:'blur(12px) saturate(1.2)'}},
 {id:'gray_black',name:'灰黑',o:{bg:'#d0d0d3',tx:'#707075'},m:{bg:'#808084',tx:'#fff'}},
 {id:'white_pink',name:'白粉',o:{bg:'#fff',tx:'#3d2c32',bd:'1px solid #f7d6e0'},m:{bg:'#f7b6c9',tx:'#361e26'}},
 {id:'lavender',name:'浅紫',o:{bg:'#f1ecfa',tx:'#332b45'},m:{bg:'#b8a4e3',tx:'#fff'}},
@@ -11084,10 +11084,11 @@ const BUB=[
 ];
 (function(){
 const rule=(sel,p)=>{
-let c=sel+'{background:'+p.bg+';color:'+p.tx+';border:'+(p.bd||'0')+';'+(p.sh?'box-shadow:'+p.sh+';':'')+(p.bf?'backdrop-filter:'+p.bf+';-webkit-backdrop-filter:'+p.bf+';':'')+((p.tl||p.br)?'position:relative;border-radius:16px;':'')+'}';
+let c=sel+'{background:'+p.bg+';color:'+p.tx+';border:'+(p.bd||'0')+';'+(p.sh?'box-shadow:'+p.sh+';':'')+(p.bf?'backdrop-filter:'+p.bf+';-webkit-backdrop-filter:'+p.bf+';':'')+((p.tl||p.br)?'position:relative;border-radius:'+(p.r||'16px')+';':(p.r?'border-radius:'+p.r+';':''))+(p.fw?'font-weight:'+p.fw+';':'')+'}';
 const dc=p.dc||'inherit';
-if(p.tl)c+=sel+'::before{content:"'+p.tl+'";position:absolute;left:-7px;top:-9px;font-size:12px;line-height:1;color:'+dc+';pointer-events:none}';
-if(p.br)c+=sel+'::after{content:"'+p.br+'";position:absolute;right:-6px;bottom:-8px;font-size:11px;line-height:1;color:'+dc+';pointer-events:none}';
+const selB=sel.split(',').map(x=>x+'::before').join(','),selA=sel.split(',').map(x=>x+'::after').join(',');
+if(p.tl)c+=selB+'{content:"'+p.tl+'";position:absolute;left:-7px;top:-9px;font-size:'+(p.fs||'12px')+';line-height:1;color:'+dc+';'+(p.ds?'text-shadow:'+p.ds+';':'')+'pointer-events:none}';
+if(p.br)c+=selA+'{content:"'+p.br+'";position:absolute;right:-6px;bottom:-8px;font-size:'+(p.fs||'11px')+';line-height:1;color:'+dc+';'+(p.ds?'text-shadow:'+p.ds+';':'')+'pointer-events:none}';
 return c;
 };
 let css='';
