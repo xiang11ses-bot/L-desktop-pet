@@ -3470,6 +3470,7 @@ window.__s=850;const PROB_UI=[
 {t:'prob',k:'cgRefuse',l:'【查岗】你点「拒绝」后，对方拒绝你的申请的概率（100% = 一定拒绝，并直接打开相机让你拍照）'},
 {t:'cgName',l:'【查岗】弹窗上显示的昵称'},
 {t:'cgPhrases',l:'【查岗】查岗短语（一行一句，与字卡库完全分开；留空则使用内置短语）'},
+{t:'cgMirror',l:'【查岗】前置自拍照片由 App 左右镜像后发出（默认开，发出去的和取景框一致；后置照片不受影响）'},
 {t:'meaningfulText',l:'有意义数字列表（每组用「，」分隔，如：520，1314，3344）'},
 {t:'prob',k:'tfRefuse',l:'L 拒收你发的转账概率（拒收后金额自动退回你的零钱 / 亲属卡）'},
 {t:'prob',k:'rpRefuse',l:'L 拒收你发的红包概率（拒收后金额自动退回你的零钱 / 亲属卡）'},
@@ -3539,7 +3540,7 @@ window.__s=924;const PROB_GROUPS=[
 ];
 window.__s=938;let curPG='';
 function probGroupOf(d){
-if(d.t==='cgName'||d.t==='cgPhrases')return 'cg';
+if(d.t==='cgName'||d.t==='cgPhrases'||d.t==='cgMirror')return 'cg';
 if(d.t==='meaningfulText')return 'pay';
 if(d.t==='kinSpecialText')return 'kin';
 const k=Array.isArray(d.k)?d.k[0]:d.k;
@@ -3611,6 +3612,11 @@ w.append(inp,tip);
 }else if(d.t==='cgName'){
 const inp=document.createElement('input');inp.type='text';inp.maxLength=12;inp.placeholder='查岗';inp.value=ls('l_cg_name')||'';
 inp.oninput=()=>lsSet('l_cg_name',inp.value.trim());w.append(inp);
+}else if(d.t==='cgMirror'){
+const r=mel('div','pin-row');const lab=mel('label','pin-sw');const ck=document.createElement('input');ck.type='checkbox';ck.checked=ls('l_cg_mirror_front')!=='0';
+ck.onchange=()=>lsSet('l_cg_mirror_front',ck.checked?'1':'0');lab.append(ck,document.createElement('i'));
+r.append(mel('span','','前置照片由 App 镜像'),lab);
+w.append(r,mel('div','subnote','若你已在 iPhone「设置 → 相机」打开「镜像前置摄像头」，系统拍出来的照片本来就是镜像的，请关闭此项，否则会被翻回去。'));
 }else if(d.t==='cgPhrases'){
 const ta=document.createElement('textarea');ta.rows=6;ta.style.cssText='width:100%;border:1px solid #ddd4cf;border-radius:12px;padding:10px;background:#fff;margin-top:6px';
 ta.placeholder='例如：\n在干嘛？现在拍给我看\n不许骗我，马上拍一张';ta.value=ls('l_cg_phrases')||'';
@@ -13987,15 +13993,29 @@ s.getVideoTracks().forEach(t=>t.addEventListener('ended',()=>{if(CG_CAM[facing]=
 return s;
 }
 function cgPark(s){if(s)s.getVideoTracks().forEach(t=>{t.enabled=false})}
-async function cgIsFront(f){
-/* 读照片 EXIF 里的镜头信息：含 front 视为前置；含 back/rear 视为后置；读不到时按前置处理（默认就是前置镜头） */
+async function cgCamKind(f){
+/* 读照片 EXIF 里的镜头型号（如 "iPhone 15 Pro front camera 2.69mm" / "back triple camera"）：返回 'front' / 'back'；读不到返回 null，由用户手动选 */
 try{
-const b=new Uint8Array(await f.slice(0,262144).arrayBuffer());
+const b=new Uint8Array(await f.slice(0,524288).arrayBuffer());
 let t='';for(let i=0;i<b.length;i++){const c=b[i];t+=(c>=32&&c<127)?String.fromCharCode(c):' '}
-if(/front camera|front-facing|front/i.test(t))return true;
-if(/back camera|back dual|back triple|back ultra|rear/i.test(t))return false;
+const fr=/\bfront\b[ \w-]{0,14}camera/i.test(t)||/front-facing/i.test(t);
+const bk=/\b(back|rear)\b[ \w-]{0,22}camera/i.test(t);
+if(fr&&!bk)return 'front';
+if(bk&&!fr)return 'back';
 }catch(e){}
-return true;
+return null;
+}
+function cgAskCam(){
+return new Promise(res=>{
+const ov=mel('div','cg-modal');ov.style.zIndex=230;
+const card=mel('div','cg-card');
+const row=mel('div','cg-btns');
+const f=mel('button','cg-ok','前置自拍'),k=mel('button','cg-no','后置');
+f.onclick=()=>{ov.remove();res('front')};k.onclick=()=>{ov.remove();res('back')};
+row.append(f,k);
+card.append(mel('div','cg-nm','这张照片是用哪个镜头拍的？'),mel('div','cg-tip2','没能自动识别镜头，请选一下（前置会按设置做镜像，后置原样发出）'),row);
+ov.append(card);document.body.append(ov);
+});
 }
 function cgMirror(src){
 return new Promise((res,rej)=>{
@@ -14006,7 +14026,7 @@ im.src=src;
 }
 function cgCamera(pend){
 window.__cgLock=1;
-/* 使用系统相机（和 iOS 自带相机界面一致）；前置镜头拍的照片左右镜像后传出（像自拍预览那样），后置镜头不镜像 */
+/* 使用系统相机（和 iOS 自带相机界面一致）；后置镜头的照片原样传出；前置镜头的照片默认左右镜像后传出（和取景框一致），可在 设置 → 机率设置 → 查岗 里关闭 */
 const ov=mel('div','cg-cam cg-sys');cgGuard(ov);
 const tip=mel('div','cg-sys-tip','请现场拍一张照片传给对方');
 const sub=mel('div','cg-sys-sub','点下方按钮，打开系统相机拍照');
@@ -14021,7 +14041,7 @@ i.onchange=async()=>{
 const f=i.files&&i.files[0];cleanup();
 if(!f){sub.textContent='没有拍到照片，请再点一次按钮拍照';return}
 sub.textContent='正在处理照片…';fb.disabled=true;
-try{let src=await readImage(f,1080);if(await cgIsFront(f))src=await cgMirror(src);done(src)}catch(e){fb.disabled=false;sub.textContent='照片读取失败，请重新拍';toast('照片读取失败，请重新拍')}
+try{let src=await readImage(f,1080);let kind=await cgCamKind(f);if(!kind)kind=await cgAskCam();if(kind==='front'&&ls('l_cg_mirror_front')!=='0')src=await cgMirror(src);done(src)}catch(e){fb.disabled=false;sub.textContent='照片读取失败，请重新拍';toast('照片读取失败，请重新拍')}
 };
 i.addEventListener('cancel',()=>{sub.textContent='需要拍一张照片才能继续，请再点一次按钮';cleanup()});
 i.click();
