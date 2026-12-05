@@ -2183,7 +2183,7 @@ button{cursor:pointer}
 <button class="nav-row" data-sec="names"><span class="i">🏷</span>名字设置</button>
 <button class="nav-row" data-sec="probs"><span class="i">🎲</span>机率设置</button>
 <button class="nav-row" data-sec="cards"><span class="i">🗂</span>字卡管理</button>
-<button class="nav-row" data-sec="portraits"><span class="i">🎥</span>视讯立绘库</button>
+<button class="nav-row" data-sec="portraits"><span class="i">🖼</span>立绘库</button>
 <button class="nav-row" data-sec="chat"><span class="i">💬</span>聊天与回复设置</button>
 <button class="nav-row" data-sec="pin"><span class="i">🔒</span>锁屏密码</button>
 <button class="nav-row" data-sec="notify"><span class="i">🔔</span>通知</button>
@@ -2335,12 +2335,15 @@ button{cursor:pointer}
 </div>
 </div>
 
-<!-- 视讯立绘库 -->
+<!-- 立绘库（全 App 通用） -->
 <div class="set-sec hidden" id="sec-portraits">
 <div class="settings-card">
-<h3>视讯通话立绘素材库</h3>
-<div class="row"><label class="filebtn">导入立绘（可多选）<input id="portFile" type="file" accept="image/*" multiple></label></div>
+<h3>立绘库</h3>
+<p>在这里追加的立绘，会同时用于：主屏幕立绘、陪伴页、视讯通话，以及以后所有用到立绘的地方。立绘库为空时，使用内置表情立绘。</p>
+<div class="row" style="margin-top:10px"><label class="filebtn">＋ 追加立绘（可多选）<input id="portFile" type="file" accept="image/*" multiple></label><button id="portClear">清空立绘库</button></div>
+<div class="pin-row" style="margin-top:8px"><span>同时混入内置表情立绘</span><label class="pin-sw"><input type="checkbox" id="portMix"><i></i></label></div>
 <div class="subnote" id="portCount"></div>
+<div class="subnote">点图片：立即设为当前立绘；点右上角 ✕：删除这张。</div>
 <div class="sticker-grid" id="portGrid" style="margin-top:10px"></div>
 </div>
 </div>
@@ -2388,6 +2391,14 @@ button{cursor:pointer}
 <h3>通知与后台说明</h3>
 <button id="notifyEnable">请求通知权限</button>
 <p>网页保持打开时可触发定时事件与桌面通知。</p>
+</div>
+<div class="settings-card">
+<h3>后台保活</h3>
+<div class="pin-row"><span>静音音频保活</span><label class="pin-sw"><input type="checkbox" id="kaSwitch"><i></i></label></div>
+<p>切到后台时循环播放一段听不见的声音（20kHz、音量近乎 0），让手机以为这个页面还在使用，从而在后台继续跑、少被冻结。比单纯申请系统后台权限更实在些，代价是多耗一点点电。回到前台会自动停。</p>
+<p>后台保活开启时手机会弹出权限请求：通知、后台运行、屏幕常亮，请允许。</p>
+<p>静音音频保活已走媒体通道，不受手机静音键影响；正在放音乐时会自动让位，不抢音频会话。</p>
+<div class="subnote" id="kaStatus"></div>
 </div>
 </div>
 
@@ -3212,8 +3223,15 @@ function speech(text){
 if($('homeSpeech'))$('homeSpeech').textContent=`L：「${text}」`;
 if($('petSpeech'))$('petSpeech').textContent=`L：「${text}」`;
 }
-function showMood(name){
-['homePet','petLarge'].forEach(id=>{if($(id))$(id).src=`./${name}.png?v=9`});
+/* 立绘池：立绘库有图就用立绘库（可选混入内置），否则用内置表情立绘。主屏幕/陪伴/视讯共用 */
+function portPool(){
+const lib=PORT.map(p=>p.src),bi=MOODS.map(m=>`./${m}.png?v=9`);
+if(!lib.length)return bi;
+return ls('l_port_mix')==='1'?lib.concat(bi):lib;
+}
+function showMood(i){
+const pool=portPool(),src=pool[((i%pool.length)+pool.length)%pool.length];
+['homePet','petLarge'].forEach(id=>{const e=$(id);if(e)setImg(e,src,DEF_AV)});
 }
 try{['homePet','petLarge'].forEach(id=>{$(id).onerror=()=>{$(id).onerror=null;$(id).src=DEF_AV}});
 }catch(__e){__rep(__e,645)}
@@ -3221,9 +3239,9 @@ try{['homePet','petLarge'].forEach(id=>{$(id).onerror=()=>{$(id).onerror=null;$(
 function triggerPetPortraitInteraction(){
 speech(randomCard());
 if(chance(45)){
-const others=MOODS.map((_,i)=>i).filter(i=>i!==moodIndex);
-moodIndex=others.length?pick(others):(moodIndex+1)%MOODS.length;
-showMood(MOODS[moodIndex]);
+const n=portPool().length,others=[...Array(n).keys()].filter(i=>i!==moodIndex%n);
+moodIndex=others.length?pick(others):0;
+showMood(moodIndex);
 }
 }
 
@@ -3488,7 +3506,7 @@ window.__s=850;const PROB_UI=[
 {t:'prob',k:'musicPetLike',l:'【网易云】一起听时 L 喜欢当前歌曲概率'},
 {t:'prob',k:'musicPetSwitch',l:'【网易云】一起听时 L 随机切歌概率（每分钟判定一次）'},
 {t:'prob',k:'musicPetPause',l:'【网易云】一起听时 L 随机暂停歌曲概率（每分钟判定一次）'},
-{t:'prob',k:'shopBuy',l:'【商城】L 主动购物概率（每 30 分钟判定一次，24 小时最多 3 单）'},
+{t:'prob',k:'shopBuy',l:'【商城】L 主动购物概率（每 30 分钟判定一次，不限单数）'},
 {t:'prob',k:'shopSelf',l:'【商城】L 买给自己概率'},
 {t:'prob',k:'shopGift',l:'【商城】L 赠送商品给我概率'},
 {t:'prob',k:'rfAgree',l:'【商城退款】商家同意「仅退款」申请的概率（拒绝概率 = 100% − 同意概率）'},
@@ -4070,8 +4088,8 @@ try{$('musicMore').onclick=()=>openSettings('music');
 try{$('petLarge').onclick=triggerPetPortraitInteraction;
 }catch(__e){__rep(__e,1452)}
 try{$('petMood').onclick=()=>{
-moodIndex=(moodIndex+1)%MOODS.length;
-showMood(MOODS[moodIndex]);
+moodIndex=(moodIndex+1)%portPool().length;
+showMood(moodIndex);
 speech('换个表情陪你。');
 };
 }catch(__e){__rep(__e,1453)}
@@ -4263,10 +4281,9 @@ callTimer=setInterval(tick,1000);
 }
 
 function pickPortrait(){
-const list=PORT.map(p=>p.src);
-let src;
-if(list.length){const pool=list.length>1?list.filter(v=>v!==lastPortrait):list;src=pick(pool)}
-else src=`./${pick(MOODS)}.png?v=9`;
+const list=portPool();
+const pool=list.length>1?list.filter(v=>v!==lastPortrait):list;
+const src=pick(pool);
 lastPortrait=src;
 setImg($('vcPortrait'),src);
 }
@@ -4578,7 +4595,7 @@ try{$('vidProb').oninput=()=>{$('vidProbVal').textContent=$('vidProb').value+'%'
 }catch(__e){__rep(__e,1908)}
 
 /* ================= 设置：导航 / 填充 / 保存 ================= */
-window.__s=1911;const SEC_TITLES={names:'名字设置',portraits:'视讯立绘库',appearance:'外观与桌面',avatars:'头像',probs:'机率设置',icons:'图标更换',widgets:'桌面小组件',cards:'字卡管理',chat:'聊天与回复设置',pin:'锁屏密码',notify:'通知',music:'网易云 API',data:'数据管理与备份'};
+window.__s=1911;const SEC_TITLES={names:'名字设置',portraits:'立绘库',appearance:'外观与桌面',avatars:'头像',probs:'机率设置',icons:'图标更换',widgets:'桌面小组件',cards:'字卡管理',chat:'聊天与回复设置',pin:'锁屏密码',notify:'通知',music:'网易云 API',data:'数据管理与备份'};
 window.__s=1912;let curSec='';
 
 function renderAvHub(){
@@ -5118,6 +5135,60 @@ toast(p==='granted'?'通知已允许':'通知未允许');
 };
 }catch(__e){__rep(__e,2409)}
 
+/* ================= 静音音频保活 ================= */
+try{(function(){
+const KEY='l_keepalive';let ka=null,wl=null,unlocked=false;
+const on=()=>ls(KEY)==='1';
+const musicPlaying=()=>{try{return !!audio&&!audio.paused&&!audio.ended}catch{return false}};
+const status=t=>{const e=$('kaStatus');if(e)e.textContent='状态：'+t};
+function mkWav(){
+ const sr=48000,n=sr,amp=0.002*32767;
+ const buf=new ArrayBuffer(44+n*2),v=new DataView(buf);
+ const w=(o,t)=>{for(let i=0;i<t.length;i++)v.setUint8(o+i,t.charCodeAt(i))};
+ w(0,'RIFF');v.setUint32(4,36+n*2,true);w(8,'WAVE');w(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,sr,true);v.setUint32(28,sr*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,'data');v.setUint32(40,n*2,true);
+ for(let i=0;i<n;i++)v.setInt16(44+i*2,Math.round(Math.sin(2*Math.PI*20000*i/sr)*amp),true);
+ return URL.createObjectURL(new Blob([buf],{type:'audio/wav'}));
+}
+function el(){
+ if(!ka){ka=new Audio(mkWav());ka.loop=true;ka.preload='auto';ka.setAttribute('playsinline','');ka.style.display='none';try{document.body.append(ka)}catch{}}
+ return ka;
+}
+function stop(){if(ka){try{ka.pause();ka.currentTime=0}catch{}}}
+function prime(){
+ if(unlocked||musicPlaying())return;
+ try{const p=el().play();if(p&&p.then)p.then(()=>{unlocked=true;if(!document.hidden)stop()}).catch(()=>{})}catch{}
+}
+function start(){
+ try{const p=el().play();if(p&&p.catch)p.catch(()=>status('后台播放被系统拦截，回到前台随便点一下页面再切后台'))}catch{}
+}
+async function lock(){
+ try{if(on()&&!document.hidden&&navigator.wakeLock&&!wl){wl=await navigator.wakeLock.request('screen');wl.addEventListener('release',()=>{wl=null})}}catch{}
+}
+function unlock(){try{if(wl){wl.release();wl=null}}catch{}}
+function sync(){
+ if(!on()){stop();status('未开启');return}
+ if(document.hidden){
+  if(musicPlaying()){stop();status('音乐播放中，保活已让位')}
+  else{start();status('后台静音播放中')}
+ }else{stop();status('已开启（切到后台时自动开始）')}
+}
+const sw=$('kaSwitch');
+sw.checked=on();
+sw.onchange=async e=>{
+ if(e.target.checked){
+  lsSet(KEY,'1');prime();
+  try{if('Notification'in window&&Notification.permission==='default')await Notification.requestPermission()}catch{}
+  lock();toast('静音音频保活已开启');
+ }else{lsSet(KEY,'0');unlock();stop();toast('静音音频保活已关闭')}
+ sync();
+};
+document.addEventListener('visibilitychange',()=>{if(document.hidden)unlock();else lock();sync()});
+document.addEventListener('pointerdown',()=>{if(on())prime()},{passive:true});
+try{['play','pause','ended'].forEach(ev=>audio.addEventListener(ev,sync))}catch{}
+lock();sync();
+})();
+}catch(__e){__rep(__e,2410)}
+
 /* ================= 名字 ================= */
 window.__s=2416;const userName=()=>ls('l_name_user')||'我';
 window.__s=2417;const petName=()=>ls('l_name_pet')||'L';
@@ -5171,6 +5242,7 @@ return new Promise((res,rej)=>{const t=db.transaction('portraits','readwrite');t
 async function loadPortraits(){
 try{PORT=await idbAll()}catch{PORT=[]}
 renderPortraits();
+try{showMood(moodIndex)}catch{}
 }
 async function idbReplaceAll(items){
  const db=await idbOpen();
@@ -5439,22 +5511,25 @@ if(btn&&inp){
 }catch(__e){__rep(__e,2626)}
 function renderPortraits(){
 const g=$('portGrid');g.replaceChildren();
-$('portCount').textContent=PORT.length?`共 ${PORT.length} 张立绘`:'素材库为空，将使用内置表情立绘';
-PORT.forEach(p=>{
-const d=document.createElement('div');d.className='st';d.style.width='78px';d.style.height='78px';
-const im=document.createElement('img');im.src=p.src;im.style.maxWidth='72px';im.style.maxHeight='72px';
+$('portCount').textContent=PORT.length?`立绘库共 ${PORT.length} 张，主屏幕、陪伴、视讯通话都从这里取图`:'立绘库还是空的，目前使用内置表情立绘；追加后会自动替换';
+try{$('portMix').checked=ls('l_port_mix')==='1'}catch{}
+PORT.forEach((p,idx)=>{
+const d=document.createElement('div');d.className='st';d.style.width='84px';d.style.height='84px';d.style.cursor='pointer';
+const im=document.createElement('img');im.src=p.src;im.style.maxWidth='78px';im.style.maxHeight='78px';
 const x=document.createElement('b');x.textContent='✕';
 d.append(im,x);
-d.onclick=async()=>{
+d.onclick=()=>{moodIndex=idx;showMood(moodIndex);toast('已设为当前立绘')};
+x.onclick=async e=>{
+e.stopPropagation();
 if(!confirm('删除这张立绘？'))return;
-try{await idbDel(p.id);PORT=PORT.filter(v=>v.id!==p.id);renderPortraits()}catch{toast('删除失败')}
+try{await idbDel(p.id);PORT=PORT.filter(v=>v.id!==p.id);renderPortraits();showMood(moodIndex)}catch{toast('删除失败')}
 };
 g.append(d);
 });
 }
 try{$('portFile').onchange=async e=>{
 const files=[...(e.target.files||[])];
-let ok=0;
+const first=PORT.length;let ok=0;
 for(const f of files){
 try{
 const src=await readImage(f,900,true);
@@ -5464,9 +5539,18 @@ await idbPut(o);PORT.push(o);ok++;
 }
 e.target.value='';
 renderPortraits();
-toast(ok?`已导入 ${ok} 张立绘`:'导入失败');
+if(ok){moodIndex=first;showMood(moodIndex)}
+toast(ok?`已追加 ${ok} 张立绘，全 App 通用`:'导入失败');
 };
 }catch(__e){__rep(__e,2747)}
+try{$('portMix').onchange=e=>{lsSet('l_port_mix',e.target.checked?'1':'0');moodIndex=0;showMood(0);renderPortraits()};
+}catch(__e){__rep(__e,2748)}
+try{$('portClear').onclick=async()=>{
+if(!PORT.length)return toast('立绘库已经是空的');
+if(!confirm('清空整个立绘库？（内置表情立绘不受影响）'))return;
+try{await idbReplaceAll([]);PORT=[];renderPortraits();moodIndex=0;showMood(0);toast('已清空立绘库')}catch{toast('清空失败')}
+};
+}catch(__e){__rep(__e,2749)}
 
 /* ================= 钱包 ================= */
 window.__s=2763;const yuan=c=>(c/100).toFixed(2);
@@ -8165,9 +8249,9 @@ if(activeScreen==='ordersScreen')RENDER.ordersScreen();
 }
 try{setInterval(()=>{
 const now=Date.now();
-const recent=ORD.filter(o=>o.buyer==='pet'&&now-o.ts<86400000).length;
-if(recent<3&&chance(cfg('shopBuy'))&&SHOP.length){
-const g=pick(SHOP);
+const avail=SHOP.filter(x=>gStock(x)>0);
+if(chance(cfg('shopBuy'))&&avail.length){
+const g=pick(avail);
 const r=cfg('shopSelf')+cfg('shopGift');
 const kind=(r>0&&Math.random()*r<cfg('shopSelf'))?'self':'gift';
 petBuy(g,kind);
