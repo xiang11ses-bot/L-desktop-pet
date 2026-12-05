@@ -12496,7 +12496,6 @@ const grid=mel('div','pp-apps');
 const b=mel('button','pp-app');
 const ic=mel('div','pp-ic',g);ic.style.background=bg;
 b.append(ic,document.createTextNode(n));
-if(c>0)b.append(mel('span','pp-bdg',c>99?'99+':String(c)));
 b.onclick=()=>{ppView=k;ppRefresh()};
 grid.append(b);
 });
