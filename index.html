@@ -8865,13 +8865,13 @@ addMsg({m:0,k:'t',t:pick(['这次先不送啦，下次吧。','嗯……这个�
 /* ---------- 聊天里的物流卡片 ---------- */
 /* 网易云消息气泡（韩系简约 · 情侣款）：邀请 / 同意 / 切歌 / 暂停，点击直接跳到网易云 */
 window.muEvText=function(ev,me){const pn=petName();
-return({invite:me?'我邀请 '+pn+' 一起听':pn+' 邀请你一起听',accept:me?'我同意了 '+pn+' 的听歌邀请':pn+' 同意了你的听歌邀请',switch:me?'我切了一首歌':pn+' 切了一首歌',pause:me?'我暂停了歌曲':pn+' 暂停了歌曲'})[ev]||'一起听歌';
+return({invite:me?'我邀请 '+pn+' 一起听':pn+' 邀请你一起听',accept:me?'我同意了 '+pn+' 的听歌邀请':pn+' 同意了你的听歌邀请',switch:me?'我切了一首歌':pn+' 切了一首歌',pause:me?'我暂停了歌曲':pn+' 暂停了歌曲',decline:me?'我婉拒了 '+pn+' 的听歌邀请':pn+' 暂时没空，婉拒了你的听歌邀请'})[ev]||'一起听歌';
 };
 function muCard(x){
 const me=!!x.m,s=x.song||null,pn=petName();
 const d=mel('div','mu-card'+(me?' me':''));
 const evTxt=window.muEvText(x.ev,me);
-const ico={invite:'▶',accept:'♡',switch:'⏭',pause:'❚❚'}[x.ev]||'♪';
+const ico={invite:'▶',accept:'♡',switch:'⏭',pause:'❚❚',decline:'✕'}[x.ev]||'♪';
 const dt=new Date(x.ts||Date.now()),pd2=n=>String(n).padStart(2,'0');
 const top=mel('div','mu-top');top.append(mel('span','mu-hh','♡♡'),mel('span','','LISTEN TOGETHER'),mel('span','mu-time',pd2(dt.getHours())+':'+pd2(dt.getMinutes())));
 const main=mel('div','mu-main');
@@ -8879,7 +8879,7 @@ const cv=mel('div','mu-cv','♪');
 if(s&&s.cv){const im=document.createElement('img');im.loading='lazy';im.src=String(s.cv).replace(/^http:/,'https:')+'?param=120y120';im.onerror=()=>im.remove();cv.append(im)}
 cv.append(mel('span','mu-ico',ico));
 const tx=mel('div','mu-tx');
-const er=mel('div','mu-evrow');if(x.ev!=='pause'&&x.ev!=='accept'){const eq=mel('span','mu-eq');eq.append(mel('i'),mel('i'),mel('i'));er.append(eq)}er.append(mel('div','mu-ev',evTxt));tx.append(er);if(x.ev==='pause')d.classList.add('paused');
+const er=mel('div','mu-evrow');if(x.ev!=='pause'&&x.ev!=='accept'&&x.ev!=='decline'){const eq=mel('span','mu-eq');eq.append(mel('i'),mel('i'),mel('i'));er.append(eq)}er.append(mel('div','mu-ev',evTxt));tx.append(er);if(x.ev==='pause')d.classList.add('paused');
 if(s){tx.append(mel('div','mu-song',s.n||'未知歌曲'),mel('div','mu-art',s.a||''))}
 else tx.append(mel('div','mu-song','一起听歌吧'),mel('div','mu-art','点开网易云看看'));
 main.append(cv,tx);
@@ -12113,7 +12113,7 @@ const a=mel('img'),b=mel('img');setImg(a,petMusicAv());setImg(b,youMusicAv());av
 const sg=J('l_music_invite_song',null);
 c.append(av,mel('div','m-name',petName()),mel('div','m-sub','邀请你一起听'+(sg&&sg.n?'《'+sg.n+'》':'')));
 const r=mel('div','m-btns');
-r.append(btn('拒绝',()=>{lsSet('l_music_invite','0');LSX.removeItem('l_music_invite_song');badges();musicSolo=true;closeMusicOv();musicAutoStart()}),
+r.append(btn('拒绝',()=>{lsSet('l_music_invite','0');LSX.removeItem('l_music_invite_song');badges();musicSolo=true;closeMusicOv();muSend({m:1,ev:'decline',song:sg});musicAutoStart()}),
 btn('接受',()=>{musicAcceptInvite()},'acc'));
 c.append(r);
 });
@@ -12231,7 +12231,7 @@ const cs=muSongInfo(musicTracks[trackIndex]||window.__curSong);
 muSend({m:1,ev:'invite',song:cs});
 setTimeout(()=>{
 if(chance(cfg('musicAccept'))){musicTogether=true;applyTogether();toast(petName()+' 接受了邀请');muSend({m:0,ev:'accept',song:cs})}
-else toast(petName()+' 暂时没空')
+else{toast(petName()+' 暂时没空');muSend({m:0,ev:'decline',song:cs})}
 },randInt(2000,6000));
 },'acc');
 go.disabled=true;
