@@ -3422,7 +3422,7 @@ window.__s=816;const DEF_MEANINGFUL_TEXT='520，1314，3344，5200，9999';
 window.__s=817;const CFG_DEF={
 cardProb:100,
 proactive:30,proactiveMin:30,msgMin:1,msgMax:2,gapMin:1,gapMax:4,rdMin:1,rdMax:4,
-cardMix:30,mixMin:2,mixMax:3,sticker:5,pat:5,quote:5,imQuote:5,wbQuote:5,igQuote:5,recall:3,
+cardMix:30,mixMin:2,mixMax:3,sticker:5,pat:5,quote:5,imQuote:5,wbQuote:5,igQuote:5,callRefuse:10,vcRefuse:10,recall:3,
 cg:5,cgTick:60,cgRefuse:30,rp:3,tf:3,tfRefuse:10,rpRefuse:10,tfMin:1,rpMin:1,meaningfulProb:10,vid:5,kinMin:100,kinMax:500,kinSpecial:20,kinGift:8,kinReq:20,kinAgree:70,kinTick:30,
 momPost:20,momGapMin:30,momGapMax:180,momNMin:2,momNMax:4,momLike:60,momCm:30,
 letter:15,letGapMin:6,letGapMax:24,letNMin:1,letterReply:70,
@@ -3467,6 +3467,8 @@ window.__s=850;const PROB_UI=[
 {t:'prob',k:'imQuote',l:'【iMessage】L 引用你的消息来回复的概率（每轮回复的第一条判定）'},
 {t:'prob',k:'wbQuote',l:'【微博私信】L 引用你的消息来回复的概率（每轮回复的第一条判定）'},
 {t:'prob',k:'igQuote',l:'【Instagram 私信】L 引用你的消息来回复的概率（每轮回复的第一条判定）'},
+{t:'prob',k:'callRefuse',l:'【通话】你拨打语音通话时，对方拒接的概率（100% = 一定拒接）'},
+{t:'prob',k:'vcRefuse',l:'【视讯】你拨打视频通话时，对方拒接的概率（100% = 一定拒接）'},
 {t:'prob',k:'recall',l:'L 随机撤回自己消息概率'},
 {t:'prob',k:'rp',l:'L 随机发红包概率'},
 {t:'prob',k:'tf',l:'L 随机发起转账概率'},
@@ -3552,6 +3554,7 @@ if(d.t==='kinSpecialText')return 'kin';
 const k=Array.isArray(d.k)?d.k[0]:d.k;
 if(/^kin/.test(k))return 'kin';
 if(/^cg/.test(k))return 'cg';
+if(['callRefuse','vcRefuse'].includes(k))return 'call';
 if(['rp','tf','meaningfulProb','tfRefuse','rpRefuse','tfMin','rpMin'].includes(k))return 'pay';
 if(['quote','imQuote','wbQuote','igQuote'].includes(k))return 'common';
 if(['sticker','pat','recall'].includes(k))return 'wechat';
@@ -4268,7 +4271,7 @@ const a=J('l_call_log',[]);
 a.unshift({type,dur:dur||0,ts:Date.now(),k:callKind});
 lsSet('l_call_log',JSON.stringify(a.slice(0,50)));
 }
-window.__s=1575;const CALL_LABEL={out:'呼出',in:'呼入',missed:'未接来电',declined:'已拒接',cancel:'已取消'};
+window.__s=1575;const CALL_LABEL={out:'呼出',in:'呼入',missed:'未接来电',declined:'已拒接',refused:'对方已拒接',cancel:'已取消'};
 function renderRecents(){
 const a=J('l_call_log',[]);
 const box=$('recentList');
@@ -4405,7 +4408,22 @@ applyCallSkin();
 $('callStatus').textContent='正在呼叫…';
 $('minWrap').classList.add('hidden');
 showOverlay('fullCall',true);
-dialTimer=setTimeout(()=>connectCall(),2000+Math.random()*3000);
+dialTimer=setTimeout(()=>{if(chance(cfg(callKind==='video'?'vcRefuse':'callRefuse')))refuseOutgoing();else connectCall()},2000+Math.random()*3000);
+}
+function refuseOutgoing(){
+clearTimeout(dialTimer);
+if(callState!=='dialing')return;
+callState='refused';
+logCall('refused',0);
+$('callStatus').textContent=petName()+' 已拒绝了你的'+(callKind==='video'?'视讯':'语音')+'通话';
+toast(petName()+' 拒接了你的通话');
+if(navigator.vibrate)navigator.vibrate(200);
+dialTimer=setTimeout(()=>{
+if(callState!=='refused')return;
+callState=null;callStarted=0;
+showOverlay('fullCall',false);
+if(activeScreen==='callScreen')renderRecents();
+},1800);
 }
 function connectCall(){
 clearTimeout(dialTimer);
