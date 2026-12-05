@@ -161,6 +161,9 @@ button{cursor:pointer}
 .q-flash{animation:qflash 1.6s ease;border-radius:10px}
 .chat-quote,.im-quote{cursor:pointer}
 .chat-quote{margin-top:6px;padding:4px 8px;background:#0000000d;border-radius:5px;font-size:12px;color:#6d6d6d;line-height:1.4}
+.chat-quote.q-stk{margin-top:4px;max-width:100%;overflow-wrap:anywhere;background:#00000014}
+.chat-message.mine .chat-quote.q-stk{text-align:left}
+.chat-img,.chat-img img{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 .chat-sticker{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 .chat-sticker img{display:block;max-width:112px;max-height:112px;border-radius:8px;-webkit-touch-callout:none}
 .chat-sticker.gone{font-size:12px;color:#999;padding:8px}
@@ -409,6 +412,12 @@ button{cursor:pointer}
 .im-b{max-width:76%;padding:8px 13px;border-radius:18px;font-size:15px;line-height:1.4;overflow-wrap:anywhere;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;transition:background .15s,color .15s}
 .im-quote{margin-top:5px;padding:4px 8px;border-radius:10px;font-size:12px;line-height:1.35;background:#00000012}
 .im-row.mine .im-quote{background:#ffffff2e}
+.im-stkcol{display:flex;flex-direction:column;align-items:flex-start;gap:4px;max-width:76%;min-width:0}
+.im-stkcol.mine{align-items:flex-end}
+.dm-stkcol{display:flex;flex-direction:column;align-items:flex-start;gap:4px;min-width:0}
+.dm-stkcol.me{align-items:flex-end}
+.im-quote.q-stk,.im-row.mine .im-quote.q-stk{margin-top:0;max-width:100%;overflow-wrap:anywhere;background:#00000012;color:#555}
+.ig-wrap .im-quote.q-stk{margin-top:4px}
 .im-sticker{max-width:112px;max-height:112px;border-radius:12px;display:block;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 .im-sticker-gone{font-size:12px;color:#8e8e93;padding:6px 10px;border-radius:14px;background:#f2f2f7}
 .im-time{text-align:center;font-size:11px;color:#8e8e93;margin:8px 0 2px}
@@ -2444,8 +2453,8 @@ button{cursor:pointer}
 </div>
 <div class="settings-card">
 <h3>拍一拍文字</h3>
-<div style="font-size:13px">默认拍一拍文案</div>
-<input id="patUser" placeholder="拍了拍 L">
+<div style="font-size:13px">我拍 L（每行一条，拍一拍弹窗里可直接选用）</div>
+<textarea id="patUser" placeholder="拍了拍 L"></textarea>
 <div style="font-size:13px;margin-top:6px">L 拍我（每行一条，随机选）</div>
 <textarea id="patL" placeholder="拍了拍你"></textarea>
 </div>
@@ -3538,7 +3547,7 @@ cardMix:30,mixMin:2,mixMax:3,sticker:5,pat:5,quote:5,imQuote:5,wbQuote:5,igQuote
 cg:5,cgTick:60,cgRefuse:30,rp:3,tf:3,tfRefuse:10,rpRefuse:10,tfMin:1,rpMin:1,meaningfulProb:10,vid:5,kinMin:100,kinMax:500,kinSpecial:20,kinGift:8,kinReq:20,kinAgree:70,kinTick:30,
 momPost:20,momGapMin:30,momGapMax:180,momNMin:2,momNMax:4,momLike:60,momCm:30,
 letter:15,letGapMin:6,letGapMax:24,letNMin:1,letterReply:70,
-petCollect:12,petFav:15,musicInvite:15,musicAccept:80,musicPetLike:40,musicPetSwitch:10,musicPetPause:8,shopBuy:10,shopSelf:50,shopGift:50,rfAgree:70,rfAgreeRet:70,rfCs:50,wbPost:25,wbGapMin:30,wbGapMax:180,wbNMin:2,wbNMax:4,wbLike:65,wbCm:35,wbCmLike:55,wbCmReply:40,igReact:40,igStory:20,igStGapMin:30,igStGapMax:240,igStNMin:1,igStNMax:3,igNoteReply:60,igNote:25,igNoteGapMin:30,igNoteGapMax:360,wbRepost:15,wbFan:25,wbFanGapMin:60,wbFanGapMax:720
+petCollect:12,petFav:15,musicInvite:15,musicAccept:80,musicPetLike:40,musicPetSwitch:10,musicPetPause:8,musicPetPlay:10,shopBuy:10,shopSelf:50,shopGift:50,rfAgree:70,rfAgreeRet:70,rfCs:50,wbPost:25,wbGapMin:30,wbGapMax:180,wbNMin:2,wbNMax:4,wbLike:65,wbCm:35,wbCmLike:55,wbCmReply:40,igReact:40,igStory:20,igStGapMin:30,igStGapMax:240,igStNMin:1,igStNMax:3,igNoteReply:60,igNote:25,igNoteGapMin:30,igNoteGapMax:360,wbRepost:15,wbFan:25,wbFanGapMin:60,wbFanGapMax:720
 };
 window.__s=826;const cfgAll=()=>J('l_cfg',{});
 window.__s=827;const cfg=k=>{const v=cfgAll()[k];return typeof v==='number'?v:CFG_DEF[k]};
@@ -3577,10 +3586,10 @@ window.__s=850;const PROB_UI=[
 {t:'range',k:['mixMin','mixMax'],l:'每次拼接的字卡数量',min:2,max:10},
 {t:'prob',k:'sticker',l:'L 随机发送表情包概率'},
 {t:'prob',k:'pat',l:'L 随机拍一拍概率'},
-{t:'prob',k:'quote',l:'【微信】L 引用你的消息来回复的概率'},
-{t:'prob',k:'imQuote',l:'【iMessage】L 引用你的消息来回复的概率（每轮回复的第一条判定）'},
-{t:'prob',k:'wbQuote',l:'【微博私信】L 引用你的消息来回复的概率（每轮回复的第一条判定）'},
-{t:'prob',k:'igQuote',l:'【Instagram 私信】L 引用你的消息来回复的概率（每轮回复的第一条判定）'},
+{t:'prob',k:'quote',l:'【微信】L 引用消息来回复的概率（可引用你的消息，也可引用他自己的消息；文字、表情包都可能带引用）'},
+{t:'prob',k:'imQuote',l:'【iMessage】L 引用消息来回复的概率（可引用你的消息，也可引用他自己的消息；文字、表情包都可能带引用）（每轮回复的第一条判定）'},
+{t:'prob',k:'wbQuote',l:'【微博私信】L 引用消息来回复的概率（可引用你的消息，也可引用他自己的消息；文字、表情包都可能带引用）（每轮回复的第一条判定）'},
+{t:'prob',k:'igQuote',l:'【Instagram 私信】L 引用消息来回复的概率（可引用你的消息，也可引用他自己的消息；文字、表情包都可能带引用）（每轮回复的第一条判定）'},
 {t:'prob',k:'callRefuse',l:'【通话】你拨打语音通话时，对方拒接的概率（100% = 一定拒接）'},
 {t:'prob',k:'vcRefuse',l:'【视讯】你拨打视频通话时，对方拒接的概率（100% = 一定拒接）'},
 {t:'prob',k:'recall',l:'L 随机撤回自己消息概率'},
@@ -3629,6 +3638,7 @@ window.__s=850;const PROB_UI=[
 {t:'prob',k:'musicPetLike',l:'【网易云】一起听时 L 喜欢当前歌曲概率'},
 {t:'prob',k:'musicPetSwitch',l:'【网易云】一起听时 L 随机切歌概率（每分钟判定一次）'},
 {t:'prob',k:'musicPetPause',l:'【网易云】一起听时 L 随机暂停歌曲概率（每分钟判定一次）'},
+{t:'prob',k:'musicPetPlay',l:'【网易云】一起听时歌曲处于暂停状态，L 随机开始播放歌曲概率（每分钟判定一次，会发消息气泡）'},
 {t:'prob',k:'shopBuy',l:'【商城】L 主动购物概率（每 30 分钟判定一次，不限单数）'},
 {t:'prob',k:'shopSelf',l:'【商城】L 买给自己概率'},
 {t:'prob',k:'shopGift',l:'【商城】L 赠送商品给我概率'},
@@ -3941,6 +3951,12 @@ qBind(q,x.q,LOG,v=>v.m,preview,id=>document.querySelector('#messages .chat-messa
 }
 }
 colWrap.append(body);
+if((x.k==='s'||x.k==='img'||x.k==='vid')&&x.q){
+colWrap.style.cssText='display:flex;flex-direction:column;align-items:'+(x.m?'flex-end':'flex-start');
+const sq=document.createElement('div');sq.className='chat-quote q-stk';
+sq.textContent=(x.q.w==='me'?'我':'L')+'：'+x.q.t;colWrap.append(sq);
+qBind(sq,x.q,LOG,v=>v.m,preview,id=>document.querySelector('#messages .chat-message[data-id="'+id+'"]'));
+}
 if(x.m)colWrap.append(rdTag(x));
 if(p.showMin&&x.ts){
 const tm=mel('div','chat-msg-time',fmtClockOnly(x.ts));
@@ -4022,7 +4038,7 @@ if(!e.target.closest('#plusMenu')&&e.target.id!=='plusBtn')$('plusMenu').classLi
 }catch(__e){__rep(__e,1272)}
 window.__s=1277;let lp=null;
 function lpStart(e){
-const el=e.target.closest('.chat-bubble,.chat-sticker,.chat-money');
+const el=e.target.closest('.chat-bubble,.chat-sticker,.chat-money,.chat-img');
 if(!el)return;
 const row=el.closest('.chat-message');
 const pt=e.touches?e.touches[0]:e;
@@ -4051,31 +4067,48 @@ try{msgBox.addEventListener('mousemove',lpMove);
 try{msgBox.addEventListener('mouseup',lpEnd);
 }catch(__e){__rep(__e,1298)}
 try{msgBox.addEventListener('contextmenu',e=>{
-const el=e.target.closest('.chat-bubble,.chat-sticker,.chat-money');
+const el=e.target.closest('.chat-bubble,.chat-sticker,.chat-money,.chat-img');
 if(!el)return;
 e.preventDefault();
 showMsgMenu(el.closest('.chat-message').dataset.id,el);
 });
 }catch(__e){__rep(__e,1299)}
 
-window.__s=1306;const patUserDefault=()=>ls('l_pat_user')||('拍了拍 '+wechatName());
+window.__s=1306;const patUserPresets=()=>(ls('l_pat_user')||'').split(/\r?\n/).map(s=>s.trim()).filter(Boolean);
+const patUserDefault=()=>{const a=patUserPresets();return a.length?pick(a):('拍了拍 '+wechatName())};
 window.__s=1307;const patLList=()=>{const a=(ls('l_pat_l')||'').split(/\r?\n/).map(s=>s.trim()).filter(Boolean);return a.length?a:['拍了拍你']};
 
 function openPatInputModal(){
 showModal(c=>{
+const presets=patUserPresets();
 c.append(mel('h3','','拍一拍 '+wechatName()));
-c.append(mel('div','subnote','输入想拍拍他的内容（留空则使用默认：「'+patUserDefault()+'」）'));
-const inp=mel('input');
-inp.placeholder=patUserDefault();
-inp.maxLength=60;
-c.append(inp);
-setTimeout(()=>inp.focus(),40);
-const submitPat=()=>{
-const custom=inp.value.trim();
-const content=custom||patUserDefault();
+const sendPat=content=>{
 addMsg({k:'sys',t:'你'+content});
 if(navigator.vibrate)navigator.vibrate(20);
 closeModal();
+};
+c.append(mel('div','subnote','自己输入想拍拍他的内容'+(presets.length?'，或直接点下面我预设好的':'（留空则使用默认：「拍了拍 '+wechatName()+'」）')));
+const inp=mel('input');
+inp.placeholder=presets.length?'输入新的拍一拍…（留空发送则随机用预设）':'拍了拍 '+wechatName();
+inp.maxLength=60;
+c.append(inp);
+if(presets.length){
+c.append(mel('div','subnote','我的预设（点一下直接发送）'));
+const box=mel('div');
+box.style.cssText='display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;max-height:180px;overflow:auto';
+presets.forEach(t=>{
+const b=mel('button','',t);
+b.type='button';
+b.style.cssText='border:0;border-radius:14px;padding:7px 12px;background:#f2ece8;color:#6d5a54;font-size:13px;text-align:left';
+b.onclick=()=>sendPat(t);
+box.append(b);
+});
+c.append(box);
+}
+setTimeout(()=>inp.focus(),40);
+const submitPat=()=>{
+const custom=inp.value.trim();
+sendPat(custom||patUserDefault());
 };
 inp.addEventListener('keydown',e=>{if(e.key==='Enter')submitPat()});
 const row=mel('div','row');
@@ -4132,13 +4165,17 @@ input.value='';
 scheduleReply();
 }
 function sendSticker(sid){
-addMsg({m:1,k:'s',sid,q:null});try{window.petMaybeFav&&window.petMaybeFav({k:'s',sid})}catch(e){}
+const sq=quoteRef;
+addMsg({m:1,k:'s',sid,q:sq});try{window.petMaybeFav&&window.petMaybeFav({k:'s',sid})}catch(e){}
+clearQuote();
 $('stickerPanel').classList.add('hidden');
 scheduleReply();
 }
 function sendDice(){
 const n=rollDiceFace();
-addMsg({m:1,k:'d',n});
+const dq=quoteRef;
+addMsg({m:1,k:'d',n,q:dq});
+clearQuote();
 scheduleReply();
 }
 function scheduleReply(){
@@ -4150,6 +4187,14 @@ replyTimer=setTimeout(()=>{replyTimer=null;lRespond()},delay);
 /* 引用目标：从「我」发过的所有消息里随机挑一条（想引用哪条就引用哪条），没有则不引用 */
 function lPickQuote(list,isMine){
 const a=list.filter(isMine);
+return a.length?pick(a):null;
+}
+/* 引用候选：既可以引用「我」的消息，也可以引用 L 自己发过的消息（okFn 过滤可引用的消息，isMine 判定哪条是我发的） */
+function lPickQuoteAny(list,okFn,isMine){
+const mine=[],own=[];
+list.forEach(v=>{if(!okFn(v))return;(isMine(v)?mine:own).push(v)});
+if(mine.length&&own.length)return chance(60)?pick(mine):pick(own);
+const a=mine.length?mine:own;
 return a.length?pick(a):null;
 }
 /* 引用块定位：优先按消息 id 找，旧数据没有 id 时按「谁发的 + 内容」往回找 */
@@ -4194,11 +4239,11 @@ for(let i=0;i<n;i++){
 if(i>0){setTyping(true);await sleep(randInt(cfg('gapMin')*1000,cfg('gapMax')*1000))}
 const st=getStickers();
 let x;
+const qt=(!opts.proactive&&chance(cfg('quote')))?lPickQuoteAny(LOG,v=>['t','s','img','vid','d'].includes(v.k),v=>!!v.m):null;
+const q=qt?{w:qt.m?'me':'pet',t:preview(qt),id:qt.id}:null;
 if(st.length&&chance(cfg('sticker'))){
-x=addMsg({m:0,k:'s',sid:pick(st).id},{notify:true});
+x=addMsg({m:0,k:'s',sid:pick(st).id,q},{notify:true});
 }else{
-const qt=(!opts.proactive&&chance(cfg('quote')))?lPickQuote(LOG,v=>v.m&&['t','s','img'].includes(v.k)):null;
-const q=qt?{w:'me',t:preview(qt),id:qt.id}:null;
 x=addMsg({m:0,t:makeCardText(),q},{notify:true});
 if(chance(cfg('recall'))){
 const id=x.id;
@@ -4212,7 +4257,7 @@ responding=false;
 setTyping(false);
 }
 }
-function chatImgView(src){const v=document.createElement('div');v.className='img-view';const im=document.createElement('img');im.src=src;v.append(im);v.onclick=()=>v.remove();document.body.append(v)}
+function chatImgView(src){if(Date.now()-menuOpenAt<700)return;const v=document.createElement('div');v.className='img-view';const im=document.createElement('img');im.src=src;v.append(im);v.onclick=()=>v.remove();document.body.append(v)}
 function syncCompose(){const has=!!$('messageInput').value.trim();$('plusBtn').classList.toggle('hidden',has);$('messageSend').classList.toggle('hidden',!has)}
 try{$('messageSend').onclick=()=>{sendMessage();syncCompose()};
 }catch(__e){__rep(__e,1414)}
@@ -4240,13 +4285,13 @@ else if(a==='photo'||a==='camera'){
 const i=document.createElement('input');i.type='file';i.accept='image/*';
 if(a==='camera')i.setAttribute('capture','environment');
 if(a==='photo')i.accept='image/*,video/*';
-i.onchange=async()=>{const f=i.files[0];if(!f)return;
+i.onchange=async()=>{const f=i.files[0];if(!f)return;const qr=quoteRef;
 if(f.type.indexOf('video/')===0){
 if(f.size>150*1024*1024)return toast('视频太大了（上限 150MB）');
-try{const id='v'+uid();toast('正在处理视频…');const poster=await vidPoster(f);await vidPut(id,f);addMsg({m:1,k:'vid',vid:id,poster});scheduleReply()}catch(e){toast('视频保存失败')}
+try{const id='v'+uid();toast('正在处理视频…');const poster=await vidPoster(f);await vidPut(id,f);addMsg({m:1,k:'vid',vid:id,poster,q:qr});if(qr&&quoteRef===qr)clearQuote();scheduleReply()}catch(e){toast('视频保存失败')}
 return;
 }
-try{const src=await readImage(f,720);addMsg({m:1,k:'img',src});try{window.petMaybeFav&&window.petMaybeFav({k:'img',src})}catch(e){}scheduleReply()}catch{toast('图片读取失败')}};
+try{const src=await readImage(f,720);addMsg({m:1,k:'img',src,q:qr});if(qr&&quoteRef===qr)clearQuote();try{window.petMaybeFav&&window.petMaybeFav({k:'img',src})}catch(e){}scheduleReply()}catch{toast('图片读取失败')}};
 i.click();
 }
 else if(a==='voice')startOutgoing('voice');
@@ -4283,7 +4328,7 @@ toast('聊天记录已清空');
 }catch(__e){__rep(__e,1460)}
 try{$('clearIm').onclick=()=>{if(!confirm('确定清空 iMessage 聊天记录？'))return;IM=[];saveIm();renderIm();toast('iMessage 记录已清空')};
 }catch(__e){__rep(__e,1465)}
-try{$('patUser').onchange=()=>{lsSet('l_pat_user',$('patUser').value.trim())};
+try{$('patUser').onchange=()=>{lsSet('l_pat_user',$('patUser').value.replace(/\r/g,'').split('\n').map(s=>s.trim()).filter(Boolean).join('\n'))};
 }catch(__e){__rep(__e,1466)}
 try{$('patL').onchange=()=>{lsSet('l_pat_l',$('patL').value)};
 }catch(__e){__rep(__e,1467)}
@@ -8321,7 +8366,7 @@ c3.append(fld('售价*',iPrice),fld('原价',iOrig),fld('库存*',iStock),fld('�
 body.append(c3);
 /* 4 规格 */
 const c4=mel('div','sp-fc');
-c4.append(mel('h4','','商品规格（最多 3 组）'));
+c4.append(mel('h4','','商品规格'));
 const specBox=mel('div');
 const drawSpecs=()=>{
 specBox.replaceChildren();
@@ -8332,7 +8377,7 @@ const o=mel('input');o.placeholder='选项，用逗号分隔（白色，黑色�
 r.append(n,o,btn('✕',()=>{st.specs.splice(i,1);drawSpecs()},'sp-x2'));
 specBox.append(r);
 });
-if(st.specs.length<3)specBox.append(btn('＋ 添加规格组',()=>{st.specs.push({name:'',opts:''});drawSpecs()},'sp-addspec'));
+specBox.append(btn('＋ 添加规格组',()=>{st.specs.push({name:'',opts:''});drawSpecs()},'sp-addspec'));
 };
 drawSpecs();
 c4.append(specBox,mel('div','hint','买家下单前需选择每个规格组里的一个选项，例如「颜色：白色，黑色」「尺码：S，M，L」。不添加则为默认规格。'));
@@ -8865,13 +8910,13 @@ addMsg({m:0,k:'t',t:pick(['这次先不送啦，下次吧。','嗯……这个�
 /* ---------- 聊天里的物流卡片 ---------- */
 /* 网易云消息气泡（韩系简约 · 情侣款）：邀请 / 同意 / 切歌 / 暂停，点击直接跳到网易云 */
 window.muEvText=function(ev,me){const pn=petName();
-return({invite:me?'我邀请 '+pn+' 一起听':pn+' 邀请你一起听',accept:me?'我同意了 '+pn+' 的听歌邀请':pn+' 同意了你的听歌邀请',switch:me?'我切了一首歌':pn+' 切了一首歌',pause:me?'我暂停了歌曲':pn+' 暂停了歌曲',decline:me?'我婉拒了 '+pn+' 的听歌邀请':pn+' 暂时没空，婉拒了你的听歌邀请'})[ev]||'一起听歌';
+return({invite:me?'我邀请 '+pn+' 一起听':pn+' 邀请你一起听',accept:me?'我同意了 '+pn+' 的听歌邀请':pn+' 同意了你的听歌邀请',switch:me?'我切了一首歌':pn+' 切了一首歌',pause:me?'我暂停了歌曲':pn+' 暂停了歌曲',play:me?'我开始播放了歌曲':pn+' 开始播放歌曲',decline:me?'我婉拒了 '+pn+' 的听歌邀请':pn+' 暂时没空，婉拒了你的听歌邀请'})[ev]||'一起听歌';
 };
 function muCard(x){
 const me=!!x.m,s=x.song||null,pn=petName();
 const d=mel('div','mu-card'+(me?' me':''));
 const evTxt=window.muEvText(x.ev,me);
-const ico={invite:'▶',accept:'♡',switch:'⏭',pause:'❚❚',decline:'✕'}[x.ev]||'♪';
+const ico={invite:'▶',accept:'♡',switch:'⏭',pause:'❚❚',play:'▶',decline:'✕'}[x.ev]||'♪';
 const dt=new Date(x.ts||Date.now()),pd2=n=>String(n).padStart(2,'0');
 const top=mel('div','mu-top');top.append(mel('span','mu-hh','♡♡'),mel('span','','LISTEN TOGETHER'),mel('span','mu-time',pd2(dt.getHours())+':'+pd2(dt.getMinutes())));
 const main=mel('div','mu-main');
@@ -10112,8 +10157,10 @@ const n=randInt(cfg('msgMin'),cfg('msgMax'));
 for(let i=0;i<n;i++){
 if(i>0)await sleep(randInt(cfg('gapMin')*1000,cfg('gapMax')*1000));
 const st=getStickers();let m;
-if(st.length&&chance(cfg('sticker')))m={k:'s',sid:pick(st).id,t:''};
-else{const lm=(i===0&&chance(cfg('wbQuote')))?lPickQuote(thread,v=>v.from==='me'&&v.k!=='s'):null;m={k:'t',t:makeCardText(),q:lm?{w:'me',t:String(lm.t).slice(0,40),id:lm.id}:null}}
+const lm=(i===0&&chance(cfg('wbQuote')))?lPickQuoteAny(thread,v=>v.k==='s'||!!v.t,v=>v.from==='me'):null;
+const lq=lm?{w:lm.from==='me'?'me':'pet',t:lm.k==='s'?'[表情包]':String(lm.t).slice(0,40),id:lm.id}:null;
+if(st.length&&chance(cfg('sticker')))m={k:'s',sid:pick(st).id,t:'',q:lq};
+else m={k:'t',t:makeCardText(),q:lq};
 rdAll(()=>thread,v=>v.from==='me',saveWbDms);
 thread.push({id:uid(),from:'pet',ts:Date.now(),...m});saveWbDms();
 if(activeScreen==='weiboScreen'&&wbTab==='dm'&&wbDmContact==='pet'&&!document.hidden){
@@ -10170,6 +10217,13 @@ let body;
 if(m.k==='s'){
 const st=stickerById(m.sid);
 if(st){body=mel('img','im-sticker');body.src=st.src}else body=mel('div','im-sticker-gone','[表情包已删除]');
+if(m.q){
+const sw=mel('div','dm-stkcol'+(m.from==='me'?' me':''));
+const qe=mel('div','im-quote q-stk',(m.q.w==='me'?userName():partnerName)+'：'+m.q.t);
+sw.append(body,qe);
+qBind(qe,m.q,thread,v=>v.from==='me',v=>v.k==='s'?'[表情包]':String(v.t).slice(0,40),id=>th.querySelector('.dm-row[data-id="'+id+'"]'));
+body=sw;
+}
 }else{
 body=mel('div','dm-bub',m.t);
 if(m.q){const qe=mel('div','im-quote',(m.q.w==='me'?userName():partnerName)+'：'+m.q.t);body.append(qe);qBind(qe,m.q,thread,v=>v.from==='me',v=>v.k==='s'?'[表情包]':String(v.t).slice(0,40),id=>th.querySelector('.dm-row[data-id="'+id+'"]'))}
@@ -11904,11 +11958,14 @@ const r=mel('div','im-row'+(x.m?' mine':''));
 r.dataset.id=x.id;
 if(x.k==='s'){
 const st=stickerById(x.sid);
-if(st){
-const img=mel('img','im-sticker');img.src=st.src;r.append(img);
-}else{
-r.append(mel('div','im-sticker-gone','[表情包已删除]'));
-}
+let sb;
+if(st){sb=mel('img','im-sticker');sb.src=st.src}else{sb=mel('div','im-sticker-gone','[表情包已删除]')}
+if(x.q){
+const sc=mel('div','im-stkcol'+(x.m?' mine':''));
+const q=mel('div','im-quote q-stk',(x.q.w==='me'?'我':imName())+'：'+x.q.t);
+sc.append(sb,q);r.append(sc);
+qBind(q,x.q,IM,v=>v.m,v=>v.k==='s'?'[表情包]':String(v.t||'').slice(0,40),id=>$('imBody').querySelector('.im-row[data-id="'+id+'"]'));
+}else r.append(sb);
 }else{
 const bub=mel('div','im-b',x.t);
 if(x.q){
@@ -11950,11 +12007,10 @@ const n=randInt(cfg('msgMin'),cfg('msgMax'));
 for(let i=0;i<n;i++){
 if(i>0){$('imSub').textContent='正在输入…';await sleep(randInt(cfg('gapMin')*1000,cfg('gapMax')*1000))}
 const st=getStickers();
-if(st.length&&chance(cfg('sticker')))addImMsg(0,'',{k:'s',sid:pick(st).id});
-else{
-const lm=(i===0&&chance(cfg('imQuote')))?lPickQuote(IM,v=>v.m&&v.k!=='sys'):null;
-addImMsg(0,makeCardText(),{q:lm?{w:'me',t:lm.k==='s'?'[表情包]':String(lm.t||'').slice(0,40),id:lm.id}:null});
-}
+const lm=(i===0&&chance(cfg('imQuote')))?lPickQuoteAny(IM,v=>v.k!=='sys'&&(v.k==='s'||!!v.t),v=>!!v.m):null;
+const lq=lm?{w:lm.m?'me':'pet',t:lm.k==='s'?'[表情包]':String(lm.t||'').slice(0,40),id:lm.id}:null;
+if(st.length&&chance(cfg('sticker')))addImMsg(0,'',{k:'s',sid:pick(st).id,q:lq});
+else addImMsg(0,makeCardText(),{q:lq});
 $('imSub').textContent='';
 }
 }finally{imBusy=false;$('imSub').textContent=''}
@@ -11971,7 +12027,9 @@ inp.value='';
 imScheduleReply();
 }
 function sendImSticker(sid){
-addImMsg(1,'',{k:'s',sid,q:null});
+const q=imQuoteRef;
+clearImQuote();
+addImMsg(1,'',{k:'s',sid,q});
 $('imStickerPanel').classList.add('hidden');
 imScheduleReply();
 }
@@ -12390,7 +12448,16 @@ new Notification(petName(),{body:'邀请你一起听'+(song&&song.n?'《'+song.n
 },60000);
 }catch(__e){__rep(__e,9189)}
 try{setInterval(()=>{
-if(!musicTogether||audio.paused||!musicTracks.length)return;
+if(!musicTogether||!musicTracks.length)return;
+if(audio.paused){
+/* 歌曲暂停中：L 有概率主动开始播放，并发一条消息气泡 */
+if(!audio.ended&&audio.src&&audio.readyState>=2&&chance(cfg('musicPetPlay'))){
+const cur=musicTracks[trackIndex]||window.__curSong;
+const pp=audio.play();
+if(pp&&pp.then)pp.then(()=>{toast(petName()+' 开始播放歌曲');muSend({m:0,ev:'play',song:muSongInfo(cur)})}).catch(()=>{});
+}
+return;
+}
 if(musicTracks.length>1&&chance(cfg('musicPetSwitch'))){
 const j=randOther();playTrack(j);toast(petName()+' 切了一首歌');muSend({m:0,ev:'switch',song:muSongInfo(musicTracks[j])});return;
 }
@@ -14017,6 +14084,7 @@ if(x.nr)w.append(mel('div','ig-nrlab',x.m?'你回覆了 '+igName('pet')+' 的便
 if(x.k==='s'){
 const st=stickerById(x.sid);
 if(st){const im=mel('img','im-sticker');im.src=st.src;w.append(im)}else w.append(mel('div','im-sticker-gone','[表情包已删除]'));
+if(x.q){const qe=mel('div','im-quote q-stk',(x.q.w==='me'?userName():igName('pet'))+'：'+x.q.t);w.append(qe);if(!x.nr)qBind(qe,x.q,IG.chat,v=>v.m,v=>v.k==='s'?'[表情包]':String(v.t||'[限时动态]').slice(0,40),id=>$('igCBody').querySelector('.ig-row[data-id="'+id+'"]'))}
 }else if(x.k==='story'){
 const c=mel('div','ig-scard');c.style.background=x.bg&&x.bg!=='#ffffff'?x.bg:'#222';
 if(x.img){const im=mel('img');im.src=x.img;im.style.cssText='width:100%;display:block';c.append(im)}else c.append(mel('div','',x.t));
@@ -14072,8 +14140,10 @@ for(let i=0;i<n;i++){
 if(i>0){igSetTyping(true);await sleep(randInt(cfg('gapMin')*1000,cfg('gapMax')*1000))}
 igSetTyping(false);
 const st=getStickers();let m;
-if(st.length&&chance(cfg('sticker')))m={k:'s',sid:pick(st).id,t:''};
-else{const lm=(i===0&&chance(cfg('igQuote')))?lPickQuote(IG.chat,v=>v.m&&v.k==='t'):null;m={k:'t',t:makeCardText(),q:lm?{w:'me',t:String(lm.t).slice(0,40),id:lm.id}:null}}
+const lm=(i===0&&chance(cfg('igQuote')))?lPickQuoteAny(IG.chat,v=>v.k==='t'||v.k==='s',v=>!!v.m):null;
+const lq=lm?{w:lm.m?'me':'pet',t:lm.k==='s'?'[表情包]':String(lm.t||'').slice(0,40),id:lm.id}:null;
+if(st.length&&chance(cfg('sticker')))m={k:'s',sid:pick(st).id,t:'',q:lq};
+else m={k:'t',t:makeCardText(),q:lq};
 igPushPet(m);
 }
 }finally{igBusy=false;igSetTyping(false)}
@@ -14425,7 +14495,7 @@ v.onloadeddata=()=>{try{v.currentTime=0.1}catch(e){fin('')}};
 v.onseeked=()=>{try{const s=Math.min(1,360/Math.max(v.videoWidth,v.videoHeight)),c=document.createElement('canvas');c.width=Math.round(v.videoWidth*s);c.height=Math.round(v.videoHeight*s);c.getContext('2d').drawImage(v,0,0,c.width,c.height);fin(c.toDataURL('image/jpeg',.8))}catch(e){fin('')}};
 v.onerror=()=>fin('');setTimeout(()=>fin(''),4000);
 })}
-async function chatVidPlay(id){
+async function chatVidPlay(id){if(Date.now()-menuOpenAt<700)return;
 let b=null;try{b=await vidGet(id)}catch(e){}
 if(!b)return toast('这个视频已丢失');
 const u=URL.createObjectURL(b),ov=document.createElement('div');ov.className='img-view';
