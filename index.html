@@ -518,6 +518,17 @@ button{cursor:pointer}
 .moru-card-b{padding:8px}
 .moru-card-b .mu-card,.moru-card-b .tg-card,.moru-card-b .o6-lc{background:transparent!important;box-shadow:none!important}
 .moru-body .chat-sys{margin:2px auto}
+/* 录音：输入框录音条 + 禁用 iOS 长按选择 */
+#moruWaveBtn,.moru-pill-btn{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+#moruWaveBtn{touch-action:none}
+.moru-rec-bar{display:none;flex:1;min-width:0;align-items:center;gap:8px;padding:6px 0;font-size:14px;color:#33363f}
+.moru-input-pill.recording .moru-rec-bar{display:flex}
+.moru-input-pill.recording #moruInput,.moru-input-pill.recording #moruEmojiBtn{display:none}
+.moru-rec-dot{width:9px;height:9px;border-radius:50%;background:#e5484d;flex:none;animation:moruRecBlink 1s infinite}
+@keyframes moruRecBlink{50%{opacity:.25}}
+.moru-rec-time{font-variant-numeric:tabular-nums;font-weight:600;flex:none}
+.moru-rec-hint{color:#8a8e99;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.moru-rec-bar.cancel .moru-rec-hint,.moru-rec-bar.cancel .moru-rec-time{color:#e5484d}
 
 .im-quote-bar{display:flex;align-items:center;gap:8px;padding:6px 12px;background:#f2f2f7;border-top:1px solid #e5e5ea;font-size:12px;color:#555;flex:none}
 .im-quote-bar span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -1372,6 +1383,15 @@ button{cursor:pointer}
 #igChatScreen .chat-compose button.ig-send{background:linear-gradient(135deg,#8b5cf6,#7c3aed);color:#fff;width:34px;height:34px;border-radius:50%;font-size:17px;flex:none;padding:0}
 #igChatScreen .chat-compose.no-text button.ig-send{display:none}
 #igChatScreen .chat-compose.has-text button.ig-mic{display:none}
+#igChatScreen .ig-mic{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;touch-action:none;-webkit-tap-highlight-color:transparent}
+#igChatScreen .ig-rec-bar{display:none;flex:1;min-width:0;align-items:center;gap:8px;padding:0 4px;font-size:14px;color:#111}
+#igChatScreen .chat-compose.recording .ig-rec-bar{display:flex}
+#igChatScreen .chat-compose.recording #igInput,#igChatScreen .chat-compose.recording .ig-icbtn:not(.ig-mic),#igChatScreen .chat-compose.recording .ig-cam{display:none}
+#igChatScreen .ig-rec-dot{width:9px;height:9px;border-radius:50%;background:#e5484d;flex:none;animation:igRecBlink 1s infinite}
+@keyframes igRecBlink{50%{opacity:.25}}
+#igChatScreen .ig-rec-time{font-variant-numeric:tabular-nums;font-weight:600;flex:none}
+#igChatScreen .ig-rec-hint{color:#8a8e99;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#igChatScreen .ig-rec-bar.cancel .ig-rec-hint,#igChatScreen .ig-rec-bar.cancel .ig-rec-time{color:#e5484d}
 .voice-b{display:flex;align-items:center;gap:8px;min-width:120px}
 .v-play{flex:none;width:28px;height:28px;border-radius:50%;border:0;background:rgba(120,125,140,.2);color:inherit;font-size:11px;display:grid;place-items:center;cursor:pointer;padding:0}
 .v-bars{flex:1;display:flex;align-items:center;gap:2px;height:22px;min-width:40px}
@@ -2818,6 +2838,7 @@ body{background:#eceef2}
 <button class="moru-round-btn" id="moruPlusBtn" title="更多">＋</button>
 <div class="moru-input-pill">
 <input id="moruInput" placeholder="message...">
+<div class="moru-rec-bar" id="moruRecBar"><span class="moru-rec-dot"></span><span class="moru-rec-time" id="moruRecTime">0:00</span><span class="moru-rec-hint">松开发送 · ↑ 上滑取消</span></div>
 <button class="moru-pill-btn" id="moruEmojiBtn" title="表情包"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="9" cy="10" r="1.1" fill="currentColor"/><circle cx="15" cy="10" r="1.1" fill="currentColor"/><path d="M8 14.5c1.2 1.4 2.5 2 4 2s2.8-.6 4-2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
 <button class="moru-pill-btn" id="moruWaveBtn" title="语音讯息"><svg viewBox="0 0 24 24"><path d="M4 10v4M8 7v10M12 4v16M16 8v8M20 10v4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
 <button class="moru-pill-btn moru-send hidden" id="moruSendBtn" title="发送">↑</button>
@@ -3830,6 +3851,8 @@ let AVATAR_KEYS;try{AVATAR_KEYS=new Set(['l_imsg_pet','l_chat_me','l_chat_pet','
 }catch(__e){__rep(__e,537)}
 window.__s=538;const meAv=()=>ls('l_chat_me')||DEF_AV;
 window.__s=539;const petAv=()=>ls('l_chat_pet')||DEF_AV;
+const moruMeAv=()=>ls('l_moru_me')||DEF_AV;
+const moruPetAv=()=>ls('l_moru_pet')||DEF_AV;
 window.__s=540;const youMusicAv=()=>ls('l_custom_avatar_you')||DEF_AV;
 window.__s=541;const petMusicAv=()=>ls('l_custom_avatar_pet')||DEF_AV;
 window.__s=542;const callImg=()=>ls('l_call_av')||DEF_CALL;
@@ -3843,6 +3866,9 @@ img.src=src;
 function refreshAvatars(){
 document.querySelectorAll('#messages img[data-side]').forEach(im=>setImg(im,im.dataset.side==='me'?meAv():petAv()));
 refreshImAvatars();
+setImg($('moruAvatar'),moruPetAv());
+if(activeScreen==='moruContactsScreen')renderMoruContacts();
+if(activeScreen==='moruChatScreen')renderMoru();
 setImg($('youAvatar'),youMusicAv());
 setImg($('petAvatar'),petMusicAv());
 setImg($('contactAvatar'),callImg(),DEF_CALL);
@@ -5611,6 +5637,7 @@ const wbR=(w)=>({app:'微博',label:w==='co'?'共同账号':'头像',get:()=>wbA
 const momR=(w)=>({app:'微信',label:'朋友圈头像',get:()=>mav(w),set:v=>{MPF[w]=MPF[w]||{};if(v)MPF[w].av=v;else delete MPF[w].av;S('l_mom_prof',MPF)}});
 if(who==='me')return [
 {app:'微信',label:'聊天头像',get:()=>meAv(),set:avSetKey('l_chat_me')},
+{app:'moru',label:'头像',get:()=>moruMeAv(),set:avSetKey('l_moru_me')},
 momR('me'),
 {app:'网易云',label:'一起听头像',get:()=>youMusicAv(),set:avSetKey('l_custom_avatar_you')},
 wbR('me'),wbR('co'),
@@ -5619,6 +5646,7 @@ wbR('me'),wbR('co'),
 ];
 return [
 {app:'微信',label:'聊天头像',get:()=>petAv(),set:avSetKey('l_chat_pet')},
+{app:'moru',label:'头像',get:()=>moruPetAv(),set:avSetKey('l_moru_pet')},
 momR('pet'),
 {app:'网易云',label:'一起听头像',get:()=>petMusicAv(),set:avSetKey('l_custom_avatar_pet')},
 {app:'iMessage',label:'头像',get:()=>imPetAv(),set:avSetKey('l_imsg_pet')},
@@ -13604,7 +13632,7 @@ const sub=last?(last.k==='s'?'[表情包]':last.k==='v'?'[语音消息]':((last.
 const unread=unreadN('l_moru_unread');
 const card=mel('div','moru-contact-card');
 const row=mel('button','moru-contact-row');
-const im=mel('img','av');im.alt=petName();setImg(im,petAv());
+const im=mel('img','av');im.alt=petName();setImg(im,moruPetAv());
 const main=mel('div','wx-contact-main');
 const top=mel('div','wx-contact-top');
 top.append(mel('span','wx-contact-name',petName()),mel('span','wx-contact-time',last&&last.ts?fmtClockOnly(last.ts):''));
@@ -13620,7 +13648,7 @@ try{RENDER.moruContactsScreen=renderMoruContacts}catch(__e){__rep(__e,12100)}
 function renderMoru(){
 const b=$('moruBody');if(!b)return;
 const nm=$('moruName');if(nm)nm.textContent=petName();
-const av=$('moruAvatar');if(av)setImg(av,petAv());
+const av=$('moruAvatar');if(av)setImg(av,moruPetAv());
 b.replaceChildren();
 let prevDay='',prevM=null,prevTs=0;
 MORU.forEach(x=>{
@@ -13629,7 +13657,7 @@ if(d!==prevDay){prevDay=d;b.append(mel('div','moru-day',d));prevM=null}
 const groupStart=x.m!==prevM||(x.ts-prevTs)>300000;
 if(groupStart){
 const gh=mel('div','moru-ghead'+(x.m?' mine':''));
-const gav=mel('img','moru-gav');gav.alt=x.m?userName():petName();setImg(gav,x.m?meAv():petAv());
+const gav=mel('img','moru-gav');gav.alt=x.m?userName():petName();setImg(gav,x.m?moruMeAv():moruPetAv());
 const gm=mel('div','moru-gmeta'+(x.m?' mine':''));
 const gtop=mel('div','moru-ghead-top');
 if(x.m){
@@ -13690,7 +13718,7 @@ renderMoru();
 if(m)rdSchedule(()=>MORU,v=>v.m,item.id,saveMoru);
 if(!m&&(activeScreen!=='moruChatScreen'||document.hidden)){
 unreadAdd('l_moru_unread');badges();
-inNotice({app:'moru',ic:'🫧',name:petName(),av:petAv(),text:item.k==='s'?'[表情包]':item.t,go:()=>setScreen('moruChatScreen')});
+inNotice({app:'moru',ic:'🫧',name:petName(),av:moruPetAv(),text:item.k==='s'?'[表情包]':item.t,go:()=>setScreen('moruChatScreen')});
 }
 return item;
 }
@@ -13864,23 +13892,42 @@ try{$('moruEmojiBtn').onclick=()=>{renderStickerGridInto($('moruStickerGrid'),fa
 try{$('moruStClose').onclick=()=>$('moruStickerPanel').classList.add('hidden')}catch(__e){__rep(__e,12112)}
 /* ---------- 语音消息（moru / IG 共用；MediaRecorder，缺失时只提示） ---------- */
 let __voiceRec=null,__voiceAu=null,__voiceAuBtn=null;
+let __voiceApp=null,__voiceCancel=false,__voiceDiscard=false,__voiceDown=false,__voiceSy=0,__voiceSec=0,__voiceOnDone=null;
 function voiceSupported(){try{return typeof MediaRecorder!=='undefined'&&!!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia)}catch(e){return false}}
-function voiceRecShow(sec){let o=$('voiceRecOv');if(!o){o=document.createElement('div');o.id='voiceRecOv';o.style.cssText='position:fixed;left:50%;bottom:96px;transform:translateX(-50%);z-index:999;background:rgba(40,42,52,.88);color:#fff;font-size:13px;padding:9px 16px;border-radius:999px;pointer-events:none;white-space:nowrap';document.body.append(o)}o.textContent='● 录音中 '+Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0')+' · 松开发送';o.style.display='block'}
+function fmtVoiceSec(sec){return Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0')}
+function voiceRecShow(sec){let o=$('voiceRecOv');if(!o){o=document.createElement('div');o.id='voiceRecOv';o.style.cssText='position:fixed;left:50%;bottom:96px;transform:translateX(-50%);z-index:999;background:rgba(40,42,52,.88);color:#fff;font-size:13px;padding:9px 16px;border-radius:999px;pointer-events:none;white-space:nowrap';document.body.append(o)}o.textContent=__voiceCancel?'● 松开取消':'● 录音中 '+fmtVoiceSec(sec)+' · 松开发送';o.style.background=__voiceCancel?'rgba(180,40,45,.92)':'rgba(40,42,52,.88)';o.style.display='block'}
 function voiceRecHide(){const o=$('voiceRecOv');if(o)o.style.display='none'}
-function voiceStart(onDone){
+function voiceUiStart(app){__voiceApp=app||'moru';__voiceCancel=false;__voiceSec=0;const p=document.querySelector('.moru-input-pill');if(p)p.classList.add('recording');const c=document.querySelector('#igChatScreen .chat-compose');if(c)c.classList.add('recording');voiceRecShow(0)}
+function voiceUiStop(){__voiceApp=null;__voiceCancel=false;const p=document.querySelector('.moru-input-pill');if(p)p.classList.remove('recording');const c=document.querySelector('#igChatScreen .chat-compose');if(c)c.classList.remove('recording');const mb=document.querySelector('.moru-rec-bar');if(mb)mb.classList.remove('cancel');const ib=document.querySelector('.ig-rec-bar');if(ib)ib.classList.remove('cancel');voiceRecHide()}
+function voiceUiTick(sec){__voiceSec=sec;voiceRecShow(sec);const mt=$('moruRecTime');if(mt)mt.textContent=fmtVoiceSec(sec);const it=$('igRecTime');if(it)it.textContent=fmtVoiceSec(sec)}
+function voiceUiCancelArm(on){__voiceCancel=!!on;const mb=document.querySelector('.moru-rec-bar');if(mb)mb.classList.toggle('cancel',__voiceCancel);const ib=document.querySelector('.ig-rec-bar');if(ib)ib.classList.toggle('cancel',__voiceCancel);voiceRecShow(__voiceSec)}
+function voiceCancelArmed(){return __voiceCancel}
+function voiceStart(onDone,app){
 if(__voiceRec)return;
 if(!voiceSupported()){toast('当前浏览器不支援录音');return}
+__voiceOnDone=onDone||null;__voiceDiscard=false;__voiceSec=0;
+voiceUiStart(app||'moru');
 navigator.mediaDevices.getUserMedia({audio:true}).then(stream=>{
+if(!__voiceDown){stream.getTracks().forEach(t=>{try{t.stop()}catch(e){}});voiceUiStop();return}
+if(__voiceRec){stream.getTracks().forEach(t=>{try{t.stop()}catch(e){}});return}
 const rec=new MediaRecorder(stream);const chunks=[];const t0=Date.now();
-const tick=setInterval(()=>voiceRecShow(Math.floor((Date.now()-t0)/1000)),500);
+const tick=setInterval(()=>voiceUiTick(Math.floor((Date.now()-t0)/1000)),500);
 rec.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
-rec.onstop=()=>{clearInterval(tick);voiceRecHide();stream.getTracks().forEach(t=>{try{t.stop()}catch(e){}});const dur=Math.max(0,Math.round((Date.now()-t0)/1000));if(dur<1){toast('录音太短');return}const blob=new Blob(chunks,{type:(rec.mimeType||'audio/webm')});const rd=new FileReader();rd.onload=()=>onDone(rd.result,dur);rd.readAsDataURL(blob)};
-try{rec.start(250)}catch(e){stream.getTracks().forEach(t=>{try{t.stop()}catch(_){}});toast('无法开始录音');return}
+rec.onstop=()=>{clearInterval(tick);stream.getTracks().forEach(t=>{try{t.stop()}catch(e){}});const dur=Math.max(0,Math.round((Date.now()-t0)/1000));if(__voiceDiscard){voiceFinishRecording(dur,null);return}if(dur<1){__voiceOnDone=null;voiceUiStop();toast('录音太短');return}const blob=new Blob(chunks,{type:(rec.mimeType||'audio/webm')});const rd=new FileReader();rd.onload=()=>voiceFinishRecording(dur,rd.result);rd.readAsDataURL(blob)};
+try{rec.start(250)}catch(e){stream.getTracks().forEach(t=>{try{t.stop()}catch(_){}});__voiceOnDone=null;voiceUiStop();toast('无法开始录音');return}
 __voiceRec={rec,timer:setTimeout(()=>voiceStop(),60000)};
-voiceRecShow(0);
-}).catch(()=>toast('无法使用麦克风，请在浏览器设置里开启麦克风权限'));
+voiceUiTick(0);
+}).catch(()=>{__voiceOnDone=null;voiceUiStop();toast('无法使用麦克风，请在浏览器设置里开启麦克风权限')});
 }
-function voiceStop(){if(!__voiceRec)return;const r=__voiceRec;__voiceRec=null;clearTimeout(r.timer);try{r.rec.stop()}catch(e){}}
+function voiceFinishRecording(dur,url){
+const done=__voiceOnDone;const disc=__voiceDiscard;
+__voiceOnDone=null;__voiceDiscard=false;
+voiceUiStop();
+if(disc||!url)return;
+if(done)done(url,dur);
+}
+function voiceStop(){if(!__voiceRec){__voiceOnDone=null;voiceUiStop();return}const r=__voiceRec;__voiceRec=null;clearTimeout(r.timer);try{r.rec.stop()}catch(e){}voiceUiStop()}
+function voiceDiscard(){if(!__voiceRec){__voiceOnDone=null;__voiceDiscard=false;voiceUiStop();return}__voiceDiscard=true;const r=__voiceRec;__voiceRec=null;clearTimeout(r.timer);try{r.rec.stop()}catch(e){voiceFinishRecording(0,null)}voiceUiStop()}
 function voiceTogglePlay(u,btn){
 if(__voiceAu&&__voiceAuBtn===btn&&!__voiceAu.paused){__voiceAu.pause();btn.textContent='▶';return}
 if(__voiceAu){try{__voiceAu.pause()}catch(e){}if(__voiceAuBtn)__voiceAuBtn.textContent='▶'}
@@ -13897,15 +13944,38 @@ for(let i=0;i<14;i++){const s=mel('i');s.style.height=(4+((i*7)%10))+'px';bars.a
 d.append(b,bars,mel('span','v-dur',(x.dur||0)+"''"));
 return d;
 }
-function voiceHold(btn,onDone){
-const start=e=>{e.preventDefault();voiceStart(onDone)};
-btn.addEventListener('pointerdown',start);
-btn.addEventListener('pointerup',()=>voiceStop());
-btn.addEventListener('pointerleave',()=>voiceStop());
-btn.addEventListener('pointercancel',()=>voiceStop());
-btn.addEventListener('contextmenu',e=>e.preventDefault());
+function voicePressDown(e,btn,onDone,app){
+if(__voiceDown)return;
+e.preventDefault();
+__voiceDown=true;__voiceSy=(e.clientY||0);__voiceOnDone=onDone||null;
+try{if(e.pointerId!==undefined&&btn.setPointerCapture)btn.setPointerCapture(e.pointerId)}catch(err){}
+voiceStart(onDone,app);
 }
-try{voiceHold($('moruWaveBtn'),(u,d)=>{addMoruMsg(1,'',{k:'v',u,dur:d});moruScheduleReply()})}catch(__e){__rep(__e,12113)}
+function voicePressMove(e){
+if(!__voiceDown||!__voiceApp)return;
+voiceUiCancelArm(((e.clientY||0)-__voiceSy)<=-60);
+}
+function voicePressUp(){
+if(!__voiceDown)return;
+__voiceDown=false;
+if(__voiceCancel)voiceDiscard();else voiceStop();
+}
+function voicePressCancel(){
+if(!__voiceDown)return;
+__voiceDown=false;
+voiceDiscard();
+}
+function voiceHold(btn,onDone,app){
+if(!btn)return;
+btn.addEventListener('pointerdown',e=>voicePressDown(e,btn,onDone,app));
+btn.addEventListener('pointermove',e=>voicePressMove(e));
+btn.addEventListener('pointerup',()=>voicePressUp());
+btn.addEventListener('pointercancel',()=>voicePressCancel());
+btn.addEventListener('contextmenu',e=>e.preventDefault());
+document.addEventListener('pointerup',()=>{if(__voiceDown)voicePressUp()});
+document.addEventListener('pointercancel',()=>{if(__voiceDown)voicePressCancel()});
+}
+try{voiceHold($('moruWaveBtn'),(u,d)=>{addMoruMsg(1,'',{k:'v',u,dur:d});moruScheduleReply()},'moru')}catch(__e){__rep(__e,12113)}
 try{$('moruSendBtn').onclick=sendMoru}catch(__e){__rep(__e,12114)}
 try{$('moruInput').addEventListener('input',moruSyncSendBtn)}catch(__e){__rep(__e,12115)}
 try{$('moruInput').addEventListener('keydown',e=>{if(e.key==='Enter')sendMoru()})}catch(__e){__rep(__e,12116)}
@@ -15904,7 +15974,11 @@ const inp=mel('input');inp.id='igInput';inp.placeholder='发送讯息…';
 inp.addEventListener('keydown',e=>{if(e.key==='Enter')igSend()});
 inp.addEventListener('input',()=>{const has=!!inp.value.trim();cp.classList.toggle('has-text',has);cp.classList.toggle('no-text',!has)});
 const mic=mel('button','ig-icbtn ig-mic');mic.innerHTML=IG_ICONS.mic;mic.title='语音讯息';
-voiceHold(mic,(u,d)=>{igAfterMine({id:uid(),m:1,k:'v',u,dur:d,ts:Date.now()})});
+voiceHold(mic,(u,d)=>{igAfterMine({id:uid(),m:1,k:'v',u,dur:d,ts:Date.now()})},'ig');
+const rec=mel('div','ig-rec-bar');rec.id='igRecBar';
+const rdot=mel('span','ig-rec-dot');const rtime=mel('span','ig-rec-time');rtime.id='igRecTime';rtime.textContent='0:00';
+const rhint=mel('span','ig-rec-hint');rhint.textContent='松开发送 · ↑ 上滑取消';
+rec.append(rdot,rtime,rhint);
 const pic=mel('button','ig-icbtn');pic.innerHTML=IG_ICONS.img;pic.title='图片';
 pic.onclick=()=>igSendImg();
 const stk=mel('button','ig-icbtn');stk.innerHTML=IG_ICONS.stk;stk.title='表情包';
@@ -15912,7 +15986,7 @@ stk.onclick=()=>{renderIgStk();sp.classList.toggle('hidden')};
 const plus=mel('button','ig-icbtn');plus.innerHTML=IG_ICONS.plus;plus.title='更多';
 plus.onclick=()=>igComposeSheet();
 const send=btn('↑',()=>igSend(),'ig-send');
-bar.append(cam,inp,mic,pic,stk,plus,send);
+bar.append(cam,inp,rec,mic,pic,stk,plus,send);
 cp.append(bar);
 const pb2=mel('div','ig-pinbar hidden');pb2.id='igPinBar';
 const dn=mel('button','ig-down hidden','↓');dn.id='igDown';
@@ -17372,5 +17446,5 @@ if(m.id==='msgMenu')follow(m);
 })();
 </script>
 </body>
-<!-- pages rebuild trigger 2026-12-11 20:10 CST: force Pages redeploy after Actions re-enabled -->
+
 </html>
