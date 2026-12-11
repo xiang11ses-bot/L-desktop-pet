@@ -592,7 +592,7 @@ button{cursor:pointer}
 .mm-me{position:absolute;right:14px;bottom:-36px;display:flex;align-items:flex-end;gap:10px;z-index:2}
 .mm-me b{color:#fff;text-shadow:0 1px 4px #0008;margin-bottom:38px;font-size:17px}
 .mm-me img{width:72px;height:72px;border-radius:8px;object-fit:cover;border:2px solid #fff;background:#ddd;cursor:pointer}
-.mm-sign{text-align:right;font-size:12px;color:#888;margin:-34px 4px 14px}
+.mm-sign{text-align:right;font-size:12px;color:#888;margin:-12px 4px 14px}
 .mm-pet-cta{display:flex;justify-content:center;margin:2px 0 14px}
 .mm-pet-cta button{border:1px solid #e4e7ee;background:#f6f7f9;border-radius:999px;padding:8px 16px;font-size:13px;color:#576b95}
 .mm-post{display:flex;gap:10px;padding:16px 0;border-bottom:1px solid #eee}
@@ -3517,6 +3517,7 @@ const bd=document.querySelector('#settingsScreen .app-body');if(bd)bd.scrollTop=
 return;
 }
 if(curSec==='chat'&&setFromChat){setFromChat=false;setScreen('chatScreen');return}
+if(curSec==='bubbles'&&bubView&&bubFromMoru){bubFromMoru=false;setScreen('moruChatScreen');return}
 showSec('');
 return;
 }
@@ -4720,7 +4721,8 @@ if(x.m)add('撤回',()=>{if(confirm('确定撤回这条消息？'))recallMsg(id)
 add('删除',()=>{if(confirm('确定删除这条消息？'))deleteMsg(id)});
 document.body.append(m);
 const r=el.getBoundingClientRect();
-m.style.top=Math.max(60,r.top-46)+'px';
+const vv=window.visualViewport;
+m.style.top=Math.max((vv?vv.offsetTop:0)+60,r.top-46)+'px';
 m.style.left=Math.min(Math.max(8,r.left),innerWidth-m.offsetWidth-8)+'px';
 menuOpenAt=Date.now();
 }
@@ -5712,6 +5714,7 @@ renderAvHub();
 function showSec(id){
 curSec=id||'';
 if(id!=='chat')setFromChat=false;
+if(id!=='bubbles')bubFromMoru=false;
 if(curSec==='chat'&&$('pinWx'))$('pinWx').checked=pinGet('wx');
 document.querySelectorAll('.set-sec').forEach(s=>s.classList.toggle('hidden',s.id!=='sec-'+curSec));
 $('setMenu').classList.toggle('hidden',!!curSec);
@@ -5738,6 +5741,7 @@ try{if($('defaultChatSel'))$('defaultChatSel').onchange=()=>{lsSet('l_default_ch
 try{$('setBack').onclick=()=>{
 if(curSec==='chat'&&setFromChat){setFromChat=false;setScreen('chatScreen');return}
 if(curSec==='avatars'&&avView){showAvView('');return}
+if(curSec==='bubbles'&&bubView&&bubFromMoru){bubFromMoru=false;setScreen('moruChatScreen');return}
 if(curSec==='bubbles'&&bubView){bubRenderHome();return}
 if(curSec==='probs'&&curPG){curPG='';renderProbs();const bd=document.querySelector('#settingsScreen .app-body');if(bd)bd.scrollTop=0;return}
 curSec?showSec(''):setScreen('homeScreen');
@@ -13852,7 +13856,8 @@ add('引用',()=>setMoruQuote(x));
 add('删除',()=>{if(confirm('确定删除这条消息？'))deleteMoruMsg(id)});
 document.body.append(m);
 const r=el.getBoundingClientRect();
-m.style.top=Math.max(60,r.top-46)+'px';
+const vv=window.visualViewport;
+m.style.top=Math.max((vv?vv.offsetTop:0)+60,r.top-46)+'px';
 m.style.left=Math.min(Math.max(8,r.left),innerWidth-m.offsetWidth-8)+'px';
 }
 let moruLp=null;
@@ -13883,7 +13888,7 @@ try{$('moruBack').onclick=()=>setScreen('moruContactsScreen')}catch(__e){__rep(_
 try{$('moruMore').onclick=e=>{e.stopPropagation();$('moruMenu').classList.toggle('hidden')}}catch(__e){__rep(__e,12103)}
 try{document.addEventListener('click',e=>{if(!e.target.closest('#moruMenu,#moruMore'))$('moruMenu').classList.add('hidden');if(!e.target.closest('#moruMsgMenu'))hideMoruMsgMenu()})}catch(__e){__rep(__e,12104)}
 try{$('moruMenuWall').onclick=()=>{$('moruMenu').classList.add('hidden');pickImg(1200,v=>{lsSet('l_moru_wall',v);applyWalls();toast('moru 背景已更新')})}}catch(__e){__rep(__e,12105)}
-try{$('moruMenuBub').onclick=()=>{$('moruMenu').classList.add('hidden');openSettings('bubbles');bubOpenApp('moru')}}catch(__e){__rep(__e,12106)}
+try{$('moruMenuBub').onclick=()=>{$('moruMenu').classList.add('hidden');openSettings('bubbles');bubFromMoru=true;bubOpenApp('moru')}}catch(__e){__rep(__e,12106)}
 try{$('moruMenuClear').onclick=()=>{$('moruMenu').classList.add('hidden');if(!confirm('确定清空 moru 聊天记录？'))return;MORU=[];saveMoru();renderMoru();toast('moru 记录已清空')}}catch(__e){__rep(__e,12107)}
 try{$('moruPlusBtn').onclick=()=>{$('moruStickerPanel').classList.add('hidden');$('moruPlus').classList.toggle('hidden')}}catch(__e){__rep(__e,12108)}
 try{$('moruPlusTf').onclick=()=>{$('moruPlus').classList.add('hidden');openSendMoney('tf','moru')}}catch(__e){__rep(__e,12109)}
@@ -16742,6 +16747,7 @@ ig:{n:'Instagram',ic:'◎',me:'.ig-row.mine .ig-b',him:'.ig-row:not(.mine) .ig-b
 moru:{n:'moru',g:'🫧',me:'.moru-row.mine .moru-b',him:'.moru-row:not(.mine) .moru-b'}
 };
 var BUB_DRAFT=null,bubView='',bubTab='preset';
+let bubFromMoru=false;
 function bubKey(a){return 'l_bub_'+a}
 function bubSaved(a){const v=J(bubKey(a),null);return {on:!!(v&&v.on),css:(v&&typeof v.css==='string')?v.css:''}}
 function bubSet(a,patch){S(bubKey(a),Object.assign(bubSaved(a),patch))}
@@ -16855,7 +16861,7 @@ const BUB_TPLS=[
 ];
 function bubRenderHome(){
 const home=$('bubHome'),ed=$('bubEdit');if(!home||!ed)return;
-bubView='';
+bubView='';bubFromMoru=false;
 if(BUB_DRAFT){BUB_DRAFT=null;bubApplyAll()}
 home.classList.remove('hidden');ed.classList.add('hidden');
 if(curSec==='bubbles'){$('setTitle').textContent='APP 气泡更换';$('setBack').textContent='‹ 设置'}
@@ -16875,6 +16881,7 @@ bubTab=(sv.on&&sv.css.trim())?'css':'preset';
 BUB_DRAFT=bubTab==='css'?a:null;
 $('bubHome').classList.add('hidden');$('bubEdit').classList.remove('hidden');
 $('setTitle').textContent='气泡 · '+BUB_APPS[a].n;$('setBack').textContent='‹ 气泡';
+if(bubFromMoru)$('setBack').textContent='‹ moru';
 document.querySelector('#settingsScreen .app-body').scrollTop=0;
 bubDrawEditor(a);bubApplyAll();
 }
@@ -17419,11 +17426,11 @@ renderLog();
 .chat-bubble,.chat-sticker,.chat-money,.chat-img,.im-b,.im-sticker,.dm-bub,.ig-b,.ig-scard,.msg-menu,.msg-menu button{-webkit-user-select:none!important;user-select:none!important;-webkit-touch-callout:none!important}
 </style>
 <script id="fix-lp-js">
-/* 键盘开着时长按回复：不收键盘，菜单跟着气泡走（微信 / iMessage / 微博私信 / Instagram） */
+/* 键盘开着时长按回复：不收键盘，菜单跟着气泡走（微信 / iMessage / 微博私信 / Instagram / moru） */
 (function(){
-const MSG='.chat-bubble,.chat-sticker,.chat-money,.chat-img,.im-b,.im-sticker,.dm-bub,.ig-b,.ig-scard';
+const MSG='.chat-bubble,.chat-sticker,.chat-money,.chat-img,.im-b,.im-sticker,.dm-bub,.ig-b,.ig-scard,.moru-b,.moru-sticker,.moru-money-b';
 const typing=()=>{const a=document.activeElement;return a&&(/^(INPUT|TEXTAREA)$/.test(a.tagName)||a.isContentEditable)?a:null};
-const menu=()=>document.getElementById('msgMenu')||document.getElementById('igMo');
+const menu=()=>document.getElementById('msgMenu')||document.getElementById('igMo')||document.getElementById('moruMsgMenu');
 let target=null,had=false;
 document.addEventListener('touchstart',e=>{const t=e.target.closest&&e.target.closest(MSG);if(t){target=t;had=!!menu()}},{capture:true,passive:true});
 document.addEventListener('mousedown',e=>{const t=e.target.closest&&e.target.closest(MSG);if(t)target=t},true);
@@ -17436,12 +17443,12 @@ const top=Math.max(min,r.top-46)+'px';if(m.style.top!==top)m.style.top=top;
 requestAnimationFrame(()=>follow(m));
 }
 new MutationObserver(list=>list.forEach(x=>x.addedNodes.forEach(m=>{
-if(m.id!=='msgMenu'&&m.id!=='igMo')return;
+if(m.id!=='msgMenu'&&m.id!=='igMo'&&m.id!=='moruMsgMenu')return;
 m.addEventListener('mousedown',e=>{if(!/^(INPUT|TEXTAREA)$/.test(e.target.tagName))e.preventDefault()});
 m.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!/引用|回复/.test(b.textContent))return;
 const i=typing()||document.querySelector('.screen.active #messageInput,.screen.active textarea,.screen.active input[type=text],.screen.active input:not([type])');
 if(i)i.focus({preventScroll:true})},true);
-if(m.id==='msgMenu')follow(m);
+if(m.id==='msgMenu'||m.id==='moruMsgMenu')follow(m);
 }))).observe(document.body,{childList:true});
 })();
 </script>
