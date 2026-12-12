@@ -994,7 +994,7 @@ button{cursor:pointer}
 #musicScreen .m-tg-btn:active{background:#ffffff38}
 
 /* 一起听结算气泡（韩系情侣卡片） */
-.mu-card{width:min(64vw,238px);background:#fffaf7;border:1px solid #f1f1f4;border-radius:18px;padding:11px 12px 9px;box-shadow:0 6px 18px #e0e2e822;color:#505154;cursor:pointer;position:relative;overflow:hidden;-webkit-tap-highlight-color:transparent}
+.mu-card{width:min(52vw,190px);background:#fffaf7;border:1px solid #f1f1f4;border-radius:15px;padding:9px 10px 7px;box-shadow:0 6px 18px #e0e2e822;color:#505154;cursor:pointer;position:relative;overflow:hidden;-webkit-tap-highlight-color:transparent}
 .mu-card:active{transform:scale(.985)}
 .mu-card.me{background:#f7faff;border-color:#dfe8f3;box-shadow:0 6px 18px #9fb5d022}
 .mu-top{display:flex;align-items:center;gap:6px;font-size:9px;letter-spacing:.2em;color:#dba7ac;font-weight:600;font-family:'Cormorant Garamond',Georgia,serif}
@@ -1002,18 +1002,18 @@ button{cursor:pointer}
 .mu-hh{font-size:11px;letter-spacing:-.18em}
 .mu-time{margin-left:auto;letter-spacing:.06em;color:#bdbec4;font-weight:500}
 .mu-card.me .mu-time{color:#b9c6d6}
-.mu-main{display:flex;gap:11px;align-items:center;margin-top:9px}
-.mu-cv{position:relative;width:54px;height:54px;border-radius:14px;background:linear-gradient(135deg,#f1f2f5,#fbeee6);flex:none;overflow:hidden;display:grid;place-items:center;color:#fff;font-size:20px}
+.mu-main{display:flex;gap:8px;align-items:center;margin-top:7px}
+.mu-cv{position:relative;width:42px;height:42px;border-radius:11px;background:linear-gradient(135deg,#f1f2f5,#fbeee6);flex:none;overflow:hidden;display:grid;place-items:center;color:#fff;font-size:16px}
 .mu-card.me .mu-cv{background:linear-gradient(135deg,#dbe6f5,#eef3fa)}
 .mu-cv img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.mu-ico{position:absolute;right:3px;bottom:3px;width:18px;height:18px;border-radius:50%;background:#fffffff2;color:#d98a92;font-size:8px;display:grid;place-items:center;box-shadow:0 1px 4px #0002}
+.mu-ico{position:absolute;right:2px;bottom:2px;width:15px;height:15px;border-radius:50%;background:#fffffff2;color:#d98a92;font-size:8px;display:grid;place-items:center;box-shadow:0 1px 4px #0002}
 .mu-card.me .mu-ico{color:#7f9bc2}
 .mu-tx{min-width:0;flex:1}
-.mu-ev{font-size:11px;color:#96989e;line-height:1.3}
+.mu-ev{font-size:10px;color:#96989e;line-height:1.3}
 .mu-card.me .mu-ev{color:#8f9fb3}
-.mu-song{font-size:14px;font-weight:700;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#404145}
-.mu-art{font-size:11px;color:#aaabaf;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.mu-foot{display:flex;justify-content:space-between;margin-top:9px;padding-top:7px;border-top:1px dashed #eeeef2;font-size:10px;color:#b5b7be;letter-spacing:.05em}
+.mu-song{font-size:12.5px;font-weight:700;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#404145}
+.mu-art{font-size:10px;color:#aaabaf;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mu-foot{display:flex;justify-content:space-between;margin-top:7px;padding-top:5px;border-top:1px dashed #eeeef2;font-size:9px;color:#b5b7be;letter-spacing:.05em}
 .mu-card.me .mu-foot{border-top-color:#dde6f1;color:#a9b8cb}
 #petPhoneScreen{background:#f3f3f5}
 .pp-wrap{padding:12px 14px calc(14px + env(safe-area-inset-bottom));display:flex;justify-content:center}
@@ -1031,7 +1031,8 @@ button{cursor:pointer}
 .pp-apps{display:grid;grid-template-columns:repeat(3,1fr);gap:20px 6px;padding:14px 14px}
 .pp-app{border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:6px;font-size:11px;color:#fff;text-shadow:0 1px 4px #0004;position:relative;padding:0;-webkit-tap-highlight-color:transparent}
 .pp-app:active{transform:scale(.94)}
-.pp-ic{width:56px;height:56px;border-radius:18px;display:grid;place-items:center;font-size:25px;color:#fff;box-shadow:0 6px 14px #0003,inset 0 1px 0 #ffffff66;text-shadow:none}
+.pp-ic{width:56px;height:56px;border-radius:18px;display:grid;place-items:center;font-size:25px;color:#fff;box-shadow:0 6px 14px #0003,inset 0 1px 0 #ffffff66;text-shadow:none;overflow:hidden}
+.pp-ic img{width:100%;height:100%;object-fit:cover;border-radius:inherit;display:block}
 .pp-bdg{position:absolute;top:-5px;right:calc(50% - 35px);min-width:18px;height:18px;border-radius:9px;background:#ff5d73;color:#fff;font-size:10px;display:grid;place-items:center;padding:0 5px;text-shadow:none;box-shadow:0 2px 6px #0003}
 .pp-homebar{width:92px;height:5px;border-radius:3px;background:#272729aa;margin:6px auto 8px;flex:none;cursor:pointer}
 .pp-scr.home .pp-homebar{background:#ffffffcc}
@@ -1067,23 +1068,23 @@ button{cursor:pointer}
 @keyframes muEq{0%,100%{height:3px}50%{height:10px}}
 .mu-cv .mu-ico{font-size:7px}
 .mu-foot span:last-child{font-size:13px;line-height:10px}
-.tg-card{width:min(64vw,232px);border-radius:22px;padding:13px 14px 10px;text-align:center;color:#545760;background:linear-gradient(165deg,#fffaf6 0%,#f3f4f7 100%);border:1px solid #eaebef;box-shadow:0 6px 16px #b9807414,inset 0 0 0 3px #ffffffa8;position:relative}
-.tg-top{font-family:'Cormorant Garamond',Georgia,serif;font-style:italic;font-size:12px;letter-spacing:.12em;color:#c99a8f}
-.tg-avs{display:flex;align-items:center;justify-content:center;margin:9px 0 8px;position:relative}
-.tg-avs img{width:46px;height:46px;border-radius:50%;object-fit:cover;border:2.5px solid #fff;background:#ecedef;box-shadow:0 2px 8px #b980742e;flex:none}
+.tg-card{width:min(52vw,186px);border-radius:18px;padding:10px 11px 8px;text-align:center;color:#545760;background:linear-gradient(165deg,#fffaf6 0%,#f3f4f7 100%);border:1px solid #eaebef;box-shadow:0 6px 16px #b9807414,inset 0 0 0 3px #ffffffa8;position:relative}
+.tg-top{font-family:'Cormorant Garamond',Georgia,serif;font-style:italic;font-size:10.5px;letter-spacing:.12em;color:#c99a8f}
+.tg-avs{display:flex;align-items:center;justify-content:center;margin:7px 0 6px;position:relative}
+.tg-avs img{width:36px;height:36px;border-radius:50%;object-fit:cover;border:2px solid #fff;background:#ecedef;box-shadow:0 2px 8px #b980742e;flex:none}
 .tg-avs img:first-child{margin-right:-6px}
 .tg-avs img:last-child{margin-left:-6px}
-.tg-heart{position:relative;z-index:2;width:18px;height:18px;border-radius:50%;background:#f3b8b4;color:#fff;font-size:10px;line-height:18px;text-align:center;border:2px solid #fff;margin:0 -2px;transform:translateY(10px);flex:none}
-.tg-line{display:flex;align-items:center;justify-content:center;gap:7px;margin:2px 0 9px}
+.tg-heart{position:relative;z-index:2;width:15px;height:15px;border-radius:50%;background:#f3b8b4;color:#fff;font-size:8.5px;line-height:15px;text-align:center;border:2px solid #fff;margin:0 -2px;transform:translateY(8px);flex:none}
+.tg-line{display:flex;align-items:center;justify-content:center;gap:5px;margin:1px 0 7px}
 .tg-line i{display:block;flex:1;height:0;border-top:1px dashed #e1e3e8}
-.tg-line span{font-size:10px;letter-spacing:.14em;color:#989ba7;white-space:nowrap}
-.tg-grid{display:flex;align-items:center;justify-content:center;background:#ffffffb8;border-radius:14px;padding:8px 4px}
+.tg-line span{font-size:9px;letter-spacing:.14em;color:#989ba7;white-space:nowrap}
+.tg-grid{display:flex;align-items:center;justify-content:center;background:#ffffffb8;border-radius:11px;padding:6px 3px}
 .tg-cell{flex:1;min-width:0}
-.tg-sep{width:1px;height:30px;background:#e9eaee;flex:none}
-.tg-k{font-size:10px;color:#989ba7;margin-bottom:3px;letter-spacing:.06em}
-.tg-v{font-size:15px;font-weight:700;color:#5a5d68;font-variant-numeric:tabular-nums;white-space:nowrap}
-.tg-v small{font-size:10px;font-weight:500;margin-left:1px}
-.tg-foot{margin-top:8px;font-family:'Cormorant Garamond',Georgia,serif;font-size:10.5px;letter-spacing:.14em;color:#aaacb5}
+.tg-sep{width:1px;height:24px;background:#e9eaee;flex:none}
+.tg-k{font-size:9px;color:#989ba7;margin-bottom:2px;letter-spacing:.06em}
+.tg-v{font-size:13px;font-weight:700;color:#5a5d68;font-variant-numeric:tabular-nums;white-space:nowrap}
+.tg-v small{font-size:9px;font-weight:500;margin-left:1px}
+.tg-foot{margin-top:6px;font-family:'Cormorant Garamond',Georgia,serif;font-size:9.5px;letter-spacing:.14em;color:#aaacb5}
 /* 导航栏里的搜索 */
 #musicScreen .appbar{gap:6px;padding:0 10px}
 #musicScreen .appbar>button[data-home]{font-size:22px;padding:4px 6px;line-height:1}
@@ -2879,6 +2880,7 @@ body{background:#eceef2}
 <div class="pickrow"><div class="pv" data-pv="l_lock_wall"></div><div class="name">锁屏背景</div><div class="btns"><label class="filebtn">选择<input type="file" accept="image/*" data-stage="l_lock_wall"></label><button data-clear="l_lock_wall">默认</button></div></div>
 <div class="pickrow"><div class="pv" data-pv="l_chat_wall"></div><div class="name">微信聊天背景</div><div class="btns"><label class="filebtn">选择<input type="file" accept="image/*" data-stage="l_chat_wall"></label><button data-clear="l_chat_wall">默认</button></div></div>
 <div class="pickrow"><div class="pv" data-pv="l_moru_wall"></div><div class="name">moru 聊天背景</div><div class="btns"><label class="filebtn">选择<input type="file" accept="image/*" data-stage="l_moru_wall"></label><button data-clear="l_moru_wall">默认</button></div></div>
+<div class="pickrow"><div class="pv" data-pv="l_moru_contacts_wall"></div><div class="name">moru 联系人背景</div><div class="btns"><label class="filebtn">选择<input type="file" accept="image/*" data-stage="l_moru_contacts_wall"></label><button data-clear="l_moru_contacts_wall">默认</button></div></div>
 <div class="pickrow"><div class="name">聊天背景深浅（系统提示颜色）</div><div class="btns"><select id="chatWallTone"><option value="auto">自动侦测</option><option value="dark">深色背景</option><option value="light">浅色背景</option></select></div></div>
 <div class="pickrow"><div class="pv" data-pv="l_rp_cover"></div><div class="name">红包封面（收红包界面）</div><div class="btns"><label class="filebtn">选择<input type="file" accept="image/*" data-stage="l_rp_cover"></label><button data-clear="l_rp_cover">默认</button></div></div>
 <p>点击缩略图或「选择」后点「保存设定」生效；各 APP 内的头像与背景也可直接点击画面更换。</p>
@@ -2958,17 +2960,8 @@ body{background:#eceef2}
 <div class="settings-card hidden" data-pg="call">
 <h3>来电设置</h3>
 <div class="range-line"><span style="font-size:13px">来电概率</span><input id="callProb" type="range" min="0" max="100" step="1" value="10"><b id="callProbVal">10%</b></div>
-<div style="font-size:13px;margin-top:8px">检测间隔</div>
-<select id="callInterval">
-<option value="15">每 15 秒检测一次</option>
-<option value="30">每 30 秒检测一次</option>
-<option value="60" selected>每 1 分钟检测一次</option>
-<option value="180">每 3 分钟检测一次</option>
-<option value="600">每 10 分钟检测一次</option>
-<option value="1800">每半小时检测一次</option>
-<option value="3600">每 1 小时检测一次</option>
-<option value="7200">每 2 小时检测一次</option>
-</select>
+<div style="font-size:13px;margin-top:8px">检测间隔（分钟）</div>
+<input id="callInterval" type="number" min="0.5" step="0.5" max="10080" value="1" inputmode="decimal">
 <div class="range-line" style="margin-top:12px"><span style="font-size:13px">主动视讯通话概率</span><input id="vidProb" type="range" min="0" max="100" step="1" value="5"><b id="vidProbVal">5%</b></div>
 <div class="row" style="margin-top:8px"><button id="testCall">测试语音来电</button><button id="testVideo">测试视讯来电</button></div>
 </div>
@@ -3847,7 +3840,7 @@ else toast('「'+a.n+'」暂未开放');
 }catch(__e){__rep(__e,527)}
 
 /* ================= 头像 / 图片工具 ================= */
-window.__s=536;const IMG_KEYS={l_rp_cover:900,l_imsg_pet:420,l_home_wall:1200,l_lock_wall:1200,l_chat_wall:1200,l_moru_wall:1200,l_chat_me:420,l_chat_pet:420,l_custom_avatar_you:420,l_custom_avatar_pet:420};
+window.__s=536;const IMG_KEYS={l_rp_cover:900,l_imsg_pet:420,l_home_wall:1200,l_lock_wall:1200,l_chat_wall:1200,l_moru_wall:1200,l_moru_contacts_wall:1200,l_chat_me:420,l_chat_pet:420,l_custom_avatar_you:420,l_custom_avatar_pet:420};
 let AVATAR_KEYS;try{AVATAR_KEYS=new Set(['l_imsg_pet','l_chat_me','l_chat_pet','l_custom_avatar_you','l_custom_avatar_pet'])
 }catch(__e){__rep(__e,537)}
 window.__s=538;const meAv=()=>ls('l_chat_me')||DEF_AV;
@@ -3952,12 +3945,13 @@ try{$('swapAvatars').onchange=markDirty;
 }catch(__e){__rep(__e,627)}
 
 function applyWalls(){
+if(!ls('l_moru_contacts_wall_init')){if(!ls('l_moru_contacts_wall')&&ls('l_moru_wall'))lsSet('l_moru_contacts_wall',ls('l_moru_wall'));lsSet('l_moru_contacts_wall_init','1')}
 const set=(el,prop,key)=>{const v=ls(key);v?el.style.setProperty(prop,`url("${v}")`):el.style.removeProperty(prop)};
 set($('phone'),'--wallpaper','l_home_wall');
 set($('lockScreen'),'--lockwall','l_lock_wall');
 set($('chatBody'),'--chatwall','l_chat_wall');
 set($('imsgScreen'),'--imwall','l_im_wall');
-set($('moruContactsScreen'),'--moru-wall','l_moru_wall');
+set($('moruContactsScreen'),'--moru-wall','l_moru_contacts_wall');
 set($('moruChatScreen'),'--moru-wall','l_moru_wall');
 detectChatWallDark();
 }
@@ -4215,11 +4209,16 @@ cardMix:30,mixMin:2,mixMax:3,sticker:5,pat:5,quote:5,imQuote:5,wbQuote:5,igQuote
 cg:5,cgTick:60,cgRefuse:30,rp:3,tf:3,tfRefuse:10,rpRefuse:10,tfMin:1,rpMin:1,meaningfulProb:10,vid:5,kinMin:100,kinMax:500,kinSpecial:20,kinGift:8,kinReq:20,kinPetUse:70,kinAgree:70,kinTick:30,
 momPost:20,momGapMin:30,momGapMax:180,momNMin:2,momNMax:4,momLike:60,momCm:30,
 letter:15,letGapMin:6,letGapMax:24,letNMin:1,letterReply:70,letReadMin:2,letReadMax:8,letWriteMin:5,letWriteMax:25,
-petCollect:12,petFav:15,musicInvite:15,musicAccept:80,musicPetLike:40,musicPetSwitch:10,musicPetPause:8,musicPetPlay:10,shopBuy:10,shopSelf:50,shopGift:50,rfAgree:70,rfAgreeRet:70,rfCs:50,wbPost:25,wbGapMin:30,wbGapMax:180,wbNMin:2,wbNMax:4,wbLike:65,wbCm:35,wbCmLike:55,wbCmReply:40,igReact:40,igStory:20,igStGapMin:30,igStGapMax:240,igStNMin:1,igStNMax:3,igNoteReply:60,igNote:25,igNoteGapMin:30,igNoteGapMax:360,wbRepost:15,wbFan:25,wbFanGapMin:60,wbFanGapMax:720
+petCollect:12,petFav:15,musicInvite:15,musicAccept:80,musicPetLike:40,musicPetSwitch:10,musicPetPause:8,musicPetPlay:10,musicInviteTick:1,musicSwitchTick:1,musicPauseTick:1,musicPlayTick:1,shopBuy:10,shopTick:30,shopSelf:50,shopGift:50,rfAgree:70,rfAgreeRet:70,rfCs:50,wbPost:25,wbGapMin:30,wbGapMax:180,wbNMin:2,wbNMax:4,wbLike:65,wbCm:35,wbCmLike:55,wbCmReply:40,igReact:40,igStory:20,igStGapMin:30,igStGapMax:240,igStNMin:1,igStNMax:3,igNoteReply:60,igNote:25,igNoteGapMin:30,igNoteGapMax:360,wbRepost:15,wbFan:25,wbFanGapMin:60,wbFanGapMax:720
 };
 window.__s=826;const cfgAll=()=>J('l_cfg',{});
 window.__s=827;const cfg=k=>{const v=cfgAll()[k];return typeof v==='number'?v:CFG_DEF[k]};
 function setCfg(k,v){const c=cfgAll();c[k]=v;lsSet('l_cfg',JSON.stringify(c))}
+/* 判定间隔（分钟，可在机率设置里自由填写）：首次只记时间不判定，满一个间隔才判定一次 */
+function dueCheck(key,minutes){const now=Date.now(),last=Number(ls(key))||0;
+if(!last){lsSet(key,String(now));return false}
+if(now-last<Math.max(1,Number(minutes)||1)*60000)return false;
+lsSet(key,String(now));return true}
 
 function getMeaningfulRaw(){
 const v=ls('l_meaningful_amounts');
@@ -4304,13 +4303,18 @@ window.__s=850;const PROB_UI=[
 {t:'prob',k:'wbRepost',l:'【微博】L 转发你的微博概率（会进入通知）'},
 {t:'prob',k:'wbFan',l:'【微博】出现新粉丝关注你的概率（每个间隔判定一次）'},
 {t:'range',k:['wbFanGapMin','wbFanGapMax'],l:'【微博】新粉丝两次判定的随机间隔（分钟）',min:1,max:10080},
-{t:'prob',k:'musicInvite',l:'【网易云】L 邀请我一起听概率（每分钟判定一次）'},
+{t:'prob',k:'musicInvite',l:'【网易云】L 邀请我一起听概率（每个判定间隔判定一次）'},
+{t:'num',k:'musicInviteTick',l:'【网易云】L 邀请我一起听的判定间隔（分钟）',min:1,max:10080},
 {t:'prob',k:'musicAccept',l:'【网易云】我邀请 L 时他接受的概率'},
 {t:'prob',k:'musicPetLike',l:'【网易云】一起听时 L 喜欢当前歌曲概率'},
-{t:'prob',k:'musicPetSwitch',l:'【网易云】一起听时 L 随机切歌概率（每分钟判定一次）'},
-{t:'prob',k:'musicPetPause',l:'【网易云】一起听时 L 随机暂停歌曲概率（每分钟判定一次）'},
-{t:'prob',k:'musicPetPlay',l:'【网易云】一起听时歌曲处于暂停状态，L 随机开始播放歌曲概率（每分钟判定一次，会发消息气泡）'},
-{t:'prob',k:'shopBuy',l:'【商城】L 主动购物概率（每 30 分钟判定一次，不限单数）'},
+{t:'prob',k:'musicPetSwitch',l:'【网易云】一起听时 L 随机切歌概率（每个判定间隔判定一次）'},
+{t:'num',k:'musicSwitchTick',l:'【网易云】一起听时 L 随机切歌的判定间隔（分钟）',min:1,max:10080},
+{t:'prob',k:'musicPetPause',l:'【网易云】一起听时 L 随机暂停歌曲概率（每个判定间隔判定一次）'},
+{t:'num',k:'musicPauseTick',l:'【网易云】一起听时 L 随机暂停歌曲的判定间隔（分钟）',min:1,max:10080},
+{t:'prob',k:'musicPetPlay',l:'【网易云】一起听时歌曲处于暂停状态，L 随机开始播放歌曲概率（每个判定间隔判定一次，会发消息气泡）'},
+{t:'num',k:'musicPlayTick',l:'【网易云】一起听时 L 随机开始播放歌曲的判定间隔（分钟）',min:1,max:10080},
+{t:'prob',k:'shopBuy',l:'【商城】L 主动购物概率（每个判定间隔判定一次，不限单数）'},
+{t:'num',k:'shopTick',l:'【商城】L 主动购物的判定间隔（分钟）',min:1,max:10080},
 {t:'prob',k:'shopSelf',l:'【商城】L 买给自己概率'},
 {t:'prob',k:'shopGift',l:'【商城】L 赠送商品给我概率'},
 {t:'prob',k:'rfAgree',l:'【商城退款】商家同意「仅退款」申请的概率（拒绝概率 = 100% − 同意概率）'},
@@ -5756,8 +5760,7 @@ $('replyMin').value=a;
 $('replyMax').value=b;
 $('callProb').value=callProb();
 $('callProbVal').textContent=callProb()+'%';
-$('callInterval').value=String(callInterval());
-if(![...$('callInterval').options].some(o=>o.value===$('callInterval').value))$('callInterval').value='60';
+$('callInterval').value=String(callInterval()/60);
 $('swapAvatars').checked=ls('l_swap_avatars')==='1';
 $('patUser').value=ls('l_pat_user')||'';
 $('nameUser').value=ls('l_name_user')||'';$('nameL').value=ls('l_name_pet')||'';$('nameWx').value=ls('l_name_wechat')||'';$('nameIm').value=ls('l_name_imsg')||'';
@@ -5790,7 +5793,7 @@ if(a>b)[a,b]=[b,a];
 LSX.setItem('l_reply_min',a);
 LSX.setItem('l_reply_max',b);
 LSX.setItem('l_call_prob',$('callProb').value);
-LSX.setItem('l_call_interval',$('callInterval').value);
+LSX.setItem('l_call_interval',String(Math.round(Math.max(0.5,Math.min(10080,Number($('callInterval').value)||1))*60)));
 LSX.setItem('l_swap_avatars',$('swapAvatars').checked?'1':'0');
 const mInp=document.querySelector('#sec-probs input[type="text"]');
 if(mInp)setMeaningfulRaw(mInp.value);
@@ -9571,7 +9574,7 @@ if(activeScreen==='ordersScreen')RENDER.ordersScreen();
 },6000);
 }
 try{setInterval(()=>{
-const now=Date.now();
+if(!dueCheck('l_shop_last',cfg('shopTick')))return;
 const avail=SHOP.filter(x=>gStock(x)>0);
 if(chance(cfg('shopBuy'))&&avail.length){
 const g=pick(avail);
@@ -9579,7 +9582,7 @@ const r=cfg('shopSelf')+cfg('shopGift');
 const kind=(r>0&&Math.random()*r<cfg('shopSelf'))?'self':'gift';
 petBuy(g,kind);
 }
-},1800000);
+},30000);
 }catch(__e){__rep(__e,5441)}
 
 /* ===== 第6轮：订单物流 / 商城我的 / 收货地址 / 商城通知 / 微信到货通知 ===== */
@@ -13658,6 +13661,12 @@ let prevDay='',prevM=null,prevTs=0;
 MORU.forEach(x=>{
 const d=dayStr(x.ts||Date.now());
 if(d!==prevDay){prevDay=d;b.append(mel('div','moru-day',d));prevM=null}
+if(x.k==='sys'){
+const s=mel('div','chat-sys',x.t);
+if(x.go){s.style.cssText='cursor:pointer;color:#576b95;text-decoration:underline';s.onclick=()=>gotoLink(x.go)}
+b.append(s);
+return;
+}
 const groupStart=x.m!==prevM||(x.ts-prevTs)>300000;
 if(groupStart){
 const gh=mel('div','moru-ghead'+(x.m?' mine':''));
@@ -13675,11 +13684,7 @@ gh.append(gtop,mel('div','moru-hearts','♥ ♥ ♥ ♥ ♥ ♥ ♥ ♥ ♥'));
 }
 b.append(gh);
 }
-if(x.k==='sys'){
-const s=mel('div','chat-sys',x.t);
-if(x.go){s.style.cssText='cursor:pointer;color:#576b95;text-decoration:underline';s.onclick=()=>gotoLink(x.go)}
-b.append(s);
-}else{
+{
 const r=mel('div','moru-row'+(x.m?' mine':''));
 r.dataset.id=x.id;
 const col=mel('div','moru-col');
@@ -13722,7 +13727,7 @@ renderMoru();
 if(m)rdSchedule(()=>MORU,v=>v.m,item.id,saveMoru);
 if(!m&&(activeScreen!=='moruChatScreen'||document.hidden)){
 unreadAdd('l_moru_unread');badges();
-inNotice({app:'moru',ic:'🫧',name:petName(),av:moruPetAv(),text:item.k==='s'?'[表情包]':item.t,go:()=>setScreen('moruChatScreen')});
+inNotice({app:'moru',ic:'🫧',name:item.k==='sys'?'系统提示':petName(),av:item.k==='sys'?DEF_AV:moruPetAv(),text:item.k==='s'?'[表情包]':item.t,go:()=>setScreen('moruChatScreen')});
 }
 return item;
 }
@@ -14058,12 +14063,13 @@ return{id:s.id,n:s.name,a:(s.ar||s.artists||[]).map(a=>a.name).join(' / '),cv:(s
 }
 function muSend(o){
 try{
+if(o.ev==='decline')return;/* 婉拒不发消息卡片（双向、所有 APP）；邀请状态清理由调用方负责，暂时没空的 toast 保留 */
 const txt=window.muEvText(o.ev,!!o.m);
 const nm=o.song&&o.song.n?'《'+o.song.n+'》':'';
-if(o.ev==='invite'||o.ev==='accept'||o.ev==='decline'){
+if(o.ev==='invite'||o.ev==='accept'){
 sendToDefaultApp({k:'mu',m:o.m?1:0,ev:o.ev,song:o.song||null,t:'[网易云] '+txt+nm,ts:Date.now()},{notify:!o.m});
 }else{
-/* 切歌 / 暂停 / 播放：和「拍一拍」一样的居中系统提示，不打断聊天（邀请、同意、婉拒保留气泡卡片） */
+/* 切歌 / 暂停 / 播放：和「拍一拍」一样的居中系统提示，不打断聊天（邀请、同意保留气泡卡片） */
 sendToDefaultApp({k:'sys',t:'[网易云] '+txt+nm,ts:Date.now()});
 }
 }catch(e){}
@@ -14290,6 +14296,7 @@ $('musicTgOpen').onclick=()=>{renderTg();setScreen('musicTgScreen')};
 
 let musicInviteBusy=false;
 try{setInterval(async()=>{
+if(!dueCheck('l_music_invite_last',cfg('musicInviteTick')))return;
 if(musicTogether||ls('l_music_invite')==='1'||musicInviteBusy)return;
 if(!chance(cfg('musicInvite')))return;
 musicInviteBusy=true;
@@ -14306,26 +14313,26 @@ try{if(activeScreen==='musicScreen'&&!document.hidden)showMusicInvite()}catch(e)
 if(document.hidden&&'Notification'in window&&Notification.permission==='granted'){
 new Notification(petName(),{body:'邀请你一起听'+(song&&song.n?'《'+song.n+'》':''),icon:'./avatar.png'});
 }
-},60000);
+},20000);
 }catch(__e){__rep(__e,9189)}
 try{setInterval(()=>{
 if(!musicTogether||!musicTracks.length)return;
 if(audio.paused){
 /* 歌曲暂停中：L 有概率主动开始播放，并发一条消息气泡 */
-if(!audio.ended&&audio.src&&audio.readyState>=2&&chance(cfg('musicPetPlay'))){
+if(dueCheck('l_music_play_last',cfg('musicPlayTick'))&&!audio.ended&&audio.src&&audio.readyState>=2&&chance(cfg('musicPetPlay'))){
 const cur=musicTracks[trackIndex]||window.__curSong;
 const pp=audio.play();
 if(pp&&pp.then)pp.then(()=>{toast(petName()+' 开始播放歌曲');muSend({m:0,ev:'play',song:muSongInfo(cur)})}).catch(()=>{});
 }
 return;
 }
-if(musicTracks.length>1&&chance(cfg('musicPetSwitch'))){
+if(dueCheck('l_music_switch_last',cfg('musicSwitchTick'))&&musicTracks.length>1&&chance(cfg('musicPetSwitch'))){
 const j=randOther();playTrack(j);toast(petName()+' 切了一首歌');muSend({m:0,ev:'switch',song:muSongInfo(musicTracks[j])});return;
 }
-if(chance(cfg('musicPetPause'))){
+if(dueCheck('l_music_pause_last',cfg('musicPauseTick'))&&chance(cfg('musicPetPause'))){
 audio.pause();toast(petName()+' 暂停了歌曲');muSend({m:0,ev:'pause',song:muSongInfo(musicTracks[trackIndex]||window.__curSong)});
 }
-},60000);
+},20000);
 }catch(__e){__rep(__e,9198)}
 /* ===== 他的手机：L 收藏的消息 / 购物记录 / 喜欢的歌（收藏 ≠ 加入字卡库，两个功能各自独立） ===== */
 let ppTab='fav',ppResolving=false;
@@ -14387,6 +14394,7 @@ S('l_pet_like_songs',m);
 let ppView='home',ppForce=false;
 window.ppOpen=function(tab){ppView=tab||'home';ppForce=true;setScreen('petPhoneScreen')};
 function ppRefresh(){const bd=document.querySelector('#petPhoneScreen .app-body');if(!bd)return;bd.replaceChildren();ppDraw(bd)}
+window.ppRefresh=ppRefresh;
 function ppTime(ts){if(!ts)return '';const d=new Date(ts),p=n=>String(n).padStart(2,'0');return d.getFullYear()+'.'+p(d.getMonth()+1)+'.'+p(d.getDate())+' '+p(d.getHours())+':'+p(d.getMinutes())}
 async function ppResolveSongs(ids){
 if(ppResolving||!ids.length)return;ppResolving=true;
@@ -14423,6 +14431,7 @@ const grid=mel('div','pp-apps');
 ['song','音乐','♫','linear-gradient(145deg,#cfb3ec,#9f86d6)',sids.length]].forEach(([k,n,g,bg,c])=>{
 const b=mel('button','pp-app');
 const ic=mel('div','pp-ic',g);ic.style.background=bg;
+const civ=ls('l_pp_icon_'+k);if(civ){ic.textContent='';const im=document.createElement('img');im.src=civ;im.alt=n;ic.append(im)}
 b.append(ic,document.createTextNode(n));
 b.onclick=()=>{ppView=k;ppRefresh()};
 grid.append(b);
@@ -14812,7 +14821,7 @@ function runScheduler(){
 const now=Date.now();
 [
 ['mom',cfg('momGapMin'),cfg('momGapMax'),1,()=>{if(chance(cfg('momPost')))lPostMom()}],
-['wb',cfg('wbGapMin'),cfg('wbGapMax'),1,()=>{if(chance(cfg('wbPost'))){lPostWb(chance(40)?'l_super':'');addMsg({m:0,k:'t',t:'我刚发了条微博，去看看吧。',go:'wb'},{notify:true})}}],
+['wb',cfg('wbGapMin'),cfg('wbGapMax'),1,()=>{if(chance(cfg('wbPost'))){lPostWb(chance(40)?'l_super':'')}}],
 ['let',cfg('letGapMin'),cfg('letGapMax'),60,()=>{if(chance(cfg('letter')))addPetLetter('给你的信',composeLetterBody(),false)}],
 ['igst',cfg('igStGapMin'),cfg('igStGapMax'),1,()=>{if(chance(cfg('igStory')))igLPostStory()}],
 ['ignote',cfg('igNoteGapMin'),cfg('igNoteGapMax'),1,()=>{if(chance(cfg('igNote')))igLPostNote()}],
@@ -17302,10 +17311,9 @@ renderPager();
 setInterval(()=>{if(!$('lockScreen').classList.contains('hidden'))return;const here=activeScreen==='notesScreen',free=!S.querySelector('.nt-ov,.nt-popbg,.nt-sheet');
 if(loadWrites()){toast('Load 写了一条新备忘录');if(here&&free&&view!=='edit'&&!S.querySelector('input:focus'))render()}
 if(here&&free&&view!=='edit')loadAsks()},5000);
-const sel=[[60,'每 1 分钟'],[600,'每 10 分钟'],[1800,'每半小时'],[3600,'每 1 小时'],[7200,'每 2 小时'],[21600,'每 6 小时'],[86400,'每天']];
 const box=$('notesProb');if(box){const set=(k,v)=>{const o=NC();o[k]=+v;lsSet('l_notes_cfg',JSON.stringify(o))};
-[['approve','我请求查看时，Load 同意的概率'],['ask','Load 请求查看我的概率'],['askGap','Load 请求的检测间隔',1],['write','Load 写备忘录的概率'],['gap','Load 写备忘录的检测间隔',1],['draw','Load 写的时候顺便画图的概率']].forEach(([k,name,time])=>{const lab=el('div','',name);lab.style.cssText='font-size:13px;margin-top:12px';box.append(lab);
-if(time){const m=el('select');sel.forEach(([v,t])=>{const p=el('option','',t);p.value=v;m.append(p)});m.value=NC()[k];m.onchange=()=>set(k,m.value);box.append(m)}
+[['approve','我请求查看时，Load 同意的概率'],['ask','Load 请求查看我的概率'],['askGap','Load 请求的检测间隔（分钟）',1],['write','Load 写备忘录的概率'],['gap','Load 写备忘录的检测间隔（分钟）',1],['draw','Load 写的时候顺便画图的概率']].forEach(([k,name,time])=>{const lab=el('div','',name);lab.style.cssText='font-size:13px;margin-top:12px';box.append(lab);
+if(time){const m=el('input');m.type='number';m.min=1;m.max=10080;m.step=1;m.inputMode='numeric';m.value=Math.round(NC()[k]/60);m.onchange=()=>{const v=Math.max(1,Math.min(10080,Number(m.value)||1));m.value=v;set(k,v*60)};box.append(m)}
 else{const line=el('div','range-line'),r=el('input'),b=el('b','',NC()[k]+'%');r.type='range';r.max=100;r.value=NC()[k];r.oninput=()=>{b.textContent=r.value+'%';set(k,r.value)};line.append(r,b);box.append(line)}})}
 }
 boot();
@@ -17369,7 +17377,7 @@ if(panel){const s=mel('section','settings-card');s.style.marginTop='12px';s.appe
 $('musicBgFile').addEventListener('change',()=>LSX.removeItem('l_music_preset'));
 $('musicBgClear').addEventListener('click',()=>{LSX.removeItem('l_music_preset');applyMusicBg()});
 applyMusicBg();
-/* 他的手机壁纸 */
+/* 他的手机 */
 const st=document.createElement('style');document.head.append(st);
 function wall(){const k=ls('l_pp_preset'),v=ls('l_pp_wall');
 const set=(bg,dk)=>{const c=dk?'#fff':'#34363f';st.textContent='#phone #petPhoneScreen .pp-scr.home{background:'+bg+'!important}#phone #petPhoneScreen .pp-scr.home :is(.pp-bar,.pp-clock,.pp-clock *,.pp-owner,.pp-app,.pp-app>span){color:'+c+';text-shadow:0 1px 4px '+(dk?'#000a':'#fffc')+'}'};
@@ -17380,9 +17388,26 @@ file.type='file';file.accept='image/*';file.className='hidden';lab.append(file);
 file.onchange=async()=>{const f=file.files[0];if(!f)return;try{if(!lsSet('l_pp_wall',await readImage(f,1200)))return toast('存储空间不足');LSX.removeItem('l_pp_preset');wall();toast('壁纸已更换')}catch(e){toast('图片读取失败')}file.value=''};
 const def=btn('恢复默认',()=>{LSX.removeItem('l_pp_wall');LSX.removeItem('l_pp_preset');wall();toast('已恢复默认')});
 card.append(lab,def,swatches('p',ls('l_pp_preset'),k=>{lsSet('l_pp_preset',k);wall();toast('壁纸已更换')}));sec.append(card);
+const icard=mel('section','settings-card');
+icard.append(mel('h3','','APP 图标'));
+[['fav','收藏夹','♡'],['shop','购物','🛍'],['song','音乐','♫']].forEach(([k,n,g])=>{
+const key='l_pp_icon_'+k;
+const r=mel('div','pickrow');
+const pv=mel('div','pv');pv.style.display='grid';pv.style.placeItems='center';pv.style.fontSize='22px';pv.style.overflow='hidden';
+const drawPv=()=>{const v=ls(key);pv.replaceChildren();if(v){const im=document.createElement('img');im.src=v;im.alt=n;im.style.cssText='width:100%;height:100%;object-fit:cover;border-radius:inherit;display:block';pv.append(im)}else pv.textContent=g};
+drawPv();
+const inp=mel('input');inp.type='file';inp.accept='image/*';inp.className='hidden';
+const lab2=mel('label','filebtn','从相册选图标');lab2.append(inp);
+inp.onchange=async()=>{const f=inp.files[0];if(!f)return;try{if(!lsSet(key,await readImage(f,420)))return toast('存储空间不足');drawPv();try{ppRefresh()}catch(e){}toast(n+'图标已更换')}catch(e){toast('图片读取失败')}inp.value=''};
+const clr=btn('恢复默认',()=>{LSX.removeItem(key);drawPv();try{ppRefresh()}catch(e){}toast('已恢复默认')});
+const btns=mel('div','btns');btns.append(lab2,clr);
+r.append(pv,mel('div','name',n),btns);
+icard.append(r);
+});
+sec.append(icard);
 document.querySelector('#settingsScreen .app-body').append(sec);
-SEC_TITLES.ppwall='他的手机壁纸';
-const row=mel('button','nav-row');row.innerHTML='<span class="i">📱</span>他的手机壁纸';row.onclick=()=>showSec('ppwall');$('setMenu').prepend(row);
+SEC_TITLES.ppwall='他的手机';
+const row=mel('button','nav-row');row.innerHTML='<span class="i">📱</span>他的手机';row.onclick=()=>showSec('ppwall');$('setMenu').prepend(row);
 wall();
 /* 问卷：整页编辑 */
 const sc=mel('section','screen app-screen');sc.id='surveyEdit';const hd=mel('header','appbar'),bd=mel('div','app-body');
