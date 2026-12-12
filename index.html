@@ -4205,7 +4205,7 @@ window.__s=816;const DEF_MEANINGFUL_TEXT='520，1314，3344，5200，9999';
 window.__s=817;const CFG_DEF={
 cardProb:100,
 proactive:30,proactiveMin:30,msgMin:1,msgMax:2,gapMin:1,gapMax:4,rdMin:1,rdMax:4,
-cardMix:30,mixMin:2,mixMax:3,sticker:5,pat:5,quote:5,imQuote:5,wbQuote:5,igQuote:5,callRefuse:10,vcRefuse:10,recall:3,
+cardMix:30,mixMin:2,mixMax:3,sticker:5,pat:5,quote:5,imQuote:5,wbQuote:5,igQuote:5,moruQuote:5,moruPat:5,moruSticker:5,moruRecall:3,callRefuse:10,vcRefuse:10,recall:3,
 cg:5,cgTick:60,cgRefuse:30,rp:3,tf:3,tfRefuse:10,rpRefuse:10,tfMin:1,rpMin:1,meaningfulProb:10,vid:5,kinMin:100,kinMax:500,kinSpecial:20,kinGift:8,kinReq:20,kinPetUse:70,kinAgree:70,kinTick:30,
 momPost:20,momGapMin:30,momGapMax:180,momNMin:2,momNMax:4,momLike:60,momCm:30,
 letter:15,letGapMin:6,letGapMax:24,letNMin:1,letterReply:70,letReadMin:2,letReadMax:8,letWriteMin:5,letWriteMax:25,
@@ -4214,6 +4214,8 @@ petCollect:12,petFav:15,musicInvite:15,musicAccept:80,musicPetLike:40,musicPetSw
 window.__s=826;const cfgAll=()=>J('l_cfg',{});
 window.__s=827;const cfg=k=>{const v=cfgAll()[k];return typeof v==='number'?v:CFG_DEF[k]};
 function setCfg(k,v){const c=cfgAll();c[k]=v;lsSet('l_cfg',JSON.stringify(c))}
+/* moru 独立概率：首次把原来的共用值复制过来，之后 moru 和微信各改各的，互不影响 */
+try{const _mc=cfgAll();let _mch=false;[['moruQuote','quote'],['moruPat','pat'],['moruSticker','sticker'],['moruRecall','recall']].forEach(([a,b])=>{if(typeof _mc[a]!=='number'){_mc[a]=typeof _mc[b]==='number'?_mc[b]:CFG_DEF[b];_mch=true}});if(_mch)lsSet('l_cfg',JSON.stringify(_mc))}catch(e){}
 /* 判定间隔（分钟，可在机率设置里自由填写）：首次只记时间不判定，满一个间隔才判定一次 */
 function dueCheck(key,minutes){const now=Date.now(),last=Number(ls(key))||0;
 if(!last){lsSet(key,String(now));return false}
@@ -4241,25 +4243,29 @@ return list;
 }
 
 window.__s=850;const PROB_UI=[
-{t:'prob',k:'cardProb',l:'回复使用字卡库概率（微信 / iMessage / 微博通用）'},
+{t:'prob',k:'cardProb',l:'回复使用字卡库概率（微信 / iMessage / 微博 / Instagram / moru 通用）'},
 {t:'prob',k:'petCollect',l:'【字卡】L 把我说的话加入字卡库的概率（我每发一条文字判定一次）'},
 {t:'prob',k:'petFav',l:'【收藏】L 收藏我发的内容（文字 / 图片 / 表情包，显示在「他的手机」里）的概率（我每发一条判定一次；只有文字才会另外判定「加入字卡库」）'},
 {t:'prob',k:'proactive',l:'L 主动发消息概率（你离开后回来时判定）'},
 {t:'num',k:'proactiveMin',l:'离线满多少分钟才可能触发',min:0,max:10080},
-{t:'range',k:['msgMin','msgMax'],l:'可连续发送消息数量（最小～最大，微信 / iMessage / 微博私信 / Instagram 私信通用）',min:1,max:30},
-{t:'range',k:['gapMin','gapMax'],l:'连续发送时每条消息之间的随机等待（秒，四个私信通用）',min:0,max:60},
-{t:'range',k:['rdMin','rdMax'],l:'对方看到消息并变成「已读」前的随机等待（秒，四个私信通用，期间显示「未读」）',min:0,max:600},
+{t:'range',k:['msgMin','msgMax'],l:'可连续发送消息数量（最小～最大，微信 / iMessage / 微博私信 / Instagram 私信 / moru 通用）',min:1,max:30},
+{t:'range',k:['gapMin','gapMax'],l:'连续发送时每条消息之间的随机等待（秒，五个私信通用）',min:0,max:60},
+{t:'range',k:['rdMin','rdMax'],l:'对方看到消息并变成「已读」前的随机等待（秒，五个私信通用，期间显示「未读」）',min:0,max:600},
 {t:'prob',k:'cardMix',l:'字卡拼接概率'},
 {t:'range',k:['mixMin','mixMax'],l:'每次拼接的字卡数量',min:2,max:10},
-{t:'prob',k:'sticker',l:'L 随机发送表情包概率'},
-{t:'prob',k:'pat',l:'L 随机拍一拍概率'},
+{t:'prob',k:'sticker',l:'【微信 / iMessage / 微博 / Instagram】L 随机发送表情包概率（moru 的在 moru 分组里单独设置）'},
+{t:'prob',k:'pat',l:'【微信】L 随机拍一拍概率'},
 {t:'prob',k:'quote',l:'【微信】L 引用消息来回复的概率（可引用你的消息，也可引用他自己的消息；文字、表情包都可能带引用）'},
 {t:'prob',k:'imQuote',l:'【iMessage】L 引用消息来回复的概率（可引用你的消息，也可引用他自己的消息；文字、表情包都可能带引用）（每轮回复的第一条判定）'},
 {t:'prob',k:'wbQuote',l:'【微博私信】L 引用消息来回复的概率（可引用你的消息，也可引用他自己的消息；文字、表情包都可能带引用）（每轮回复的第一条判定）'},
 {t:'prob',k:'igQuote',l:'【Instagram 私信】L 引用消息来回复的概率（可引用你的消息，也可引用他自己的消息；文字、表情包都可能带引用）（每轮回复的第一条判定）'},
+{t:'prob',k:'moruQuote',l:'【moru】L 引用消息来回复的概率（可引用你的消息，也可引用他自己的消息；文字、表情包都可能带引用）（每轮回复的第一条判定）'},
+{t:'prob',k:'moruPat',l:'【moru】L 随机拍一拍概率'},
+{t:'prob',k:'moruSticker',l:'【moru】L 随机发送表情包概率'},
+{t:'prob',k:'moruRecall',l:'【moru】L 随机撤回自己消息概率'},
 {t:'prob',k:'callRefuse',l:'【通话】你拨打语音通话时，对方拒接的概率（100% = 一定拒接）'},
 {t:'prob',k:'vcRefuse',l:'【视讯】你拨打视频通话时，对方拒接的概率（100% = 一定拒接）'},
-{t:'prob',k:'recall',l:'L 随机撤回自己消息概率'},
+{t:'prob',k:'recall',l:'【微信】L 随机撤回自己消息概率'},
 {t:'prob',k:'rp',l:'L 随机发红包概率'},
 {t:'prob',k:'tf',l:'L 随机发起转账概率'},
 {t:'prob',k:'meaningfulProb',l:'L 发送红包/转账时使用「有意义数字」概率（默认 10%）'},
@@ -4333,8 +4339,9 @@ const i=document.createElement('input');i.type='number';i.min=min;i.max=max;i.va
 }
 window.__s=924;const PROB_GROUPS=[
 ['notes','📝','备忘录','Load 写字画图、互相请求查看'],
-['common','💬','通用 · 聊天回复','微信 / iMessage / 微博 / Instagram 私信共用'],
+['common','💬','通用 · 聊天回复','微信 / iMessage / 微博 / Instagram / moru 私信共用'],
 ['wechat','🟢','微信 · 聊天互动'],
+['moru','🫧','moru · 聊天互动'],
 ['pay','🧧','微信 · 转账 / 红包'],
 ['kin','💳','微信 · 亲属卡'],
 ['moments','🌄','朋友圈'],
@@ -4361,6 +4368,7 @@ if(['sticker','pat','recall'].includes(k))return 'wechat';
 if(/^mom/.test(k))return 'moments';
 if(/^let/.test(k))return 'letter';
 if(/^wb/.test(k))return 'weibo';
+if(/^moru/.test(k))return 'moru';
 if(/^music/.test(k))return 'music';
 if(/^shop|^rf/.test(k))return 'shop';
 if(/^ig/.test(k))return 'ig';
@@ -11577,6 +11585,7 @@ const add=(l,f)=>{const b=document.createElement('button');b.textContent=l;b.onc
 if(x.k!=='s')add('复制',()=>{try{navigator.clipboard.writeText(x.t)}catch{};toast('已复制')});
 add('收藏',()=>addFavoriteFromItem('wb',{id:x.id,m:x.from==='me'?1:0,k:x.k==='s'?'s':'t',t:x.t,sid:x.sid,ts:x.ts}));
 add('引用',()=>{wbDmQuote={w:x.from==='me'?'me':'pet',t:x.k==='s'?'[表情包]':String(x.t).slice(0,40),id:x.id};renderWeibo();setTimeout(()=>{const i=document.getElementById('wbDmInput');if(i)i.focus()},50)});
+if(x.from==='me'&&['t','s'].includes(x.k))add('撤回',()=>{if(!confirm('确定撤回这条消息？'))return;x.k='sys';x.t='你撤回了一条消息';x.q=null;x.sid=null;x.go=null;saveWbDms();renderWeibo()});
 add('删除',()=>{if(!confirm('确定删除这条私信？'))return;const i=thread.findIndex(v=>v.id===id);if(i>=0)thread.splice(i,1);saveWbDms();renderWeibo()});
 document.body.append(m);
 const r=el.getBoundingClientRect();
@@ -13378,6 +13387,11 @@ function deleteImMsg(id){
 IM=IM.filter(v=>v.id!==id);
 saveIm();renderIm();
 }
+function recallImMsg(id){
+const x=IM.find(v=>v.id===id);if(!x)return;
+x.k='sys';x.t='你撤回了一条消息';x.q=null;x.sid=null;x.go=null;
+saveIm();renderIm();
+}
 
 function showImMsgMenu(id,el){
 hideMenu();
@@ -13388,6 +13402,7 @@ const add=(l,fn)=>{const b=document.createElement('button');b.textContent=l;b.on
 if(x.k!=='s')add('复制',()=>{try{navigator.clipboard.writeText(x.t||'')}catch{};toast('已复制')});
 add('收藏',()=>addFavoriteFromItem('im',x));
 add('引用',()=>setImQuote(x));
+if(x.m&&['t','s'].includes(x.k))add('撤回',()=>{if(confirm('确定撤回这条消息？'))recallImMsg(id)});
 add('删除',()=>{if(confirm('确定删除这条消息？'))deleteImMsg(id)});
 document.body.append(m);
 const r=el.getBoundingClientRect();
@@ -13753,13 +13768,16 @@ $('moruSub').textContent='正在输入…';
 moruTimer=setTimeout(async()=>{
 moruTimer=null;moruBusy=true;
 try{
-if(chance(cfg('pat')))addMoruMsg(0,'',{k:'sys',t:petName()+' '+pick(patLList())});
+if(chance(cfg('moruPat')))addMoruMsg(0,'',{k:'sys',t:petName()+' '+pick(patLList())});
 const n=randInt(cfg('msgMin'),cfg('msgMax'));
 for(let i=0;i<n;i++){
 if(i>0){$('moruSub').textContent='正在输入…';await sleep(randInt(cfg('gapMin')*1000,cfg('gapMax')*1000))}
 const st=getStickers();
-if(st.length&&chance(cfg('sticker')))addMoruMsg(0,'',{k:'s',sid:pick(st).id});
-else{const ct=makeCardText();addMoruMsg(0,ct,{petCard:cardTextHasPet(ct)});}
+const lm=(i===0&&chance(cfg('moruQuote')))?lPickQuoteAny(MORU,v=>v.k!=='sys'&&(v.k==='s'||!!v.t),v=>!!v.m):null;
+const lq=lm?{w:lm.m?'me':'pet',t:lm.k==='s'?'[表情包]':String(lm.t||'').slice(0,40),id:lm.id}:null;
+if(st.length&&chance(cfg('moruSticker')))addMoruMsg(0,'',{k:'s',sid:pick(st).id,q:lq});
+else{const ct=makeCardText();const x=addMoruMsg(0,ct,{petCard:cardTextHasPet(ct),q:lq});
+if(chance(cfg('moruRecall'))){const id=x.id;await sleep(2500+Math.random()*2000);const y=MORU.find(v=>v.id===id);if(y){y.k='sys';y.t=petName()+' 撤回了一条消息';y.q=null;y.petCard=false;saveMoru();renderMoru()}}}
 $('moruSub').textContent='';
 }
 }finally{moruBusy=false;const s=$('moruSub');if(s)s.textContent='♥ 在线'}
@@ -13849,6 +13867,11 @@ $('moruInput').focus();
 function clearMoruQuote(){moruQuoteRef=null;const b=$('moruQuoteBar');if(b)b.classList.add('hidden')}
 try{$('moruQuoteCancel').onclick=clearMoruQuote}catch(__e){__rep(__e,12119)}
 function deleteMoruMsg(id){MORU=MORU.filter(v=>v.id!==id);saveMoru();renderMoru()}
+function recallMoruMsg(id){
+const x=MORU.find(v=>v.id===id);if(!x)return;
+x.k='sys';x.t='你撤回了一条消息';x.q=null;x.petCard=false;x.sid=null;x.u=null;x.dur=0;x.go=null;x.ev=null;x.song=null;x.oid=null;x.tid=null;
+saveMoru();renderMoru();
+}
 function hideMoruMsgMenu(){const m=$('moruMsgMenu');if(m)m.remove()}
 function showMoruMsgMenu(id,el){
 hideMoruMsgMenu();
@@ -13858,6 +13881,7 @@ const m=document.createElement('div');m.id='moruMsgMenu';m.className='msg-menu';
 const add=(l,fn)=>{const b=document.createElement('button');b.textContent=l;b.onclick=ev=>{ev.stopPropagation();hideMoruMsgMenu();fn()};m.append(b)};
 if(x.k==='t')add('复制',()=>{try{navigator.clipboard.writeText(x.t)}catch(e){}toast('已复制')});
 add('引用',()=>setMoruQuote(x));
+if(x.m&&['t','s','v'].includes(x.k))add('撤回',()=>{if(confirm('确定撤回这条消息？'))recallMoruMsg(id)});
 add('删除',()=>{if(confirm('确定删除这条消息？'))deleteMoruMsg(id)});
 document.body.append(m);
 const r=el.getBoundingClientRect();
@@ -16053,6 +16077,7 @@ add('↩','回覆',()=>{igQuote={w:x.m?'me':'pet',t:x.k==='s'?'[表情包]':x.k=
 if(x.k==='t')add('⧉','复制',()=>{try{navigator.clipboard.writeText(x.t)}catch{};toast('已复制')});
 add('☆','收藏',()=>addFavoriteFromItem('ig',x));
 add('📌',x.pin?'取消钉选':'钉选',()=>{if(x.pin)delete x.pin;else x.pin=Date.now();saveIg();renderIgChat()});
+if(x.m&&['t','s','img','v'].includes(x.k))add('⤺','撤回',()=>{if(!confirm('确定撤回这条消息？'))return;x.k='sys';x.t='你撤回了一条消息';x.q=null;x.sid=null;x.src=null;x.img=null;x.u=null;x.go=null;delete x.rx;delete x.pin;delete x.nr;saveIg();renderIgChat()});
 add('🗑','对你删除',()=>{if(!confirm('确定删除这条消息？'))return;IG.chat=IG.chat.filter(v=>v.id!==id);saveIg();renderIgChat()},'danger');
 col.append(m);ov.append(col);document.body.append(ov);
 try{getSelection().removeAllRanges()}catch(_){}
