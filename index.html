@@ -484,7 +484,7 @@ button{cursor:pointer}
 .moru-row.mine .moru-col{align-items:flex-end}
 .moru-b{max-width:100%;padding:7px 12px;border-radius:20px;font-size:13.5px;line-height:1.45;color:#33363f;overflow-wrap:anywhere;background:linear-gradient(115deg,rgba(255,255,255,.42) 0%,rgba(255,255,255,.12) 45%,rgba(255,255,255,.3) 100%),linear-gradient(180deg,rgba(255,255,255,.5),rgba(255,255,255,.17));backdrop-filter:blur(20px) saturate(1.3);-webkit-backdrop-filter:blur(20px) saturate(1.3);border:1px solid rgba(255,255,255,.75);box-shadow:0 4px 14px rgba(60,64,80,.12),inset 0 1px 0 rgba(255,255,255,.95),inset 0 -1px 1px rgba(255,255,255,.3);-webkit-user-select:none;user-select:none}
 .moru-b.go{cursor:pointer;text-decoration:underline;text-underline-offset:3px}
-.moru-sticker{max-width:112px;max-height:112px;border-radius:14px;display:block}
+.moru-sticker{max-width:112px;max-height:112px;border-radius:14px;display:block;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;-webkit-user-drag:none}
 .moru-sticker-gone{font-size:12px;color:#6f7380;padding:6px 10px;border-radius:14px;background:rgba(255,255,255,.5)}
 .moru-petcard-tag{display:inline-block;font-size:9px;color:#6f7380;background:rgba(255,255,255,.55);border:1px solid rgba(255,255,255,.65);border-radius:999px;padding:2px 8px}
 .moru-money-b{width:240px;max-width:100%;padding:8px 14px}
@@ -17473,7 +17473,7 @@ renderLog();
 })();
 </script>
 <style id="fix-lp">
-.chat-bubble,.chat-sticker,.chat-money,.chat-img,.im-b,.im-sticker,.dm-bub,.ig-b,.ig-scard,.msg-menu,.msg-menu button{-webkit-user-select:none!important;user-select:none!important;-webkit-touch-callout:none!important}
+.chat-bubble,.chat-sticker,.chat-money,.chat-img,.im-b,.im-sticker,.dm-bub,.ig-b,.ig-scard,.moru-b,.moru-sticker,.moru-money-b,.msg-menu,.msg-menu button{-webkit-user-select:none!important;user-select:none!important;-webkit-touch-callout:none!important}
 </style>
 <script id="fix-lp-js">
 /* 键盘开着时长按回复：不收键盘，菜单跟着气泡走（微信 / iMessage / 微博私信 / Instagram / moru） */
