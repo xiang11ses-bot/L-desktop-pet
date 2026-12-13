@@ -2300,7 +2300,13 @@ button{cursor:pointer}
 .chat-money{max-width:100%}
 .modal-big,.pl-conf-amt{word-break:break-all;overflow-wrap:anywhere}
 /* ===== 主屏幕第二页：小组件页 ===== */
-.widget-page{display:none;flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;grid-template-columns:1fr 1fr;gap:12px;align-content:start;padding:12px 0 8px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.widget-page{display:none;flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;grid-template-columns:1fr 1fr;grid-auto-rows:max-content;gap:12px;align-content:start;padding:12px 0 8px;scrollbar-width:none;-webkit-overflow-scrolling:touch;touch-action:pan-y;overscroll-behavior-y:contain}
+.widget-page>*{min-height:max-content}
+.pager{touch-action:pan-x}
+.pager .page:nth-child(2) .app-grid{gap:8px 10px;padding:6px 0 2px}
+/* 图标靠下对齐：pager 高度由排数最多的页决定，排数少的页图标贴着圆点/dock，不悬在上面 */
+.pager .page{display:flex;flex-direction:column}
+.pager .app-grid{flex:1;align-content:end}
 .widget-page::-webkit-scrollbar{display:none}
 .home-screen.p2 .home-widgets,.home-screen.p2 .pet-stage{display:none}
 .home-screen.p2 .widget-page{display:grid;animation:wgIn .3s ease}
@@ -3489,6 +3495,7 @@ function triggerSwipeBack(){
 if(window.__cgLock)return;
 if(PL&&PL.stack&&PL.stack.length){plBack();return}
 if(activeScreen==='homeScreen')return;
+if(activeScreen==='tarotScreen'&&window.__tarotBack&&window.__tarotBack())return;
 if(activeScreen==='chatScreen'){setScreen('wechatScreen');return}
 if(activeScreen==='wechatScreen'&&wxSubPage){
 wxSubPage=null;
@@ -17519,6 +17526,597 @@ const i=typing()||document.querySelector('.screen.active #messageInput,.screen.a
 if(i)i.focus({preventScroll:true})},true);
 if(m.id==='msgMenu'||m.id==='moruMsgMenu')follow(m);
 }))).observe(document.body,{childList:true});
+})();
+</script>
+<style id="tarot-css">
+#tarotScreen{background:linear-gradient(180deg,#f3eff9 0%,#faf7f1 55%,#f6f1ea 100%);color:#3d3a4a}
+#tarotScreen .appbar{background:transparent;border-bottom:0}
+#tarotScreen .app-body{padding:0;display:block;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.tr-wrap{padding:6px 18px calc(48px + env(safe-area-inset-bottom));max-width:520px;margin:0 auto;box-sizing:border-box}
+.tr-hero{text-align:center;padding:18px 0 6px}
+.tr-hero .moon{font-size:40px;color:#9a86c8;line-height:1}
+.tr-hero h2{margin:8px 0 4px;font-size:22px;font-weight:600;letter-spacing:6px;color:#4a4266}
+.tr-hero p{margin:0;font-size:12.5px;color:#9890ad;letter-spacing:2px}
+.tr-menu{display:flex;flex-direction:column;gap:12px;margin-top:22px}
+.tr-entry{display:flex;align-items:center;gap:14px;background:#fff;border:1px solid #ece5f5;border-radius:20px;padding:16px 18px;text-align:left;box-shadow:0 6px 18px rgba(122,102,170,.08);cursor:pointer;width:100%}
+.tr-entry:active{transform:scale(.985)}
+.tr-entry .ic{width:44px;height:44px;flex:none;border-radius:50%;background:linear-gradient(145deg,#efe9fa,#e2d7f5);display:grid;place-items:center;font-size:20px;color:#7d68b0}
+.tr-entry b{display:block;font-size:16px;color:#3d3a4a;font-weight:600}
+.tr-entry span{display:block;font-size:12.5px;color:#9890ad;margin-top:2px}
+.tr-entry .chev{margin-left:auto;color:#c6bce0;font-size:20px}
+.tr-card{width:104px;height:162px;perspective:700px;flex:none}
+.tr-card.sm{width:76px;height:118px}
+.tr-card.lg{width:150px;height:234px}
+.tr-inner{position:relative;width:100%;height:100%;transition:transform .65s cubic-bezier(.4,.1,.2,1);transform-style:preserve-3d}
+.tr-card.flipped .tr-inner{transform:rotateY(180deg)}
+.tr-face,.tr-back{position:absolute;inset:0;border-radius:12px;backface-visibility:hidden;-webkit-backface-visibility:hidden;overflow:hidden}
+.tr-back{background:linear-gradient(160deg,#8f7cc0 0%,#6f5da6 55%,#574a8a 100%);border:1px solid #a794d4;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#efe9fb;box-shadow:0 8px 20px rgba(90,72,140,.28);cursor:pointer}
+.tr-back:before{content:'';position:absolute;inset:6px;border:1px solid rgba(239,233,251,.45);border-radius:8px;pointer-events:none}
+.tr-back .bm{font-size:34px;line-height:1;text-shadow:0 0 14px rgba(255,246,214,.8)}
+.tr-back .bs{font-size:11px;letter-spacing:4px;margin-top:6px;opacity:.9}
+.tr-back .bst{font-size:10px;letter-spacing:6px;opacity:.75;margin-top:14px}
+.tr-face{background:linear-gradient(180deg,#fffdf8,#faf5ec);border:1px solid #ddd0ee;transform:rotateY(180deg);display:flex;flex-direction:column;align-items:center;padding:10px 6px 8px;box-shadow:0 8px 20px rgba(122,102,170,.16)}
+.tr-face:before{content:'';position:absolute;inset:5px;border:1px solid #e7ddf5;border-radius:8px;pointer-events:none}
+.tr-face .num{font-size:11px;letter-spacing:2px;color:#a294c4;font-family:Georgia,serif}
+.tr-face .gly{flex:1;display:grid;place-items:center;font-size:46px;line-height:1}
+.tr-card.sm .gly{font-size:32px}.tr-card.lg .gly{font-size:64px}
+.tr-face .nm{font-size:15px;font-weight:600;color:#4a4266;letter-spacing:2px}
+.tr-card.sm .nm{font-size:12.5px}.tr-card.lg .nm{font-size:18px}
+.tr-face .en{font-size:8.5px;letter-spacing:1px;color:#b3a8cc;text-transform:uppercase;margin-top:2px;text-align:center}
+.tr-face.rev .tr-rot{transform:rotate(180deg)}
+.tr-rot{display:flex;flex-direction:column;align-items:center;width:100%;height:100%}
+.tr-center{display:flex;flex-direction:column;align-items:center;gap:14px;padding-top:16px}
+.tr-tip{font-size:13px;color:#9890ad;text-align:center;line-height:1.7}
+.tr-btn{background:linear-gradient(145deg,#9a86c8,#7d68b0);color:#fff;border:0;border-radius:999px;padding:11px 26px;font-size:14.5px;letter-spacing:2px;box-shadow:0 8px 18px rgba(125,104,176,.35);cursor:pointer}
+.tr-btn:active{transform:scale(.97)}
+.tr-btn.plain{background:#fff;color:#7d68b0;border:1px solid #ddd0ee;box-shadow:none}
+.tr-btn:disabled{opacity:.45}
+.tr-row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.tr-row .tr-btn{flex:none;position:static}
+.tr-meaning{background:#fff;border:1px solid #ece5f5;border-radius:16px;padding:14px 16px;font-size:13.5px;line-height:1.75;color:#55506b;box-shadow:0 4px 14px rgba(122,102,170,.07);width:100%}
+.tr-meaning b{color:#7d68b0}
+.tr-cat{display:flex;gap:10px;margin-top:10px;padding-top:10px;border-top:1px dashed #ece5f5}
+.tr-cat-tag{flex:none;height:fit-content;background:linear-gradient(145deg,#efe9fa,#e2d7f5);color:#7d68b0;border-radius:999px;padding:2px 10px;font-size:12px;letter-spacing:1px}
+.tr-cat-lines{flex:1;min-width:0}
+.tr-cat-line{display:block}
+.tr-cat-line b{margin-right:6px}
+.tr-cat-line.muted{opacity:.45}
+.tr-meaning .kw{margin:2px 0}
+.tr-q{width:100%;border:1px solid #e3d9f2;border-radius:16px;background:#fff;padding:13px 16px;font-size:15px;color:#3d3a4a;outline:none;box-sizing:border-box}
+.tr-q::placeholder{color:#bcb2d4}
+textarea.tr-q{min-height:84px;resize:vertical;font-family:inherit;line-height:1.6}
+.tr-sec{margin-top:20px}
+.tr-sec-t{font-size:13px;letter-spacing:3px;color:#9890ad;margin:0 2px 10px}
+.tr-fan{display:flex;overflow-x:auto;padding:16px 8px 20px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.tr-fan::-webkit-scrollbar{display:none}
+.tr-fan .tr-card{width:52px;height:81px;margin-left:-30px;transition:transform .25s}
+.tr-fan .tr-card:first-child{margin-left:0}
+.tr-fan .tr-card:active{transform:translateY(-12px)}
+.tr-fan .tr-back .bm{font-size:18px}.tr-fan .tr-back .bs{display:none}.tr-fan .tr-back .bst{display:none}
+.tr-fan.shuffling .tr-card{animation:trShuffle .55s ease-in-out}
+@keyframes trShuffle{0%{transform:translateY(0) rotate(0)}30%{transform:translateY(-14px) rotate(-4deg)}60%{transform:translateY(4px) rotate(3deg)}100%{transform:translateY(0) rotate(0)}}
+.tr-tray{display:flex;flex-wrap:nowrap;gap:12px;justify-content:flex-start;min-height:60px;overflow-x:auto;padding:6px 2px 10px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.tr-tray::-webkit-scrollbar{display:none}
+.tr-tray .tr-slot{flex:none}
+.tr-slot{display:flex;flex-direction:column;align-items:center;gap:6px}
+.tr-slot .ori{font-size:11px;color:#9890ad;letter-spacing:2px;min-height:14px}
+.tr-link{background:none;border:0;color:#7d68b0;font-size:12.5px;letter-spacing:1px;cursor:pointer;padding:2px 6px}
+.tr-tabs{display:flex;gap:8px;overflow-x:auto;padding:4px 0 12px;scrollbar-width:none}
+.tr-tabs::-webkit-scrollbar{display:none}
+.tr-tab{flex:none;border:1px solid #e3d9f2;background:#fff;color:#7d68b0;border-radius:999px;padding:7px 16px;font-size:13px;cursor:pointer}
+.tr-tab.on{background:linear-gradient(145deg,#9a86c8,#7d68b0);color:#fff;border-color:transparent}
+.tr-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px 8px;justify-items:center}
+.tr-grid .tr-card{width:100%;max-width:84px;height:auto;aspect-ratio:104/162}
+.tr-grid .tr-face{transform:none;position:relative}
+.tr-grid .tr-inner{transform:none!important}
+.tr-rec{background:#fff;border:1px solid #ece5f5;border-radius:18px;padding:15px 17px;margin-bottom:12px;box-shadow:0 4px 14px rgba(122,102,170,.07);cursor:pointer;width:100%;text-align:left}
+.tr-rec b{font-size:15px;color:#3d3a4a}
+.tr-rec .meta{font-size:12px;color:#9890ad;margin-top:3px}
+.tr-rec .cards{font-size:13px;color:#7d68b0;margin-top:6px;line-height:1.6}
+.tr-empty{text-align:center;color:#9890ad;font-size:13.5px;padding:44px 20px;line-height:1.9}
+.tr-back,.tr-face{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+.tr-ritual{display:flex;flex-direction:column;align-items:center;gap:18px;padding:34px 0 10px}
+.tr-deckstack{position:relative;width:150px;height:234px;cursor:pointer;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+.tr-deckstack:active{transform:scale(.985)}
+.tr-deck-layer{position:absolute;inset:0}
+.tr-deck-layer:nth-child(1){transform:rotate(-4deg) translate(-7px,4px);opacity:.75}
+.tr-deck-layer:nth-child(2){transform:rotate(3deg) translate(7px,2px);opacity:.88}
+.tr-deck-layer:nth-child(3){transform:none}
+.tr-deckstack.tr-shuffling .tr-deck-layer:nth-child(1){animation:trRiffleA .8s ease-in-out}
+.tr-deckstack.tr-shuffling .tr-deck-layer:nth-child(2){animation:trRiffleB .8s ease-in-out}
+.tr-deckstack.tr-shuffling .tr-deck-layer:nth-child(3){animation:trRiffleC .8s ease-in-out}
+@keyframes trRiffleA{0%{transform:rotate(-4deg) translate(-7px,4px)}25%{transform:rotate(-11deg) translate(-34px,-8px)}55%{transform:rotate(5deg) translate(16px,2px)}80%{transform:rotate(-7deg) translate(-16px,-4px)}100%{transform:rotate(-4deg) translate(-7px,4px)}}
+@keyframes trRiffleB{0%{transform:rotate(3deg) translate(7px,2px)}25%{transform:rotate(10deg) translate(34px,-6px)}55%{transform:rotate(-5deg) translate(-16px,3px)}80%{transform:rotate(7deg) translate(16px,-3px)}100%{transform:rotate(3deg) translate(7px,2px)}}
+@keyframes trRiffleC{0%{transform:none}25%{transform:rotate(-3deg) translateY(-14px)}55%{transform:rotate(3deg) translateY(-6px)}80%{transform:rotate(-1.5deg) translateY(-10px)}100%{transform:none}}
+</style>
+<script id="tarot-js">
+/* ===== 塔罗（自用版）自由抽牌 · 每日一抽 · 图鉴 · 记录 ===== */
+(function(){
+function boot(){
+if(typeof renderPager!=='function'||typeof RENDER==='undefined'||typeof APPS==='undefined'||typeof sendToDefaultApp!=='function')return setTimeout(boot,300);
+if(document.getElementById('tarotScreen'))return;
+APPS.tarot={n:'塔罗',g:'☾',open:'tarotScreen'};
+if(!DEF_LAYOUT.flat().includes('tarot'))DEF_LAYOUT[1].push('tarot');
+const TR_MAJORS=[
+['愚者','The Fool','0','新的开始、自由、冒险、纯真','鲁莽、没想清楚、停滞','一张代表出发的牌：放下包袱，凭着直觉往前走，新的旅程正在开始。逆位时提醒你别太冲动，先看清脚下的路。'],
+['魔术师','The Magician','I','行动力、创造、把握机会、资源齐全','犹豫、能力没发挥、耍小聪明','你手边的条件其实已经够了，缺的只是动手去做。逆位代表想得多做得少，或把聪明用错了地方。'],
+['女祭司','The High Priestess','II','直觉、安静、内在智慧、等待','忽略直觉、秘密、情绪压抑','答案不在外面，在你心里，安静下来听自己的直觉。逆位时可能是你明明感觉到了，却不愿意面对。'],
+['皇后','The Empress','III','丰盛、滋养、温柔、创造力','过度依赖、停滞、忽略自己','被爱与丰盛包围的牌，也代表把想法慢慢孕育成真。逆位提醒你先照顾好自己，别只顾着付出。'],
+['皇帝','The Emperor','IV','稳定、秩序、掌控、责任感','僵化、控制欲、缺乏弹性','需要建立秩序和边界的时候到了，稳扎稳打会有结果。逆位代表管得太紧，或反而失去了掌控。'],
+['教皇','The Hierophant','V','传统、指引、承诺、学习','打破常规、质疑、束缚','跟着既有的规则和前人的经验走，会比较安心。逆位则是在问你：这套规矩真的适合你吗？'],
+['恋人','The Lovers','VI','爱、选择、结合、和谐','犹豫、不合、逃避选择','这张牌讲的是心意相通和做选择，逆位的时候通常代表关系里有疙瘩，或是你在两个选项之间卡住了。'],
+['战车','The Chariot','VII','前进、意志、胜利、掌控方向','失控、方向不明、受阻','靠意志力往前冲的牌，只要方向对，努力会带你到达。逆位代表用力过猛或方向乱了，先稳住再走。'],
+['力量','Strength','VIII','温柔的坚定、耐心、勇气、自制','没自信、急躁、内耗','真正的力量是温柔而坚定的，不用硬碰硬。逆位时可能是你对自己太苛刻，信心被磨掉了。'],
+['隐士','The Hermit','IX','独处、内省、寻找答案、沉淀','孤立、逃避、想太多','暂时退一步独处，把问题想清楚，答案会自己浮现。逆位代表躲太久了，或越想越钻牛角尖。'],
+['命运之轮','Wheel of Fortune','X','转机、好运、变化、顺势而为','不顺、抗拒变化、时机未到','命运的轮子在转，局势正在改变，顺势而为会有好运。逆位时是低潮期，撑过去就会转回来。'],
+['正义','Justice','XI','公平、因果、诚实、做决定','不公平、逃避责任、偏心','种什么因得什么果，这张牌要求你诚实面对、公正处理。逆位代表有失衡或不公，需要被纠正。'],
+['倒吊人','The Hanged Man','XII','暂停、换个角度、等待、放下','拖延、无谓牺牲、卡住','现在不是硬冲的时候，停下来换个角度看，事情反而通了。逆位代表白白等待，该动起来了。'],
+['死神','Death','XIII','结束、告别、蜕变、新生','抗拒改变、拖着不放、停滞','不是真的死亡，而是旧阶段结束、新阶段开始。逆位代表你明知该放手，却一直拖着。'],
+['节制','Temperance','XIV','平衡、调和、耐心、慢慢来','失衡、急躁、过度','把不同的东西调和在一起，节奏放慢，事情会顺。逆位提醒你最近有点失衡，需要调整。'],
+['恶魔','The Devil','XV','欲望、束缚、执着、诱惑','挣脱、看清、放下执念','被欲望或某种关系绑住的牌，其实锁链并没有锁死。逆位反而是好事：你正在挣脱、看清。'],
+['高塔','The Tower','XVI','突变、崩塌、真相、打破重建','害怕改变、延缓的冲击、内在动摇','突如其来的变化会打碎旧结构，但碎掉的是本来就不稳的东西。逆位代表冲击在内部酝酿，或你在硬撑。'],
+['星星','The Star','XVII','希望、疗愈、灵感、平静','失望、没信心、疲惫','风雨过后的希望之牌，慢慢疗愈，未来是亮的。逆位时只是暂时看不到光，不代表光不在。'],
+['月亮','The Moon','XVIII','不安、迷雾、潜意识、梦境','迷雾散开、看清真相、释放恐惧','事情还看不清楚，心里容易不安和胡思乱想，先别急着下结论。逆位代表迷雾正在散开，真相快浮现了。'],
+['太阳','The Sun','XIX','快乐、成功、活力、坦荡','暂时低落、过度乐观、延迟的喜悦','最明亮的牌之一：快乐、顺利、被看见。逆位只是阳光被云遮了一下，好事会晚一点到。'],
+['审判','Judgement','XX','觉醒、召唤、重生、放下过去','自我怀疑、逃避召唤、悔恨','内心有个声音在召唤你做决定、迎接新阶段。逆位代表你听见了却不敢回应，或被过去绑住。'],
+['世界','The World','XXI','圆满、完成、达成、整合','未完成、差临门一脚、拖延','一个阶段圆满完成的牌，你做到了。逆位代表只差最后一步，别在终点前停下。']];
+const TR_SUITS=[
+['权杖','Wands','♧','#c98a5e',[
+['新的开始、热情、灵感、行动','延迟、没动力、方向不明','一团刚点燃的火，热情和灵感来了，适合开始新计划。逆位代表火还没烧起来，或方向没想清楚。'],
+['计划、展望、做决定、等待时机','犹豫不决、害怕改变、计划受阻','站在高处看远方，世界在你面前，正在规划下一步。逆位是想太多不敢动。'],
+['进展、扩张、等待成果、远见','延迟、受阻、期望落空','船已经出港，事情在推进，耐心等成果回来。逆位代表进展比预期慢。'],
+['庆祝、稳定、归属感、好消息','不稳定、过渡期、庆祝延迟','值得庆祝的稳定时刻，像回到家一样安心。逆位代表根基还有点晃。'],
+['竞争、冲突、磨合、较劲','避开冲突、内耗、和解','大家各说各话的竞争场面，吵归吵，也是磨合。逆位代表冲突在消退或你选择避开。'],
+['胜利、认可、好消息、自信','失败感、没被看见、骄傲','打了胜仗凯旋的牌，努力被看见了。逆位代表掌声还没来，别灰心。'],
+['坚持、防卫、守住立场','放弃、力不从心、被压过','站在高处守住自己的位置，虽然累但站得住。逆位代表快撑不住了，需要支援或调整。'],
+['快速、消息、行动、进展飞快','延迟、混乱、消息不通','事情像箭一样飞快推进，消息很快会来。逆位代表卡住了，节奏被打乱。'],
+['警惕、坚持、最后一关、防御','疲惫、放弃警戒、旧伤','已经打了很多仗，再坚持一下就到终点。逆位提醒你别被旧伤拖住。'],
+['负担、责任、压力、硬撑','放下重担、学会分担、解脱','抱着太多东西走路，责任压得喘不过气。逆位是好事：学会放下或分担。'],
+['探索、好奇、好消息、热情的开始','三分钟热度、坏消息、没方向','带着好奇心出发的年轻人，好消息在路上。逆位代表热情来得快去得也快。'],
+['冲劲、冒险、行动派、说走就走','冲动、鲁莽、计划泡汤','骑着马往前冲，行动力满满。逆位提醒别冲过头，先看路。'],
+['自信、魅力、温暖、独立','嫉妒、没安全感、强势','像向日葵一样自信温暖的人，吸引力很强。逆位代表安全感不足，变得敏感。'],
+['领导、远见、魅力、开创','专制、冲动、控制欲','有远见的领导者，敢想敢做。逆位代表太强势，听不进别人的话。']]],
+['圣杯','Cups','♡','#7d9fc4',[
+['爱的新开始、情感涌现、喜悦','情感压抑、空虚、错过','心里涌出一股新的感情或喜悦，杯子是满的。逆位代表感情被堵住了，需要疏通。'],
+['相遇、互相吸引、合作、默契','误会、分开、不对等','两个人心意相通的相遇，关系或合作都很合拍。逆位代表有误会或不对等。'],
+['庆祝、友谊、聚会、分享快乐','八卦、过度放纵、疏远','和朋友一起举杯庆祝，快乐要分享。逆位提醒别玩过头，或圈子有小摩擦。'],
+['无聊、不满足、错过机会、沉思','重新振作、接受新机会、走出低潮','对眼前的东西提不起劲，甚至没注意到递到面前的机会。逆位代表你准备好重新出发了。'],
+['失落、后悔、盯着失去的','释怀、接受、向前看','为打翻的杯子难过，却没看见身后还有没倒的。逆位代表慢慢释怀，开始往前看。'],
+['怀旧、童年、旧人旧事、单纯的快乐','活在过去、拒绝长大、沉溺回忆','想起以前的美好时光，或旧人重新出现。逆位提醒别一直活在回忆里。'],
+['幻想、选择太多、白日梦','看清现实、做出选择、脚踏实地','眼前有很多诱人的选项，但有些只是幻影。逆位代表你开始看清，准备做决定。'],
+['离开、寻找更深的意义、放下','不敢离开、原地打转、害怕改变','转身离开不再满足你的东西，去寻找更想要的。逆位代表明知该走却迈不开步。'],
+['满足、心愿达成、享受','不满足、贪心、表面快乐','愿望成真的满足感，可以好好享受。逆位代表得到了却还是觉得不够。'],
+['幸福、圆满、家庭和乐、情感归宿','家庭摩擦、不圆满、价值观冲突','彩虹下的圆满幸福，情感上找到了归宿。逆位代表表面圆满下有小裂缝。'],
+['敏感、直觉、好消息、浪漫的开始','情绪化、幼稚、坏消息','带着敏感和直觉的小信使，感情上有新消息。逆位代表情绪起伏大。'],
+['浪漫、追求、温柔的行动、表白','不切实际、花心、情绪勒索','骑着白马慢慢走来的浪漫追求者。逆位提醒浪漫归浪漫，别脱离现实。'],
+['温柔、共情、直觉、体贴','情绪泛滥、过度敏感、依赖','像水一样温柔体贴的人，很懂别人的感受。逆位代表情绪满到溢出来，需要照顾自己。'],
+['成熟、包容、情绪稳定、体贴的领导','冷漠、情绪压抑、操控','情绪成熟、包容大度的人，稳得住场面。逆位代表把感情压着不说。']]],
+['宝剑','Swords','♠','#8d94a6',[
+['清晰、突破、真相、新想法','混乱、误判、想法受阻','一剑劈开迷雾，思路突然清晰了。逆位代表想不清楚，先别急着下判断。'],
+['僵局、逃避决定、两难','做出决定、面对真相、僵局松动','蒙着眼睛抱着两把剑，不想选也不敢看。逆位代表僵局松动，准备面对了。'],
+['心痛、失落、难过的话','疗愈、释怀、慢慢恢复','心被刺痛的牌，失落和难过是真的。逆位代表伤口在愈合，慢慢好起来。'],
+['休息、恢复、暂停、养精蓄锐','焦躁、被迫休息、恢复中','躺下来好好休息，恢复力气再战。逆位代表休息够了，或焦虑到睡不着。'],
+['冲突、输赢、伤人的话、不光彩的胜利','和解、放下争执、止损','吵赢了却没什么好高兴的冲突。逆位代表愿意和解，或决定不再纠缠。'],
+['过渡、离开困境、慢慢好转','走不出来、拖延、旧问题','坐船离开风浪，往平静的地方去，虽然还没完全好。逆位代表过渡期拉长了。'],
+['偷偷摸摸、策略、逃避、保留','坦白、被发现、良心不安','有人在耍小聪明或偷偷行事，也可能是你需要用策略。逆位代表事情藏不住了。'],
+['被困住、无力感、自我设限','挣脱、看清出路、自由','觉得被绑住动不了，但绑住你的多半是自己的想法。逆位代表正在挣脱。'],
+['焦虑、失眠、想太多、噩梦','焦虑缓解、放下担忧、慢慢释怀','半夜醒来胡思乱想，焦虑被放大了。逆位代表担忧在减轻，慢慢能睡个好觉。'],
+['谷底、结束、痛到极点、触底反弹','恢复、重生、最坏的过去了','痛到谷底，但也意味着最坏的已经发生，接下来只能往上。逆位代表正在恢复。'],
+['好奇、观察、新想法、求知','八卦、说话伤人、想太多','拿着剑四处观察学习的好奇心。逆位提醒说话别太刺，或别打听太多。'],
+['果断、直接、快速行动、冲锋','鲁莽、说话冲、计划失败','骑马冲锋的果断行动，说话做事都很快。逆位提醒别太冲，伤到人。'],
+['独立、清醒、直率、看透','冷漠、刻薄、孤单','清醒独立、说话一针见血的人。逆位代表太冷了，把人推远。'],
+['理性、公正、权威、清晰的判断','专制、冷酷、滥用权力','理性公正的权威，判断清晰。逆位代表用理性压人，不近人情。']]],
+['钱币','Pentacles','♢','#a8b07d',[
+['新机会、财运、踏实的开始','错过机会、财务不稳、计划落空','一枚金币递到面前，现实层面的新机会来了。逆位代表机会没抓住或根基不稳。'],
+['平衡、兼顾、灵活应变','失衡、手忙脚乱、财务吃紧','同时抛接两枚金币，忙但应付得来。逆位代表顾此失彼，需要取舍。'],
+['合作、技能、团队、被认可的专业','配合不良、敷衍、技能不足','靠专业和合作把事情做好，你的能力被看见。逆位代表团队配合出问题。'],
+['守财、安全感、抓紧不放','放手、过度消费、过度吝啬','紧紧抱着金币，安全感来自抓紧。逆位提醒钱是用来流动的，别抓太死。'],
+['困难、拮据、被冷落、求助无门','好转、找到支援、走出低谷','风雪中走过亮着灯的窗，日子有点难。逆位代表困难在过去，支援在附近。'],
+['给予与接受、帮助、慷慨、平衡的交换','不对等的给予、债务、施舍感','有人伸出援手，或轮到你帮助别人。逆位提醒给予和接受要平衡。'],
+['等待收获、耐心、评估、长期投资','没耐心、回报不如预期、白忙','种下的东西还没熟，耐心等，也想想值不值得继续。逆位代表等得心急或回报太低。'],
+['专注、练习、精益求精、踏实工作','敷衍、没耐心、只做表面','一锤一锤敲出作品，专注练习会有回报。逆位代表心不在焉，质量打折。'],
+['丰盛、独立、享受成果、优雅','财务依赖、表面风光、过度消费','靠自己过上丰盛优雅的生活，享受成果。逆位提醒别为了面子花钱。'],
+['富足、家族、传承、长久的安稳','财务纠纷、家族矛盾、不稳定','几代人积累的富足与安稳，长久的好日子。逆位代表钱或家里有摩擦。'],
+['学习、务实的新开始、好消息','拖延、没计划、机会流失','认真学习新技能的年轻人，踏实的新开始。逆位代表光想不做。'],
+['踏实、耐心、一步一脚印、可靠','停滞、固执、无聊','骑着马慢慢走，不快但每一步都算数。逆位代表慢到停滞，需要动一动。'],
+['务实、照顾、丰盛、温暖的持家','忽略自己、物质焦虑、过度操心','把生活打理得温暖丰盛的人，很会照顾人。逆位提醒别只顾别人忘了自己。'],
+['成功、富足、稳重、事业有成','贪婪、固执、只看钱','事业和财富都稳固成功的人。逆位提醒别让钱变成唯一的尺。']]]];
+const TR_RANKS=[['一','Ace','I'],['二','Two','II'],['三','Three','III'],['四','Four','IV'],['五','Five','V'],['六','Six','VI'],['七','Seven','VII'],['八','Eight','VIII'],['九','Nine','IX'],['十','Ten','X'],['侍从','Page','Page'],['骑士','Knight','Knight'],['王后','Queen','Queen'],['国王','King','King']];
+/* 分类牌义：[爱情正,爱情逆,学业事业正,学业事业逆,金钱正,金钱逆]，与牌序一一对应 */
+const TR_CATS=[
+["一段新的关系或心动可能正在开始，放轻松去认识对方，别想太多。","感情里有点冲动或没想清楚，先别急着做决定，看清对方再说。","适合尝试新方向、新方法，带着好奇心开始，边做边学。","计划太随意容易出岔子，重要考试或任务别临时抱佛脚。","可能有新的赚钱机会出现，小试一下可以，但别把全部押上。","花钱容易冲动，买之前多想一晚，别为一时开心乱花。"],
+["你很有魅力，主动一点、把心意表达出来，关系会有进展。","话说得好听却没行动，或者你在感情里不够坦诚，要注意。","能力和资源都够了，动手去做，考试和项目都能拿下。","明明会却拖着不做，或者方法用错了，先把状态调整回来。","靠自己的本事能赚到钱，适合谈加薪、接新项目、做副业。","小心被人画大饼，投资和合作先看清对方底细再掏钱。"],
+["对方可能比较内敛含蓄，感情需要慢慢来，用心感受而不是逼问。","有事情没说开，或者你忽略了自己的直觉，心里不安就别硬撑。","适合安静钻研、自己复习，凭理解力而不是死记硬背。","状态有点心不在焉，学不进去就先休息，别硬熬。","财务上宜静观其变，先存钱、做功课，别急着出手。","小心隐藏的支出或看不懂的条款，签任何东西前看清楚。"],
+["关系温暖甜蜜，适合约会、表达爱意，享受被宠爱的感觉。","付出太多有点累，或者太依赖对方，记得先照顾好自己。","学习环境舒适、状态放松，适合慢慢积累，成绩会稳步上升。","有点懒散提不起劲，给自己定个小目标，别一直拖。","财运不错，适合享受生活也适合添置让日子变好的东西。","容易为享受花过头，买买买之前看看余额。"],
+["对方靠谱有担当，关系稳定，适合认真规划两个人的未来。","一方太强势或控制欲强，感情里需要商量，不是命令。","制定计划、按部就班地学，纪律会带你拿到好结果。","计划太死板或压力太大，适当调整节奏，别把自己逼崩。","财务稳定，适合做预算、存钱、长期规划，守得住钱。","花钱或投资上太固执，听听专业意见，别一个人硬扛。"],
+["关系走向认真稳定，适合见家长、谈承诺，或听长辈的意见。","被传统观念或家人意见束缚，感情的事最终要听自己的心。","跟着老师和教材走，报班、请教前辈都会很有帮助。","学习方法太死板，或者对所学提不起认同感，换个方式试试。","适合稳健理财，听专业人士建议，不贪快钱。","小心打着权威旗号的推销，投资前多核实。"],
+["心意相通、心动明显，适合表白或把关系再推进一步。","关系里有犹豫或价值观不一致，需要好好谈一次。","选你真正喜欢的方向，兴趣会推着你学得又快又好。","在几个选择之间摇摆不定，先想清楚自己到底想要什么。","适合和信任的人合作赚钱，签约前把条件谈清楚。","合作或合资容易有分歧，钱的事白纸黑字写明。"],
+["主动出击会有好结果，喜欢就勇敢去追，别等。","感情里太急躁或方向不一致，先冷静下来再谈。","冲刺阶段状态很好，定好目标全力以赴，能赢。","节奏乱了、越急越出错，先停下来理清顺序。","主动争取能带来收入，适合谈判、竞标、抢机会。","花钱或投资太冲动，容易失控，先踩一脚刹车。"],
+["用温柔和耐心经营感情，包容会让关系更亲近。","情绪容易上头或没安全感，先安抚好自己再沟通。","靠耐心和毅力慢慢攻克难点，你能坚持下来。","有点没自信或学到烦躁，休息一下，别否定自己。","稳扎稳打地赚钱存钱，不急不躁，细水长流。","情绪化消费要克制，心情不好时别用买东西发泄。"],
+["感情需要一点独处空间，或者先想清楚自己想要什么再开始。","太封闭自己，对方走不进来，适当打开心门。","适合一个人专心钻研、查漏补缺，深度学习效果好。","学得有点孤军奋战，卡住时别硬扛，去问人。","适合低调存钱、研究理财，不张扬不跟风。","财务信息闭塞容易错过机会或踩坑，多了解再决定。"],
+["关系迎来转机，单身的可能遇到有缘人，有伴的感情升温。","感情有点反复或时机不对，顺其自然别强求。","运气不错，考试和申请可能有好消息，抓住机会。","状态起伏大，计划容易被打乱，留点余地。","财运转好，可能有意外收入或新机会，见好就收。","财运波动大，别赌运气，守住本金最重要。"],
+["关系公平坦诚，有问题摊开谈，适合把话说清楚。","感情里有不公平或一方在逃避责任，需要认真面对。","付出多少收获多少，认真复习，成绩不会亏待你。","投机取巧容易翻车，考试别想走捷径。","账目清楚、收支平衡，适合处理合同和债务。","小心合同陷阱或账目纠纷，签字前逐条看清。"],
+["感情暂时停滞，先换个角度理解对方，别急着推进。","为感情牺牲太多却没回报，想想这段关系值不值得。","卡住时换个思路或方法，停下来想想比硬学管用。","拖延太久了，别再等状态，立刻开始第一步。","钱的事先按兵不动，等待更好的时机。","资金被套住或迟迟回不来，别再往里追加。"],
+["一段关系或相处模式走到尽头，放手才能迎接新的开始。","明知不合适却拖着不放，耗着对两个人都不好。","旧方法行不通了，换学习方式或方向会有新突破。","害怕改变、守着旧习惯，成绩容易原地踏步。","结束一个不赚钱的项目或习惯，财务能重新开始。","舍不得止损，亏的钱越拖越多，该断就断。"],
+["感情细水长流，相处舒服，适合慢慢培养默契。","相处节奏对不上，一方太急一方太慢，需要磨合。","劳逸结合、循序渐进，状态稳定，成绩稳步提升。","作息或节奏乱了，先把生活调回平衡再谈学习。","收支平衡，适合定投、储蓄这类慢慢积累的方式。","花钱没节制或存钱太极端，找到中间点。"],
+["吸引力很强但可能有点上头，分清是爱还是占有欲。","正在挣脱一段不健康的关系，或者看清了对方的真面目。","小心沉迷手机游戏耽误学习，自制力是关键。","开始摆脱坏习惯，状态在慢慢回来，坚持住。","赚钱的欲望很强，但别碰来路不明的快钱。","正在摆脱债务或消费陷阱，继续往自由的方向走。"],
+["关系可能有突然的变故或真相揭晓，坦诚面对反而是好事。","勉强维持的平静迟早要打破，早点把问题说开。","计划被打乱别慌，推倒重来反而能学得更扎实。","害怕失败不敢尝试，其实改变没那么可怕。","财务上有突发支出，留好应急的钱。","隐患还在，别把所有钱放在一个地方。"],
+["感情充满希望，单身的可能遇到温柔的人，有伴的更甜蜜。","对感情有点失望或没信心，给自己一点疗愈时间。","灵感和状态都很好，适合定目标、冲理想学校或职位。","目标有点遥远让你泄气，拆成小步一步步来。","财运向好，适合为梦想存钱，长期投资有希望。","赚钱计划暂时看不到回报，别灰心也别乱投。"],
+["感情有点暧昧不清，先别急着确认，看清对方再说。","误会和不安在散去，真相慢慢浮出来了。","状态容易焦虑想太多，专注当下，一题一题来。","迷茫期过去了，方向逐渐清晰，安心学下去。","财务状况不明朗，别做大额决定，先摸清底细。","之前的财务迷雾散开，可以开始做规划了。"],
+["感情明朗快乐，适合表白、约会、公开关系。","快乐打了点折扣，但整体还是向好的，别想太多。","状态极佳，考试发挥好，容易拿到想要的结果。","有点过度乐观疏于准备，认真复习别大意。","财运旺，可能有奖金或加薪，大方一点没关系。","收入不错但别挥霍，留一部分存起来。"],
+["旧人可能回来联系，或者关系迎来重新开始的机会。","放不下过去的感情，迟迟走不出来，该向前看了。","复盘总结的好时机，过去的努力会得到回报。","自我怀疑拖慢了你，相信自己的积累。","之前的投资或努力开始有回报，适合结算清账。","旧账没清容易拖后腿，先把欠的理清楚。"],
+["关系圆满稳定，适合结婚或进入新阶段。","差最后一步，关系还有没解决的小问题，补上就好。","阶段目标达成，毕业、升学或项目圆满收官。","临门一脚别松懈，把最后的部分完成好。","财务状况圆满，适合做长远规划或犒赏自己。","离目标还差一点，别在最后乱花钱。"],
+["新的心动或感情火花出现，主动一点会有故事。","热情来得快去得也快，先别上头。","新课题新项目让你兴奋，趁热打铁学起来。","提不起劲开始，先从最小的一步做起。","新的赚钱点子出现，小成本试一试。","想法很多却落不了地，先算清成本再投钱。"],
+["在考虑要不要把关系推向下一步，勇敢规划未来。","害怕改变现状，感情停在原地。","适合规划升学或职业方向，眼光放长远。","纠结于选哪个方向，先收集信息再决定。","适合规划投资和事业扩张，但别贪大。","计划赶不上变化，留好备用金。"],
+["关系在稳步发展，异地或等待中的感情会有好消息。","等待太久有点失望，主动沟通确认彼此心意。","之前的努力在出成果，申请和考试有好消息在路上。","进展比预期慢，别急，检查哪里卡住了。","投资或项目开始有回报，耐心等它长大。","回款或收益延迟，别把钱都压在一处。"],
+["关系稳定甜蜜，适合庆祝纪念日或见家人。","相处有点不安稳，需要给彼此更多安全感。","阶段性成果值得庆祝，学习氛围也很好。","环境有点吵闹影响学习，找个安静的地方。","收入稳定，适合添置家居、改善生活。","为面子花钱要克制，庆祝也要量力而行。"],
+["小吵小闹难免，吵完把话说开反而更亲近。","冲突在缓和，适合主动和解。","竞争激烈，但良性竞争能激发你的潜力。","内耗严重，别跟别人比，专注自己的进度。","赚钱竞争大，靠实力说话，别打价格战。","避免和人合伙起纠纷，账目先说清。"],
+["你在这段关系里很有魅力，对方很欣赏你。","有点患得患失，别太在意别人的眼光。","考试或比赛容易拿好成绩，你的努力被看见了。","没发挥好也别灰心，复盘后下次赢回来。","收入或奖金有好消息，适合谈加薪。","期待的收入可能落空，别提前消费。"],
+["为这段关系坚持是值得的，别被外界声音动摇。","守得太累了，想想这段关系是不是只有你在努力。","顶住压力守住自己的节奏，排名和成绩能保住。","压力太大想放弃，先休息，别全盘否定自己。","守住现有的收入和客户，别轻易让利。","竞争压力大，硬撑不如调整策略。"],
+["感情进展很快，消息频繁，适合趁热推进。","沟通容易误会，重要的话当面慢慢说。","学习效率高、进展快，适合冲刺和赶进度。","节奏太乱容易出错，放慢一点核对细节。","赚钱机会来得快，行动迅速能抓住。","钱来得快去得也快，别冲动投资。"],
+["受过伤所以有点防备，但对方值得你慢慢打开心。","防备太重把人推远，试着信任一次。","坚持到最后阶段了，再咬咬牙就能过关。","学到疲惫不堪，适当休息不是放弃。","守住积蓄，最后阶段别乱花钱。","财务压力大，先保基本开支，其他往后放。"],
+["为关系付出很多有点累，学会分担和表达需求。","开始放下不属于你的负担，感情会轻松起来。","任务太重，学会取舍和求助，别一个人扛。","卸下一些压力后状态会回来，调整计划。","赚钱很辛苦，考虑把部分工作分出去或涨价。","债务或支出压力在减轻，继续减负。"],
+["可能收到心动的消息或遇到有趣的人，保持开放。","消息可能是误会，别过度解读。","对新知识好奇心强，适合探索新领域。","三分钟热度，选一个方向坚持下去。","小额赚钱机会出现，适合练手。","别轻信赚钱小道消息，先核实。"],
+["对方热情主动，或者你想立刻去表白，冲劲十足。","热情不稳定，忽冷忽热让人没安全感。","行动力强，适合说学就学、立刻执行计划。","计划总在变，定下来就别频繁推翻。","适合主动出击赚钱，跑业务、接单都有收获。","投资冲动容易亏，先冷静三天再决定。"],
+["自信有魅力，关系里你闪闪发光。","有点嫉妒或没安全感，先稳住自己的心。","状态自信，适合展示自己、参加比赛或答辩。","别因为一时失利就否定自己，你依然有实力。","靠个人魅力或手艺赚钱，适合做个人品牌。","花钱撑场面要克制，面子不值那么多钱。"],
+["对方成熟有担当，或者你在这段关系里很有主导力。","一方太强势，感情需要平等商量。","适合带队做项目或定大目标，你有领导力。","目标定得太高，给自己留点余地。","事业财运旺，适合扩张或做大决策。","决策太专断容易亏，听听合伙人意见。"],
+["新的感情正在萌芽，心被打开了，适合接受爱意。","爱意表达不出来或对方没回应，先照顾好自己的心。","对所学产生真心喜欢，学起来有幸福感。","提不起兴趣，找找当初喜欢它的原因。","可能有情感相关的收入或贵人相助。","为感情花钱要适度，别用钱买爱。"],
+["两情相悦、心意相通，适合表白或确认关系。","关系有点失衡，需要多沟通、多体谅。","适合找学习伙伴或请教老师，互相促进。","合作学习效率低，先自己理清思路。","适合合伙赚钱，彼此信任是关键。","合伙账目要分清，亲兄弟明算账。"],
+["和朋友或恋人相聚快乐，单身的可能在聚会中遇见心动。","小圈子有点摩擦，或者你感到被冷落。","小组学习氛围好，和同学讨论能学得更快。","社交太多耽误学习，收收心。","适合和朋友合作或靠人脉赚钱。","聚会请客花销大，量力而行。"],
+["对感情有点麻木或不满足，别错过身边的好意。","开始重新对感情有感觉，愿意打开心了。","学得有点倦怠，换个环境或方法提提神。","状态回来了，抓住机会把落下的补上。","对收入不满足，想想新的赚钱方式。","发现新的财务机会，别再错过。"],
+["为一段感情难过失落，允许自己哭一哭再往前走。","慢慢走出情伤，开始看见身边还有值得珍惜的人。","考试失利别沉溺，看看自己还掌握了什么。","从失败中恢复过来，调整方法再战。","有点破财或投资失利，别盯着亏的，保住剩下的。","财务在慢慢恢复，别急着翻本。"],
+["旧人可能联系你，或者想起一段温暖的感情。","沉溺在过去的感情里，该把目光放回现在。","复习旧知识很有用，基础打牢了才走得远。","别只靠老本行，学点新东西。","可能收到旧账或家人朋友的资助。","别为怀旧情怀乱花钱买无用的东西。"],
+["选择或幻想太多，看清对方真实的样子再投入。","幻想破灭但看清了现实，反而能做出对的选择。","想学的东西太多，先选一个最重要的专注。","目标清晰了，按计划一步步学。","赚钱点子很多，先验证哪个能落地。","别被高收益幻想迷惑，脚踏实地。"],
+["决定离开一段不再满足你的关系，去寻找更好的。","想走又舍不得，纠结消耗着你。","放弃不适合的方向，及时止损是智慧。","迟迟不敢转方向，越拖越被动。","离开不赚钱的项目或工作，寻找新机会。","舍不得沉没成本，反而亏得更多。"],
+["感情上很满足，愿望可能成真，享受甜蜜。","表面满足心里还有缺口，想想真正缺的是什么。","成绩或目标达成，心里踏实满足。","离目标差一点，别贪多，先完成手头的。","财运好，愿望清单可以实现一两件。","花钱买快乐适可而止，别透支。"],
+["感情圆满幸福，适合谈婚论嫁或长期规划。","家庭或关系有点小摩擦，多包容多沟通。","学习生活平衡，状态幸福，成绩也稳定。","家里事影响学习，先把情绪安顿好。","家庭财务安稳，适合为家人花钱。","为家庭支出有分歧，坐下来商量预算。"],
+["收到温柔的消息或小心动，保持纯真去感受。","情绪敏感容易多想，别把小事放大。","直觉和灵感好，适合艺术类或创意学习。","注意力容易飘，学习时把手机放远。","小额意外之财或礼物，金额不大但开心。","别为一时感动乱花钱。"],
+["有人浪漫地追求你，或者适合主动表达爱意。","对方承诺多行动少，别被甜言蜜语冲昏头。","跟着兴趣走，学喜欢的东西动力十足。","计划太浪漫不落地，定具体步骤。","适合做与美、情感相关的赚钱尝试。","投资别只凭感觉，看数据。"],
+["温柔体贴，关系里充满理解和包容。","情绪太满容易内耗，先照顾好自己。","共情力强，适合需要理解和表达的科目。","情绪影响学习，先把心情理顺。","靠细腻和口碑赚钱，客户缘好。","别因为心软借钱出去，量力而行。"],
+["对方情绪稳定成熟，是值得依靠的伴侣。","对方把情绪藏起来不沟通，需要耐心引导。","心态沉稳，考试不容易慌，发挥稳定。","表面平静内心焦虑，找人聊聊释放压力。","理财心态成熟，不贪不躁，稳步积累。","别用花钱掩盖情绪问题。"],
+["把话说清楚的好时机，坦诚能让关系更进一步。","沟通容易吵架，重要的话想好再说。","思路清晰，适合攻克难题、做重要决定。","脑子有点乱，先整理笔记再学。","看清财务真相，适合做果断的钱决定。","信息不全别急着投资，先查清楚。"],
+["关系僵持不下，需要有人先开口打破沉默。","僵局在松动，愿意面对问题了。","在两个方向间纠结，收集信息后尽快决定。","决定已经做出，安心执行别回头。","财务决策卡住，先别动大钱。","想通了，可以开始行动了。"],
+["感情里有心痛或失望，给自己时间疗伤。","伤口在愈合，慢慢能原谅和放下了。","成绩打击有点大，哭完记得复盘错题。","从低谷爬出来，状态在回升。","可能有破财或被坑，吸取教训。","财务损失在止住，别再追加。"],
+["感情需要休息和空间，别逼太紧。","休息够了，可以重新经营关系了。","学累了就休息，睡饱了效率更高。","休息不足硬撑，效率反而低。","财务上休养生息，别做大动作。","可以开始重新规划赚钱了。"],
+["吵架赢了也伤感情，退一步海阔天空。","愿意和解了，主动递个台阶。","竞争中别用不正当手段，赢也要赢得光明。","放下无谓的比较，专注自己。","赚钱别踩别人，容易惹纠纷。","财务纠纷在解决，见好就收。"],
+["关系在慢慢好转，一起走出低谷。","旧问题还没解决，拖着会影响感情。","状态逐渐恢复，换个环境学习效果更好。","迟迟走不出低谷，考虑求助老师同学。","财务慢慢好转，适合稳步还债存钱。","财务过渡受阻，别借新还旧。"],
+["对方可能没说实话，或者关系里有小秘密。","坦白的时候到了，诚实能修复信任。","考试别想作弊，靠自己最稳妥。","承认不懂并补上，比装懂强。","小心诈骗和不透明的赚钱门路。","之前的财务小聪明可能被发现，老实处理。"],
+["感觉被关系困住，其实你有选择权。","看清了出路，开始为自己做决定。","觉得学不会是自我设限，拆小目标试试。","突破瓶颈了，信心在回来。","财务被套牢感强，先理清所有账目。","找到脱困方法，慢慢执行。"],
+["为感情焦虑失眠，很多担心是自己吓自己。","焦虑在减轻，能睡个好觉了。","考前焦虑很正常，把担心写下来逐个解决。","心态调整过来了，安心复习。","为钱焦虑，先把账算清楚，焦虑会小很多。","财务压力缓解，别再自己吓自己。"],
+["一段关系彻底结束，虽然痛，但也是解脱。","最痛的阶段过去了，开始慢慢恢复。","这次失败到底了，接下来只会往上走。","触底反弹，重新振作起来。","财务触底，别再借钱填坑。","最坏的时候过去，开始重建财务。"],
+["想打探对方消息，好奇心强，但别过度窥探。","流言蜚语别轻信，眼见为实。","好奇心旺盛，适合查资料、问问题。","说话太冲容易得罪人，学习时也别分心八卦。","多打听财务信息，消息灵通能省钱。","别听小道消息投资。"],
+["想立刻表白或摊牌，冲劲足但想好再说。","说话太冲伤人，先冷静再沟通。","行动迅速，适合快速推进学习计划。","太急躁容易出错，慢一点更稳。","赚钱行动力强，但别鲁莽签约。","冲动消费或投资要克制。"],
+["清醒独立，不会被甜言蜜语轻易打动。","防备太重显得冷漠，适当柔软一点。","逻辑清晰、判断准，适合需要分析的科目。","太理性压抑情绪，学累了允许自己放松。","理财清醒，不乱花钱，账目分明。","别因为算得太清伤了感情，该花的要花。"],
+["对方理性成熟，或者关系需要讲道理定规则。","太讲道理没温度，感情不是辩论赛。","逻辑和规划能力强，适合制定学习战略。","计划太僵化，留点弹性。","财务决策理性，适合做长期规划。","别独断专行，听听家人意见。"],
+["关系有踏实的新开始，适合认真经营。","感情基础还不稳，别急着承诺。","新的学习机会或资源出现，抓住它。","机会可能错过，主动去争取。","财运新开始，适合存钱或小额投资。","赚钱机会不稳，先保本。"],
+["在感情和生活之间平衡，忙也要留时间给对方。","顾此失彼，关系被冷落了。","多门课或任务并行，合理分配时间。","忙不过来就砍掉不重要的。","收支平衡，灵活调度资金。","财务有点乱，先理账再花钱。"],
+["一起经营生活的感觉很好，适合共同规划。","配合不默契，需要多商量分工。","小组合作、请教老师，技能会被认可。","单打独斗效率低，学会求助。","靠手艺和合作赚钱，口碑很重要。","合作分钱先说清，避免纠纷。"],
+["对感情抓得太紧，给对方一点空间。","学会放手和信任，关系更轻松。","守住已有的成绩，稳扎稳打。","别只守不攻，适当挑战难题。","存钱意识强，守得住财。","太抠门影响生活质量，该花就花。"],
+["感情里感到孤单无助，主动向对方求助。","关系在回暖，愿意互相扶持了。","学习遇到困难别硬扛，找老师同学帮忙。","走出学习低谷，状态回升。","手头紧，节流并寻找帮助，困难是暂时的。","财务好转，慢慢恢复元气。"],
+["付出与回报平衡，适合表达感谢和爱意。","一方付出太多不平衡，需要调整。","分享笔记、互相帮助，学得更牢。","别只索取不付出，互助才长久。","可能收到帮助或有能力帮助别人。","借钱要谨慎，救急不救穷。"],
+["感情需要耐心培养，慢慢来会有结果。","等太久没结果，想想是否值得继续等。","努力还在积累期，坚持下去会看到成绩。","方法可能不对，评估后调整。","投资等待回报期，别急着撤。","收益不及预期，考虑止损换方向。"],
+["用心经营感情，细节里都是爱。","敷衍了事会让关系变淡，多用点心。","专心练习打磨技能，进步看得见。","学得敷衍没效果，专注起来。","靠勤奋和手艺赚钱，收入稳步涨。","工作敷衍影响收入，认真起来。"],
+["独立自信有魅力，感情是锦上添花。","太独立显得疏离，适当依赖对方也没关系。","靠自己取得好成绩，享受成果。","别一个人扛所有，学会借助资源。","财务独立富足，适合享受生活。","收入不稳时别过度消费。"],
+["关系稳定长久，适合谈婚论嫁、见家人。","家庭因素影响感情，需要耐心处理。","学习根基扎实，长远发展好。","基础有漏洞，及时补上。","家业安稳，适合长期理财和传承规划。","家庭财务有分歧，坐下来商量。"],
+["踏实的新感情萌芽，慢慢了解对方。","进展缓慢别着急，感情需要时间。","认真学习新技能，态度踏实。","拖延学习，定个小计划开始。","学习理财知识，适合小额练手。","别轻信稳赚不赔的宣传。"],
+["对方踏实可靠，感情稳步发展。","关系有点无聊停滞，制造一点小惊喜。","按部就班学习，稳扎稳打出成绩。","学得太保守，尝试新方法。","收入稳定，适合定期储蓄。","财务停滞，想想开源的方法。"],
+["温暖务实，把生活和感情都照顾得很好。","操心太多忽略自己，先爱自己。","学习生活安排得井井有条，状态稳定。","杂事太多影响学习，先整理生活。","理财有方，家庭财务打理得好。","为钱操心过度，放松一点。"],
+["对方事业有成、可靠大方，关系有安全感。","太看重物质忽略感情，多陪伴。","目标明确、执行力强，容易取得成就。","太固执于旧方法，灵活一点。","财运亨通，适合做大额规划。","贪心或冒险投资要克制。"]
+];
+const TAROT_CARDS=[];
+TR_MAJORS.forEach((m,i)=>TAROT_CARDS.push({id:'major'+i,name:m[0],en:m[1],num:m[2],suit:'大阿卡纳',glyph:'☾',color:'#9a86c8',up:m[3],rev:m[4],mean:m[5],cat:TR_CATS[TAROT_CARDS.length]}));
+TR_SUITS.forEach((s,si)=>{s[4].forEach((c,ri)=>{const r=TR_RANKS[ri];TAROT_CARDS.push({id:'suit'+si+'_'+ri,name:s[0]+r[0],en:r[1]+' of '+s[1],num:r[2],suit:s[0],glyph:s[2],color:s[3],up:c[0],rev:c[1],mean:c[2],cat:TR_CATS[TAROT_CARDS.length]})})});
+const trCard=id=>TAROT_CARDS.find(c=>c.id===id);
+
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+const S=el('section','screen app-screen');S.id='tarotScreen';
+const hd=el('header','appbar');
+const backBtn=el('button','','‹ 主屏幕');const titleEl=el('strong','','塔罗');
+hd.append(backBtn,titleEl,el('span'));
+const body=el('div','app-body');
+S.append(hd,body);document.getElementById('phone').append(S);
+let view='home',bookFilter='全部',bookCard=null,recDetail=null;
+let session=null;
+const todayStr=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+function shuffleDeck(){const d=TAROT_CARDS.map(c=>({id:c.id,rev:Math.random()<0.5,taken:false}));for(let i=d.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[d[i],d[j]]=[d[j],d[i]]}return d}
+function newSession(){session={deck:[],drawn:[],question:'',note:'',saved:false,sent:false,shuffled:false,shuffling:false}}
+function doShuffle(stackEl,btnEl){
+if(!session||session.shuffling)return;
+session.shuffling=true;
+const cur=session;
+if(stackEl)stackEl.classList.add('tr-shuffling');
+if(btnEl){btnEl.disabled=true;btnEl.textContent='洗牌中…'}
+setTimeout(()=>{
+if(session!==cur)return;
+session.deck=shuffleDeck();session.drawn=[];session.saved=false;session.sent=false;
+session.shuffled=true;session.shuffling=false;
+render();animateFan();
+},820);
+}
+function dailyState(){const d=J('l_tarot_daily',null);return d&&d.date===todayStr()?d:null}
+function drawDaily(){let d=dailyState();if(!d){const c=TAROT_CARDS[Math.floor(Math.random()*78)];d={date:todayStr(),cardId:c.id,rev:Math.random()<0.5};lsSet('l_tarot_daily',JSON.stringify(d))}return d}
+function records(){const r=J('l_tarot_records',[]);return Array.isArray(r)?r:[]}
+function saveRecord(rec){const r=records();r.unshift(rec);lsSet('l_tarot_records',JSON.stringify(r.slice(0,200)))}
+function cardEl(card,rev,size,flipped){
+const w=el('div','tr-card '+(size||'')+(flipped?' flipped':''));
+const inner=el('div','tr-inner');
+const bk=el('div','tr-back');bk.append(el('div','bm','☾'),el('div','bst','✦ ✦ ✦'));
+const fc=el('div','tr-face'+(rev?' rev':''));
+const rot=el('div','tr-rot');
+const gly=el('div','gly',card.glyph);gly.style.color=card.color;
+rot.append(el('div','num',card.num),gly,el('div','nm',card.name),el('div','en',card.en));
+fc.append(rot);inner.append(bk,fc);w.append(inner);return w;
+}
+function meaningEl(card,rev){
+const m=el('div','tr-meaning');
+const kw1=el('div','kw');kw1.append(el('b','','正位 '),document.createTextNode(card.up));
+const kw2=el('div','kw');kw2.append(el('b','','逆位 '),document.createTextNode(card.rev));
+const now=el('div','kw');
+if(rev==null)now.append(el('b','',card.name));
+else now.append(el('b','',rev?'这次是逆位':'这次是正位'),document.createTextNode(' · '+card.name));
+m.append(now,kw1,kw2,el('div','',card.mean));
+if(card.cat){['爱情','学业事业','金钱'].forEach((label,i)=>{
+const row=el('div','tr-cat');row.append(el('span','tr-cat-tag',label));
+const lines=el('span','tr-cat-lines');
+const upLine=el('span','tr-cat-line'+(rev===true?' muted':''));upLine.append(el('b','','正位'),document.createTextNode(card.cat[i*2]));
+const revLine=el('span','tr-cat-line'+(rev===false?' muted':''));revLine.append(el('b','','逆位'),document.createTextNode(card.cat[i*2+1]));
+lines.append(upLine,revLine);row.append(lines);m.append(row);
+});}
+return m;
+}
+function go(v){view=v;render();body.scrollTop=0}
+function back(){if(view==='home'){setScreen('homeScreen');return}if(view==='bookCard'){view='book';render();return}if(view==='recDetail'){view='records';render();return}go('home')}
+backBtn.onclick=back;
+window.__tarotBack=()=>{if(activeScreen==='tarotScreen'&&view!=='home'){back();return true}return false};
+function render(){
+const titles={home:'塔罗',daily:'每日一抽',draw:'自由抽牌',book:'牌义图鉴',bookCard:'牌义图鉴',records:'抽牌记录',recDetail:'抽牌记录'};
+titleEl.textContent=titles[view]||'塔罗';
+backBtn.textContent=view==='home'?'‹ 主屏幕':'‹ 返回';
+body.replaceChildren();
+const wrap=el('div','tr-wrap');body.append(wrap);
+if(view==='home')renderHome(wrap);
+else if(view==='daily')renderDaily(wrap);
+else if(view==='draw')renderDraw(wrap);
+else if(view==='book')renderBook(wrap);
+else if(view==='bookCard')renderBookCard(wrap);
+else if(view==='records')renderRecords(wrap);
+else if(view==='recDetail')renderRecDetail(wrap);
+}
+function renderHome(wrap){
+const hero=el('div','tr-hero');
+hero.append(el('div','moon','☾'),el('h2','','塔 罗'),el('p','','静下心来，想着他，抽一张牌'));
+wrap.append(hero);
+const menu=el('div','tr-menu');
+[['☀','每日一抽','今天属于你的那张牌','daily'],['☾','自由抽牌','想问就问，不想问就纯抽','draw'],['✦','牌义图鉴','78 张牌，边抽边学','book'],['♡','抽牌记录','你和他对话的轨迹','records']].forEach(([ic,t,sub,v])=>{
+const b=el('button','tr-entry');
+const tx=el('div');tx.append(el('b','',t),el('span','',sub));
+b.append(el('div','ic',ic),tx,el('div','chev','›'));
+b.onclick=()=>{if(v==='draw'&&!session)newSession();go(v)};
+menu.append(b);
+});
+wrap.append(menu);
+}
+function renderDaily(wrap){
+const d=dailyState();
+const c=el('div','tr-center');
+c.append(el('div','tr-tip',todayStr()+' · 今日牌'));
+if(!d){
+const back=cardEl(TAROT_CARDS[0],false,'lg',false);
+back.style.cursor='pointer';
+back.onclick=()=>{drawDaily();render()};
+c.append(back,el('div','tr-tip','想着今天，点一下牌背抽取'));
+wrap.append(c);return;
+}
+const card=trCard(d.cardId);
+const ce=cardEl(card,d.rev,'lg',false);
+c.append(ce);
+requestAnimationFrame(()=>setTimeout(()=>ce.classList.add('flipped'),60));
+c.append(el('div','tr-tip',card.name+' · '+(d.rev?'逆位':'正位')));
+const kw=(d.rev?card.rev:card.up).split('、')[0];
+c.append(el('div','tr-tip','今日提醒：'+(d.rev?'今天适合放慢一点，先照顾好自己的感受。':'今天的关键词是「'+kw+'」，顺着它走就好。')));
+const mb=el('button','tr-link','展开牌义 ▾');let open=false;const holder=el('div');holder.style.width='100%';
+mb.onclick=()=>{open=!open;holder.replaceChildren();if(open)holder.append(meaningEl(card,d.rev));mb.textContent=open?'收起牌义 ▴':'展开牌义 ▾'};
+c.append(mb,holder);
+wrap.append(c);
+}
+function renderDraw(wrap){
+if(!session)newSession();
+const q=el('input','tr-q');q.placeholder='想问的问题（可以不写，心里想着就好）';q.value=session.question;
+q.oninput=()=>{session.question=q.value};
+wrap.append(q);
+if(!session.shuffled){
+const ritual=el('div','tr-ritual');
+ritual.append(el('div','tr-tip','心里想着问题，点牌堆洗牌'));
+const stack=el('div','tr-deckstack'+(session.shuffling?' tr-shuffling':''));
+for(let i=0;i<3;i++){
+const layer=el('div','tr-back tr-deck-layer');
+if(i===2)layer.append(el('div','bm','☾'),el('div','bst','✦ ✦ ✦'));
+stack.append(layer);
+}
+const shufBtn=el('button','tr-btn',session.shuffling?'洗牌中…':'洗 牌');
+shufBtn.disabled=!!session.shuffling;
+stack.onclick=()=>doShuffle(stack,shufBtn);
+shufBtn.onclick=()=>doShuffle(stack,shufBtn);
+ritual.append(stack,shufBtn,el('div','tr-tip','洗好牌之后，凭感觉抽牌'));
+wrap.append(ritual);
+return;
+}
+const fanSec=el('div','tr-sec');
+fanSec.append(el('p','tr-sec-t','凭感觉点一张牌背抽牌 · 已抽 '+session.drawn.length+' / 10'));
+const fan=el('div','tr-fan');
+session.deck.forEach((d,i)=>{
+if(d.taken)return;
+const ce=cardEl(trCard(d.id),d.rev,'',false);
+ce.style.transform='rotate('+(((i%7)-3)*1.6)+'deg)';
+ce.onclick=()=>drawFromDeck(d);
+fan.append(ce);
+});
+fanSec.append(fan);
+const row=el('div','tr-row');
+const shuf=el('button','tr-btn plain','重新洗牌');shuf.onclick=()=>{session.deck=shuffleDeck();session.drawn=[];session.saved=false;session.sent=false;session.shuffled=true;render();animateFan()};
+const cut=el('button','tr-btn plain','切牌');cut.onclick=()=>{const rest=session.deck.filter(d=>!d.taken);if(rest.length>2){const k=1+Math.floor(Math.random()*(rest.length-1));const rotated=rest.slice(k).concat(rest.slice(0,k));let ri=0;session.deck=session.deck.map(d=>d.taken?d:rotated[ri++])}render();animateFan()};
+row.append(shuf,cut);
+[1,3,5].forEach(n=>{const b=el('button','tr-btn plain','抽 '+n+' 张');b.onclick=()=>quickDraw(n);row.append(b)});
+fanSec.append(row);
+wrap.append(fanSec);
+const traySec=el('div','tr-sec');
+traySec.append(el('p','tr-sec-t','你的牌'));
+const tray=el('div','tr-tray');
+if(!session.drawn.length)tray.append(el('div','tr-tip','还没有抽牌，从上面点一张牌背试试'));
+session.drawn.forEach((d,idx)=>{
+const card=trCard(d.id);
+const slot=el('div','tr-slot');
+const ce=cardEl(card,d.rev,'sm',d.flipped);
+ce.style.cursor='pointer';
+ce.onclick=()=>{if(!d.flipped){d.flipped=true;render()}};
+slot.append(ce,el('div','ori',d.flipped?(d.rev?'逆位':'正位'):'点牌翻开'));
+if(d.flipped){
+const mb=el('button','tr-link',d.showMeaning?'收起牌义 ▴':'牌义 ▾');
+mb.onclick=()=>{d.showMeaning=!d.showMeaning;render()};
+slot.append(mb);
+}
+tray.append(slot);
+});
+traySec.append(tray);
+const openMeanings=session.drawn.filter(d=>d.flipped&&d.showMeaning);
+openMeanings.forEach(d=>{const holder=el('div');holder.style.marginTop='12px';holder.append(meaningEl(trCard(d.id),d.rev));traySec.append(holder)});
+if(session.drawn.length&&session.drawn.some(d=>!d.flipped)){
+const flipAll=el('button','tr-btn plain','全部翻开');
+flipAll.onclick=()=>{session.drawn.forEach(d=>d.flipped=true);render()};
+const r=el('div','tr-row');r.style.marginTop='14px';r.append(flipAll);traySec.append(r);
+}
+wrap.append(traySec);
+if(session.drawn.length){
+const noteSec=el('div','tr-sec');
+noteSec.append(el('p','tr-sec-t','我的解读'));
+const ta=el('textarea','tr-q');ta.placeholder='我觉得他想说的是……（写不写都可以）';ta.value=session.note;
+ta.oninput=()=>{session.note=ta.value};
+noteSec.append(ta);
+const acts=el('div','tr-row');acts.style.marginTop='16px';
+const save=el('button','tr-btn plain',session.saved?'已保存 ✓':'保存记录');
+save.disabled=session.saved;
+save.onclick=()=>{
+saveRecord({ts:Date.now(),question:session.question.trim(),cards:session.drawn.map(d=>({id:d.id,rev:d.rev})),note:session.note.trim()});
+session.saved=true;toast('已保存到抽牌记录');render();
+};
+const send=el('button','tr-btn','发给 '+petName()+' 看');
+send.onclick=sendToL;
+const again=el('button','tr-btn plain','新的一抽');
+again.onclick=()=>{newSession();render();body.scrollTop=0};
+acts.append(save,send,again);
+noteSec.append(acts);
+wrap.append(noteSec);
+}
+}
+function animateFan(){const fan=body.querySelector('.tr-fan');if(fan){fan.classList.remove('shuffling');void fan.offsetWidth;fan.classList.add('shuffling')}}
+function drawFromDeck(d){
+if(!session.shuffled)return;
+if(session.drawn.length>=10){toast('一次最多抽 10 张');return}
+d.taken=true;
+session.drawn.push({id:d.id,rev:d.rev,flipped:false,showMeaning:false});
+session.saved=false;
+render();
+}
+function quickDraw(n){
+if(!session||!session.shuffled)return;
+let added=0;
+for(const d of session.deck){
+if(added>=n||session.drawn.length>=10)break;
+if(d.taken)continue;
+d.taken=true;session.drawn.push({id:d.id,rev:d.rev,flipped:false,showMeaning:false});added++;
+}
+if(!added)toast('已经抽满 10 张了');
+session.saved=false;
+render();
+}
+function sendToL(){
+if(!session||!session.drawn.length){toast('先抽一张牌吧');return}
+const lines=['🔮 我抽了塔罗'];
+if(session.question.trim())lines.push('问题：'+session.question.trim());
+lines.push('牌：'+session.drawn.map(d=>trCard(d.id).name+'（'+(d.rev?'逆位':'正位')+'）').join('、'));
+if(session.note.trim())lines.push('我的解读：'+session.note.trim());
+sendToDefaultApp({m:1,k:'t',t:lines.join('\n')});
+const app=defaultChat();
+try{
+if(app==='wx')scheduleReply();
+else if(app==='moru')moruScheduleReply();
+else if(app==='im')imScheduleReply();
+else if(app==='ig')igScheduleReply();
+else if(app==='wb')wbDmReply(WB_DMS['pet']||(WB_DMS['pet']=[]),false);
+}catch(e){}
+session.sent=true;
+toast('已发到'+(DEFAULT_CHAT_NAMES[app]||'聊天')+'，'+petName()+' 会回你');
+}
+function renderBook(wrap){
+const tabs=el('div','tr-tabs');
+['全部','大阿卡纳','权杖','圣杯','宝剑','钱币'].forEach(f=>{
+const t=el('button','tr-tab'+(bookFilter===f?' on':''),f);
+t.onclick=()=>{bookFilter=f;render()};
+tabs.append(t);
+});
+wrap.append(tabs);
+const grid=el('div','tr-grid');
+TAROT_CARDS.filter(c=>bookFilter==='全部'||c.suit===bookFilter).forEach(card=>{
+const ce=cardEl(card,false,'',true);
+ce.style.cursor='pointer';
+ce.onclick=()=>{bookCard=card.id;go('bookCard')};
+grid.append(ce);
+});
+wrap.append(grid);
+}
+function renderBookCard(wrap){
+const card=trCard(bookCard)||TAROT_CARDS[0];
+const c=el('div','tr-center');
+c.append(cardEl(card,false,'lg',true));
+c.append(el('div','tr-tip',card.suit+' · '+card.en));
+const holder=el('div');holder.style.width='100%';holder.append(meaningEl(card,null));
+c.append(holder);
+wrap.append(c);
+}
+function fmtDate(ts){const d=new Date(ts);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')}
+function renderRecords(wrap){
+const rs=records();
+if(!rs.length){wrap.append(el('div','tr-empty','还没有抽牌记录\n去自由抽牌，抽下第一张吧 ☾'));return}
+rs.forEach((r,i)=>{
+const b=el('button','tr-rec');
+b.append(el('b','',r.question||'纯抽牌'),el('div','meta',fmtDate(r.ts)+' · '+r.cards.length+' 张牌'));
+b.append(el('div','cards',r.cards.map(c=>{const card=trCard(c.id);return (card?card.name:c.id)+(c.rev?'（逆）':'')}).join('、')));
+if(r.note)b.append(el('div','meta','我的解读：'+r.note));
+b.onclick=()=>{recDetail=i;go('recDetail')};
+wrap.append(b);
+});
+}
+function renderRecDetail(wrap){
+const rs=records();const r=rs[recDetail];
+if(!r){go('records');return}
+wrap.append(el('div','tr-tip',fmtDate(r.ts)));
+const h=el('div','tr-hero');h.append(el('h2','',r.question||'纯抽牌'));wrap.append(h);
+const tray=el('div','tr-tray');tray.style.marginTop='10px';
+r.cards.forEach(c=>{
+const card=trCard(c.id);if(!card)return;
+const slot=el('div','tr-slot');
+slot.append(cardEl(card,c.rev,'sm',true),el('div','ori',c.rev?'逆位':'正位'));
+const mb=el('button','tr-link',c._show?'收起牌义 ▴':'牌义 ▾');
+mb.onclick=()=>{c._show=!c._show;render()};
+slot.append(mb);
+tray.append(slot);
+});
+wrap.append(tray);
+r.cards.filter(c=>c._show&&trCard(c.id)).forEach(c=>{const holder=el('div');holder.style.marginTop='12px';holder.append(meaningEl(trCard(c.id),c.rev));wrap.append(holder)});
+if(r.note){
+const sec=el('div','tr-sec');sec.append(el('p','tr-sec-t','我的解读'));
+const m=el('div','tr-meaning',r.note);sec.append(m);wrap.append(sec);
+}
+const acts=el('div','tr-row');acts.style.marginTop='24px';
+const del=el('button','tr-btn plain','删除这条记录');
+del.onclick=()=>{if(confirm('确定删除这条抽牌记录？')){const all=records();all.splice(recDetail,1);lsSet('l_tarot_records',JSON.stringify(all));toast('已删除');go('records')}};
+acts.append(del);wrap.append(acts);
+}
+RENDER.tarotScreen=()=>{view='home';render()};
+window.__tarot={cards:TAROT_CARDS,shuffleDeck,dailyState,drawDaily,records,session:()=>session,newSession,go,render,sendToL,quickDraw,drawFromDeck};
+renderPager();
+}
+boot();
 })();
 </script>
 </body>
