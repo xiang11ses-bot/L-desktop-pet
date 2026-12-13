@@ -495,6 +495,9 @@ button{cursor:pointer}
 .moru-money-b .chat-money .tfi{width:32px!important;height:32px!important;border-width:2px}
 .moru-money-b .chat-money .tfi svg{width:18px!important;height:18px!important}
 .moru-money-b .chat-money .tft{margin-top:2px!important}
+.moru-money-b .chat-money .mi{background:rgba(90,98,112,.12)}
+.moru-money-b .chat-money .mi svg{stroke:currentColor}
+.moru-money-b .chat-money .ms{opacity:.85}
 .moru-plus{flex:none;display:flex;gap:8px;padding:8px 12px}
 .moru-plus button{flex:1;border:1px solid rgba(255,255,255,.75);border-radius:16px;padding:10px 0;font-size:14px;color:#33363f;background:linear-gradient(115deg,rgba(255,255,255,.45) 0%,rgba(255,255,255,.18) 45%,rgba(255,255,255,.4) 100%),linear-gradient(180deg,rgba(255,255,255,.68),rgba(255,255,255,.42));backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);box-shadow:0 4px 14px rgba(60,64,80,.14),inset 0 1px 0 rgba(255,255,255,.95),inset 0 -1px 1px rgba(255,255,255,.3);cursor:pointer}
 .moru-compose{flex:none;display:flex;align-items:center;gap:8px;padding:6px 10px calc(8px + env(safe-area-inset-bottom))}
@@ -2832,6 +2835,7 @@ body{background:#eceef2}
 </div>
 <div class="moru-plus hidden" id="moruPlus">
 <button id="moruPlusTf">💸 转账</button>
+<button id="moruPlusRp">🧧 红包</button>
 <button id="moruPlusSurvey">📝 问卷</button>
 </div>
 <div class="moru-quote-bar hidden" id="moruQuoteBar"><span id="moruQuoteText"></span><button id="moruQuoteCancel">✕</button></div>
@@ -4205,7 +4209,7 @@ window.__s=816;const DEF_MEANINGFUL_TEXT='520，1314，3344，5200，9999';
 window.__s=817;const CFG_DEF={
 cardProb:100,
 proactive:30,proactiveMin:30,msgMin:1,msgMax:2,gapMin:1,gapMax:4,rdMin:1,rdMax:4,
-cardMix:30,mixMin:2,mixMax:3,sticker:5,pat:5,quote:5,imQuote:5,wbQuote:5,igQuote:5,moruQuote:5,moruPat:5,moruSticker:5,moruRecall:3,callRefuse:10,vcRefuse:10,recall:3,
+cardMix:30,mixMin:2,mixMax:3,sticker:5,pat:5,quote:5,imQuote:5,wbQuote:5,igQuote:5,moruQuote:5,moruPat:5,moruSticker:5,moruRecall:3,moruRp:3,moruTf:3,callRefuse:10,vcRefuse:10,recall:3,
 cg:5,cgTick:60,cgRefuse:30,rp:3,tf:3,tfRefuse:10,rpRefuse:10,tfMin:1,rpMin:1,meaningfulProb:10,vid:5,kinMin:100,kinMax:500,kinSpecial:20,kinGift:8,kinReq:20,kinPetUse:70,kinAgree:70,kinTick:30,
 momPost:20,momGapMin:30,momGapMax:180,momNMin:2,momNMax:4,momLike:60,momCm:30,
 letter:15,letGapMin:6,letGapMax:24,letNMin:1,letterReply:70,letReadMin:2,letReadMax:8,letWriteMin:5,letWriteMax:25,
@@ -4215,7 +4219,7 @@ window.__s=826;const cfgAll=()=>J('l_cfg',{});
 window.__s=827;const cfg=k=>{const v=cfgAll()[k];return typeof v==='number'?v:CFG_DEF[k]};
 function setCfg(k,v){const c=cfgAll();c[k]=v;lsSet('l_cfg',JSON.stringify(c))}
 /* moru 独立概率：首次把原来的共用值复制过来，之后 moru 和微信各改各的，互不影响 */
-try{const _mc=cfgAll();let _mch=false;[['moruQuote','quote'],['moruPat','pat'],['moruSticker','sticker'],['moruRecall','recall']].forEach(([a,b])=>{if(typeof _mc[a]!=='number'){_mc[a]=typeof _mc[b]==='number'?_mc[b]:CFG_DEF[b];_mch=true}});if(_mch)lsSet('l_cfg',JSON.stringify(_mc))}catch(e){}
+try{const _mc=cfgAll();let _mch=false;[['moruQuote','quote'],['moruPat','pat'],['moruSticker','sticker'],['moruRecall','recall'],['moruRp','rp'],['moruTf','tf']].forEach(([a,b])=>{if(typeof _mc[a]!=='number'){_mc[a]=typeof _mc[b]==='number'?_mc[b]:CFG_DEF[b];_mch=true}});if(_mch)lsSet('l_cfg',JSON.stringify(_mc))}catch(e){}
 /* 判定间隔（分钟，可在机率设置里自由填写）：首次只记时间不判定，满一个间隔才判定一次 */
 function dueCheck(key,minutes){const now=Date.now(),last=Number(ls(key))||0;
 if(!last){lsSet(key,String(now));return false}
@@ -4262,12 +4266,14 @@ window.__s=850;const PROB_UI=[
 {t:'prob',k:'moruQuote',l:'【moru】L 引用消息来回复的概率（可引用你的消息，也可引用他自己的消息；文字、表情包都可能带引用）（每轮回复的第一条判定）'},
 {t:'prob',k:'moruPat',l:'【moru】L 随机拍一拍概率'},
 {t:'prob',k:'moruSticker',l:'【moru】L 随机发送表情包概率'},
+{t:'prob',k:'moruRp',l:'【moru】L 随机发红包概率'},
+{t:'prob',k:'moruTf',l:'【moru】L 随机发起转账概率'},
 {t:'prob',k:'moruRecall',l:'【moru】L 随机撤回自己消息概率'},
 {t:'prob',k:'callRefuse',l:'【通话】你拨打语音通话时，对方拒接的概率（100% = 一定拒接）'},
 {t:'prob',k:'vcRefuse',l:'【视讯】你拨打视频通话时，对方拒接的概率（100% = 一定拒接）'},
 {t:'prob',k:'recall',l:'【微信】L 随机撤回自己消息概率'},
-{t:'prob',k:'rp',l:'L 随机发红包概率'},
-{t:'prob',k:'tf',l:'L 随机发起转账概率'},
+{t:'prob',k:'rp',l:'【微信】L 随机发红包概率'},
+{t:'prob',k:'tf',l:'【微信】L 随机发起转账概率'},
 {t:'prob',k:'meaningfulProb',l:'L 发送红包/转账时使用「有意义数字」概率（默认 10%）'},
 {t:'prob',k:'cg',l:'【查岗】触发概率（每个判定间隔判定一次，触发后会弹出无法关闭的强制弹窗）'},
 {t:'num',k:'cgTick',l:'【查岗】判定间隔（分钟）',min:1,max:10080},
@@ -6723,6 +6729,7 @@ try{setInterval(settleTx,60000);
 }catch(__e){__rep(__e,2811)}
 function refreshMoneyViews(){
 renderLog();
+try{if(activeScreen==='moruChatScreen')renderMoru();else if(activeScreen==='moruContactsScreen')renderMoruContacts()}catch(e){}
 try{plRefresh()}catch(e){}
 if(activeScreen==='wechatScreen'&&wxSubPage==='service')renderWechatSuite();
 }
@@ -6799,7 +6806,7 @@ if(x.k==='tf'&&tx){const ma=mel('div','ma','¥'+yuan(tx.amt));const nn=ma.textCo
 mh.append(mi,mb);d.append(mh);
 let st='记录不存在';
 if(tx)st=tx.st==='pending'?(tx.to==='me'?'待你领取':'待对方领取'):(tx.refused&&tx.st==='refunded'?'已拒收':ST_NAME[tx.st]);
-d.append(mel('div','ms',(x.k==='rp'?'微信红包 · ':'微信转账 · ')+st));
+d.append(mel('div','ms',((tx&&tx.ch==='moru')?(x.k==='rp'?'moru红包 · ':'moru转账 · '):(x.k==='rp'?'微信红包 · ':'微信转账 · '))+st));
 return d;
 }
 try{msgBox.addEventListener('click',e=>{
@@ -6811,7 +6818,7 @@ function returnTx(id){
 const tx=W.tx.find(t=>t.id===id);
 if(!tx||tx.st!=='pending'||tx.to!=='me')return false;
 refundTx(tx);tx.st='refunded';tx.returned=true;tx.at=Date.now();saveWallet();
-addMsg({k:'sys',t:'你已退还'+wechatName()+'的'+TYPE_NAME[tx.type]});
+if(tx.ch==='moru')addMoruMsg(0,'',{k:'sys',t:'你已退还'+petName()+'的'+TYPE_NAME[tx.type]});else addMsg({k:'sys',t:'你已退还'+wechatName()+'的'+TYPE_NAME[tx.type]});
 refreshMoneyViews();
 return true;
 }
@@ -6836,7 +6843,7 @@ if(busy)return;busy=true;
 ob.classList.add('spin');
 setTimeout(()=>{
 const t=W.tx.find(q=>q.id===id);
-if(t&&claimTx(t.id,'me')){addMsg({k:'sys',t:'你已领取'+wechatName()+'的红包'});refreshMoneyViews()}
+if(t&&claimTx(t.id,'me')){if(t.ch==='moru')addMoruMsg(0,'',{k:'sys',t:'你已领取'+petName()+'的红包'});else addMsg({k:'sys',t:'你已领取'+wechatName()+'的红包'});refreshMoneyViews()}
 PL.stack.pop();
 openTxDetail(id,true);
 },780);
@@ -6895,7 +6902,7 @@ if(showBtn){
 const b=mel('button','txp-go',isRp?'领取':'收款');
 b.onclick=()=>{
 if(claimTx(t.id,'me')){
-if(isRp)addMsg({k:'sys',t:'你已领取'+wechatName()+'的红包'});else addMsg({m:1,k:'tfr',tid:t.id});
+if(t.ch==='moru'){if(isRp)addMoruMsg(0,'',{k:'sys',t:'你已领取'+petName()+'的红包'});else addMoruMsg(1,'',{k:'tfr',tid:t.id})}else if(isRp)addMsg({k:'sys',t:'你已领取'+wechatName()+'的红包'});else addMsg({m:1,k:'tfr',tid:t.id});
 refreshMoneyViews();toast('已存入零钱 ¥'+yuan(t.amt));
 }
 };
@@ -7474,8 +7481,9 @@ return Math.min(hi,randInt(loY,hiY)*100);
 function petKinCard(minCents){
 try{return kinUsable('pet').filter(c=>kinRemain(c)>=(minCents||100)).sort((a,b)=>kinRemain(b)-kinRemain(a))[0]||null}catch(e){return null}
 }
-function lMaybeMoney(){
-const kind=chance(cfg('rp'))?'rp':chance(cfg('tf'))?'tf':null;
+function lMaybeMoney(channel){
+const moru=channel==='moru';
+const kind=chance(cfg(moru?'moruRp':'rp'))?'rp':chance(cfg(moru?'moruTf':'tf'))?'tf':null;
 if(!kind)return;
 /* 有可用亲属卡时：零钱不足一定用卡，否则按「亲属卡使用概率」决定用卡还是用零钱 */
 const card=petKinCard(100);
@@ -7483,10 +7491,17 @@ const useKin=!!card&&(W.bal.pet<100||chance(cfg('kinPetUse')));
 const amt=pickPetMoneyCents(useKin?kinRemain(card):W.bal.pet,kind);
 if(amt<1)return;
 const note=trimEnd(randomCard()).slice(0,20);
-const r=useKin?sendMoney(kind,'pet','me',amt,note,{src:'kin',kid:card.id}):sendMoney(kind,'pet','me',amt,note);
+const o=useKin?{src:'kin',kid:card.id}:{};
+if(moru)o.ch='moru';
+const r=sendMoney(kind,'pet','me',amt,note,o);
 if(r.tx){
+if(moru){
+addMoruMsg(0,'',{k:kind,tid:r.tx.id});
+if(useKin)addMoruMsg(0,'',{k:'sys',t:petName()+' 使用亲属卡（尾号'+kinTail(card)+'）向你'+(kind==='rp'?'发了红包':'转账')+' ¥'+yuan(amt)});
+}else{
 addMsg({m:0,k:kind,tid:r.tx.id},{notify:true});
 if(useKin)addMsg({k:'sys',t:wechatName()+' 使用亲属卡（尾号'+kinTail(card)+'）向你'+(kind==='rp'?'发了红包':'转账')+' ¥'+yuan(amt)});
+}
 }
 }
 
@@ -13498,7 +13513,7 @@ renderIm();
 if(m)rdSchedule(()=>IM,v=>v.m,item.id,saveIm);
 if(!m&&(activeScreen!=='imsgScreen'||document.hidden)){
 unreadAdd('l_im_unread');badges();
-inNotice({app:'信息',ic:'💬',name:petName(),av:imPetAv(),text:item.k==='s'?'[表情包]':item.t,go:()=>setScreen('imsgScreen')});
+inNotice({app:'信息',ic:'💬',name:petName(),av:imPetAv(),text:item.k==='s'?'[表情包]':item.k==='rp'?'[红包]':item.k==='tf'?'[转账]':item.k==='tfr'?'[转账收款]':item.k==='v'?'[语音消息]':item.t,go:()=>setScreen('imsgScreen')});
 }
 return item;
 }
@@ -13650,7 +13665,7 @@ function renderMoruContacts(){
 const box=$('moruContactList');if(!box)return;
 box.replaceChildren();
 const last=MORU.length?MORU[MORU.length-1]:null;
-const sub=last?(last.k==='s'?'[表情包]':last.k==='v'?'[语音消息]':((last.m?'我：':'')+String(last.t||''))):'点击进入 moru 对话';
+const sub=last?((last.m&&last.k!=='sys'?'我：':'')+moruPreview(last)):'点击进入 moru 对话';
 const unread=unreadN('l_moru_unread');
 const card=mel('div','moru-contact-card');
 const row=mel('button','moru-contact-row');
@@ -13707,7 +13722,7 @@ if(x.k==='s'){
 const st=stickerById(x.sid);
 if(st){const im=mel('img','moru-sticker');im.src=st.src;col.append(im)}
 else col.append(mel('div','moru-sticker-gone','[表情包已删除]'));
-}else if(x.k==='tf'||x.k==='tfr'){
+}else if(x.k==='tf'||x.k==='tfr'||x.k==='rp'){
 const wrap=mel('div','moru-b moru-money-b');
 wrap.append(moneyCard(x));
 col.append(wrap);
@@ -13769,6 +13784,7 @@ moruTimer=setTimeout(async()=>{
 moruTimer=null;moruBusy=true;
 try{
 if(chance(cfg('moruPat')))addMoruMsg(0,'',{k:'sys',t:petName()+' '+pick(patLList())});
+lMaybeMoney('moru');
 const n=randInt(cfg('msgMin'),cfg('msgMax'));
 for(let i=0;i<n;i++){
 if(i>0){$('moruSub').textContent='正在输入…';await sleep(randInt(cfg('gapMin')*1000,cfg('gapMax')*1000))}
@@ -13854,6 +13870,7 @@ function moruPreview(x){
 if(!x)return '';
 if(x.k==='s')return '[表情包]';
 if(x.k==='v')return '[语音消息]';
+if(x.k==='rp')return '[红包]';
 if(x.k==='tf')return '[转账]';
 if(x.k==='tfr')return '[转账收款]';
 return String(x.t||'');
@@ -13911,6 +13928,7 @@ mb.addEventListener('touchcancel',moruLpEnd);
 mb.addEventListener('mousedown',moruLpStart);
 mb.addEventListener('mousemove',moruLpMove);
 mb.addEventListener('mouseup',moruLpEnd);
+mb.addEventListener('click',e=>{const mc=e.target.closest('.chat-money');if(mc&&mc.dataset.tid&&!$('moruMsgMenu'))openTxDetail(mc.dataset.tid)});
 mb.addEventListener('contextmenu',e=>{const el=e.target.closest('.moru-b,.moru-sticker,.moru-money-b');if(!el)return;e.preventDefault();const row=el.closest('.moru-row');if(row)showMoruMsgMenu(row.dataset.id,el)});
 }catch(__e){__rep(__e,12120)}
 try{$('moruBack').onclick=()=>setScreen('moruContactsScreen')}catch(__e){__rep(__e,12102)}
@@ -13921,6 +13939,7 @@ try{$('moruMenuBub').onclick=()=>{$('moruMenu').classList.add('hidden');openSett
 try{$('moruMenuClear').onclick=()=>{$('moruMenu').classList.add('hidden');if(!confirm('确定清空 moru 聊天记录？'))return;MORU=[];saveMoru();renderMoru();toast('moru 记录已清空')}}catch(__e){__rep(__e,12107)}
 try{$('moruPlusBtn').onclick=()=>{$('moruStickerPanel').classList.add('hidden');$('moruPlus').classList.toggle('hidden')}}catch(__e){__rep(__e,12108)}
 try{$('moruPlusTf').onclick=()=>{$('moruPlus').classList.add('hidden');openSendMoney('tf','moru')}}catch(__e){__rep(__e,12109)}
+try{$('moruPlusRp').onclick=()=>{$('moruPlus').classList.add('hidden');openSendMoney('rp','moru')}}catch(__e){__rep(__e,12109)}
 try{$('moruPlusSurvey').onclick=()=>{$('moruPlus').classList.add('hidden');openMoruSurveyPicker()}}catch(__e){__rep(__e,12110)}
 try{$('moruEmojiBtn').onclick=()=>{renderStickerGridInto($('moruStickerGrid'),false,sid=>sendMoruSticker(sid));$('moruPlus').classList.add('hidden');$('moruStickerPanel').classList.toggle('hidden')}}catch(__e){__rep(__e,12111)}
 try{$('moruStClose').onclick=()=>$('moruStickerPanel').classList.add('hidden')}catch(__e){__rep(__e,12112)}
