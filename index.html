@@ -1398,8 +1398,9 @@ button{cursor:pointer}
 #igChatScreen .ig-rec-bar.cancel .ig-rec-hint,#igChatScreen .ig-rec-bar.cancel .ig-rec-time{color:#e5484d}
 .voice-b{display:flex;align-items:center;gap:8px;min-width:120px}
 .v-play{flex:none;width:28px;height:28px;border-radius:50%;border:0;background:rgba(120,125,140,.2);color:inherit;font-size:11px;display:grid;place-items:center;cursor:pointer;padding:0}
-.v-bars{flex:1;display:flex;align-items:center;gap:2px;height:22px;min-width:40px}
-.v-bars i{flex:1;background:currentColor;opacity:.55;border-radius:2px}
+.v-bars{flex:none;width:56px;display:flex;align-items:center;gap:2px;height:22px}
+.v-bars i{flex:none;width:2px;background:currentColor;opacity:.55;border-radius:2px}
+.voice-b.vl-gone .v-bars{width:auto}
 .v-dur{flex:none;font-size:12px;opacity:.75}
 .voice-b{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;flex-wrap:wrap}
 .vl-tr{flex:1 1 100%;font-size:13px;line-height:1.55;opacity:.85;border-top:1px solid rgba(128,128,140,.25);padding-top:6px;margin-top:2px;white-space:pre-wrap;word-break:break-word}
