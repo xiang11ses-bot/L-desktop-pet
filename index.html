@@ -1401,6 +1401,19 @@ button{cursor:pointer}
 .v-bars{flex:1;display:flex;align-items:center;gap:2px;height:22px;min-width:40px}
 .v-bars i{flex:1;background:currentColor;opacity:.55;border-radius:2px}
 .v-dur{flex:none;font-size:12px;opacity:.75}
+.voice-b{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;flex-wrap:wrap}
+.vl-tr{flex:1 1 100%;font-size:13px;line-height:1.55;opacity:.85;border-top:1px solid rgba(128,128,140,.25);padding-top:6px;margin-top:2px;white-space:pre-wrap;word-break:break-word}
+.voice-b.vl-gone{opacity:.55}
+.vl-gone-txt{flex:1;font-size:12.5px;opacity:.8}
+.vl-row{display:flex;align-items:center;gap:10px;padding:10px 2px;border-bottom:1px solid #f3f4f5}
+.vl-row:last-child{border-bottom:0}
+.vl-row.vl-meta{flex:1;min-width:0}
+.vl-row.vl-txt{font-size:14px;word-break:break-word}
+.vl-row.vl-sub{font-size:12px;color:#94969e;margin-top:2px}
+.vl-row button{flex:none;border:0;border-radius:10px;padding:7px 10px;background:#f1f3f7;color:#5d5e64;font-size:13px;cursor:pointer}
+.vl-row.vl-playbtn{width:34px;height:34px;border-radius:50%;padding:0;font-size:12px}
+.vl-prog{height:8px;border-radius:99px;background:#eee;overflow:hidden;margin:12px 0}
+.vl-prog i{display:block;height:100%;width:0;background:#8f7cc9;border-radius:99px;transition:width.3s}
 .ig-down{position:absolute;right:14px;bottom:calc(66px + env(safe-area-inset-bottom));width:40px;height:40px;border-radius:50%;background:#fff;box-shadow:0 2px 10px rgba(0,0,0,.25);border:0;font-size:20px;color:#111;z-index:5;padding:0}
 .ig-down.hidden{display:none}
 
@@ -2899,6 +2912,7 @@ body{background:#eceef2}
 <button class="nav-row" data-sec="moments"><span class="i">🌄</span>朋友圈设置</button>
 <button class="nav-row" data-sec="probs"><span class="i">🎲</span>机率设置</button>
 <button class="nav-row" data-sec="cards"><span class="i">🗂</span>字卡管理</button>
+<button class="nav-row" data-sec="voicelib"><span class="i">🎙</span>语音库</button>
 <button class="nav-row" data-sec="portraits"><span class="i">🖼</span>立绘库</button>
 <button class="nav-row" data-sec="chat"><span class="i">💬</span>聊天与回复设置</button>
 <button class="nav-row" data-sec="pin"><span class="i">🔒</span>锁屏密码</button>
@@ -2976,6 +2990,18 @@ body{background:#eceef2}
 </div>
 <div class="set-sec hidden" id="sec-data"><div class="settings-card"><h3>数据管理与备份</h3><p>将所有 APP 数据、设置、图片素材及立绘一起备份为 JSON。备份可能包含个人聊天、账号设置等资料，请妥善保管。导入会替换当前 APP 数据，请先确认。</p><div class="backup-actions"><button class="pri" id="exportFullBackup">⬇ 导出完整备份</button><button id="chooseFullBackup">⬆ 导入备份</button><button id="mergeChatBackup">🔀 合并旧备份（补缺不覆盖）</button></div><input id="fullBackupInput" type="file" accept=".json,application/json" style="display:none"><input id="mergeChatInput" type="file" accept=".json,application/json" style="display:none"><p class="subnote" style="margin-top:8px">「合并旧备份」：把旧备份里缺少的聊天、商城订单（物流卡片）、转账/红包/亲属卡明细，以及聊天用到的图片、视频一起补回来；已有的记录和当前余额、设置都不会被覆盖。</p><div id="backupStatus" class="subnote" style="margin-top:10px">尚未执行备份操作</div></div><div class="settings-card" style="margin-top:12px"><h3>网络与本地数据状态</h3><div id="offStatus" class="subnote" style="white-space:pre-line">检测中…</div><div class="backup-actions"><button id="offPersist">申请持久化存储</button><button id="offCheck">检查本地数据</button></div></div></div>
 <!-- 机率 -->
+<div class="set-sec hidden" id="sec-voicelib">
+<div class="settings-card">
+<h3>语音库</h3>
+<p>导入影片只取声音（也可以直接导入音档），再填上这段话的文字。之后他在微信 / iMessage / moru / Instagram 回复时，会按机率设置随机发语音给你；长按语音气泡选「转文字」，就会显示你导入时填的文字（没填显示「无」）。声音只存在这台手机的网站资料里，不会上传。</p>
+<div class="row"><button id="vlImportBtn">导入影片 / 音档</button></div>
+<p>小提醒：有些影片需要即时播放录一遍才能抽出声音，导入时会等影片本身的长度，导入时请不要关掉页面。</p>
+</div>
+<div class="settings-card">
+<h3>已导入的语音</h3>
+<div id="vlList"></div>
+</div>
+</div>
 <div class="set-sec hidden" id="sec-probs">
 <div id="probMenu" class="nav-list"></div>
 <div class="settings-card hidden" id="probCard">
@@ -4267,7 +4293,7 @@ cardMix:30,mixMin:2,mixMax:3,sticker:5,pat:5,quote:5,imQuote:5,wbQuote:5,igQuote
 cg:5,cgTick:60,cgRefuse:30,rp:3,tf:3,tfRefuse:10,rpRefuse:10,tfMin:1,rpMin:1,meaningfulProb:10,vid:5,kinMin:100,kinMax:500,kinSpecial:20,kinGift:8,kinReq:20,kinPetUse:70,kinAgree:70,kinTick:30,
 momPost:20,momGapMin:30,momGapMax:180,momNMin:2,momNMax:4,momLike:60,momCm:30,
 letter:15,letGapMin:6,letGapMax:24,letNMin:1,letterReply:70,letReadMin:2,letReadMax:8,letWriteMin:5,letWriteMax:25,
-petCollect:12,petFav:15,musicInvite:15,musicAccept:80,musicPetLike:40,musicPetSwitch:10,musicPetPause:8,musicPetPlay:10,musicInviteTick:1,musicSwitchTick:1,musicPauseTick:1,musicPlayTick:1,shopBuy:10,shopTick:30,shopSelf:50,shopGift:50,rfAgree:70,rfAgreeRet:70,rfCs:50,wbPost:25,wbGapMin:30,wbGapMax:180,wbNMin:2,wbNMax:4,wbLike:65,wbCm:35,wbCmLike:55,wbCmReply:40,igReact:40,igStory:20,igStGapMin:30,igStGapMax:240,igStNMin:1,igStNMax:3,igNoteReply:60,igNote:25,igNoteGapMin:30,igNoteGapMax:360,wbRepost:15,wbFan:25,wbFanGapMin:60,wbFanGapMax:720,cinemaProb:35,cinemaGapMin:2,cinemaGapMax:5
+petCollect:12,petFav:15,musicInvite:15,musicAccept:80,musicPetLike:40,musicPetSwitch:10,musicPetPause:8,musicPetPlay:10,musicInviteTick:1,musicSwitchTick:1,musicPauseTick:1,musicPlayTick:1,shopBuy:10,shopTick:30,shopSelf:50,shopGift:50,rfAgree:70,rfAgreeRet:70,rfCs:50,wbPost:25,wbGapMin:30,wbGapMax:180,wbNMin:2,wbNMax:4,wbLike:65,wbCm:35,wbCmLike:55,wbCmReply:40,igReact:40,igStory:20,igStGapMin:30,igStGapMax:240,igStNMin:1,igStNMax:3,igNoteReply:60,igNote:25,igNoteGapMin:30,igNoteGapMax:360,wbRepost:15,wbFan:25,wbFanGapMin:60,wbFanGapMax:720,cinemaProb:35,cinemaGapMin:2,cinemaGapMax:5,vlWx:8,vlIm:8,vlMoru:8,vlIg:8
 };
 window.__s=826;const cfgAll=()=>J('l_cfg',{});
 window.__s=827;const cfg=k=>{const v=cfgAll()[k];return typeof v==='number'?v:CFG_DEF[k]};
@@ -4393,6 +4419,10 @@ window.__s=850;const PROB_UI=[
 {t:'prob',k:'igNoteReply',l:'【Instagram】我发布便利贴后 L 回复便利贴的概率'},
 {t:'prob',k:'igNote',l:'【Instagram】L 主动发布便利贴概率（每个间隔判定一次）'},
 {t:'range',k:['igNoteGapMin','igNoteGapMax'],l:'【Instagram】L 发便利贴两次判定的随机间隔（分钟）',min:1,max:10080},
+{t:'prob',k:'vlWx',l:'L 回复时发送语音的概率（需先在「语音库」导入；语音库为空时自动改发文字）'},
+{t:'prob',k:'vlIm',l:'L 回复时发送语音的概率（需先在「语音库」导入；语音库为空时自动改发文字）'},
+{t:'prob',k:'vlMoru',l:'L 回复时发送语音的概率（需先在「语音库」导入；语音库为空时自动改发文字）'},
+{t:'prob',k:'vlIg',l:'L 回复时发送语音的概率（需先在「语音库」导入；语音库为空时自动改发文字）'},
 {t:'prob',k:'cinemaProb',l:'【影厅】一起看时 L 主动冒泡陪看的概率（每个间隔判定一次）'},
 {t:'range',k:['cinemaGapMin','cinemaGapMax'],l:'【影厅】陪看主动消息的判定间隔（分钟）',min:1,max:120}
 ];
@@ -4426,7 +4456,10 @@ if(/^kin/.test(k))return 'kin';
 if(/^cg/.test(k))return 'cg';
 if(['callRefuse','vcRefuse'].includes(k))return 'call';
 if(['rp','tf','meaningfulProb','tfRefuse','rpRefuse','tfMin','rpMin'].includes(k))return 'pay';
-if(['quote','imQuote','wbQuote','igQuote'].includes(k))return 'common';
+if(k==='vlWx')return 'wechat';
+if(k==='vlMoru')return 'moru';
+if(k==='vlIg')return 'ig';
+if(['quote','imQuote','wbQuote','igQuote','vlIm'].includes(k))return 'common';
 if(['sticker','pat','recall'].includes(k))return 'wechat';
 if(/^mom/.test(k))return 'moments';
 if(/^let/.test(k))return 'letter';
@@ -4791,6 +4824,7 @@ if(!x||x.k==='sys')return;
 const m=document.createElement('div');m.id='msgMenu';m.className='msg-menu';
 const add=(l,fn)=>{const b=document.createElement('button');b.textContent=l;b.onclick=ev=>{ev.stopPropagation();hideMenu();fn()};m.append(b)};
 if(x.k==='t')add('复制',()=>{try{navigator.clipboard.writeText(x.t)}catch{};toast('已复制')});
+if(x.k==='v'&&x.vl)add('转文字',()=>vlToggleTr(el,x));
 add('收藏',()=>addFavoriteFromItem('wx',x));
 add('引用',()=>setQuote(x));
 if(x.m)add('撤回',()=>{if(confirm('确定撤回这条消息？'))recallMsg(id)});
@@ -5018,7 +5052,10 @@ const st=getStickers();
 let x;
 const qt=(!opts.proactive&&chance(cfg('quote')))?lPickQuoteAny(LOG,v=>['t','s','img','vid','d'].includes(v.k),v=>!!v.m):null;
 const q=qt?{w:qt.m?'me':'pet',t:preview(qt),id:qt.id}:null;
-if(st.length&&chance(cfg('sticker'))){
+const vlE=vlMaybe('vlWx');
+if(vlE){
+x=addMsg({m:0,k:'v',vl:vlE.id,dur:vlE.dur,vt:vlE.text||'',q},{notify:true});
+}else if(st.length&&chance(cfg('sticker'))){
 x=addMsg({m:0,k:'s',sid:pick(st).id,q},{notify:true});
 }else{
 const ct=makeCardText();
@@ -5704,7 +5741,7 @@ try{$('vidProb').oninput=()=>{$('vidProbVal').textContent=$('vidProb').value+'%'
 }catch(__e){__rep(__e,1908)}
 
 /* ================= 设置：导航 / 填充 / 保存 ================= */
-window.__s=1911;const SEC_TITLES={names:'名字设置',portraits:'立绘库',appearance:'外观与桌面',avatars:'头像',bubbles:'APP 气泡更换',probs:'机率设置',icons:'图标更换',widgets:'桌面小组件',cards:'字卡管理',chat:'聊天与回复设置',pin:'锁屏密码',notify:'通知',music:'网易云 API',data:'数据管理与备份',moments:'朋友圈设置'};
+window.__s=1911;const SEC_TITLES={names:'名字设置',portraits:'立绘库',appearance:'外观与桌面',avatars:'头像',bubbles:'APP 气泡更换',probs:'机率设置',icons:'图标更换',widgets:'桌面小组件',cards:'字卡管理',voicelib:'语音库',chat:'聊天与回复设置',pin:'锁屏密码',notify:'通知',music:'网易云 API',data:'数据管理与备份',moments:'朋友圈设置'};
 window.__s=1912;let curSec='';
 let setFromChat=false;
 
@@ -5803,6 +5840,7 @@ if(curSec==='bubbles')bubRenderHome();
 if(curSec!=='bubbles'&&BUB_DRAFT){BUB_DRAFT=null;bubApplyAll()}
 if(curSec==='icons')renderIconSet();
 if(curSec==='widgets')renderWidgetSet();
+if(curSec==='voicelib')vlRenderLib();
 if(curSec==='probs'){curPG='';renderProbs()}
 if(curSec==='moments')renderMomentsSettings();
 if(curSec==='cards')setCardTab('lib');else renderSetRight();
@@ -13472,7 +13510,8 @@ const x=IM.find(v=>v.id===id);
 if(!x)return;
 const m=document.createElement('div');m.id='msgMenu';m.className='msg-menu';
 const add=(l,fn)=>{const b=document.createElement('button');b.textContent=l;b.onclick=ev=>{ev.stopPropagation();hideMenu();fn()};m.append(b)};
-if(x.k!=='s')add('复制',()=>{try{navigator.clipboard.writeText(x.t||'')}catch{};toast('已复制')});
+if(x.k!=='s'&&x.k!=='v')add('复制',()=>{try{navigator.clipboard.writeText(x.t||'')}catch{};toast('已复制')});
+if(x.k==='v'&&x.vl)add('转文字',()=>vlToggleTr(el,x));
 add('收藏',()=>addFavoriteFromItem('im',x));
 add('引用',()=>setImQuote(x));
 if(x.m&&['t','s'].includes(x.k))add('撤回',()=>{if(confirm('确定撤回这条消息？'))recallImMsg(id)});
@@ -13546,6 +13585,14 @@ const q=mel('div','im-quote q-stk',(x.q.w==='me'?'我':imName())+'：'+x.q.t);
 sc.append(sb,q);r.append(sc);
 qBind(q,x.q,IM,v=>v.m,v=>v.k==='s'?'[表情包]':String(v.t||'').slice(0,40),id=>$('imBody').querySelector('.im-row[data-id="'+id+'"]'));
 }else r.append(sb);
+}else if(x.k==='v'){
+const bub=voiceBubble(x,'im-b');
+if(x.q){
+const sc=mel('div','im-stkcol'+(x.m?' mine':''));
+const q=mel('div','im-quote q-stk',(x.q.w==='me'?'我':imName())+'：'+x.q.t);
+sc.append(bub,q);r.append(sc);
+qBind(q,x.q,IM,v=>v.m,v=>v.k==='s'?'[表情包]':v.k==='v'?'[语音]':String(v.t||'').slice(0,40),id=>$('imBody').querySelector('.im-row[data-id="'+id+'"]'));
+}else r.append(bub);
 }else{
 const bub=mel('div','im-b',x.t);
 if(x.q){
@@ -13564,7 +13611,7 @@ try{RENDER.imsgScreen=renderIm;
 }catch(__e){__rep(__e,8828)}
 
 function addImMsg(m,text,extra={}){
-const item={id:uid(),m,k:extra.k||'t',t:text||'',sid:extra.sid,q:extra.q||null,go:extra.go||null,ts:Date.now()};
+const item={id:uid(),m,k:extra.k||'t',t:text||'',sid:extra.sid,q:extra.q||null,go:extra.go||null,vl:extra.vl||null,vt:extra.vt||'',dur:extra.dur||0,u:extra.u||null,ts:Date.now()};
 if(m)item.rd=0;else rdAll(()=>IM,v=>v.m,saveIm);
 IM.push(item);saveIm();
 renderIm();
@@ -13589,7 +13636,9 @@ if(i>0){$('imSub').textContent='正在输入…';await sleep(randInt(cfg('gapMin
 const st=getStickers();
 const lm=(i===0&&chance(cfg('imQuote')))?lPickQuoteAny(IM,v=>v.k!=='sys'&&(v.k==='s'||!!v.t),v=>!!v.m):null;
 const lq=lm?{w:lm.m?'me':'pet',t:lm.k==='s'?'[表情包]':String(lm.t||'').slice(0,40),id:lm.id}:null;
-if(st.length&&chance(cfg('sticker')))addImMsg(0,'',{k:'s',sid:pick(st).id,q:lq});
+const vlE=vlMaybe('vlIm');
+if(vlE)addImMsg(0,'',{k:'v',vl:vlE.id,dur:vlE.dur,vt:vlE.text||'',q:lq});
+else if(st.length&&chance(cfg('sticker')))addImMsg(0,'',{k:'s',sid:pick(st).id,q:lq});
 else addImMsg(0,makeCardText(),{q:lq});
 $('imSub').textContent='';
 }
@@ -13808,14 +13857,14 @@ scrollElToBottom(b);
 try{RENDER.moruChatScreen=renderMoru}catch(__e){__rep(__e,12101)}
 
 function addMoruMsg(m,text,extra={}){
-const item={id:uid(),m,k:extra.k||'t',t:extra.t||text||'',sid:extra.sid||null,q:extra.q||null,go:extra.go||null,petCard:!!extra.petCard,tid:extra.tid||null,u:extra.u||null,dur:extra.dur||0,ev:extra.ev||null,song:extra.song||null,sec:extra.sec||0,songs:extra.songs||0,abn:extra.abn||null,oid:extra.oid||null,ts:extra.ts||Date.now()};
+const item={id:uid(),m,k:extra.k||'t',t:extra.t||text||'',sid:extra.sid||null,q:extra.q||null,go:extra.go||null,petCard:!!extra.petCard,tid:extra.tid||null,u:extra.u||null,dur:extra.dur||0,vl:extra.vl||null,vt:extra.vt||'',ev:extra.ev||null,song:extra.song||null,sec:extra.sec||0,songs:extra.songs||0,abn:extra.abn||null,oid:extra.oid||null,ts:extra.ts||Date.now()};
 if(m)item.rd=0;else rdAll(()=>MORU,v=>v.m,saveMoru);
 MORU.push(item);saveMoru();
 renderMoru();
 if(m)rdSchedule(()=>MORU,v=>v.m,item.id,saveMoru);
 if(!m&&(activeScreen!=='moruChatScreen'||document.hidden)){
 unreadAdd('l_moru_unread');badges();
-inNotice({app:'moru',ic:'🫧',name:item.k==='sys'?'系统提示':petName(),av:item.k==='sys'?DEF_AV:moruPetAv(),text:item.k==='s'?'[表情包]':item.t,go:()=>setScreen('moruChatScreen')});
+inNotice({app:'moru',ic:'🫧',name:item.k==='sys'?'系统提示':petName(),av:item.k==='sys'?DEF_AV:moruPetAv(),text:item.k==='s'?'[表情包]':item.k==='v'?'[语音消息]':item.t,go:()=>setScreen('moruChatScreen')});
 }
 return item;
 }
@@ -13849,7 +13898,9 @@ if(i>0){$('moruSub').textContent='正在输入…';await sleep(randInt(cfg('gapM
 const st=getStickers();
 const lm=(i===0&&chance(cfg('moruQuote')))?lPickQuoteAny(MORU,v=>v.k!=='sys'&&(v.k==='s'||!!v.t),v=>!!v.m):null;
 const lq=lm?{w:lm.m?'me':'pet',t:lm.k==='s'?'[表情包]':String(lm.t||'').slice(0,40),id:lm.id}:null;
-if(st.length&&chance(cfg('moruSticker')))addMoruMsg(0,'',{k:'s',sid:pick(st).id,q:lq});
+const vlE=vlMaybe('vlMoru');
+if(vlE)addMoruMsg(0,'',{k:'v',vl:vlE.id,dur:vlE.dur,vt:vlE.text||'',q:lq});
+else if(st.length&&chance(cfg('moruSticker')))addMoruMsg(0,'',{k:'s',sid:pick(st).id,q:lq});
 else{const ct=makeCardText();const x=addMoruMsg(0,ct,{petCard:cardTextHasPet(ct),q:lq});
 if(chance(cfg('moruRecall'))){const id=x.id;await sleep(2500+Math.random()*2000);const y=MORU.find(v=>v.id===id);if(y){y.k='sys';y.t=petName()+' 撤回了一条消息';y.q=null;y.petCard=false;saveMoru();renderMoru()}}}
 $('moruSub').textContent='';
@@ -13944,7 +13995,7 @@ try{$('moruQuoteCancel').onclick=clearMoruQuote}catch(__e){__rep(__e,12119)}
 function deleteMoruMsg(id){MORU=MORU.filter(v=>v.id!==id);saveMoru();renderMoru()}
 function recallMoruMsg(id){
 const x=MORU.find(v=>v.id===id);if(!x)return;
-x.k='sys';x.t='你撤回了一条消息';x.q=null;x.petCard=false;x.sid=null;x.u=null;x.dur=0;x.go=null;x.ev=null;x.song=null;x.oid=null;x.tid=null;
+x.k='sys';x.t='你撤回了一条消息';x.q=null;x.petCard=false;x.sid=null;x.u=null;x.dur=0;x.vl=null;x.vt='';x.go=null;x.ev=null;x.song=null;x.oid=null;x.tid=null;
 saveMoru();renderMoru();
 }
 function hideMoruMsgMenu(){const m=$('moruMsgMenu');if(m)m.remove()}
@@ -13955,6 +14006,7 @@ if(!x||x.k==='sys')return;
 const m=document.createElement('div');m.id='moruMsgMenu';m.className='msg-menu';
 const add=(l,fn)=>{const b=document.createElement('button');b.textContent=l;b.onclick=ev=>{ev.stopPropagation();hideMoruMsgMenu();fn()};m.append(b)};
 if(x.k==='t')add('复制',()=>{try{navigator.clipboard.writeText(x.t)}catch(e){}toast('已复制')});
+if(x.k==='v'&&x.vl)add('转文字',()=>vlToggleTr(el,x));
 add('引用',()=>setMoruQuote(x));
 if(x.m&&['t','s','v'].includes(x.k))add('撤回',()=>{if(confirm('确定撤回这条消息？'))recallMoruMsg(id)});
 add('删除',()=>{if(confirm('确定删除这条消息？'))deleteMoruMsg(id)});
@@ -14048,11 +14100,16 @@ a.play().catch(()=>{btn.textContent='▶';if(__voiceAu===a){__voiceAu=null;__voi
 }
 function voiceBubble(x,cls){
 const d=mel('div',cls+' voice-b');
+if(x.vl)d.dataset.vl=x.vl;
 const b=mel('button','v-play','▶');b.type='button';
-b.onclick=e=>{e.stopPropagation();voiceTogglePlay(x.u,b)};
+b.onclick=e=>{e.stopPropagation();if(x.vl)vlPlayMsg(x,b,d);else voiceTogglePlay(x.u,b)};
 const bars=mel('span','v-bars');
 for(let i=0;i<14;i++){const s=mel('i');s.style.height=(4+((i*7)%10))+'px';bars.append(s)}
 d.append(b,bars,mel('span','v-dur',(x.dur||0)+"''"));
+if(x.vl){
+const tr=mel('div','vl-tr hidden');tr.textContent=vlTextOf(x);d.append(tr);
+if(vlCacheReady&&!vlCache.has(x.vl))vlMarkGone(d,b);
+}
 return d;
 }
 function voicePressDown(e,btn,onDone,app){
@@ -14087,6 +14144,236 @@ document.addEventListener('pointerup',()=>{if(__voiceDown)voicePressUp()});
 document.addEventListener('pointercancel',()=>{if(__voiceDown)voicePressCancel()});
 }
 try{voiceHold($('moruWaveBtn'),(u,d)=>{addMoruMsg(1,'',{k:'v',u,dur:d});moruScheduleReply()},'moru')}catch(__e){__rep(__e,12113)}
+
+/* ---------- 语音库：导入影片只取声音，L 随机发语音（微信/iMessage/moru/IG 共用） ---------- */
+let vlCache=new Map(),vlCacheReady=false;
+const vlUrls=new Map();
+function vlDB(){return new Promise((res,rej)=>{try{const r=indexedDB.open('l_voicelib',1);r.onupgradeneeded=()=>{try{r.result.createObjectStore('vl',{keyPath:'id'})}catch(e){}};r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}catch(e){rej(e)}})}
+function vlTx(mode,fn){return vlDB().then(db=>new Promise((res,rej)=>{let t;try{t=db.transaction('vl',mode)}catch(e){rej(e);return}const st=t.objectStore('vl');let out,reqDone=false;try{out=fn(st)}catch(e){rej(e);return}const isReq=out&&typeof out==='object'&&'onsuccess' in out;if(isReq){out.onsuccess=()=>{reqDone=true;if(mode==='readonly')res(out.result)};out.onerror=()=>rej(out.error||t.error||new Error('IndexedDB 操作失败'))}t.oncomplete=()=>res(isReq?out.result:out);t.onerror=()=>rej(t.error||new Error('IndexedDB 操作失败'));t.onabort=()=>rej(t.error||new Error('IndexedDB 写入被中止'))}))}
+function vlErrText(e){if(!e)return'未知错误';const n=e.name||'',m=e.message||String(e);return(n&&m.indexOf(n)<0?n+'：':'')+m}
+function vlLsKey(id){return 'vl-'+id}
+function vlLsIndex(){try{const a=JSON.parse(ls('vl-index')||'[]');return Array.isArray(a)?a:[]}catch(e){return[]}}
+function vlLsSaveIndex(a){lsSet('vl-index',JSON.stringify(a))}
+function vlLsGet(id){try{const v=ls(vlLsKey(id));return v?JSON.parse(v):null}catch(e){return null}}
+function vlLsAll(){return vlLsIndex().map(vlLsGet).filter(Boolean)}
+function vlB64ToBlob(b64,mime){const bin=atob(b64||'');const u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return new Blob([u],{type:mime||'audio/wav'})}
+function vlBlobToB64(blob){return blob.arrayBuffer().then(ab=>{const u=new Uint8Array(ab);let bin='';const CH=0x8000;for(let i=0;i<u.length;i+=CH)bin+=String.fromCharCode.apply(null,u.subarray(i,i+CH));return btoa(bin)})}
+function vlEntryBlob(e){if(!e)return null;if(e.blob)return e.blob;if(e.data&&e.data.byteLength!=null)return new Blob([e.data],{type:e.mime||'audio/wav'});if(e.b64)return vlB64ToBlob(e.b64,e.mime);return null}
+function vlMeta(e){return{id:e.id,text:e.text||'',dur:e.dur||0,ts:e.ts||0,name:e.name||'',store:e.store||'idb'}}
+function vlLoadCache(){return vlTx('readonly',st=>st.getAll()).catch(()=>[]).then(list=>{vlCache=new Map();(list||[]).forEach(e=>vlCache.set(e.id,vlMeta(e)));vlLsAll().forEach(e=>{if(!vlCache.has(e.id))vlCache.set(e.id,vlMeta(Object.assign({},e,{store:'ls'})))});vlCacheReady=true;return[...vlCache.values()]})}
+function vlList(){return[...vlCache.values()].sort((a,b)=>(b.ts||0)-(a.ts||0))}
+function vlPick(){const a=vlList();return a.length?pick(a):null}
+function vlMaybe(cfgKey){try{if(!chance(cfg(cfgKey)))return null;return vlPick()}catch(e){return null}}
+function vlTextOf(x){const e=x&&x.vl?vlCache.get(x.vl):null;const t=e?(e.text||''):((x&&x.vt)||'');return t.trim()?t:'无'}
+function vlMarkGone(d,b){try{d.classList.add('vl-gone');if(b)b.textContent='✕';const bars=d.querySelector('.v-bars');if(bars){bars.replaceChildren();bars.append(mel('span','vl-gone-txt','语音已失效'))}}catch(e){}}
+function vlToggleTr(el,x){
+try{getSelection().removeAllRanges()}catch(e){}
+if(!el)return;
+const bub=el.classList&&el.classList.contains('voice-b')?el:el.querySelector('.voice-b');
+if(!bub)return;
+let tr=bub.querySelector('.vl-tr');
+if(!tr){tr=mel('div','vl-tr hidden');bub.append(tr)}
+tr.textContent=vlTextOf(x);
+tr.classList.toggle('hidden');
+}
+async function vlPlayMsg(x,btn,bub){
+try{
+let url=vlUrls.get(x.vl);
+if(!url){
+let e=await vlTx('readonly',st=>st.get(x.vl)).catch(()=>null);
+if(!e)e=vlLsGet(x.vl);
+const blob=vlEntryBlob(e);
+if(!blob){vlMarkGone(bub,btn);toast('这条语音已失效（语音库里已删除）');return}
+url=URL.createObjectURL(blob);vlUrls.set(x.vl,url);
+}
+voiceTogglePlay(url,btn);
+}catch(e){toast('语音播放失败')}
+}
+async function vlAdd(blob,text,dur,name){
+const base={id:'vl'+uid(),text:text||'',dur:Math.max(0,Math.round(dur||0)),ts:Date.now(),name:name||'',mime:(blob&&blob.type)||'audio/wav'};
+let idbErr=null;
+try{
+const data=await blob.arrayBuffer();
+const e=Object.assign({},base,{data});
+await vlTx('readwrite',st=>st.put(e));
+vlCache.set(base.id,vlMeta(Object.assign({},base,{store:'idb'})));vlCacheReady=true;
+return vlMeta(Object.assign({},base,{store:'idb'}));
+}catch(e){idbErr=e}
+if(blob.size>2*1024*1024)throw new Error('语音文件太大了（'+Math.round(blob.size/1024/1024*10)/10+'MB），备用存储放不下，请截短一点再导入。IndexedDB 错误：'+vlErrText(idbErr));
+try{
+const b64=await vlBlobToB64(blob);
+const rec=Object.assign({},base,{b64});
+if(!lsSet(vlLsKey(base.id),JSON.stringify(rec)))throw new Error('备用存储写入失败');
+const idx=vlLsIndex();if(idx.indexOf(base.id)<0){idx.push(base.id);vlLsSaveIndex(idx)}
+vlCache.set(base.id,vlMeta(Object.assign({},base,{store:'ls'})));vlCacheReady=true;
+return vlMeta(Object.assign({},base,{store:'ls'}));
+}catch(e){throw new Error('保存失败。IndexedDB：'+vlErrText(idbErr)+'；备用存储：'+vlErrText(e))}
+}
+async function vlDelete(id){
+await vlTx('readwrite',st=>st.delete(id)).catch(()=>{});
+try{LSX.removeItem(vlLsKey(id));vlLsSaveIndex(vlLsIndex().filter(x=>x!==id))}catch(e){}
+vlCache.delete(id);
+const u=vlUrls.get(id);if(u){try{URL.revokeObjectURL(u)}catch(e){}vlUrls.delete(id)}
+}
+async function vlEditText(id,text){
+const e=await vlTx('readonly',st=>st.get(id)).catch(()=>null);
+if(e){
+e.text=text||'';
+await vlTx('readwrite',st=>st.put(e));
+vlCache.set(id,vlMeta(e));
+return true;
+}
+const le=vlLsGet(id);
+if(!le)return false;
+le.text=text||'';
+if(!lsSet(vlLsKey(id),JSON.stringify(le)))return false;
+vlCache.set(id,vlMeta(Object.assign({},le,{store:'ls'})));
+return true;
+}
+function vlMediaDur(file){return new Promise(res=>{try{const u=URL.createObjectURL(file);const a=document.createElement(file.type&&file.type.indexOf('video/')===0?'video':'audio');a.preload='metadata';a.onloadedmetadata=()=>{const d=a.duration;URL.revokeObjectURL(u);res(isFinite(d)?Math.round(d):0)};a.onerror=()=>{URL.revokeObjectURL(u);res(0)};setTimeout(()=>{URL.revokeObjectURL(u);res(0)},3000);a.src=u}catch(e){res(0)}})}
+function vlWavEncode(buf){
+const sr=buf.sampleRate,len=buf.length,ch=buf.numberOfChannels;
+const data=new Float32Array(len);
+for(let c=0;c<ch;c++){const d=buf.getChannelData(c);for(let i=0;i<len;i++)data[i]+=d[i]/ch}
+const bytes=44+len*2,ab=new ArrayBuffer(bytes),v=new DataView(ab);
+const wstr=(o,t)=>{for(let i=0;i<t.length;i++)v.setUint8(o+i,t.charCodeAt(i))};
+wstr(0,'RIFF');v.setUint32(4,bytes-8,true);wstr(8,'WAVEfmt ');v.setUint32(16,16,true);
+v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,sr,true);v.setUint32(28,sr*2,true);
+v.setUint16(32,2,true);v.setUint16(34,16,true);wstr(36,'data');v.setUint32(40,len*2,true);
+for(let i=0;i<len;i++){const s2=Math.max(-1,Math.min(1,data[i]));v.setInt16(44+i*2,s2<0?s2*0x8000:s2*0x7FFF,true)}
+return new Blob([ab],{type:'audio/wav'});
+}
+async function vlBufferToWav(buf){
+try{
+const OC=window.OfflineAudioContext||window.webkitOfflineAudioContext;
+if(OC&&buf.sampleRate>22050){
+const oc=new OC(1,Math.ceil(buf.duration*22050),22050);
+const src=oc.createBufferSource();src.buffer=buf;src.connect(oc.destination);src.start();
+const rendered=await oc.startRendering();
+return vlWavEncode(rendered);
+}
+}catch(e){}
+return vlWavEncode(buf);
+}
+function vlExtractRealtime(file,onProg){
+return new Promise((res,rej)=>{
+const url=URL.createObjectURL(file);
+const v=document.createElement('video');v.src=url;v.playsInline=true;v.setAttribute('playsinline','');
+let stream=null,ctx=null,done=false;
+const cleanup=()=>{try{v.pause()}catch(e){}try{URL.revokeObjectURL(url)}catch(e){}if(ctx){try{ctx.close()}catch(e){}}window.__vlCancelImport=null};
+const fail=e=>{if(done)return;done=true;cleanup();rej(e)};
+try{stream=v.captureStream?v.captureStream():(v.webkitCaptureStream?v.webkitCaptureStream():null)}catch(e){}
+if(!stream){
+try{const AC=window.AudioContext||window.webkitAudioContext;ctx=new AC();const src=ctx.createMediaElementSource(v);const dest=ctx.createMediaStreamDestination();src.connect(dest);stream=dest.stream}catch(e){}
+}
+if(!stream||typeof MediaRecorder==='undefined'){fail(new Error('当前浏览器不支持从影片抽声音'));return}
+const chunks=[];let rec;
+try{rec=new MediaRecorder(stream)}catch(e){fail(new Error('当前浏览器不支持录制声音'));return}
+const t0=Date.now();
+rec.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
+rec.onstop=()=>{if(done)return;done=true;const dur=Math.round(isFinite(v.duration)&&v.duration?v.duration:(Date.now()-t0)/1000);const blob=new Blob(chunks,{type:rec.mimeType||'audio/mp4'});cleanup();if(!blob.size){rej(new Error('没有录到声音'));return}res({blob,dur})};
+rec.onerror=()=>fail(new Error('抽声音失败'));
+v.onended=()=>{try{rec.stop()}catch(e){fail(e)}};
+v.ontimeupdate=()=>{if(onProg)onProg(v.currentTime||0,isFinite(v.duration)?v.duration:0)};
+v.onerror=()=>fail(new Error('影片读取失败'));
+window.__vlCancelImport=()=>fail(new Error('已取消导入'));
+v.onloadedmetadata=async()=>{
+if(isFinite(v.duration)&&v.duration>300){fail(new Error('影片太长了（上限 5 分钟）'));return}
+try{if(ctx&&ctx.state==='suspended')await ctx.resume();await v.play();rec.start(250);if(onProg)onProg(0,isFinite(v.duration)?v.duration:0)}catch(e){fail(new Error('影片无法播放，抽不了声音'))}
+};
+});
+}
+async function vlExtract(file,onProg){
+const isVideo=file.type&&file.type.indexOf('video/')===0;
+if(!isVideo){const dur=await vlMediaDur(file);return{blob:file,dur}}
+try{
+const AC=window.AudioContext||window.webkitAudioContext;
+if(AC){
+const ab=await file.arrayBuffer();
+const ctx=new AC();
+try{
+const buf=await ctx.decodeAudioData(ab.slice(0));
+if(buf.duration>300)throw new Error('影片太长了（上限 5 分钟）');
+const wav=await vlBufferToWav(buf);
+try{ctx.close()}catch(e){}
+return{blob:wav,dur:Math.round(buf.duration)};
+}catch(e){try{ctx.close()}catch(_){}if(e&&/太长/.test(e.message))throw e}
+}
+}catch(e){if(e&&/太长/.test(e.message))throw e}
+return vlExtractRealtime(file,onProg);
+}
+function vlAskText(blob,dur,name){
+showModal(c=>{
+c.append(mel('h3','','这段语音说了什么？'));
+c.append(mel('div','subnote','填上这段话的文字，之后长按语音「转文字」就会显示它。可以跳过不填，跳过的话转文字会显示「无」。时长约 '+dur+' 秒。'));
+const ta=mel('textarea');ta.rows=3;ta.placeholder='例如：李品葙，过来。';ta.style.cssText='width:100%;box-sizing:border-box;border:1px solid #e2e4ea;border-radius:12px;padding:10px 12px;font-size:15px';
+c.append(ta);
+const row=mel('div','row');
+const save=async t=>{try{await vlAdd(blob,t,dur,name);closeModal();vlRenderLib();toast('已存入语音库')}catch(e){toast(e&&e.message?e.message:'保存失败：'+vlErrText(e))}};
+row.append(btn('取消',closeModal),btn('跳过不填',()=>save('')),btn('保存',()=>save(ta.value.trim()),'pri'));
+c.append(row);
+setTimeout(()=>{try{ta.focus()}catch(e){}},60);
+});
+}
+function vlImportFile(file){
+if(!file)return;
+if(file.size>200*1024*1024){toast('文件太大了（上限 200MB）');return}
+let barEl=null,txtEl=null;
+showModal(c=>{
+c.append(mel('h3','','正在抽取声音…'));
+txtEl=mel('div','subnote','正在处理，如果需要即时播放录一遍，会等影片本身的长度，请不要关掉页面。');
+const prog=mel('div','vl-prog');barEl=mel('i');prog.append(barEl);
+c.append(txtEl,prog);
+const row=mel('div','row');
+row.append(btn('取消导入',()=>{if(window.__vlCancelImport)window.__vlCancelImport();else closeModal()}));
+c.append(row);
+});
+vlExtract(file,(cur,total)=>{
+if(barEl&&total>0)barEl.style.width=Math.min(100,Math.round(cur/total*100))+'%';
+if(txtEl&&total>0)txtEl.textContent='正在即时播放录制声音… '+Math.floor(cur)+' / '+Math.floor(total)+' 秒，请不要关掉页面。';
+}).then(({blob,dur})=>{
+if(!blob||!blob.size){closeModal();toast('没有抽到声音，换个文件试试');return}
+vlAskText(blob,dur,file.name||'');
+}).catch(e=>{
+closeModal();
+toast(e&&e.message?e.message:'导入失败');
+});
+}
+function vlRenderLib(){
+const box=$('vlList');if(!box)return;
+const draw=()=>{
+box.replaceChildren();
+const list=vlList();
+if(!list.length){box.append(mel('div','empty-tip','还没有语音。点上面「导入影片 / 音档」，把他的声音存进来吧。'));return}
+list.forEach(e=>{
+const row=mel('div','vl-row');
+const pb=mel('button','vl-playbtn','▶');pb.type='button';
+pb.onclick=()=>vlPlayMsg({vl:e.id,dur:e.dur},pb,row);
+const meta=mel('div','vl-meta');
+meta.append(mel('div','vl-txt',e.text&&e.text.trim()?e.text:'无'));
+meta.append(mel('div','vl-sub',(e.dur||0)+' 秒'+(e.ts?' · '+fmtTime(e.ts):'')));
+const eb=btn('改文字',()=>{
+showModal(c=>{
+c.append(mel('h3','','修改这段语音的文字'));
+const ta=mel('textarea');ta.rows=3;ta.value=e.text||'';ta.placeholder='留空则转文字显示「无」';ta.style.cssText='width:100%;box-sizing:border-box;border:1px solid #e2e4ea;border-radius:12px;padding:10px 12px;font-size:15px';
+c.append(ta);
+const r=mel('div','row');
+r.append(btn('取消',closeModal),btn('保存',async()=>{await vlEditText(e.id,ta.value.trim());closeModal();vlRenderLib();toast('已保存')},'pri'));
+c.append(r);
+setTimeout(()=>{try{ta.focus()}catch(_){}},60);
+});
+});
+const db=btn('删除',async()=>{if(!confirm('确定删除这条语音？聊天记录里已经发出的这条会变成「语音已失效」。'))return;await vlDelete(e.id);vlRenderLib();toast('已删除')});
+row.append(pb,meta,eb,db);
+box.append(row);
+});
+};
+if(vlCacheReady)draw();else vlLoadCache().then(draw);
+}
+try{const vlBtn=$('vlImportBtn');if(vlBtn)vlBtn.onclick=()=>{const i=document.createElement('input');i.type='file';i.accept='video/*,audio/*';i.onchange=()=>vlImportFile(i.files&&i.files[0]);i.click()}}catch(e){}
+try{vlLoadCache().then(()=>{if(document.querySelector('.voice-b[data-vl]')){try{renderLog()}catch(e){}try{renderIm()}catch(e){}try{renderMoru()}catch(e){}try{renderIgChat()}catch(e){}}})}catch(e){}
+window.__vl={add:vlAdd,del:vlDelete,edit:vlEditText,list:vlList,pick:vlPick,maybe:vlMaybe,extract:vlExtract,load:vlLoadCache,textOf:vlTextOf,toggleTr:vlToggleTr,renderLib:vlRenderLib,cache:()=>vlCache};
+
 try{$('moruSendBtn').onclick=sendMoru}catch(__e){__rep(__e,12114)}
 try{$('moruInput').addEventListener('input',moruSyncSendBtn)}catch(__e){__rep(__e,12115)}
 try{$('moruInput').addEventListener('keydown',e=>{if(e.key==='Enter')sendMoru()})}catch(__e){__rep(__e,12116)}
@@ -16152,9 +16439,10 @@ const m=mel('div','ig-mmenu');
 const add=(ic,l,f,cls)=>{const b=mel('button',cls||'');b.append(mel('i','',ic),document.createTextNode(l));b.onclick=ev=>{ev.stopPropagation();closeIgMenu();f()};m.append(b)};
 add('↩','回覆',()=>{igQuote={w:x.m?'me':'pet',t:x.k==='s'?'[表情包]':x.k==='img'?'[图片]':String(x.t||'[限时动态]').slice(0,40),id:x.id};$('igQt').textContent='回复：'+igQuote.t;$('igQb').classList.remove('hidden');$('igInput').focus()});
 if(x.k==='t')add('⧉','复制',()=>{try{navigator.clipboard.writeText(x.t)}catch{};toast('已复制')});
+if(x.k==='v'&&x.vl)add('文','转文字',()=>vlToggleTr(document.querySelector('#igCBody .ig-row[data-id="'+id+'"]'),x));
 add('☆','收藏',()=>addFavoriteFromItem('ig',x));
 add('📌',x.pin?'取消钉选':'钉选',()=>{if(x.pin)delete x.pin;else x.pin=Date.now();saveIg();renderIgChat()});
-if(x.m&&['t','s','img','v'].includes(x.k))add('⤺','撤回',()=>{if(!confirm('确定撤回这条消息？'))return;x.k='sys';x.t='你撤回了一条消息';x.q=null;x.sid=null;x.src=null;x.img=null;x.u=null;x.go=null;delete x.rx;delete x.pin;delete x.nr;saveIg();renderIgChat()});
+if(x.m&&['t','s','img','v'].includes(x.k))add('⤺','撤回',()=>{if(!confirm('确定撤回这条消息？'))return;x.k='sys';x.t='你撤回了一条消息';x.q=null;x.sid=null;x.src=null;x.img=null;x.u=null;x.vl=null;x.vt='';x.go=null;delete x.rx;delete x.pin;delete x.nr;saveIg();renderIgChat()});
 add('🗑','对你删除',()=>{if(!confirm('确定删除这条消息？'))return;IG.chat=IG.chat.filter(v=>v.id!==id);saveIg();renderIgChat()},'danger');
 col.append(m);ov.append(col);document.body.append(ov);
 try{getSelection().removeAllRanges()}catch(_){}
@@ -16269,8 +16557,8 @@ function igPushPet(m){
 rdAll(()=>IG.chat,v=>v.m,saveIg);
 IG.chat.push({id:uid(),m:0,ts:Date.now(),...m});saveIg();
 if(activeScreen==='igChatScreen'&&!document.hidden)renderIgChat();
-else{unreadAdd('l_ig_unread');badges();inNotice({app:'Instagram',ic:'📷',name:igName('pet'),av:igAv('pet'),text:m.k==='s'?'[表情包]':m.t,go:()=>setScreen('igChatScreen')});if(activeScreen==='igScreen')renderIg();if(activeScreen==='igChatScreen')renderIgChat()}
-if(document.hidden&&'Notification'in window&&Notification.permission==='granted')new Notification(igName('pet')+' 发来讯息',{body:m.k==='s'?'[表情包]':m.t,icon:'./avatar.png'});
+else{unreadAdd('l_ig_unread');badges();inNotice({app:'Instagram',ic:'📷',name:igName('pet'),av:igAv('pet'),text:m.k==='s'?'[表情包]':m.k==='v'?'[语音消息]':m.t,go:()=>setScreen('igChatScreen')});if(activeScreen==='igScreen')renderIg();if(activeScreen==='igChatScreen')renderIgChat()}
+if(document.hidden&&'Notification'in window&&Notification.permission==='granted')new Notification(igName('pet')+' 发来讯息',{body:m.k==='s'?'[表情包]':m.k==='v'?'[语音消息]':m.t,icon:'./avatar.png'});
 }
 function igScheduleReply(){
 if(igTimer||igBusy)return;
@@ -16285,7 +16573,9 @@ igSetTyping(false);
 const st=getStickers();let m;
 const lm=(i===0&&chance(cfg('igQuote')))?lPickQuoteAny(IG.chat,v=>v.k==='t'||v.k==='s',v=>!!v.m):null;
 const lq=lm?{w:lm.m?'me':'pet',t:lm.k==='s'?'[表情包]':String(lm.t||'').slice(0,40),id:lm.id}:null;
-if(st.length&&chance(cfg('sticker')))m={k:'s',sid:pick(st).id,t:'',q:lq};
+const vlE=vlMaybe('vlIg');
+if(vlE)m={k:'v',t:'',vl:vlE.id,dur:vlE.dur,vt:vlE.text||'',q:lq};
+else if(st.length&&chance(cfg('sticker')))m={k:'s',sid:pick(st).id,t:'',q:lq};
 else m={k:'t',t:makeCardText(),q:lq};
 igPushPet(m);
 }
