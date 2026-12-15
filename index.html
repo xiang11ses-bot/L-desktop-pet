@@ -1127,6 +1127,8 @@ button{cursor:pointer}
 .like-btn.both{color:#ff3b30;letter-spacing:-8px;padding-right:14px}
 .lyric-box{position:relative;height:min(52vh,420px);overflow-y:auto;text-align:center;padding:120px 8px;scrollbar-width:none;-webkit-mask-image:linear-gradient(transparent,#000 15%,#000 85%,transparent);margin:10px 0}
 .lyric-box::-webkit-scrollbar{display:none}
+/* 歌詞上下墊高半框，第一行/最後一行也能捲到中央置中（solo/一起聽依框高自適應） */
+.lyric-box:before,.lyric-box:after{content:"";display:block;height:calc(50% - 24px)}
 .l-line{padding:10px 6px;font-size:16px;line-height:1.5;color:#ffffff66;transition:.2s}
 .l-line.on{color:#fff;font-size:18px;font-weight:600}
 .m-ov{position:absolute;inset:50px 0 0;z-index:6;background:#000b;display:grid;place-items:center;backdrop-filter:blur(6px)}
@@ -1164,7 +1166,7 @@ button{cursor:pointer}
 #musicScreen.solo .vinyl-wrap img{inset:16%;margin:0;width:68%;height:68%}
 #musicScreen.solo.vinyl-clear .vinyl-wrap:after{inset:0;margin:0;width:100%;height:100%}
 #musicScreen.solo .vinyl-wrap:before{content:"";position:absolute;z-index:4;width:9px;height:9px;border-radius:50%;background:#202124;border:1.5px solid #e6e9f2;left:50%;top:50%;transform:translate(-50%,-50%);pointer-events:none}
-#musicScreen.solo .lyric-box{flex:1 1 0;max-height:300px;margin:8px 0;padding:50px 8px}
+#musicScreen.solo .lyric-box{flex:1 1 0;max-height:none;margin:8px 0;padding:50px 8px}
 #musicScreen.solo .progress{-webkit-appearance:none;appearance:none;height:14px;margin:14px 0 0;background:none;outline:0}
 #musicScreen.solo .progress::-webkit-slider-runnable-track{height:3px;border-radius:3px;background:#ffffff2e}
 #musicScreen.solo .progress::-webkit-slider-thumb{-webkit-appearance:none;width:10px;height:10px;margin-top:-3.5px;border-radius:50%;background:#f2f2f5;box-shadow:0 0 0 3px #f2f2f540}
