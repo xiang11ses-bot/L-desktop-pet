@@ -194,6 +194,18 @@ button{cursor:pointer}
 .st{position:relative;width:62px;height:62px;border-radius:8px;background:#fff;display:grid;place-items:center}
 .st img{max-width:56px;max-height:56px}
 .st b{position:absolute;top:-5px;right:-5px;width:18px;height:18px;border-radius:50%;background:#e5484d;color:#fff;font-size:12px;display:grid;place-items:center;font-weight:400}
+.stkset-grid{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}
+.stkset-grid .st{width:72px;height:72px;border-radius:14px;background:#f6f7fa;border:2px solid transparent;cursor:pointer;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.stkset-grid .st img{max-width:64px;max-height:64px;pointer-events:none}
+.stkset-grid .st.sel{border-color:#7b86a3;background:#eef0f7}
+.stkset-grid .st .ck{position:absolute;top:-6px;right:-6px;width:20px;height:20px;border-radius:50%;background:#7b86a3;color:#fff;font-size:12px;display:grid;place-items:center}
+.stkset-bar{display:flex;gap:8px;align-items:center;margin-top:12px}
+.stkset-bar .cnt{flex:1;font-size:12px;color:#777}
+.stkset-bar button.danger{background:#fdecec;color:#c0392b}
+.stkset-bar button:disabled{opacity:.45}
+.stkset-head{display:flex;align-items:center;gap:8px}
+.stkset-head h3{flex:1;margin:0}
+.stkset-status{font-size:12px;color:#777;margin-top:8px;min-height:16px}
 .msg-menu{position:fixed;z-index:90;background:#2b2829f2;border-radius:10px;display:flex;overflow:hidden;box-shadow:0 6px 20px #0005}
 .msg-menu button{background:none;border:0;color:#fff;padding:10px 14px;font-size:13px;white-space:nowrap}
 
@@ -2720,9 +2732,8 @@ body{background:#eceef2}
 <button data-act="survey"><span class="pi"><svg viewBox="0 0 24 24"><path d="M7 3.5h7l4 4V20.5H7z"/><path d="M10 12h5M10 15.5h5"/></svg></span>问卷</button>
 </div>
 <div class="sticker-panel hidden" id="stickerPanel">
-<div class="sticker-head"><span>表情包</span><span><button id="stImport">＋ 导入</button><button id="stManage">管理</button><button id="stClose">收起</button></span></div>
+<div class="sticker-head"><span>表情包</span><span><button id="stGoSet">去设置管理</button><button id="stClose">收起</button></span></div>
 <div class="sticker-grid" id="stickerGrid"></div>
-<input type="file" id="stFile" accept="image/*" multiple class="hidden">
 </div>
 
 </section>
@@ -2811,9 +2822,8 @@ body{background:#eceef2}
 </div>
 <div class="im-body" id="imBody"></div>
 <div class="sticker-panel hidden" id="imStickerPanel">
-<div class="sticker-head"><span>表情包</span><span><button id="imStImport">＋ 导入</button><button id="imStManage">管理</button><button id="imStClose">收起</button></span></div>
+<div class="sticker-head"><span>表情包</span><span><button id="imStGoSet">去设置管理</button><button id="imStClose">收起</button></span></div>
 <div class="sticker-grid" id="imStickerGrid"></div>
-<input type="file" id="imStFile" accept="image/*" multiple class="hidden">
 </div>
 <div class="im-quote-bar hidden" id="imQuoteBar"><span id="imQuoteText"></span><button id="imQuoteCancel">✕</button></div>
 <div class="im-compose"><button class="im-emoji" id="imEmojiBtn" title="表情包">＋</button><input id="imInput" placeholder="iMessage信息"><button id="imSend">↑</button></div>
@@ -2916,6 +2926,7 @@ body{background:#eceef2}
 <button class="nav-row" data-sec="probs"><span class="i">🎲</span>机率设置</button>
 <button class="nav-row" data-sec="cards"><span class="i">🗂</span>字卡管理</button>
 <button class="nav-row" data-sec="voicelib"><span class="i">🎙</span>语音库</button>
+<button class="nav-row" data-sec="stickers"><span class="i">😊</span>表情包</button>
 <button class="nav-row" data-sec="portraits"><span class="i">🖼</span>立绘库</button>
 <button class="nav-row" data-sec="chat"><span class="i">💬</span>聊天与回复设置</button>
 <button class="nav-row" data-sec="pin"><span class="i">🔒</span>锁屏密码</button>
@@ -3003,6 +3014,20 @@ body{background:#eceef2}
 <div class="settings-card">
 <h3>已导入的语音</h3>
 <div id="vlList"></div>
+</div>
+</div>
+<div class="set-sec hidden" id="sec-stickers">
+<div class="settings-card">
+<h3>表情包</h3>
+<p>在这里统一管理表情包，微信 / iMessage / moru / Instagram / 微博私信共用同一份，点选就能发送，他也会随机发这里的表情包给你。可以一次选很多张批量导入；点一张可以预览和删除，点「多选」可以勾选后批量删除。</p>
+<div class="row" style="margin-top:10px"><button id="stkSetImport">＋ 批量导入表情包</button></div>
+<input type="file" id="stkSetFile" accept="image/*" multiple class="hidden">
+<div class="stkset-status" id="stkSetStatus"></div>
+</div>
+<div class="settings-card">
+<div class="stkset-head"><h3 id="stkSetCount">已导入的表情包</h3><button id="stkSetMulti">多选</button></div>
+<div class="stkset-grid" id="stkSetGrid"></div>
+<div class="stkset-bar hidden" id="stkSetBar"><span class="cnt" id="stkSetSelCnt">已选 0 张</span><button id="stkSetAll">全选</button><button id="stkSetDel" class="danger">删除所选</button><button id="stkSetCancel">取消</button></div>
 </div>
 </div>
 <div class="set-sec hidden" id="sec-probs">
@@ -3535,7 +3560,7 @@ if(id==='chatScreen')scrollElToBottom($('chatBody'));
 if(id==='imsgScreen')scrollElToBottom($('imBody'));
 if(id==='moruChatScreen')scrollElToBottom($('moruBody'));
 if(id!=='chatScreen'){hideMenu();$('plusMenu').classList.add('hidden')}
-if(id!=='imsgScreen'){hideMenu();$('imStickerPanel').classList.add('hidden');imStManage=false}
+if(id!=='imsgScreen'){hideMenu();$('imStickerPanel').classList.add('hidden')}
 if(id!=='moruChatScreen'){$('moruStickerPanel').classList.add('hidden');$('moruPlus').classList.add('hidden');$('moruMenu').classList.add('hidden');try{hideMoruMsgMenu()}catch(e){}}
 }
 try{document.querySelectorAll('[data-open]').forEach(b=>b.addEventListener('click',()=>{if(editing&&b.closest('.dock'))return;setScreen(b.dataset.open)}));
@@ -3581,6 +3606,7 @@ return;
 }
 if(curSec==='chat'&&setFromChat){setFromChat=false;setScreen('chatScreen');return}
 if(curSec==='bubbles'&&bubView&&bubFromMoru){bubFromMoru=false;setScreen('moruChatScreen');return}
+if(curSec==='stickers'&&stkReturn){const r=stkReturn;stkReturn='';setScreen(r);return}
 showSec('');
 return;
 }
@@ -4562,86 +4588,158 @@ box.append(w);
 });
 }
 
-/* ================= 表情包 ================= */
+/* ================= 表情包（统一在「设置 → 表情包」管理，各聊天 APP 纯使用） ================= */
 window.__s=1040;const getStickers=()=>J('l_stickers',[]);
 window.__s=1041;const stickerById=id=>getStickers().find(s=>s.id===id);
-window.__s=1042;let stManage=false,imStManage=false;
+let stkReturn='';
 
-function renderStickerGridInto(gridEl,isManage,onPick){
+function renderStickerGridInto(gridEl,onPick){
 gridEl.replaceChildren();
 const list=getStickers();
 if(!list.length){
-gridEl.innerHTML='<div class="empty-tip" style="padding:10px">还没有表情包，点「＋ 导入」添加</div>';
+gridEl.innerHTML='<div class="empty-tip" style="padding:10px">还没有表情包，去「设置 → 表情包」导入吧</div>';
 return;
 }
 list.forEach(s=>{
 const d=document.createElement('div');d.className='st';
 const im=document.createElement('img');im.src=s.src;d.append(im);
-if(isManage){const x=document.createElement('b');x.textContent='✕';d.append(x)}
-d.onclick=()=>{
-if(isManage){
-lsSet('l_stickers',JSON.stringify(getStickers().filter(v=>v.id!==s.id)));
-renderStickers();
-renderImStickers();
-renderLog();
-renderIm();
-}else{
-onPick(s.id);
-}
-};
+d.onclick=()=>onPick(s.id);
 gridEl.append(d);
 });
 }
 
-async function importStickerFiles(files){
-let list=getStickers(),ok=0;
-for(const f of files){
+async function importStickerFiles(files,onProgress){
+let list=getStickers(),ok=0,fail=0;
+const total=files.length;
+for(let i=0;i<total;i++){
 try{
-const src=await readImage(f,200,true);
+const src=await readImage(files[i],200,true);
 list.push({id:uid(),src});ok++;
-}catch{}
+}catch{fail++}
+if(onProgress)onProgress(i+1,total,ok,fail);
 }
+let saved=true;
 if(ok){
-if(!lsSet('l_stickers',JSON.stringify(list)))toast('存储空间不足，未能保存表情包');
-else toast(`已导入 ${ok} 个表情包`);
+saved=lsSet('l_stickers',JSON.stringify(list));
+if(!saved)toast('存储空间不足，未能保存表情包');
+else toast(fail?`已导入 ${ok} 个表情包，${fail} 个失败`:`已导入 ${ok} 个表情包`);
+}else if(total){
+toast('导入失败，没有一张能读出来');
 }
+return{ok,fail,total,saved};
+}
+
+function stkAfterChange(){
+try{renderStickers()}catch(e){}
+try{renderImStickers()}catch(e){}
+try{renderLog()}catch(e){}
+try{renderIm()}catch(e){}
+}
+function stkDeleteIds(ids){
+const drop=new Set(ids);
+if(!lsSet('l_stickers',JSON.stringify(getStickers().filter(v=>!drop.has(v.id))))){toast('存储空间不足，未能保存');return false}
+stkAfterChange();
+return true;
 }
 
 function renderStickers(){
-renderStickerGridInto($('stickerGrid'),stManage,sid=>sendSticker(sid));
-$('stManage').textContent=stManage?'完成':'管理';
+renderStickerGridInto($('stickerGrid'),sid=>sendSticker(sid));
 }
-try{$('stImport').onclick=()=>$('stFile').click();
+try{$('stGoSet').onclick=()=>{stkReturn='chatScreen';openSettings('stickers')};
 }catch(__e){__rep(__e,1088)}
-try{$('stFile').onchange=async e=>{
-await importStickerFiles([...(e.target.files||[])]);
-e.target.value='';
-renderStickers();
-renderImStickers();
-};
-}catch(__e){__rep(__e,1089)}
-try{$('stManage').onclick=()=>{stManage=!stManage;renderStickers()};
-}catch(__e){__rep(__e,1095)}
-try{$('stClose').onclick=()=>{$('stickerPanel').classList.add('hidden');stManage=false};
+try{$('stClose').onclick=()=>{$('stickerPanel').classList.add('hidden')};
 }catch(__e){__rep(__e,1096)}
 
 function renderImStickers(){
-renderStickerGridInto($('imStickerGrid'),imStManage,sid=>sendImSticker(sid));
-$('imStManage').textContent=imStManage?'完成':'管理';
+renderStickerGridInto($('imStickerGrid'),sid=>sendImSticker(sid));
 }
-try{$('imStImport').onclick=()=>$('imStFile').click();
+try{$('imStGoSet').onclick=()=>{stkReturn='imsgScreen';openSettings('stickers')};
 }catch(__e){__rep(__e,1102)}
-try{$('imStFile').onchange=async e=>{
-await importStickerFiles([...(e.target.files||[])]);
-e.target.value='';
-renderImStickers();
-renderStickers();
-};
-}catch(__e){__rep(__e,1103)}
-try{$('imStManage').onclick=()=>{imStManage=!imStManage;renderImStickers()};
-}catch(__e){__rep(__e,1109)}
-try{$('imStClose').onclick=()=>{$('imStickerPanel').classList.add('hidden');imStManage=false};
+try{$('imStClose').onclick=()=>{$('imStickerPanel').classList.add('hidden')};
 }catch(__e){__rep(__e,1110)}
+
+/* ---- 设置 → 表情包：批量导入 / 多选批量删除 / 单张预览删除 ---- */
+let stkSelMode=false;
+const stkSel=new Set();
+function stkSetRender(){
+const grid=$('stkSetGrid');if(!grid)return;
+const list=getStickers();
+$('stkSetCount').textContent=list.length?`已导入的表情包（共 ${list.length} 张）`:'已导入的表情包';
+$('stkSetMulti').textContent=stkSelMode?'完成':'多选';
+$('stkSetBar').classList.toggle('hidden',!stkSelMode);
+$('stkSetSelCnt').textContent=`已选 ${stkSel.size} 张`;
+$('stkSetDel').disabled=!stkSel.size;
+$('stkSetAll').textContent=(list.length&&stkSel.size===list.length)?'取消全选':'全选';
+grid.replaceChildren();
+if(!list.length){grid.innerHTML='<div class="empty-tip" style="padding:14px">还没有表情包，点上面「＋ 批量导入表情包」一次选很多张添加</div>';return}
+list.forEach(s=>{
+const d=document.createElement('div');d.className='st'+(stkSelMode&&stkSel.has(s.id)?' sel':'');
+d.dataset.sid=s.id;
+const im=document.createElement('img');im.src=s.src;d.append(im);
+if(stkSelMode&&stkSel.has(s.id)){const ck=document.createElement('span');ck.className='ck';ck.textContent='✓';d.append(ck)}
+d.onclick=()=>{
+if(stkSelMode){
+if(stkSel.has(s.id))stkSel.delete(s.id);else stkSel.add(s.id);
+stkSetRender();
+}else{
+stkPreview(s);
+}
+};
+grid.append(d);
+});
+}
+function stkPreview(s){
+showModal(c=>{
+const h=document.createElement('h3');h.textContent='表情包预览';c.append(h);
+const im=document.createElement('img');im.src=s.src;im.style.cssText='display:block;max-width:200px;max-height:200px;margin:10px auto';c.append(im);
+const row=document.createElement('div');row.className='row';
+const del=document.createElement('button');del.textContent='删除这张';del.style.cssText='background:#fdecec;color:#c0392b';
+del.onclick=()=>{
+if(!confirm('删除这张表情包？聊天记录里发过的这张会显示「表情包已删除」。'))return;
+if(stkDeleteIds([s.id])){closeModal();stkSetRender();toast('已删除这张表情包')}
+};
+const close=document.createElement('button');close.textContent='关闭';close.onclick=closeModal;
+row.append(del,close);c.append(row);
+});
+}
+try{$('stkSetImport').onclick=()=>$('stkSetFile').click();
+}catch(__e){__rep(__e,1111)}
+try{$('stkSetFile').onchange=async e=>{
+const files=[...(e.target.files||[])];
+e.target.value='';
+if(!files.length)return;
+const st=$('stkSetStatus');
+st.textContent=`正在导入 0 / ${files.length}…`;
+const r=await importStickerFiles(files,(done,total,ok,fail)=>{
+st.textContent=`正在导入 ${done} / ${total}…（成功 ${ok}${fail?`，失败 ${fail}`:''}）`;
+});
+st.textContent=r.saved&&r.ok?`导入完成：成功 ${r.ok} 张${r.fail?`，失败 ${r.fail} 张`:''}`:(r.ok?'保存失败，存储空间可能不足，表情包没有存进去':`导入失败：${r.fail} 张都读不出来`);
+stkAfterChange();
+stkSetRender();
+};
+}catch(__e){__rep(__e,1112)}
+try{$('stkSetMulti').onclick=()=>{stkSelMode=!stkSelMode;if(!stkSelMode)stkSel.clear();stkSetRender()};
+}catch(__e){__rep(__e,1113)}
+try{$('stkSetCancel').onclick=()=>{stkSelMode=false;stkSel.clear();stkSetRender()};
+}catch(__e){__rep(__e,1114)}
+try{$('stkSetAll').onclick=()=>{
+const list=getStickers();
+if(stkSel.size===list.length)stkSel.clear();
+else list.forEach(s=>stkSel.add(s.id));
+stkSetRender();
+};
+}catch(__e){__rep(__e,1115)}
+try{$('stkSetDel').onclick=()=>{
+if(!stkSel.size)return;
+if(!confirm(`删除选中的 ${stkSel.size} 张表情包？聊天记录里发过的会显示「表情包已删除」。`))return;
+const n=stkSel.size;
+if(stkDeleteIds([...stkSel])){
+stkSel.clear();stkSelMode=false;
+stkSetRender();
+toast(`已删除 ${n} 张表情包`);
+}
+};
+}catch(__e){__rep(__e,1116)}
 
 /* ================= 收藏系统 ================= */
 let FAVS;try{FAVS=J('l_favorites',[])
@@ -5090,7 +5188,7 @@ try{$('plusBtn').onclick=()=>{$('stickerPanel').classList.add('hidden');$('plusM
 try{$('emojiBtn').onclick=()=>{
 $('plusMenu').classList.add('hidden');
 const sp=$('stickerPanel');
-if(sp.classList.contains('hidden')){stManage=false;renderStickers();sp.classList.remove('hidden')}else{sp.classList.add('hidden');stManage=false}
+if(sp.classList.contains('hidden')){renderStickers();sp.classList.remove('hidden')}else{sp.classList.add('hidden')}
 };
 }catch(__e){__rep(__e,1419)}
 try{syncCompose();
@@ -5115,7 +5213,7 @@ i.click();
 else if(a==='voice')startOutgoing('voice');
 else if(a==='video')startOutgoing('video');
 else if(a==='survey')setScreen('surveyScreen');
-else if(a==='sticker'){stManage=false;renderStickers();$('stickerPanel').classList.remove('hidden')}
+else if(a==='sticker'){renderStickers();$('stickerPanel').classList.remove('hidden')}
 else openSendMoney(a==='redpacket'?'rp':'tf');
 });
 }catch(__e){__rep(__e,1425)}
@@ -5744,7 +5842,7 @@ try{$('vidProb').oninput=()=>{$('vidProbVal').textContent=$('vidProb').value+'%'
 }catch(__e){__rep(__e,1908)}
 
 /* ================= 设置：导航 / 填充 / 保存 ================= */
-window.__s=1911;const SEC_TITLES={names:'名字设置',portraits:'立绘库',appearance:'外观与桌面',avatars:'头像',bubbles:'APP 气泡更换',probs:'机率设置',icons:'图标更换',widgets:'桌面小组件',cards:'字卡管理',voicelib:'语音库',chat:'聊天与回复设置',pin:'锁屏密码',notify:'通知',music:'网易云 API',data:'数据管理与备份',moments:'朋友圈设置'};
+window.__s=1911;const SEC_TITLES={names:'名字设置',portraits:'立绘库',appearance:'外观与桌面',avatars:'头像',bubbles:'APP 气泡更换',probs:'机率设置',icons:'图标更换',widgets:'桌面小组件',cards:'字卡管理',voicelib:'语音库',stickers:'表情包',chat:'聊天与回复设置',pin:'锁屏密码',notify:'通知',music:'网易云 API',data:'数据管理与备份',moments:'朋友圈设置'};
 window.__s=1912;let curSec='';
 let setFromChat=false;
 
@@ -5844,6 +5942,7 @@ if(curSec!=='bubbles'&&BUB_DRAFT){BUB_DRAFT=null;bubApplyAll()}
 if(curSec==='icons')renderIconSet();
 if(curSec==='widgets')renderWidgetSet();
 if(curSec==='voicelib')vlRenderLib();
+if(curSec==='stickers')stkSetRender();
 if(curSec==='probs'){curPG='';renderProbs()}
 if(curSec==='moments')renderMomentsSettings();
 if(curSec==='cards')setCardTab('lib');else renderSetRight();
@@ -5856,6 +5955,7 @@ try{document.querySelectorAll('.nav-row').forEach(b=>b.onclick=()=>showSec(b.dat
 window.__s=1954;if($('pinWx'))$('pinWx').onchange=()=>{pinSet('wx',$('pinWx').checked);toast($('pinWx').checked?'已置顶微信聊天室':'已取消置顶')};
 try{if($('defaultChatSel'))$('defaultChatSel').onchange=()=>{lsSet('l_default_chat',$('defaultChatSel').value);toast('预设聊天软件已设为'+({wx:'微信',im:'iMessage',ig:'Instagram',wb:'微博',moru:'moru'}[$('defaultChatSel').value]||'微信'))}}catch(__e){__rep(__e,1956)}
 try{$('setBack').onclick=()=>{
+if(curSec==='stickers'&&stkReturn){const r=stkReturn;stkReturn='';setScreen(r);return}
 if(curSec==='chat'&&setFromChat){setFromChat=false;setScreen('chatScreen');return}
 if(curSec==='avatars'&&avView){showAvView('');return}
 if(curSec==='bubbles'&&bubView&&bubFromMoru){bubFromMoru=false;setScreen('moruChatScreen');return}
@@ -11759,7 +11859,7 @@ const sp=mel('div','sticker-panel');
 const sh=mel('div','sticker-head');sh.append(mel('span','','表情包'),btn('收起',()=>{wbDmStkOn=false;renderWeibo()}));
 const gr=mel('div','sticker-grid');
 const l=getStickers();
-if(!l.length)gr.append(mel('div','empty-tip','还没有表情包，请在微信「我 → 表情」导入'));
+if(!l.length)gr.append(mel('div','empty-tip','还没有表情包，去「设置 → 表情包」导入吧'));
 l.forEach(x=>{const d=mel('div','st');const im=mel('img');im.src=x.src;d.append(im);d.onclick=()=>{
 thread.push({id:uid(),from:'me',k:'s',sid:x.id,t:'',q:wbDmQuote,rd:0,ts:Date.now()});
 wbDmQuote=null;wbDmStkOn=false;saveWbDms();renderWeibo();wbDmReply(thread,isCo);
@@ -13670,7 +13770,6 @@ try{$('imSend').onclick=sendIm;
 try{$('imInput').addEventListener('keydown',e=>{if(e.key==='Enter')sendIm()});
 }catch(__e){__rep(__e,8877)}
 try{$('imEmojiBtn').onclick=()=>{
-imStManage=false;
 renderImStickers();
 $('imStickerPanel').classList.toggle('hidden');
 };
@@ -14054,7 +14153,7 @@ try{$('moruPlusBtn').onclick=()=>{$('moruStickerPanel').classList.add('hidden');
 try{$('moruPlusTf').onclick=()=>{$('moruPlus').classList.add('hidden');openSendMoney('tf','moru')}}catch(__e){__rep(__e,12109)}
 try{$('moruPlusRp').onclick=()=>{$('moruPlus').classList.add('hidden');openSendMoney('rp','moru')}}catch(__e){__rep(__e,12109)}
 try{$('moruPlusSurvey').onclick=()=>{$('moruPlus').classList.add('hidden');openMoruSurveyPicker()}}catch(__e){__rep(__e,12110)}
-try{$('moruEmojiBtn').onclick=()=>{renderStickerGridInto($('moruStickerGrid'),false,sid=>sendMoruSticker(sid));$('moruPlus').classList.add('hidden');$('moruStickerPanel').classList.toggle('hidden')}}catch(__e){__rep(__e,12111)}
+try{$('moruEmojiBtn').onclick=()=>{renderStickerGridInto($('moruStickerGrid'),sid=>sendMoruSticker(sid));$('moruPlus').classList.add('hidden');$('moruStickerPanel').classList.toggle('hidden')}}catch(__e){__rep(__e,12111)}
 try{$('moruStClose').onclick=()=>$('moruStickerPanel').classList.add('hidden')}catch(__e){__rep(__e,12112)}
 /* ---------- 语音消息（moru / IG 共用；MediaRecorder，缺失时只提示） ---------- */
 let __voiceRec=null,__voiceAu=null,__voiceAuBtn=null;
@@ -16409,7 +16508,7 @@ bd.addEventListener('contextmenu',e=>{const el=e.target.closest('.ig-b,.im-stick
 function renderIgStk(){
 const g=$('igStkGrid');g.replaceChildren();
 const l=getStickers();
-if(!l.length){g.append(mel('div','empty-tip','还没有表情包，请在微信「我 → 表情」导入'));return}
+if(!l.length){g.append(mel('div','empty-tip','还没有表情包，去「设置 → 表情包」导入吧'));return}
 l.forEach(x=>{const d=mel('div','st');const im=mel('img');im.src=x.src;d.append(im);d.onclick=()=>{igSend(x.id);$('igStk').classList.add('hidden')};g.append(d)});
 }
 window.__s=10531;const IG_RX_DEF=['💖','🤍','🫶','💕','🥹','😋'];
