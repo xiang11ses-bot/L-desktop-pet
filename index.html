@@ -181,6 +181,13 @@ button{cursor:pointer}
 .chat-compose input{min-width:0;flex:1;border:0;border-radius:6px;padding:10px 12px;background:#fff}
 .chat-compose button{border:0;border-radius:50%;background:#07c160;color:white;width:38px;height:38px;padding:0;flex:none}
 .chat-compose button.plus{background:none;border:1.5px solid #555;color:#555;font-size:22px;line-height:1;display:grid;place-items:center;width:34px;height:34px}
+/* 三个点：让他先说话 / 补回复（各聊天APP输入栏左方） */
+.poke-btn{flex:none;display:grid;place-items:center;cursor:pointer;padding:0;line-height:1;-webkit-tap-highlight-color:transparent}
+#chatScreen .chat-compose button.poke-btn{background:#fff;border:1px solid #ddd;color:#555;width:34px;height:34px;font-size:17px}
+.im-compose button.poke-btn{background:#ececef;color:#333;font-size:15px}
+.moru-compose .poke-btn{font-size:15px}
+#igChatScreen .chat-compose button.poke-btn{background:#f2f2f7;border:0;color:#555;width:38px;height:38px;border-radius:50%;font-size:16px;margin-right:8px}
+.dm-bar button.poke-btn{border:1px solid #ececee;background:#f9f9fa;color:#555;width:32px;height:32px;border-radius:50%;font-size:15px}
 .quote-bar{display:flex;align-items:center;gap:8px;padding:6px 12px;background:#ececec;font-size:12px;color:#666;flex:none}
 .quote-bar span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .quote-bar button{border:0;background:none;color:#888;font-size:16px}
@@ -1404,7 +1411,7 @@ button{cursor:pointer}
 #igChatScreen .ig-mic{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;touch-action:none;-webkit-tap-highlight-color:transparent}
 #igChatScreen .ig-rec-bar{display:none;flex:1;min-width:0;align-items:center;gap:8px;padding:0 4px;font-size:14px;color:#111}
 #igChatScreen .chat-compose.recording .ig-rec-bar{display:flex}
-#igChatScreen .chat-compose.recording #igInput,#igChatScreen .chat-compose.recording .ig-icbtn:not(.ig-mic),#igChatScreen .chat-compose.recording .ig-cam{display:none}
+#igChatScreen .chat-compose.recording #igInput,#igChatScreen .chat-compose.recording .ig-icbtn:not(.ig-mic),#igChatScreen .chat-compose.recording .ig-cam,#igChatScreen .chat-compose.recording .poke-btn{display:none}
 #igChatScreen .ig-rec-dot{width:9px;height:9px;border-radius:50%;background:#e5484d;flex:none;animation:igRecBlink 1s infinite}
 @keyframes igRecBlink{50%{opacity:.25}}
 #igChatScreen .ig-rec-time{font-variant-numeric:tabular-nums;font-weight:600;flex:none}
@@ -2720,7 +2727,7 @@ body{background:#eceef2}
 <header class="appbar"><button id="wxBackList">‹ WeChat</button><strong id="chatTitle">L</strong><button id="chatSettingsOpen">⚙</button></header>
 <div class="app-body chat-body" id="chatBody"><div class="chat-date" id="chatDate"></div><div id="messages"></div></div>
 <div class="quote-bar hidden" id="quoteBar"><span id="quoteText"></span><button id="quoteCancel">✕</button></div>
-<div class="chat-compose"><input id="messageInput" placeholder=""><button class="emo" id="emojiBtn" title="表情包"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.2"/><path d="M8 13.5c1 1.9 2.4 2.7 4 2.7s3-.8 4-2.7"/><circle class="f" cx="9" cy="9.7" r="1.1"/><circle class="f" cx="15" cy="9.7" r="1.1"/></svg></button><button class="plus" id="plusBtn">+</button><button id="messageSend" class="hidden">发送</button></div>
+<div class="chat-compose"><button class="poke-btn" id="wxPokeBtn" title="让他先说话" aria-label="让他先说话">⋯</button><input id="messageInput" placeholder=""><button class="emo" id="emojiBtn" title="表情包"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.2"/><path d="M8 13.5c1 1.9 2.4 2.7 4 2.7s3-.8 4-2.7"/><circle class="f" cx="9" cy="9.7" r="1.1"/><circle class="f" cx="15" cy="9.7" r="1.1"/></svg></button><button class="plus" id="plusBtn">+</button><button id="messageSend" class="hidden">发送</button></div>
 <div class="plus-menu hidden" id="plusMenu">
 <button data-act="photo"><span class="pi"><svg viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><circle cx="9" cy="10" r="1.6"/><path d="M4 17l5-4.5 3.5 3 3-2.5 4.5 4"/></svg></span>图片 / 视频</button>
 <button data-act="camera"><span class="pi"><svg viewBox="0 0 24 24"><path d="M4 8h3.2l1.5-2.2h6.6L16.8 8H20a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.6"/></svg></span>拍摄</button>
@@ -2826,7 +2833,7 @@ body{background:#eceef2}
 <div class="sticker-grid" id="imStickerGrid"></div>
 </div>
 <div class="im-quote-bar hidden" id="imQuoteBar"><span id="imQuoteText"></span><button id="imQuoteCancel">✕</button></div>
-<div class="im-compose"><button class="im-emoji" id="imEmojiBtn" title="表情包">＋</button><input id="imInput" placeholder="iMessage信息"><button id="imSend">↑</button></div>
+<div class="im-compose"><button class="poke-btn" id="imPokeBtn" title="让他先说话" aria-label="让他先说话">⋯</button><button class="im-emoji" id="imEmojiBtn" title="表情包">＋</button><input id="imInput" placeholder="iMessage信息"><button id="imSend">↑</button></div>
 </section>
 
 <!-- iMessage：信息与气泡样式设置页 -->
@@ -2898,6 +2905,7 @@ body{background:#eceef2}
 </div>
 <div class="moru-quote-bar hidden" id="moruQuoteBar"><span id="moruQuoteText"></span><button id="moruQuoteCancel">✕</button></div>
 <div class="moru-compose">
+<button class="moru-round-btn poke-btn" id="moruPokeBtn" title="让他先说话" aria-label="让他先说话">⋯</button>
 <button class="moru-round-btn" id="moruPlusBtn" title="更多">＋</button>
 <div class="moru-input-pill">
 <input id="moruInput" placeholder="message...">
@@ -5175,6 +5183,7 @@ setTyping(false);
 }
 function chatImgView(src){if(Date.now()-menuOpenAt<700)return;const v=document.createElement('div');v.className='img-view';const im=document.createElement('img');im.src=src;v.append(im);v.onclick=()=>v.remove();document.body.append(v)}
 function syncCompose(){const has=!!$('messageInput').value.trim();$('plusBtn').classList.toggle('hidden',has);$('messageSend').classList.toggle('hidden',!has)}
+try{$('wxPokeBtn').onclick=()=>scheduleReply();}catch(__e){__rep(__e,1413)}
 try{$('messageSend').onclick=()=>{sendMessage();syncCompose()};
 }catch(__e){__rep(__e,1414)}
 try{$('messageInput').addEventListener('keydown',e=>{if(e.key==='Enter'){sendMessage();syncCompose()}});
@@ -11872,6 +11881,7 @@ dmWrap.append(qb);
 }
 const bar=mel('div','dm-bar');
 const pb=btn('＋',()=>{wbDmStkOn=!wbDmStkOn;renderWeibo()});
+if(!isCo){const poke=mel('button','poke-btn','⋯');poke.id='wbPokeBtn';poke.title='让他先说话';poke.setAttribute('aria-label','让他先说话');poke.onclick=()=>wbDmReply(thread,false);bar.append(poke)}
 const inp=mel('input');inp.id='wbDmInput';inp.placeholder='发私信给 '+partnerName+'…';
 const sendB=btn('发送',()=>{
 const txt=inp.value.trim();
@@ -13765,6 +13775,7 @@ addImMsg(1,'',{k:'s',sid,q});
 $('imStickerPanel').classList.add('hidden');
 imScheduleReply();
 }
+try{$('imPokeBtn').onclick=()=>imScheduleReply();}catch(__e){__rep(__e,8875)}
 try{$('imSend').onclick=sendIm;
 }catch(__e){__rep(__e,8876)}
 try{$('imInput').addEventListener('keydown',e=>{if(e.key==='Enter')sendIm()});
@@ -14149,6 +14160,7 @@ try{document.addEventListener('click',e=>{if(!e.target.closest('#moruMenu,#moruM
 try{$('moruMenuWall').onclick=()=>{$('moruMenu').classList.add('hidden');pickImg(1200,v=>{lsSet('l_moru_wall',v);applyWalls();toast('moru 背景已更新')})}}catch(__e){__rep(__e,12105)}
 try{$('moruMenuBub').onclick=()=>{$('moruMenu').classList.add('hidden');openSettings('bubbles');bubFromMoru=true;bubOpenApp('moru')}}catch(__e){__rep(__e,12106)}
 try{$('moruMenuClear').onclick=()=>{$('moruMenu').classList.add('hidden');if(!confirm('确定清空 moru 聊天记录？'))return;MORU=[];saveMoru();renderMoru();toast('moru 记录已清空')}}catch(__e){__rep(__e,12107)}
+try{$('moruPokeBtn').onclick=()=>moruScheduleReply()}catch(__e){__rep(__e,12107)}
 try{$('moruPlusBtn').onclick=()=>{$('moruStickerPanel').classList.add('hidden');$('moruPlus').classList.toggle('hidden')}}catch(__e){__rep(__e,12108)}
 try{$('moruPlusTf').onclick=()=>{$('moruPlus').classList.add('hidden');openSendMoney('tf','moru')}}catch(__e){__rep(__e,12109)}
 try{$('moruPlusRp').onclick=()=>{$('moruPlus').classList.add('hidden');openSendMoney('rp','moru')}}catch(__e){__rep(__e,12109)}
@@ -16491,7 +16503,9 @@ const plus=mel('button','ig-icbtn');plus.innerHTML=IG_ICONS.plus;plus.title='更
 plus.onclick=()=>igComposeSheet();
 const send=btn('↑',()=>igSend(),'ig-send');
 bar.append(cam,inp,rec,mic,pic,stk,plus,send);
-cp.append(bar);
+const poke=mel('button','poke-btn','⋯');poke.id='igPokeBtn';poke.title='让他先说话';poke.setAttribute('aria-label','让他先说话');
+poke.onclick=()=>igScheduleReply();
+cp.append(poke,bar);
 const pb2=mel('div','ig-pinbar hidden');pb2.id='igPinBar';
 const dn=mel('button','ig-down hidden','↓');dn.id='igDown';
 dn.onclick=()=>scrollElToBottom(bd);
