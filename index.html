@@ -191,53 +191,65 @@ button{cursor:pointer}
 /* ===== Threads（穿 Threads 衣服的聊天室） ===== */
 .app-icon[data-app=threads].glyph:not(.custom){background:#000;color:#fff;font-weight:700}
 #threadsScreen{background:#fff;color:#000;padding-bottom:0;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang TC","PingFang SC","Helvetica Neue",Arial,sans-serif}
-#threadsScreen .th-head{height:56px;flex:none;display:grid;grid-template-columns:48px 1fr 48px;align-items:center;padding:0 8px;background:#fff;position:relative;z-index:2}
-#threadsScreen .th-back,#threadsScreen .th-search{width:40px;height:40px;border:0;background:none;color:#111;display:grid;place-items:center;cursor:pointer;padding:0;-webkit-tap-highlight-color:transparent}
-#threadsScreen .th-back{font-size:25px;line-height:1;justify-self:start}
+#threadsScreen .th-head{height:50px;flex:none;display:grid;grid-template-columns:44px 1fr 44px;align-items:center;padding:0 8px;background:#fff;position:relative;z-index:2}
+#threadsScreen .th-back,#threadsScreen .th-search{width:36px;height:36px;border:0;background:none;color:#111;display:grid;place-items:center;cursor:pointer;padding:0;-webkit-tap-highlight-color:transparent}
+#threadsScreen .th-back{font-size:22px;line-height:1;justify-self:start}
 #threadsScreen .th-search{justify-self:end}
-#threadsScreen .th-search svg{width:25px;height:25px;fill:none;stroke:#777;stroke-width:2.2;stroke-linecap:round}
-#threadsScreen .th-logo{justify-self:center;font-size:27px;font-weight:800;font-style:italic;letter-spacing:-1.6px;line-height:1;color:#000;white-space:nowrap}
+#threadsScreen .th-search svg{width:22px;height:22px;fill:none;stroke:#777;stroke-width:2.2;stroke-linecap:round}
+#threadsScreen .th-logo{justify-self:center;font-size:24px;font-weight:800;font-style:italic;letter-spacing:-1.6px;line-height:1;color:#000;white-space:nowrap}
 #threadsScreen .th-logo-at{font-style:normal;letter-spacing:-2px;margin-right:1px}
-#threadsScreen .th-prompt{flex:none;display:flex;align-items:center;gap:10px;width:100%;padding:10px 16px 12px;border:0;border-bottom:1px solid #e9e9e9;background:#fff;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#threadsScreen .th-prompt{flex:none;display:flex;align-items:center;gap:9px;width:100%;padding:8px 14px 10px;border:0;border-bottom:1px solid #e9e9e9;background:#fff;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent}
 #threadsScreen .th-prompt-main{min-width:0}
-#threadsScreen .th-prompt-name{font-size:15px;font-weight:700;line-height:1.3;color:#000;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#threadsScreen .th-prompt-hint{font-size:15px;line-height:1.35;color:#999;margin-top:1px}
+#threadsScreen .th-prompt-name{font-size:14px;font-weight:700;line-height:1.3;color:#000;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#threadsScreen .th-prompt-hint{font-size:14px;line-height:1.35;color:#999;margin-top:1px}
 #threadsScreen .th-body{padding:0;overflow:auto;flex:1;min-height:0;background:#fff;-webkit-overflow-scrolling:touch}
-.th-post{display:flex;gap:10px;padding:12px 16px 11px;border-bottom:1px solid #ededed;-webkit-touch-callout:none;background:#fff}
-.th-rail{display:flex;flex-direction:column;align-items:center;flex:none;width:36px}
-.th-av{width:36px;height:36px;border-radius:50%;object-fit:cover;background:#eee;flex:none;display:block}
-.th-av-fallback{display:grid;place-items:center;background:#111;color:#fff;font-size:15px;font-weight:700;line-height:1}
-.th-line{width:2px;flex:1;min-height:12px;background:#e4e4e4;border-radius:2px;margin-top:6px}
+.th-post{display:flex;gap:9px;padding:10px 14px 9px;border-bottom:1px solid #ededed;background:#fff;content-visibility:auto;contain-intrinsic-size:auto 88px}
+.th-rail{display:flex;flex-direction:column;align-items:center;flex:none;width:32px}
+.th-av{width:32px;height:32px;border-radius:50%;object-fit:cover;background:#eee;flex:none;display:block}
+.th-av-fallback{display:grid;place-items:center;background:#111;color:#fff;font-size:14px;font-weight:700;line-height:1}
+.th-line{width:2px;flex:1;min-height:10px;background:#e4e4e4;border-radius:2px;margin-top:5px}
 .th-main{flex:1;min-width:0;padding-top:1px}
-.th-phead{display:flex;align-items:center;gap:6px;min-height:20px}
-.th-pname{font-weight:700;font-size:15px;line-height:1.3;color:#000;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.th-ptime{font-size:15px;line-height:1.3;color:#999;flex:none}
-.th-menu-btn{margin-left:auto;border:0;background:none;color:#999;font-size:17px;padding:1px 2px;cursor:pointer;line-height:1;flex:none}
-.th-text{font-size:15px;line-height:1.45;margin-top:1px;white-space:pre-wrap;word-break:break-word;color:#000}
-.th-quote{border-left:3px solid #ddd;padding:4px 10px;margin:6px 0 2px;color:#777;font-size:13.5px;line-height:1.45;white-space:pre-wrap;word-break:break-word}
-.th-sticker{max-width:160px;max-height:160px;border-radius:14px;display:block;margin-top:6px;-webkit-touch-callout:none}
-.th-sticker-gone{color:#999;font-size:13px;margin-top:6px}
-.th-voice{border:1px solid #e5e5e5;border-radius:999px;padding:8px 14px;margin-top:6px;background:#fafafa;width:fit-content;max-width:100%}
-.th-acts{display:flex;align-items:center;gap:19px;margin-top:8px;margin-left:-2px}
-.th-act{border:0;background:none;color:#111;font-size:14px;display:flex;align-items:center;gap:5px;padding:2px;cursor:pointer;line-height:1;-webkit-tap-highlight-color:transparent}
-.th-act svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;display:block}
-.th-act .th-heart{display:inline-block;font-size:21px;line-height:20px;color:#111;font-weight:400}
+.th-phead{display:flex;align-items:center;gap:5px;min-height:18px}
+.th-pname{font-weight:700;font-size:14px;line-height:1.3;color:#000;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.th-ptime{font-size:14px;line-height:1.3;color:#999;flex:none}
+.th-menu-btn{margin-left:auto;border:0;background:none;color:#999;font-size:15px;padding:1px 2px;cursor:pointer;line-height:1;flex:none}
+.th-text{font-size:14px;line-height:1.42;margin-top:1px;white-space:pre-wrap;word-break:break-word;color:#000}
+.th-quote{border-left:3px solid #ddd;padding:3px 9px;margin:5px 0 2px;color:#777;font-size:12.5px;line-height:1.45;white-space:pre-wrap;word-break:break-word}
+.th-sticker{max-width:140px;max-height:140px;border-radius:12px;display:block;margin-top:5px}
+.th-sticker-gone{color:#999;font-size:12.5px;margin-top:5px}
+.th-voice-wrap{margin-top:5px;max-width:100%}
+.th-voice{display:flex;align-items:center;gap:7px;height:36px;box-sizing:border-box;border:1px solid #e6e6e6;border-radius:999px;padding:0 12px 0 5px;background:#fafafa;color:#111;width:fit-content;max-width:100%;min-width:0}
+.th-voice .v-play{width:26px;height:26px;background:#111;color:#fff;font-size:10px}
+.th-voice .v-bars{width:auto;flex:1;height:18px;gap:2px}
+.th-voice .v-bars i{opacity:.65}
+.th-voice .v-dur{font-size:12.5px;color:#888;flex:none}
+.th-voice.vl-gone{width:auto!important}
+.th-voice-tr{font-size:13.5px;line-height:1.5;color:#333;margin-top:6px;white-space:pre-wrap;word-break:break-word}
+.th-more{display:block;width:100%;border:0;border-bottom:1px solid #ededed;background:#fff;color:#999;font-size:13px;padding:11px 14px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+/* 长按只出站内菜单，不要 iOS 系统选取/放大镜 */
+#threadsScreen .th-head,#threadsScreen .th-prompt,#threadsScreen .th-post,#threadsScreen .th-typing,#threadsScreen .th-compose button{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#threadsScreen img{-webkit-user-drag:none;-webkit-touch-callout:none}
+#threadsScreen .th-input{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
+.th-acts{display:flex;align-items:center;gap:16px;margin-top:6px;margin-left:-2px}
+.th-act{border:0;background:none;color:#111;font-size:13px;display:flex;align-items:center;gap:4px;padding:2px;cursor:pointer;line-height:1;-webkit-tap-highlight-color:transparent}
+.th-act svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;display:block}
+.th-act .th-heart{display:inline-block;font-size:19px;line-height:18px;color:#111;font-weight:400}
 .th-act.liked .th-heart{color:#ff3040}
 .th-act .th-heart.pop{animation:thPop.45s ease}
 .th-act.th-bookmark{margin-left:auto}
 .th-act.th-bookmark.saved svg{fill:#111}
 @keyframes thPop{0%{transform:scale(1)}35%{transform:scale(1.45)}70%{transform:scale(.9)}100%{transform:scale(1)}}
-.th-typing{display:flex;gap:10px;align-items:center;padding:12px 16px;color:#999;font-size:14px;background:#fff}
+.th-typing{display:flex;gap:9px;align-items:center;padding:10px 14px;color:#999;font-size:13px;background:#fff}
 .th-dots i{display:inline-block;width:6px;height:6px;border-radius:50%;background:#bbb;margin-right:3px;animation:thBlink 1.2s infinite}
 .th-dots i:nth-child(2){animation-delay:.2s}.th-dots i:nth-child(3){animation-delay:.4s}
 @keyframes thBlink{0%,80%,100%{opacity:.25}40%{opacity:1}}
-.th-empty{padding:44px 30px;text-align:center;color:#999;font-size:14px;line-height:1.8}
-#threadsScreen .th-compose{display:flex;gap:8px;padding:8px 12px calc(8px + env(safe-area-inset-bottom));background:#fff;border-top:1px solid #ececec;align-items:center;flex:none}
-#threadsScreen .th-compose button.poke-btn{background:#fff;border:1px solid #ddd;color:#333;width:36px;height:36px;min-width:36px;border-radius:50%;font-size:16px;flex:none}
-.th-stk-btn{width:36px;height:36px;min-width:36px;flex:none;border:0;background:none;padding:6px;cursor:pointer;line-height:1;display:grid;place-items:center}
-.th-stk-btn svg{width:24px;height:24px;fill:none;stroke:#333;stroke-width:1.8;stroke-linecap:round}
-.th-input{flex:1;min-width:0;height:40px;border:0;background:#f5f5f5;border-radius:999px;padding:0 15px;font-size:16px;color:#111;outline:none}
-.th-send{flex:none;height:38px;border:0;border-radius:999px;padding:0 17px;font-size:14px;font-weight:600;background:#000;color:#fff;cursor:pointer}
+.th-empty{padding:40px 28px;text-align:center;color:#999;font-size:13px;line-height:1.8}
+#threadsScreen .th-compose{display:flex;gap:7px;padding:7px 10px calc(7px + env(safe-area-inset-bottom));background:#fff;border-top:1px solid #ececec;align-items:center;flex:none}
+#threadsScreen .th-compose button.poke-btn{background:#fff;border:1px solid #ddd;color:#333;width:32px;height:32px;min-width:32px;border-radius:50%;font-size:14px;flex:none}
+.th-stk-btn{width:32px;height:32px;min-width:32px;flex:none;border:0;background:none;padding:5px;cursor:pointer;line-height:1;display:grid;place-items:center}
+.th-stk-btn svg{width:21px;height:21px;fill:none;stroke:#333;stroke-width:1.8;stroke-linecap:round}
+.th-input{flex:1;min-width:0;height:36px;border:0;background:#f5f5f5;border-radius:999px;padding:0 13px;font-size:16px;color:#111;outline:none}
+.th-send{flex:none;height:34px;border:0;border-radius:999px;padding:0 15px;font-size:13px;font-weight:600;background:#000;color:#fff;cursor:pointer}
 .th-send:active{transform:scale(.95)}
 .quote-bar{display:flex;align-items:center;gap:8px;padding:6px 12px;background:#ececec;font-size:12px;color:#666;flex:none}
 .quote-bar span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -2366,6 +2378,7 @@ body.locked .phone{visibility:hidden}
 #widgetPage .hb-runwin,#widgetPage .hb-runin,#widgetPage .hb-foot em,#widgetPage3 .hb-runwin,#widgetPage3 .hb-runin,#widgetPage3 .hb-foot em{animation-play-state:paused}
 .home-screen.p2 #widgetPage .hb-runwin,.home-screen.p2 #widgetPage .hb-runin,.home-screen.p2 #widgetPage .hb-foot em,.home-screen.p3 #widgetPage3 .hb-runwin,.home-screen.p3 #widgetPage3 .hb-runin,.home-screen.p3 #widgetPage3 .hb-foot em{animation-play-state:running}
 html.hb-doc-hidden .hb-runwin,html.hb-doc-hidden .hb-runin,html.hb-doc-hidden .hb-foot em{animation-play-state:paused!important}
+.screen:not(.active) .hb-runwin,.screen:not(.active) .hb-runin,.screen:not(.active) .hb-foot em{animation-play-state:paused!important}
 .hb-bar{height:3px;border-radius:3px;background:#f0f0f2;margin-top:7px;overflow:hidden}
 .hb-bar i{display:block;height:100%;width:100%;border-radius:3px;background:#353639;transform:scaleX(0);transform-origin:left center;transition:transform .9s linear;will-change:transform}
 .hb-times{display:flex;justify-content:space-between;font-size:9.5px;letter-spacing:.08em;color:#a6a7ab;margin-top:3px;font-variant-numeric:tabular-nums}
@@ -14407,6 +14420,7 @@ if(!el)return;
 const bub=el.classList&&el.classList.contains('voice-b')?el:el.querySelector('.voice-b');
 if(!bub)return;
 let tr=bub.querySelector('.vl-tr');
+if(!tr&&bub.parentElement)tr=bub.parentElement.querySelector(':scope > .vl-tr');
 if(!tr){tr=mel('div','vl-tr hidden');bub.append(tr)}
 tr.textContent=vlTextOf(x);
 tr.classList.toggle('hidden');
@@ -16880,7 +16894,7 @@ card.append(pills,pv);bd.append(card);
 let TH=J('l_threads_posts',[]);
 if(!Array.isArray(TH))TH=[];
 const saveTh=()=>S('l_threads_posts',TH);
-let thQuote=null,thTimer=null,thBusy=false;
+let thQuote=null,thTimer=null,thBusy=false,thShow=60;
 /* 头像首次从 Instagram 复制一份，之后 Threads 自己独立更换，互不影响 */
 try{
 if(!ls('l_threads_me')&&igAv('me')&&igAv('me')!==DEF_AV)lsSet('l_threads_me',igAv('me'));
@@ -16899,7 +16913,7 @@ function thSetTyping(){} /* 正在输入只显示在串文流底部，顶栏保�
 function thAvatarEl(w){
 const src=thAv(w),name=thName(w)||'';
 if(src&&src!==DEF_AV){
-const im=mel('img','th-av');im.src=src;im.alt=name;
+const im=mel('img','th-av');im.loading='lazy';im.decoding='async';im.draggable=false;im.src=src;im.alt=name;
 im.onerror=()=>{const fb=mel('div','th-av th-av-fallback',(name.trim().slice(0,1)||'@').toUpperCase());im.replaceWith(fb)};
 return im;
 }
@@ -16986,15 +17000,23 @@ return x.lk?Object.keys(x.lk).filter(k=>x.lk[k]).length:0;
 }
 function renderThreads(scroll){
 ensureThreads();
-const pav=$('thPromptAv');if(pav)pav.replaceChildren(thAvatarEl('me'));
-const pnm=$('thPromptName');if(pnm)pnm.textContent=thName('me');
+const pav=$('thPromptAv');
+if(pav){const k=thAv('me')+'|'+thName('me');if(pav.dataset.k!==k){pav.dataset.k=k;pav.replaceChildren(thAvatarEl('me'))}}
+const pnm=$('thPromptName');if(pnm&&pnm.textContent!==thName('me'))pnm.textContent=thName('me');
 thSetTyping();
 const bd=$('thBody');
 bd.replaceChildren();
 if(!TH.length){
 bd.append(mel('div','th-empty','这里是你们的 Threads。\n发一条串文，他会在下面回你；\n也可以点输入栏左边的 ⋯ 让他先开口。'));
 }
-TH.forEach(x=>{
+const replyCounts={};
+TH.forEach(v=>{if(v.q&&v.q.id)replyCounts[v.q.id]=(replyCounts[v.q.id]||0)+1});
+if(TH.length>thShow){
+const more=mel('button','th-more','查看更早的串文（还有 '+(TH.length-thShow)+' 条）');
+more.onclick=()=>{const h0=bd.scrollHeight,t0=bd.scrollTop;thShow+=60;renderThreads(false);bd.scrollTop=t0+(bd.scrollHeight-h0)};
+bd.append(more);
+}
+TH.slice(-thShow).forEach(x=>{
 const post=mel('article','th-post');post.dataset.id=x.id;
 const rail=mel('div','th-rail');
 rail.append(thAvatarEl(x.m?'me':'pet'),mel('div','th-line'));
@@ -17012,10 +17034,16 @@ main.append(qb);
 }
 if(x.k==='s'){
 const st=stickerById(x.sid);
-if(st){const im=mel('img','th-sticker');im.src=st.src;main.append(im)}
+if(st){const im=mel('img','th-sticker');im.loading='lazy';im.decoding='async';im.draggable=false;im.src=st.src;main.append(im)}
 else main.append(mel('div','th-sticker-gone','[表情包已删除]'));
 }else if(x.k==='v'){
-main.append(voiceBubble(x,'th-voice'));
+const vw=mel('div','th-voice-wrap');
+const vb=voiceBubble(x,'th-voice');
+vb.style.width=(118+Math.min(Math.max(x.dur||0,0),30)*4)+'px';
+vw.append(vb);
+const vtr=vb.querySelector('.vl-tr');
+if(vtr){vtr.className='vl-tr th-voice-tr hidden';vw.append(vtr)}
+main.append(vw);
 }else{
 main.append(mel('div','th-text',x.t||''));
 }
@@ -17028,11 +17056,13 @@ likeBtn.onclick=e=>{
 e.stopPropagation();
 x.lk=x.lk||{};
 if(x.lk.me)delete x.lk.me;else x.lk.me=1;
-saveTh();renderThreads(false);
-const h=bd.querySelector('.th-post[data-id="'+x.id+'"] .th-heart');
-if(h&&x.lk.me)h.classList.add('pop');
+saveTh();
+likeBtn.classList.toggle('liked',!!x.lk.me);
+heart.textContent=x.lk.me?'♥':'♡';
+likeBtn.querySelector('.th-like-n').textContent=thLikeCount(x)?String(thLikeCount(x)):'';
+if(x.lk.me){heart.classList.remove('pop');void heart.offsetWidth;heart.classList.add('pop')}
 };
-const replyN=TH.filter(v=>v.q&&v.q.id===x.id).length;
+const replyN=replyCounts[x.id]||0;
 const repBtn=mel('button','th-act th-reply');repBtn.title='回复';repBtn.setAttribute('aria-label','回复');
 repBtn.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5c-1.5 0-3-.4-4.2-1.1L3 20l1.2-5A8.5 8.5 0 1 1 21 11.5z"></path></svg>';
 repBtn.append(mel('span','',replyN?String(replyN):''));
@@ -17045,7 +17075,7 @@ shareBtn.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 3 1
 shareBtn.onclick=e=>{e.stopPropagation();try{navigator.clipboard.writeText(thQuoteText(x))}catch(_){}toast('已复制')};
 const bmBtn=mel('button','th-act th-bookmark'+(x.bm?' saved':''));bmBtn.title='收藏';bmBtn.setAttribute('aria-label','收藏');
 bmBtn.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.5h12V21l-6-4.2L6 21z"></path></svg>';
-bmBtn.onclick=e=>{e.stopPropagation();x.bm=!x.bm;saveTh();renderThreads(false)};
+bmBtn.onclick=e=>{e.stopPropagation();x.bm=!x.bm;saveTh();bmBtn.classList.toggle('saved',!!x.bm)};
 acts.append(likeBtn,repBtn,repostBtn,shareBtn,bmBtn);
 main.append(acts);
 post.append(rail,main);
@@ -17087,7 +17117,7 @@ setTimeout(()=>{
 const x=TH.find(v=>v.id===id);
 if(!x)return;
 x.lk=x.lk||{};x.lk.pet=1;saveTh();
-if(activeScreen==='threadsScreen')renderThreads(false);
+if(activeScreen==='threadsScreen'){const n=document.querySelector('#thBody .th-post[data-id="'+id+'"] .th-like-n');if(n)n.textContent=String(thLikeCount(x))}
 },randInt(1500,7000));
 }
 function thSend(sid){
@@ -17144,6 +17174,7 @@ if(activeScreen==='threadsScreen')renderThreads();
 }
 try{RENDER.threadsScreen=()=>{
 lsSet('l_threads_unread','0');badges();
+thShow=60;
 ensureThreads();renderThreads();
 };}catch(__e){__rep(__e,10720)}
 window.__threads={posts:()=>TH,send:thSend,schedule:thScheduleReply,render:renderThreads,ensure:ensureThreads,menu:thMenu};
