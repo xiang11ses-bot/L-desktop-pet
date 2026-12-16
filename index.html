@@ -339,7 +339,8 @@ button{cursor:pointer}
 
 /* ===== 锁屏 ===== */
 /* ---- iOS 风格锁屏（v9，只改锁屏） ---- */
-#lockScreen{position:fixed;inset:0;z-index:50;background:var(--lockwall,var(--wallpaper)) center/cover;display:flex;flex-direction:column;color:#fff;text-align:center;padding:0;cursor:pointer}
+#lockScreen{position:fixed;inset:0;z-index:50;background:#eef0f4 var(--lockwall,var(--wallpaper)) center/cover no-repeat;display:flex;flex-direction:column;color:#fff;text-align:center;padding:0;cursor:pointer}
+body.locked .phone{visibility:hidden}
 #lockScreen:before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.52) 0%,rgba(0,0,0,.3) 22%,rgba(0,0,0,.1) 40%,rgba(0,0,0,0) 55%,rgba(0,0,0,0) 70%,rgba(0,0,0,.45) 100%)!important;display:block!important;pointer-events:none}
 .lock-content{position:relative;z-index:1;pointer-events:none;width:100%;height:100%;display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top,0px) + 12px) 18px calc(env(safe-area-inset-bottom,0px) + 10px)}
 .lock-content button,.lock-content input{pointer-events:auto}
@@ -2302,14 +2303,20 @@ button{cursor:pointer}
 .hb-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .hb-av{width:44px;height:44px;border-radius:50%;object-fit:cover;background:#eee;flex:none;border:2px solid #fff;box-shadow:0 3px 10px #2b2d3222}
 .hb-text{flex:1;min-width:0;text-align:center;font-size:12px;line-height:1.5;letter-spacing:.06em;color:#555659;word-break:break-all}
-.hb-ecg{margin-top:8px;height:34px}
-.hb-ecg svg{width:100%;height:100%;display:block;overflow:visible}
+.hb-ecg{margin-top:8px;height:34px;position:relative;overflow:hidden}
+.hb-ecg>svg{width:100%;height:100%;display:block}
 .hb-ecg path{fill:none;stroke-linecap:round;stroke-linejoin:round}
 .hb-base{stroke:#ebebed;stroke-width:1.4}
-.hb-run{stroke:var(--hbc);stroke-width:2.2;stroke-dasharray:13 87;stroke-dashoffset:13;animation:hbRun 2.6s linear infinite;filter:drop-shadow(0 0 3px var(--hbc))}
-@keyframes hbRun{from{stroke-dashoffset:13}to{stroke-dashoffset:-87}}
+.hb-run{stroke:var(--hbc);stroke-width:2.2;filter:drop-shadow(0 0 3px var(--hbc))}
+.hb-runwin{position:absolute;top:0;bottom:0;left:0;width:13%;overflow:hidden;pointer-events:none;will-change:transform;animation:hbRunWin 2.6s linear infinite;-webkit-mask-image:linear-gradient(90deg,transparent,#000 30%,#000 70%,transparent);mask-image:linear-gradient(90deg,transparent,#000 30%,#000 70%,transparent)}
+.hb-runin{position:absolute;top:0;left:0;height:100%;width:769.24%;display:block;will-change:transform;animation:hbRunIn 2.6s linear infinite}
+@keyframes hbRunWin{from{transform:translate3d(-100%,0,0)}to{transform:translate3d(800%,0,0)}}
+@keyframes hbRunIn{from{transform:translate3d(13%,0,0)}to{transform:translate3d(-104%,0,0)}}
+#widgetPage .hb-runwin,#widgetPage .hb-runin,#widgetPage .hb-foot em,#widgetPage3 .hb-runwin,#widgetPage3 .hb-runin,#widgetPage3 .hb-foot em{animation-play-state:paused}
+.home-screen.p2 #widgetPage .hb-runwin,.home-screen.p2 #widgetPage .hb-runin,.home-screen.p2 #widgetPage .hb-foot em,.home-screen.p3 #widgetPage3 .hb-runwin,.home-screen.p3 #widgetPage3 .hb-runin,.home-screen.p3 #widgetPage3 .hb-foot em{animation-play-state:running}
+html.hb-doc-hidden .hb-runwin,html.hb-doc-hidden .hb-runin,html.hb-doc-hidden .hb-foot em{animation-play-state:paused!important}
 .hb-bar{height:3px;border-radius:3px;background:#f0f0f2;margin-top:7px;overflow:hidden}
-.hb-bar i{display:block;height:100%;width:0;border-radius:3px;background:#353639;transition:width .9s linear}
+.hb-bar i{display:block;height:100%;width:100%;border-radius:3px;background:#353639;transform:scaleX(0);transform-origin:left center;transition:transform .9s linear;will-change:transform}
 .hb-times{display:flex;justify-content:space-between;font-size:9.5px;letter-spacing:.08em;color:#a6a7ab;margin-top:3px;font-variant-numeric:tabular-nums}
 .hb-foot{text-align:center;font-size:10.5px;letter-spacing:.16em;color:#9e9fa3;margin-top:2px}
 .hb-foot em{font-style:normal;color:var(--hbc);display:inline-block;margin:0 5px;animation:hbBeat 1.1s ease-in-out infinite}
@@ -2670,7 +2677,7 @@ body{background:#eceef2}
 @keyframes klFly{0%{transform:translateY(40px) scale(.8);opacity:0}25%{opacity:1;transform:translateY(0) scale(1)}100%{transform:translate(90px,-240px) scale(.45) rotate(18deg);opacity:0}}
 </style>
 </head>
-<body>
+<body class="locked">
 <main class="phone" id="phone">
 <div class="statusbar"><span id="clock">9:41</span><span>●●●　Wi-Fi　▰</span></div>
 
@@ -3233,7 +3240,7 @@ body{background:#eceef2}
 <div id="edgeBackIndicator" class="edge-back-indicator">‹</div>
 
 <!-- 锁屏 -->
-<section id="lockScreen" class="lock-screen booting">
+<section id="lockScreen" class="lock-screen booting" style="background-color:#eef0f4">
 <div class="lock-content">
 <div class="lock-status"><span class="ls-left"><span>遠傳電信</span><span>🔕</span></span><span class="ls-right"><svg width="17" height="11" viewBox="0 0 17 11"><rect x="0" y="7" width="3" height="4" rx="1" fill="#fff"/><rect x="4.5" y="5" width="3" height="6" rx="1" fill="#fff"/><rect x="9" y="2.5" width="3" height="8.5" rx="1" fill="#fff"/><rect x="13.5" y="0" width="3" height="11" rx="1" fill="#fff" opacity=".45"/></svg><svg width="16" height="11" viewBox="0 0 16 12"><path d="M8 10.6 5.4 8a3.7 3.7 0 0 1 5.2 0L8 10.6zM3.2 5.8a6.8 6.8 0 0 1 9.6 0L11.4 7a4.9 4.9 0 0 0-6.8 0L3.2 5.8zM.6 3.4a10 10 0 0 1 14.8 0L14 4.6a8.1 8.1 0 0 0-12 0L.6 3.4z" fill="#fff"/></svg><svg width="25" height="12" viewBox="0 0 25 12"><rect x="0.5" y="0.5" width="21" height="11" rx="3.5" fill="none" stroke="#fff" stroke-opacity=".5"/><rect x="2" y="2" width="12" height="8" rx="2" fill="#7ee787"/><path d="M23 4v4a2.2 2.2 0 0 0 0-4z" fill="#fff" fill-opacity=".5"/></svg></span></div>
 <div class="lock-date" id="lockDate">今天</div>
@@ -5328,7 +5335,7 @@ for(const c of pin)h=Math.imul(h^c.charCodeAt(0),16777619);
 return(h>>>0).toString(16);
 }
 window.__s=1489;const hasPin=()=>!!ls('l_lock_pin_hash');
-function unlock(){$('lockScreen').classList.add('hidden')}
+function unlock(){$('lockScreen').classList.add('hidden');document.body.classList.remove('locked')}
 /* ---- iOS 风格锁屏（v9，只改锁屏） ---- */
 function attemptUnlock(){
 if(!$('pinEntry').classList.contains('hidden'))return;
@@ -16940,7 +16947,7 @@ return (isNaN(n)?0:Math.max(0,n))+1;
 function hbMmss(n){return String(Math.floor(n/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0')}
 function hbBuild(c){
 const root=mel('div','hb-in');root.style.setProperty('--hbc',c.color);
-root.innerHTML='<div class="hb-top"><img class="hb-av l" alt=""><div class="hb-text"></div><img class="hb-av r" alt=""></div><div class="hb-ecg"><svg viewBox="0 0 300 40" preserveAspectRatio="none" aria-hidden="true"><path class="hb-base" pathLength="100" d="'+HB_D+'"/><path class="hb-run" pathLength="100" d="'+HB_D+'"/></svg></div><div class="hb-bar"><i></i></div><div class="hb-times"><span class="hb-t1">00:00</span><span>'+hbMmss(HB_TOTAL)+'</span></div><div class="hb-foot"><span class="hb-lab"></span><em>♥</em><b class="hb-d"></b><span>天</span></div>';
+root.innerHTML='<div class="hb-top"><img class="hb-av l" alt=""><div class="hb-text"></div><img class="hb-av r" alt=""></div><div class="hb-ecg"><svg viewBox="0 0 300 40" preserveAspectRatio="none" aria-hidden="true"><path class="hb-base" d="'+HB_D+'"/></svg><div class="hb-runwin"><svg class="hb-runin" viewBox="0 0 300 40" preserveAspectRatio="none" aria-hidden="true"><path class="hb-run" d="'+HB_D+'"/></svg></div></div><div class="hb-bar"><i></i></div><div class="hb-times"><span class="hb-t1">00:00</span><span>'+hbMmss(HB_TOTAL)+'</span></div><div class="hb-foot"><span class="hb-lab"></span><em>♥</em><b class="hb-d"></b><span>天</span></div>';
 root.querySelector('.hb-av.l').src=c.left||ls('l_chat_me')||DEF_AV;
 root.querySelector('.hb-av.r').src=c.right||ls('l_chat_pet')||DEF_AV;
 root.querySelector('.hb-text').textContent=c.text||' ';
@@ -16951,7 +16958,7 @@ return root;
 function hbTick(){
 const els=document.querySelectorAll('.hb-in');if(!els.length)return;
 const t=Math.floor(Date.now()/1000)%HB_TOTAL;
-els.forEach(e=>{const t1=e.querySelector('.hb-t1');if(t1)t1.textContent=hbMmss(t);const i=e.querySelector('.hb-bar i');if(i)i.style.width=(t/HB_TOTAL*100).toFixed(1)+'%'});
+els.forEach(e=>{const t1=e.querySelector('.hb-t1');if(t1)t1.textContent=hbMmss(t);const i=e.querySelector('.hb-bar i');if(i)i.style.transform='scaleX('+(t/HB_TOTAL).toFixed(4)+')'});
 }
 function renderHbWidget(){
 const box=$('hbWidget');if(!box)return;
@@ -16966,6 +16973,7 @@ if(typeof renderWgt==='function')renderWgt();
 try{$('hbWidget').addEventListener('click',()=>{if(typeof editing!=='undefined'&&editing)return;openSettings('widgets')});
 }catch(__e){__rep(__e,10851)}
 try{setInterval(()=>{if(document.hidden)return;if(activeScreen==='homeScreen'||activeScreen==='settingsScreen')hbTick()},1000);
+document.addEventListener('visibilitychange',()=>document.documentElement.classList.toggle('hb-doc-hidden',document.hidden));
 }catch(__e){__rep(__e,10852)}
 function hbSave(p){
 if(p.page!==undefined)p.on=p.page>0;
