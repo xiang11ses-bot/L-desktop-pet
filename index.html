@@ -188,6 +188,57 @@ button{cursor:pointer}
 .moru-compose .poke-btn{font-size:15px}
 #igChatScreen .chat-compose button.poke-btn{background:#f2f2f7;border:0;color:#555;width:38px;height:38px;border-radius:50%;font-size:16px;margin-right:8px}
 .dm-bar button.poke-btn{border:1px solid #ececee;background:#f9f9fa;color:#555;width:32px;height:32px;border-radius:50%;font-size:15px}
+/* ===== Threads（穿 Threads 衣服的聊天室） ===== */
+.app-icon[data-app=threads].glyph:not(.custom){background:#000;color:#fff;font-weight:700}
+#threadsScreen{background:#fff;color:#000;padding-bottom:0;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang TC","PingFang SC","Helvetica Neue",Arial,sans-serif}
+#threadsScreen .th-head{height:56px;flex:none;display:grid;grid-template-columns:48px 1fr 48px;align-items:center;padding:0 8px;background:#fff;position:relative;z-index:2}
+#threadsScreen .th-back,#threadsScreen .th-search{width:40px;height:40px;border:0;background:none;color:#111;display:grid;place-items:center;cursor:pointer;padding:0;-webkit-tap-highlight-color:transparent}
+#threadsScreen .th-back{font-size:25px;line-height:1;justify-self:start}
+#threadsScreen .th-search{justify-self:end}
+#threadsScreen .th-search svg{width:25px;height:25px;fill:none;stroke:#777;stroke-width:2.2;stroke-linecap:round}
+#threadsScreen .th-logo{justify-self:center;font-size:27px;font-weight:800;font-style:italic;letter-spacing:-1.6px;line-height:1;color:#000;white-space:nowrap}
+#threadsScreen .th-logo-at{font-style:normal;letter-spacing:-2px;margin-right:1px}
+#threadsScreen .th-prompt{flex:none;display:flex;align-items:center;gap:10px;width:100%;padding:10px 16px 12px;border:0;border-bottom:1px solid #e9e9e9;background:#fff;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#threadsScreen .th-prompt-main{min-width:0}
+#threadsScreen .th-prompt-name{font-size:15px;font-weight:700;line-height:1.3;color:#000;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#threadsScreen .th-prompt-hint{font-size:15px;line-height:1.35;color:#999;margin-top:1px}
+#threadsScreen .th-body{padding:0;overflow:auto;flex:1;min-height:0;background:#fff;-webkit-overflow-scrolling:touch}
+.th-post{display:flex;gap:10px;padding:12px 16px 11px;border-bottom:1px solid #ededed;-webkit-touch-callout:none;background:#fff}
+.th-rail{display:flex;flex-direction:column;align-items:center;flex:none;width:36px}
+.th-av{width:36px;height:36px;border-radius:50%;object-fit:cover;background:#eee;flex:none;display:block}
+.th-av-fallback{display:grid;place-items:center;background:#111;color:#fff;font-size:15px;font-weight:700;line-height:1}
+.th-line{width:2px;flex:1;min-height:12px;background:#e4e4e4;border-radius:2px;margin-top:6px}
+.th-main{flex:1;min-width:0;padding-top:1px}
+.th-phead{display:flex;align-items:center;gap:6px;min-height:20px}
+.th-pname{font-weight:700;font-size:15px;line-height:1.3;color:#000;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.th-ptime{font-size:15px;line-height:1.3;color:#999;flex:none}
+.th-menu-btn{margin-left:auto;border:0;background:none;color:#999;font-size:17px;padding:1px 2px;cursor:pointer;line-height:1;flex:none}
+.th-text{font-size:15px;line-height:1.45;margin-top:1px;white-space:pre-wrap;word-break:break-word;color:#000}
+.th-quote{border-left:3px solid #ddd;padding:4px 10px;margin:6px 0 2px;color:#777;font-size:13.5px;line-height:1.45;white-space:pre-wrap;word-break:break-word}
+.th-sticker{max-width:160px;max-height:160px;border-radius:14px;display:block;margin-top:6px;-webkit-touch-callout:none}
+.th-sticker-gone{color:#999;font-size:13px;margin-top:6px}
+.th-voice{border:1px solid #e5e5e5;border-radius:999px;padding:8px 14px;margin-top:6px;background:#fafafa;width:fit-content;max-width:100%}
+.th-acts{display:flex;align-items:center;gap:19px;margin-top:8px;margin-left:-2px}
+.th-act{border:0;background:none;color:#111;font-size:14px;display:flex;align-items:center;gap:5px;padding:2px;cursor:pointer;line-height:1;-webkit-tap-highlight-color:transparent}
+.th-act svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;display:block}
+.th-act .th-heart{display:inline-block;font-size:21px;line-height:20px;color:#111;font-weight:400}
+.th-act.liked .th-heart{color:#ff3040}
+.th-act .th-heart.pop{animation:thPop.45s ease}
+.th-act.th-bookmark{margin-left:auto}
+.th-act.th-bookmark.saved svg{fill:#111}
+@keyframes thPop{0%{transform:scale(1)}35%{transform:scale(1.45)}70%{transform:scale(.9)}100%{transform:scale(1)}}
+.th-typing{display:flex;gap:10px;align-items:center;padding:12px 16px;color:#999;font-size:14px;background:#fff}
+.th-dots i{display:inline-block;width:6px;height:6px;border-radius:50%;background:#bbb;margin-right:3px;animation:thBlink 1.2s infinite}
+.th-dots i:nth-child(2){animation-delay:.2s}.th-dots i:nth-child(3){animation-delay:.4s}
+@keyframes thBlink{0%,80%,100%{opacity:.25}40%{opacity:1}}
+.th-empty{padding:44px 30px;text-align:center;color:#999;font-size:14px;line-height:1.8}
+#threadsScreen .th-compose{display:flex;gap:8px;padding:8px 12px calc(8px + env(safe-area-inset-bottom));background:#fff;border-top:1px solid #ececec;align-items:center;flex:none}
+#threadsScreen .th-compose button.poke-btn{background:#fff;border:1px solid #ddd;color:#333;width:36px;height:36px;min-width:36px;border-radius:50%;font-size:16px;flex:none}
+.th-stk-btn{width:36px;height:36px;min-width:36px;flex:none;border:0;background:none;padding:6px;cursor:pointer;line-height:1;display:grid;place-items:center}
+.th-stk-btn svg{width:24px;height:24px;fill:none;stroke:#333;stroke-width:1.8;stroke-linecap:round}
+.th-input{flex:1;min-width:0;height:40px;border:0;background:#f5f5f5;border-radius:999px;padding:0 15px;font-size:16px;color:#111;outline:none}
+.th-send{flex:none;height:38px;border:0;border-radius:999px;padding:0 17px;font-size:14px;font-weight:600;background:#000;color:#fff;cursor:pointer}
+.th-send:active{transform:scale(.95)}
 .quote-bar{display:flex;align-items:center;gap:8px;padding:6px 12px;background:#ececec;font-size:12px;color:#666;flex:none}
 .quote-bar span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .quote-bar button{border:0;background:none;color:#888;font-size:16px}
@@ -3022,7 +3073,7 @@ body{background:#eceef2}
 <div class="set-sec hidden" id="sec-voicelib">
 <div class="settings-card">
 <h3>语音库</h3>
-<p>导入影片只取声音（也可以直接导入音档），再填上这段话的文字。之后他在微信 / iMessage / moru / Instagram 回复时，会按机率设置随机发语音给你；长按语音气泡选「转文字」，就会显示你导入时填的文字（没填显示「无」）。声音只存在这台手机的网站资料里，不会上传。</p>
+<p>导入影片只取声音（也可以直接导入音档），再填上这段话的文字。之后他在微信 / iMessage / moru / Instagram / Threads 回复时，会按机率设置随机发语音给你；长按语音气泡选「转文字」，就会显示你导入时填的文字（没填显示「无」）。声音只存在这台手机的网站资料里，不会上传。</p>
 <div class="row"><button id="vlImportBtn">导入影片 / 音档</button></div>
 <p>小提醒：有些影片需要即时播放录一遍才能抽出声音，导入时会等影片本身的长度，导入时请不要关掉页面。</p>
 </div>
@@ -3085,7 +3136,7 @@ body{background:#eceef2}
 </div>
 <div class="settings-card">
 <h3>标点字卡</h3>
-<p>他回复文字字卡时，会按机率在句尾搭配一个标点，也可能单独发一条纯标点消息（例如只回一个「？」或「～」）。微信 / iMessage / moru / Instagram / 微博私信都会用。机率在「机率设置 → 通用 · 聊天回复」里调。</p>
+<p>他回复文字字卡时，会按机率在句尾搭配一个标点，也可能单独发一条纯标点消息（例如只回一个「？」或「～」）。微信 / iMessage / moru / Instagram / 微博私信 / Threads 都会用。机率在「机率设置 → 通用 · 聊天回复」里调。</p>
 <div class="pin-row"><span>启用标点字卡</span><label class="pin-sw"><input type="checkbox" id="punctOn"><i></i></label></div>
 <div class="chips" id="punctList"></div>
 <div class="row" style="margin-top:8px"><input id="punctNew" placeholder="新增标点，例如 ？！ 或 ^ ^" maxlength="8"><button id="punctAdd" style="flex:none">添加</button></div>
@@ -3235,6 +3286,7 @@ body{background:#eceef2}
 <section class="screen app-screen" id="tarotScreen"><header class="appbar"><button onclick="setScreen('homeScreen')">‹ 主屏幕</button><strong>塔罗</strong><span></span></header><div class="app-body" id="tr-skeletonBody" style="padding:28px 22px;text-align:center;color:#7a6a9c;line-height:1.9"><div style="font-size:34px">☾</div><p id="tr-skeletonMsg">塔罗正在加载…<br>如果一直停在这里，把这个画面截图发给我。</p></div></section>
 <section class="screen app-screen" id="notesScreen"><header class="appbar"><button onclick="setScreen('homeScreen')">‹ 主屏幕</button><strong>备忘录</strong><span></span></header><div class="app-body" style="padding:28px 22px;text-align:center;color:#7a6a9c;line-height:1.9">备忘录正在加载…</div></section>
 <section class="screen app-screen" id="cinemaScreen"><header class="appbar"><button onclick="setScreen('homeScreen')">‹ 主屏幕</button><strong>一起看</strong><span></span></header><div class="app-body" style="padding:28px 22px;text-align:center;color:#7a6a9c;line-height:1.9">一起看正在加载…</div></section>
+<section class="screen app-screen" id="threadsScreen"><header class="appbar"><button onclick="setScreen('homeScreen')">‹ 主屏幕</button><strong>Threads</strong><span></span></header><div class="app-body" style="padding:28px 22px;text-align:center;color:#888;line-height:1.9">Threads 正在加载…</div></section>
 </main>
 
 <div id="edgeBackIndicator" class="edge-back-indicator">‹</div>
@@ -3557,6 +3609,9 @@ badges();
 }else if(screenId==='moruChatScreen'&&ls('l_moru_unread')!=='0'){
 lsSet('l_moru_unread','0');
 badges();
+}else if(screenId==='threadsScreen'&&ls('l_threads_unread')!=='0'){
+lsSet('l_threads_unread','0');
+badges();
 }
 }
 window.__s=168;let lastScreenId='';
@@ -3620,6 +3675,7 @@ if(activeScreen==='moruChatScreen'){setScreen('moruContactsScreen');return}
 if(activeScreen==='musicSetScreen'){setScreen('musicScreen');return}
 if(activeScreen==='wbProfScreen'){setScreen('weiboScreen');return}
 if(activeScreen==='igChatScreen'){setScreen('igScreen');return}
+if(activeScreen==='threadsScreen'){setScreen('homeScreen');return}
 if(activeScreen==='callScreen'){setScreen(callFrom||'homeScreen');return}
 if(activeScreen==='igChatSet'){setScreen('igChatScreen');return}
 if(activeScreen==='settingsScreen'&&curSec){
@@ -3748,9 +3804,10 @@ phone:{n:'他的手机',g:'📱',open:'petPhoneScreen'},
 moru:{n:'moru',g:'🫧',open:'moruContactsScreen'},
 cinema:{n:'一起看',g:'▶',open:'cinemaScreen'},
 notes:{n:'备忘录',g:'📝',open:'notesScreen'},
-tarot:{n:'塔罗',g:'☾',open:'tarotScreen'}
+tarot:{n:'塔罗',g:'☾',open:'tarotScreen'},
+threads:{n:'Threads',g:'@',open:'threadsScreen'}
 };
-window.__s=339;const DEF_LAYOUT=[['wechat','imessage','music','call','pet','settings','cinema'],['letter','survey','icity','weibo','phone','moru','instagram'],['notes','tarot']];
+window.__s=339;const DEF_LAYOUT=[['wechat','imessage','music','call','pet','settings','cinema'],['letter','survey','icity','weibo','phone','moru','instagram'],['notes','tarot','threads']];
 function loadLayout(){
 const saved=J('l_layout',null);
 const pages=[[],[],[]];
@@ -3984,6 +4041,8 @@ window.__s=538;const meAv=()=>ls('l_chat_me')||DEF_AV;
 window.__s=539;const petAv=()=>ls('l_chat_pet')||DEF_AV;
 const moruMeAv=()=>ls('l_moru_me')||DEF_AV;
 const moruPetAv=()=>ls('l_moru_pet')||DEF_AV;
+const thMeAv=()=>ls('l_threads_me')||DEF_AV;
+const thPetAv=()=>ls('l_threads_pet')||DEF_AV;
 window.__s=540;const youMusicAv=()=>ls('l_custom_avatar_you')||DEF_AV;
 window.__s=541;const petMusicAv=()=>ls('l_custom_avatar_pet')||DEF_AV;
 window.__s=542;const callImg=()=>ls('l_call_av')||DEF_CALL;
@@ -4346,7 +4405,7 @@ cardMix:30,mixMin:2,mixMax:3,sticker:5,pat:5,quote:5,imQuote:5,wbQuote:5,igQuote
 cg:5,cgTick:60,cgRefuse:30,rp:3,tf:3,tfRefuse:10,rpRefuse:10,tfMin:1,rpMin:1,meaningfulProb:10,vid:5,kinMin:100,kinMax:500,kinSpecial:20,kinGift:8,kinReq:20,kinPetUse:70,kinAgree:70,kinTick:30,
 momPost:20,momGapMin:30,momGapMax:180,momNMin:2,momNMax:4,momLike:60,momCm:30,
 letter:15,letGapMin:6,letGapMax:24,letNMin:1,letterReply:70,letReadMin:2,letReadMax:8,letWriteMin:5,letWriteMax:25,
-petCollect:12,petFav:15,musicInvite:15,musicAccept:80,musicPetLike:40,musicPetSwitch:10,musicPetPause:8,musicPetPlay:10,musicInviteTick:1,musicSwitchTick:1,musicPauseTick:1,musicPlayTick:1,shopBuy:10,shopTick:30,shopSelf:50,shopGift:50,rfAgree:70,rfAgreeRet:70,rfCs:50,wbPost:25,wbGapMin:30,wbGapMax:180,wbNMin:2,wbNMax:4,wbLike:65,wbCm:35,wbCmLike:55,wbCmReply:40,igReact:40,igStory:20,igStGapMin:30,igStGapMax:240,igStNMin:1,igStNMax:3,igNoteReply:60,igNote:25,igNoteGapMin:30,igNoteGapMax:360,wbRepost:15,wbFan:25,wbFanGapMin:60,wbFanGapMax:720,cinemaProb:35,cinemaGapMin:2,cinemaGapMax:5,vlWx:8,vlIm:8,vlMoru:8,vlIg:8,punctTail:25,punctSolo:6
+petCollect:12,petFav:15,musicInvite:15,musicAccept:80,musicPetLike:40,musicPetSwitch:10,musicPetPause:8,musicPetPlay:10,musicInviteTick:1,musicSwitchTick:1,musicPauseTick:1,musicPlayTick:1,shopBuy:10,shopTick:30,shopSelf:50,shopGift:50,rfAgree:70,rfAgreeRet:70,rfCs:50,wbPost:25,wbGapMin:30,wbGapMax:180,wbNMin:2,wbNMax:4,wbLike:65,wbCm:35,wbCmLike:55,wbCmReply:40,igReact:40,igStory:20,igStGapMin:30,igStGapMax:240,igStNMin:1,igStNMax:3,igNoteReply:60,igNote:25,igNoteGapMin:30,igNoteGapMax:360,wbRepost:15,wbFan:25,wbFanGapMin:60,wbFanGapMax:720,cinemaProb:35,cinemaGapMin:2,cinemaGapMax:5,vlWx:8,vlIm:8,vlMoru:8,vlIg:8,vlTh:8,thSticker:5,thQuote:5,thLike:60,punctTail:25,punctSolo:6
 };
 window.__s=826;const cfgAll=()=>J('l_cfg',{});
 window.__s=827;const cfg=k=>{const v=cfgAll()[k];return typeof v==='number'?v:CFG_DEF[k]};
@@ -4380,17 +4439,17 @@ return list;
 }
 
 window.__s=850;const PROB_UI=[
-{t:'prob',k:'cardProb',l:'回复使用字卡库概率（微信 / iMessage / 微博 / Instagram / moru 通用）'},
+{t:'prob',k:'cardProb',l:'回复使用字卡库概率（微信 / iMessage / 微博 / Instagram / moru / Threads 通用）'},
 {t:'prob',k:'petCollect',l:'【字卡】L 把我说的话加入字卡库的概率（我每发一条文字判定一次）'},
 {t:'prob',k:'petFav',l:'【收藏】L 收藏我发的内容（文字 / 图片 / 表情包，显示在「他的手机」里）的概率（我每发一条判定一次；只有文字才会另外判定「加入字卡库」）'},
 {t:'prob',k:'proactive',l:'L 主动发消息概率（你离开后回来时判定）'},
 {t:'num',k:'proactiveMin',l:'离线满多少分钟才可能触发',min:0,max:10080},
-{t:'range',k:['msgMin','msgMax'],l:'可连续发送消息数量（最小～最大，微信 / iMessage / 微博私信 / Instagram 私信 / moru 通用）',min:1,max:30},
-{t:'range',k:['gapMin','gapMax'],l:'连续发送时每条消息之间的随机等待（秒，五个私信通用）',min:0,max:60},
-{t:'range',k:['rdMin','rdMax'],l:'对方看到消息并变成「已读」前的随机等待（秒，五个私信通用，期间显示「未读」）',min:0,max:600},
+{t:'range',k:['msgMin','msgMax'],l:'可连续发送消息数量（最小～最大，微信 / iMessage / 微博私信 / Instagram 私信 / moru / Threads 通用）',min:1,max:30},
+{t:'range',k:['gapMin','gapMax'],l:'连续发送时每条消息之间的随机等待（秒，六个聊天通用）',min:0,max:60},
+{t:'range',k:['rdMin','rdMax'],l:'对方看到消息并变成「已读」前的随机等待（秒，五个私信通用，期间显示「未读」；Threads 不显示已读）',min:0,max:600},
 {t:'prob',k:'cardMix',l:'字卡拼接概率'},
 {t:'range',k:['mixMin','mixMax'],l:'每次拼接的字卡数量',min:2,max:10},
-{t:'prob',k:'sticker',l:'【微信 / iMessage / 微博 / Instagram】L 随机发送表情包概率（moru 的在 moru 分组里单独设置）'},
+{t:'prob',k:'sticker',l:'L 随机发送表情包概率（moru / Threads 的在各自分组里单独设置）'},
 {t:'prob',k:'pat',l:'【微信】L 随机拍一拍概率'},
 {t:'prob',k:'quote',l:'【微信】L 引用消息来回复的概率（可引用你的消息，也可引用他自己的消息；文字、表情包都可能带引用）'},
 {t:'prob',k:'imQuote',l:'【iMessage】L 引用消息来回复的概率（可引用你的消息，也可引用他自己的消息；文字、表情包都可能带引用）（每轮回复的第一条判定）'},
@@ -4476,6 +4535,10 @@ window.__s=850;const PROB_UI=[
 {t:'prob',k:'vlIm',l:'L 回复时发送语音的概率（需先在「语音库」导入；语音库为空时自动改发文字）'},
 {t:'prob',k:'vlMoru',l:'L 回复时发送语音的概率（需先在「语音库」导入；语音库为空时自动改发文字）'},
 {t:'prob',k:'vlIg',l:'L 回复时发送语音的概率（需先在「语音库」导入；语音库为空时自动改发文字）'},
+{t:'prob',k:'vlTh',l:'L 回复时发送语音串文的概率（需先在「语音库」导入；语音库为空时自动改发文字）'},
+{t:'prob',k:'thSticker',l:'L 随机发送表情包串文概率'},
+{t:'prob',k:'thQuote',l:'L 引用串文来回复的概率（可引用你的串文，也可引用他自己的串文）（每轮回复的第一条判定）'},
+{t:'prob',k:'thLike',l:'L 给你的串文按赞的概率（你每发一条判定一次）'},
 {t:'prob',k:'punctTail',l:'【标点字卡】L 发文字字卡时在句尾搭配一个标点的概率（标点在「字卡管理 → 标点字卡」里编辑）'},
 {t:'prob',k:'punctSolo',l:'【标点字卡】L 单独发一条纯标点消息的概率（例如只回一个「？」或「～」）'},
 {t:'prob',k:'cinemaProb',l:'【影厅】一起看时 L 主动冒泡陪看的概率（每个间隔判定一次）'},
@@ -4486,7 +4549,7 @@ const i=document.createElement('input');i.type='number';i.min=min;i.max=max;i.va
 }
 window.__s=924;const PROB_GROUPS=[
 ['notes','📝','备忘录','Load 写字画图、互相请求查看'],
-['common','💬','通用 · 聊天回复','微信 / iMessage / 微博 / Instagram / moru 私信共用'],
+['common','💬','通用 · 聊天回复','微信 / iMessage / 微博 / Instagram / moru / Threads 共用'],
 ['wechat','🟢','微信 · 聊天互动'],
 ['moru','🫧','moru · 聊天互动'],
 ['pay','🧧','微信 · 转账 / 红包'],
@@ -4498,6 +4561,7 @@ window.__s=924;const PROB_GROUPS=[
 ['cinema','🎬','一起看影厅','Bilibili 陪看聊天'],
 ['shop','🛍','商城'],
 ['ig','📷','Instagram'],
+['threads','🧵','Threads · 聊天互动'],
 ['call','📞','来电 / 视讯'],
 ['cg','📍','查岗','随机要求你现场拍照传给他']
 ];
@@ -4514,6 +4578,7 @@ if(['rp','tf','meaningfulProb','tfRefuse','rpRefuse','tfMin','rpMin'].includes(k
 if(k==='vlWx')return 'wechat';
 if(k==='vlMoru')return 'moru';
 if(k==='vlIg')return 'ig';
+if(k==='vlTh'||/^th/.test(k))return 'threads';
 if(['quote','imQuote','wbQuote','igQuote','vlIm'].includes(k))return 'common';
 if(['sticker','pat','recall'].includes(k))return 'wechat';
 if(/^mom/.test(k))return 'moments';
@@ -4660,6 +4725,7 @@ try{renderStickers()}catch(e){}
 try{renderImStickers()}catch(e){}
 try{renderLog()}catch(e){}
 try{renderIm()}catch(e){}
+try{renderThreads(false)}catch(e){}
 }
 function stkDeleteIds(ids){
 const drop=new Set(ids);
@@ -5920,7 +5986,8 @@ momR('me'),
 {app:'网易云',label:'一起听头像',get:()=>youMusicAv(),set:avSetKey('l_custom_avatar_you')},
 wbR('me'),wbR('co'),
 {app:'iCity',label:'头像',get:()=>icMyAv(),set:v=>{IC_PROF.avatar=v;saveIcProf()}},
-{app:'Instagram',label:'头像',get:()=>igAv('me'),set:v=>{IG.prof.me.av=v;saveIg()}}
+{app:'Instagram',label:'头像',get:()=>igAv('me'),set:v=>{IG.prof.me.av=v;saveIg()}},
+{app:'Threads',label:'头像',get:()=>thMeAv(),set:avSetKey('l_threads_me')}
 ];
 return [
 {app:'微信',label:'聊天头像',get:()=>petAv(),set:avSetKey('l_chat_pet')},
@@ -5931,6 +5998,7 @@ momR('pet'),
 wbR('pet'),
 {app:'iCity',label:'头像',get:()=>icPetAv(),set:v=>{IC_PROF.petAv=v;saveIcProf()}},
 {app:'Instagram',label:'头像',get:()=>igAv('pet'),set:v=>{IG.prof.pet.av=v;saveIg()}},
+{app:'Threads',label:'头像',get:()=>thPetAv(),set:avSetKey('l_threads_pet')},
 {app:'通话',label:'来电 / 通话头像',get:()=>callImg(),set:v=>{lsSet('l_call_av',v||'');applyCallSkin()}}
 ];
 }
@@ -14538,7 +14606,7 @@ box.append(row);
 if(vlCacheReady)draw();else vlLoadCache().then(draw);
 }
 try{const vlBtn=$('vlImportBtn');if(vlBtn)vlBtn.onclick=()=>{const i=document.createElement('input');i.type='file';i.accept='video/*,audio/*';i.onchange=()=>vlImportFile(i.files&&i.files[0]);i.click()}}catch(e){}
-try{vlLoadCache().then(()=>{if(document.querySelector('.voice-b[data-vl]')){try{renderLog()}catch(e){}try{renderIm()}catch(e){}try{renderMoru()}catch(e){}try{renderIgChat()}catch(e){}}})}catch(e){}
+try{vlLoadCache().then(()=>{if(document.querySelector('.voice-b[data-vl]')){try{renderLog()}catch(e){}try{renderIm()}catch(e){}try{renderMoru()}catch(e){}try{renderIgChat()}catch(e){}try{renderThreads(false)}catch(e){}}})}catch(e){}
 window.__vl={add:vlAdd,del:vlDelete,edit:vlEditText,list:vlList,pick:vlPick,maybe:vlMaybe,extract:vlExtract,load:vlLoadCache,textOf:vlTextOf,toggleTr:vlToggleTr,renderLib:vlRenderLib,cache:()=>vlCache};
 
 try{$('moruSendBtn').onclick=sendMoru}catch(__e){__rep(__e,12114)}
@@ -14552,7 +14620,7 @@ const wx=unreadN('l_wx_unread')+unreadN('l_wxpay_unread')+unreadN('l_wxshop_unre
 let ig=unreadN('l_ig_unread');try{ig+=igNotifUnread()}catch(e){}
 const letterUnread=Array.isArray(LET)?LET.filter(x=>x.from==='pet'&&!x.read).length:0;
 const mk=(n,dot)=>{const b=document.createElement('i');b.className='bdg'+(dot?' dot':'');if(!dot)b.textContent=bdgTxt(n);return b};
-const cnt={wechat:wx,imessage:im,letter:letterUnread,instagram:ig,weibo:wb,moru:unreadN('l_moru_unread')};
+const cnt={wechat:wx,imessage:im,letter:letterUnread,instagram:ig,weibo:wb,moru:unreadN('l_moru_unread'),threads:unreadN('l_threads_unread')};
 document.querySelectorAll('.app-icon').forEach(ic=>{
 ic.querySelectorAll('.bdg').forEach(b=>b.remove());
 const a=ic.dataset.app;
@@ -16808,6 +16876,278 @@ card.append(pills,pv);bd.append(card);
 };
 }catch(__e){__rep(__e,10718)}
 
+/* ===== Threads：穿 Threads 衣服的聊天室（串文流一來一回，不是日記動態） ===== */
+let TH=J('l_threads_posts',[]);
+if(!Array.isArray(TH))TH=[];
+const saveTh=()=>S('l_threads_posts',TH);
+let thQuote=null,thTimer=null,thBusy=false;
+/* 头像首次从 Instagram 复制一份，之后 Threads 自己独立更换，互不影响 */
+try{
+if(!ls('l_threads_me')&&igAv('me')&&igAv('me')!==DEF_AV)lsSet('l_threads_me',igAv('me'));
+if(!ls('l_threads_pet')&&igAv('pet')&&igAv('pet')!==DEF_AV)lsSet('l_threads_pet',igAv('pet'));
+}catch(e){}
+const thName=w=>w==='me'?userName():petName();
+const thAv=w=>w==='me'?thMeAv():thPetAv();
+function thAgo(ts){
+const d=Date.now()-ts;
+if(d<60000)return'刚刚';
+if(d<3600000)return Math.floor(d/60000)+'分钟';
+if(d<86400000)return Math.floor(d/3600000)+'小时';
+return fmtTime(ts);
+}
+function thSetTyping(){} /* 正在输入只显示在串文流底部，顶栏保持 @threads */
+function thAvatarEl(w){
+const src=thAv(w),name=thName(w)||'';
+if(src&&src!==DEF_AV){
+const im=mel('img','th-av');im.src=src;im.alt=name;
+im.onerror=()=>{const fb=mel('div','th-av th-av-fallback',(name.trim().slice(0,1)||'@').toUpperCase());im.replaceWith(fb)};
+return im;
+}
+return mel('div','th-av th-av-fallback',(name.trim().slice(0,1)||'@').toUpperCase());
+}
+function ensureThreads(){
+if($('thBody'))return;
+let sec=$('threadsScreen');
+if(!sec){sec=mel('section','screen app-screen');sec.id='threadsScreen';$('phone').append(sec)}
+sec.className='screen app-screen'+(sec.classList.contains('active')?' active':'');
+sec.replaceChildren();
+const hd=mel('header','th-head');
+const back=mel('button','th-back','☰');back.title='返回主屏幕';back.setAttribute('aria-label','返回主屏幕');back.onclick=()=>setScreen('homeScreen');
+const logo=mel('div','th-logo');logo.append(mel('span','th-logo-at','@'),document.createTextNode('threads'));
+const search=mel('button','th-search');search.title='搜索';search.setAttribute('aria-label','搜索');
+search.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"></circle><path d="M16 16l5 5"></path></svg>';
+search.onclick=()=>{const i=$('thInput');if(i)i.focus()};
+hd.append(back,logo,search);
+const prompt=mel('button','th-prompt');prompt.id='thPrompt';prompt.type='button';
+const promptAv=mel('span');promptAv.id='thPromptAv';
+const promptMain=mel('span','th-prompt-main');
+const promptName=mel('span','th-prompt-name');promptName.id='thPromptName';
+const promptHint=mel('span','th-prompt-hint','有什么新鲜事？');
+promptMain.append(promptName,mel('br'),promptHint);
+prompt.append(promptAv,promptMain);
+prompt.onclick=()=>{const i=$('thInput');if(i)i.focus()};
+const bd=mel('div','app-body th-body');bd.id='thBody';
+const sp=mel('div','sticker-panel hidden');sp.id='thStk';
+const sh=mel('div','sticker-head');
+const shR=mel('span');
+shR.append(btn('去设置管理',()=>{stkReturn='threadsScreen';openSettings('stickers')}),btn('收起',()=>sp.classList.add('hidden')));
+sh.append(mel('span','','表情包'),shR);
+const gr=mel('div','sticker-grid');gr.id='thStkGrid';sp.append(sh,gr);
+const qb=mel('div','quote-bar hidden');qb.id='thQb';
+const qt=mel('span');qt.id='thQt';
+qb.append(qt,btn('✕',()=>{thQuote=null;qb.classList.add('hidden')}));
+const cp=mel('div','th-compose');
+const poke=mel('button','poke-btn','⋯');poke.id='thPokeBtn';poke.title='让他先说话';poke.setAttribute('aria-label','让他先说话');
+poke.onclick=()=>thScheduleReply();
+const stk=mel('button','th-stk-btn');stk.title='表情包';stk.setAttribute('aria-label','表情包');stk.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M8.2 14.2c1 1.5 2.3 2.2 3.8 2.2s2.8-.7 3.8-2.2"></path><path d="M9 9.6h.01M15 9.6h.01"></path></svg>';
+stk.onclick=()=>{renderThStk();sp.classList.toggle('hidden')};
+const inp=mel('input','th-input');inp.id='thInput';inp.placeholder='发一条串文…';
+inp.addEventListener('keydown',e=>{if(e.key==='Enter')thSend()});
+const send=mel('button','th-send','发布');send.onclick=()=>thSend();
+cp.append(poke,stk,inp,send);
+sec.append(hd,prompt,bd,sp,qb,cp);
+let lp=null;
+bd.addEventListener('touchstart',e=>{
+const post=e.target.closest('.th-post');
+if(!post||e.target.closest('button'))return;
+const pt=e.touches?e.touches[0]:e;
+lp={x:pt.clientX,y:pt.clientY,t:setTimeout(()=>{lp=null;try{getSelection().removeAllRanges()}catch(_){}thMenu(post.dataset.id)},450)};
+},{passive:true});
+bd.addEventListener('touchmove',e=>{
+if(!lp)return;
+const p=e.touches[0];
+if(Math.hypot(p.clientX-lp.x,p.clientY-lp.y)>10){clearTimeout(lp.t);lp=null}
+},{passive:true});
+bd.addEventListener('touchend',()=>{if(lp){clearTimeout(lp.t);lp=null}});
+bd.addEventListener('selectstart',e=>{
+const n=e.target.nodeType===1?e.target:e.target.parentElement;
+if(n&&n.closest&&n.closest('.th-post')&&!n.closest('input,textarea'))e.preventDefault();
+});
+bd.addEventListener('contextmenu',e=>{
+const post=e.target.closest('.th-post');
+if(!post||e.target.closest('button'))return;
+e.preventDefault();thMenu(post.dataset.id);
+});
+}
+function renderThStk(){
+renderStickerGridInto($('thStkGrid'),sid=>{thSend(sid);$('thStk').classList.add('hidden')});
+}
+function thQuoteText(x){
+return x.k==='s'?'[表情包]':x.k==='v'?'[语音]':String(x.t||'').slice(0,60);
+}
+function thSetQuote(x){
+thQuote={w:x.m?'me':'pet',t:thQuoteText(x),id:x.id};
+$('thQt').textContent='回复：'+thQuote.t;
+$('thQb').classList.remove('hidden');
+$('thInput').focus();
+}
+function thLikeCount(x){
+return x.lk?Object.keys(x.lk).filter(k=>x.lk[k]).length:0;
+}
+function renderThreads(scroll){
+ensureThreads();
+const pav=$('thPromptAv');if(pav)pav.replaceChildren(thAvatarEl('me'));
+const pnm=$('thPromptName');if(pnm)pnm.textContent=thName('me');
+thSetTyping();
+const bd=$('thBody');
+bd.replaceChildren();
+if(!TH.length){
+bd.append(mel('div','th-empty','这里是你们的 Threads。\n发一条串文，他会在下面回你；\n也可以点输入栏左边的 ⋯ 让他先开口。'));
+}
+TH.forEach(x=>{
+const post=mel('article','th-post');post.dataset.id=x.id;
+const rail=mel('div','th-rail');
+rail.append(thAvatarEl(x.m?'me':'pet'),mel('div','th-line'));
+const main=mel('div','th-main');
+const head=mel('div','th-phead');
+head.append(mel('span','th-pname',thName(x.m?'me':'pet')),mel('span','th-ptime',thAgo(x.ts)));
+const mb=mel('button','th-menu-btn','···');mb.title='更多';
+mb.onclick=e=>{e.stopPropagation();thMenu(x.id)};
+head.append(mb);
+main.append(head);
+if(x.q){
+const qb=mel('div','th-quote',(x.q.w==='me'?thName('me'):thName('pet'))+'：'+x.q.t);
+qBind(qb,x.q,TH,v=>v.m,v=>thQuoteText(v),id=>bd.querySelector('.th-post[data-id="'+id+'"]'));
+main.append(qb);
+}
+if(x.k==='s'){
+const st=stickerById(x.sid);
+if(st){const im=mel('img','th-sticker');im.src=st.src;main.append(im)}
+else main.append(mel('div','th-sticker-gone','[表情包已删除]'));
+}else if(x.k==='v'){
+main.append(voiceBubble(x,'th-voice'));
+}else{
+main.append(mel('div','th-text',x.t||''));
+}
+const acts=mel('div','th-acts');
+const liked=!!(x.lk&&x.lk.me);
+const likeBtn=mel('button','th-act th-like'+(liked?' liked':''));
+const heart=mel('span','th-heart',liked?'♥':'♡');
+likeBtn.append(heart,mel('span','th-like-n',thLikeCount(x)?String(thLikeCount(x)):''));
+likeBtn.onclick=e=>{
+e.stopPropagation();
+x.lk=x.lk||{};
+if(x.lk.me)delete x.lk.me;else x.lk.me=1;
+saveTh();renderThreads(false);
+const h=bd.querySelector('.th-post[data-id="'+x.id+'"] .th-heart');
+if(h&&x.lk.me)h.classList.add('pop');
+};
+const replyN=TH.filter(v=>v.q&&v.q.id===x.id).length;
+const repBtn=mel('button','th-act th-reply');repBtn.title='回复';repBtn.setAttribute('aria-label','回复');
+repBtn.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5c-1.5 0-3-.4-4.2-1.1L3 20l1.2-5A8.5 8.5 0 1 1 21 11.5z"></path></svg>';
+repBtn.append(mel('span','',replyN?String(replyN):''));
+repBtn.onclick=e=>{e.stopPropagation();thSetQuote(x)};
+const repostBtn=mel('button','th-act th-repost');repostBtn.title='引用';repostBtn.setAttribute('aria-label','引用');
+repostBtn.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 2.5 21 6.5l-4 4"></path><path d="M3 12.5v-1a5 5 0 0 1 5-5h13"></path><path d="m7 21.5-4-4 4-4"></path><path d="M21 11.5v1a5 5 0 0 1-5 5H3"></path></svg>';
+repostBtn.onclick=e=>{e.stopPropagation();thSetQuote(x)};
+const shareBtn=mel('button','th-act th-share');shareBtn.title='分享';shareBtn.setAttribute('aria-label','分享');
+shareBtn.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 3 10.2 13.8"></path><path d="M21 3l-6.8 18-3.4-7.2L3.6 10.4 21 3z"></path></svg>';
+shareBtn.onclick=e=>{e.stopPropagation();try{navigator.clipboard.writeText(thQuoteText(x))}catch(_){}toast('已复制')};
+const bmBtn=mel('button','th-act th-bookmark'+(x.bm?' saved':''));bmBtn.title='收藏';bmBtn.setAttribute('aria-label','收藏');
+bmBtn.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.5h12V21l-6-4.2L6 21z"></path></svg>';
+bmBtn.onclick=e=>{e.stopPropagation();x.bm=!x.bm;saveTh();renderThreads(false)};
+acts.append(likeBtn,repBtn,repostBtn,shareBtn,bmBtn);
+main.append(acts);
+post.append(rail,main);
+bd.append(post);
+});
+if(thTimer||thBusy){
+const tp=mel('div','th-typing');tp.id='thTyping';
+const dots=mel('span','th-dots');
+dots.append(mel('i'),mel('i'),mel('i'));
+tp.append(thAvatarEl('pet'),mel('span','',thName('pet')+' 正在输入'),dots);
+bd.append(tp);
+}
+if(scroll!==false)scrollElToBottom(bd);
+}
+function thMenu(id){
+const x=TH.find(v=>v.id===id);
+if(!x)return;
+showModal(c=>{
+c.append(mel('h3','','串文'));
+const add=(l,f)=>c.append(btn(l,()=>{closeModal();f()},'lnk'));
+add('↩ 引用回复',()=>thSetQuote(x));
+if(x.k==='t')add('⧉ 复制',()=>{try{navigator.clipboard.writeText(x.t)}catch(e){}toast('已复制')});
+if(x.k==='v'&&x.vl)add('文 转文字',()=>vlToggleTr(document.querySelector('#thBody .th-post[data-id="'+id+'"]'),x));
+add(x.lk&&x.lk.me?'♥ 取消按赞':'♡ 按赞',()=>{
+x.lk=x.lk||{};
+if(x.lk.me)delete x.lk.me;else x.lk.me=1;
+saveTh();renderThreads(false);
+});
+add('🗑 删除这条串文',()=>{
+if(!confirm('确定删除这条串文？'))return;
+TH=TH.filter(v=>v.id!==id);saveTh();renderThreads(false);
+});
+c.append(btn('取消',closeModal));
+});
+}
+function thMaybeLike(id){
+if(!chance(cfg('thLike')))return;
+setTimeout(()=>{
+const x=TH.find(v=>v.id===id);
+if(!x)return;
+x.lk=x.lk||{};x.lk.pet=1;saveTh();
+if(activeScreen==='threadsScreen')renderThreads(false);
+},randInt(1500,7000));
+}
+function thSend(sid){
+ensureThreads();
+const inp=$('thInput');
+const t=sid?'':inp.value.trim();
+if(!sid&&!t)return;
+const q=thQuote;
+thQuote=null;$('thQb').classList.add('hidden');inp.value='';
+const m={id:uid(),m:1,k:sid?'s':'t',t,sid:sid||null,q,ts:Date.now(),lk:{}};
+TH.push(m);saveTh();renderThreads();
+thMaybeLike(m.id);
+thScheduleReply();
+}
+function thPushPet(m){
+TH.push(Object.assign({id:uid(),m:0,ts:Date.now(),lk:{}},m));
+saveTh();
+if(activeScreen==='threadsScreen'&&!document.hidden)renderThreads();
+else{
+unreadAdd('l_threads_unread');badges();
+inNotice({app:'Threads',ic:'🧵',name:thName('pet'),av:thAv('pet'),text:m.k==='s'?'[表情包]':m.k==='v'?'[语音消息]':m.t,go:()=>setScreen('threadsScreen')});
+if(activeScreen==='threadsScreen')renderThreads();
+}
+}
+function thScheduleReply(){
+if(thTimer||thBusy)return;
+ensureThreads();
+thTimer=setTimeout(async()=>{
+thTimer=null;thBusy=true;thSetTyping();
+try{
+const n=randInt(cfg('msgMin'),cfg('msgMax'));
+for(let i=0;i<n;i++){
+if(i>0){
+thSetTyping();
+if(activeScreen==='threadsScreen')renderThreads();
+await sleep(randInt(cfg('gapMin')*1000,cfg('gapMax')*1000));
+}
+const st=getStickers();let m;
+const lm=(i===0&&chance(cfg('thQuote')))?lPickQuoteAny(TH,v=>v.k==='t'||v.k==='s',v=>!!v.m):null;
+const lq=lm?{w:lm.m?'me':'pet',t:thQuoteText(lm),id:lm.id}:null;
+const vlE=vlMaybe('vlTh');
+if(vlE)m={k:'v',t:'',vl:vlE.id,dur:vlE.dur,vt:vlE.text||'',q:lq};
+else if(st.length&&chance(cfg('thSticker')))m={k:'s',sid:pick(st).id,t:'',q:lq};
+else m={k:'t',t:punctChatText(),q:lq};
+thPushPet(m);
+}
+}finally{
+thBusy=false;thSetTyping();
+if(activeScreen==='threadsScreen')renderThreads(false);
+}
+},randomReplyDelayMs());
+thSetTyping();
+if(activeScreen==='threadsScreen')renderThreads();
+}
+try{RENDER.threadsScreen=()=>{
+lsSet('l_threads_unread','0');badges();
+ensureThreads();renderThreads();
+};}catch(__e){__rep(__e,10720)}
+window.__threads={posts:()=>TH,send:thSend,schedule:thScheduleReply,render:renderThreads,ensure:ensureThreads,menu:thMenu};
+
 /* ===== L 的 emoji 回应库 ===== */
 window.__s=10742;const IG_EMO_DEF=['❤️','🥹','😂','😍','🫶','🔥'];
 function igEmojis(){const a=J('l_ig_emojis',null);return Array.isArray(a)?a:IG_EMO_DEF.slice()}
@@ -16841,6 +17181,7 @@ if(activeScreen==='chatScreen')clr('l_wx_unread');
 if(activeScreen==='imsgScreen')clr('l_im_unread');
 if(activeScreen==='moruChatScreen')clr('l_moru_unread');
 if(activeScreen==='igChatScreen')clr('l_ig_unread');
+if(activeScreen==='threadsScreen')clr('l_threads_unread');
 if(activeScreen==='weiboScreen'&&wbTab==='dm'&&wbDmContact==='pet')clr('l_wb_unread');
 if(ch)badges();
 });
