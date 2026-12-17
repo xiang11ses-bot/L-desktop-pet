@@ -2772,14 +2772,22 @@ body{background:#eceef2}
 #chatSettingsOpen{font-size:21px;letter-spacing:-2.5px;text-indent:-2.5px}
 #chatScreen .chat-body{background-color:var(--wxb-bg);gap:8px;padding:12px 12px 16px;overflow-y:auto;-webkit-overflow-scrolling:touch}
 #chatScreen .chat-date{color:var(--wxb-sub);font-size:12px;margin:8px 0 14px}
-#chatScreen #messages{gap:18px;flex:none}
-#chatScreen .chat-message{max-width:86%;gap:8px;flex:none}
+#chatScreen #messages{gap:14px;flex:none}
+#chatScreen .chat-message.wx-grouped{margin-top:-9px}
+#chatScreen .chat-message.wx-grouped>img.av{visibility:hidden;margin-top:0}
+#chatScreen .chat-message.wx-grouped .chat-name{display:none}
+#chatScreen .chat-message.wx-grouped .chat-msg-time{display:none}
+#chatScreen .chat-message .rd-tag.wx-rd-hide{display:none}
+#chatScreen .chat-message{width:fit-content;max-width:86%;gap:8px;flex:none;align-self:flex-start}
+#chatScreen .chat-message.mine{align-self:flex-end}
 #chatScreen .chat-message>img.av{width:38px;height:38px;border-radius:6px;margin-top:18px;background:#ddd}
-#chatScreen .chat-col{display:flex;flex-direction:column;align-items:flex-start;flex:1 1 auto;min-width:0;max-width:100%}
+#chatScreen .chat-col{display:flex;flex-direction:column;align-items:flex-start;flex:0 1 auto;min-width:0;max-width:100%}
 #chatScreen .chat-message.mine .chat-col{align-items:flex-end}
-#chatScreen .chat-name{align-self:stretch;margin:0 2px 3px;color:var(--wxb-sub);font-size:11px;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#chatScreen .chat-message.mine .chat-name{text-align:right}
-#chatScreen .chat-bubble{border-radius:6px;padding:9px 11px;background:var(--wxb-him);color:var(--wxb-ink);box-shadow:none;line-height:1.45;max-width:100%}
+#chatScreen .chat-name{align-self:flex-start;max-width:100%;margin:0 2px 3px;color:var(--wxb-sub);font-size:11px;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#chatScreen .chat-message.mine .chat-name{align-self:flex-end;text-align:right}
+#chatScreen .chat-bubble{border-radius:6px;padding:9px 11px;background:var(--wxb-him);color:var(--wxb-ink);box-shadow:none;line-height:1.45;width:fit-content;max-width:100%;box-sizing:border-box}
+#chatScreen .chat-bubble.voice-b{width:fit-content;max-width:min(62vw,260px)}
+#chatScreen .chat-quote,#chatScreen .chat-translation{width:fit-content;box-sizing:border-box}
 #chatScreen .chat-bubble:before{top:12px;left:-5px;border-width:5px;border-right-color:var(--wxb-him)}
 #chatScreen .chat-message.mine .chat-bubble{background:var(--wxb-me);color:#111}
 #chatScreen.wx-dark .chat-message.mine .chat-bubble{color:#fff}
@@ -5013,7 +5021,7 @@ const d=document.createElement('div');d.className='chat-sys';d.dataset.id=x.id;d
 }
 const row=document.createElement('div');
 row.className='chat-message'+(x.m?' mine':'');
-row.dataset.id=x.id;
+row.dataset.id=x.id;row.dataset.side=x.m?'me':'pet';row.dataset.ts=x.ts||0;
 const av=document.createElement('img');
 av.className='av';av.dataset.side=x.m?'me':'pet';av.alt=x.m?'我':'L';
 setImg(av,x.m?meAv():petAv());
@@ -5065,12 +5073,28 @@ if(!x.m&&x.k==='t'&&x.petCard)colWrap.append(mel('div','chat-petcard-tag','💭 
 row.append(av,colWrap);
 return row;
 }
+function wxApplyGrouping(){
+const rows=[...document.querySelectorAll('#messages > *')];let prev=null;
+rows.forEach(r=>{
+if(!r.classList||!r.classList.contains('chat-message')){prev=null;return}
+const ts=+r.dataset.ts||0,pts=prev?(+prev.dataset.ts||0):0;
+const grouped=!!prev&&prev.dataset.side===r.dataset.side&&ts&&pts&&ts>=pts&&ts-pts<=5*60*1000;
+r.classList.toggle('wx-grouped',grouped);prev=r;
+});
+/* 已读只显示在自己连续一组消息的最后一条 */
+rows.forEach((r,i)=>{
+const tag=r.querySelector&&r.querySelector('.rd-tag');if(!tag)return;
+const next=rows[i+1];
+const nextGrouped=next&&next.classList&&next.classList.contains('chat-message')&&next.classList.contains('wx-grouped')&&next.dataset.side==='me';
+tag.classList.toggle('wx-rd-hide',!!nextGrouped);
+});
+}
 function addMsg(x,opts={}){
 x=Object.assign({id:uid(),ts:Date.now(),k:'t',m:0,q:null,t:''},x);
 if(x.m&&x.k!=='sys')x.rd=0;else if(!x.m&&x.k!=='sys')rdAll(()=>LOG,v=>v.m,saveLog);
 LOG.push(x);saveLog();
 if(x.rd===0)rdSchedule(()=>LOG,v=>v.m,x.id,saveLog);
-$('messages').append(renderMsg(x,true));
+$('messages').append(renderMsg(x,true));wxApplyGrouping();
 scrollElToBottom($('chatBody'));
 if(!x.m&&x.k!=='sys'){
 if(activeScreen!=='chatScreen'||document.hidden){
@@ -5111,7 +5135,7 @@ function renderLog(){
 try{applyWxVisualPrefs()}catch(e){}
 $('messages').replaceChildren();
 LOG.forEach(x=>{try{$('messages').append(renderMsg(x,false))}catch(e){const d=document.createElement('div');d.className='chat-sys';d.dataset.id=x&&x.id;d.textContent=String((x&&x.t)||'[消息]');$('messages').append(d)}});
-scrollElToBottom($('chatBody'));
+wxApplyGrouping();scrollElToBottom($('chatBody'));
 if(activeScreen==='wechatScreen'&&wxTab==='chats'&&!wxSubPage)renderWechatSuite();
 }
 function recallMsg(id){
@@ -18597,7 +18621,7 @@ let taps=[];document.querySelector('.statusbar').addEventListener('click',()=>{c
 let shown=150;
 renderLog=function(){try{applyWxVisualPrefs()}catch(e){}const box=$('messages');box.replaceChildren();
 if(LOG.length>shown){const m=btn('查看更早的消息',()=>{shown+=150;const b=$('chatBody'),h=b.scrollHeight;renderLog();b.scrollTop=b.scrollHeight-h});m.style.cssText='display:block;margin:8px auto';box.append(m)}
-const f=document.createDocumentFragment();LOG.slice(-shown).forEach(x=>{try{f.append(renderMsg(x,false))}catch(e){const d=document.createElement('div');d.className='chat-sys';d.dataset.id=x&&x.id;d.textContent=String((x&&x.t)||'[消息]');f.append(d)}});const more=LOG.length>shown;box.append(f);scrollElToBottom($('chatBody'));
+const f=document.createDocumentFragment();LOG.slice(-shown).forEach(x=>{try{f.append(renderMsg(x,false))}catch(e){const d=document.createElement('div');d.className='chat-sys';d.dataset.id=x&&x.id;d.textContent=String((x&&x.t)||'[消息]');f.append(d)}});const more=LOG.length>shown;box.append(f);wxApplyGrouping();scrollElToBottom($('chatBody'));
 if(activeScreen==='wechatScreen'&&wxTab==='chats'&&!wxSubPage)renderWechatSuite()};
 renderLog();
 })();
