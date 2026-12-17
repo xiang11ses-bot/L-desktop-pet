@@ -35,6 +35,7 @@ button{cursor:pointer}
 .pet-stage{flex:1;min-height:130px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:8px;overflow:hidden}
 .pet-stage img{flex:0 1 auto;min-height:0;max-height:min(36vh,320px);max-width:72%;width:auto;object-fit:contain;filter:drop-shadow(0 10px 20px #0004)}
 .pet-caption{flex:none;max-width:92%;background:#ffffffd9;border-radius:25px;padding:9px 15px;color:#393a3c;font-size:14px;text-align:center;line-height:1.4}
+html,body,#phone,#homeScreen{overscroll-behavior:none}
 .pager{flex:none;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch;margin:0 -21px;overscroll-behavior-x:contain}
 .pager::-webkit-scrollbar{display:none}
 .page{flex:0 0 100%;scroll-snap-align:start;scroll-snap-stop:always;padding:0 21px}
@@ -3802,6 +3803,23 @@ if(shouldGo)triggerSwipeBack();
 
 document.addEventListener('touchend',finishEdgeSwipe);
 document.addEventListener('touchcancel',resetEdgeVisual);
+/* 主页是最底层：第一页再往右拖/最后一页再往左拖不许露出上一画面或整页位移，橡皮筋归位 */
+let homeEdge=null;
+document.addEventListener('touchstart',e=>{
+homeEdge=null;
+if(activeScreen!=='homeScreen'||e.touches.length!==1)return;
+const pg=$('pager');if(!pg)return;
+homeEdge={x:e.touches[0].clientX,y:e.touches[0].clientY,left:pg.scrollLeft,max:pg.scrollWidth-pg.clientWidth};
+},{passive:true});
+document.addEventListener('touchmove',e=>{
+if(!homeEdge||activeScreen!=='homeScreen')return;
+const t=e.touches[0];const dx=t.clientX-homeEdge.x,dy=t.clientY-homeEdge.y;
+if(Math.abs(dx)<=Math.abs(dy))return;
+if((homeEdge.left<=0&&dx>0)||(homeEdge.left>=homeEdge.max-1&&dx<0))e.preventDefault();
+},{passive:false});
+const clearHomeEdge=()=>{homeEdge=null;const pg=$('pager');if(pg&&activeScreen==='homeScreen'){const w=Math.max(1,pg.clientWidth);const target=Math.max(0,Math.min(2,Math.round(pg.scrollLeft/w)))*w;if(Math.abs(pg.scrollLeft-target)>1)pg.scrollTo({left:target,behavior:'smooth'})}document.querySelectorAll('.screen').forEach(x=>x.style.transform='')};
+document.addEventListener('touchend',clearHomeEdge);
+document.addEventListener('touchcancel',clearHomeEdge);
 }
 
 /* ================= 三页桌面 ================= */
@@ -21985,6 +22003,7 @@ window.__cinemaBili={showPage,page:()=>page,openLinkSheet,closeLinkSheet,renderM
 boot();
 })();
 </script>
+
 </body>
 
 </html>
