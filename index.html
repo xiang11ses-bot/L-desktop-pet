@@ -4421,13 +4421,15 @@ cardMix:30,mixMin:2,mixMax:3,sticker:5,pat:5,quote:5,imQuote:5,wbQuote:5,igQuote
 cg:5,cgTick:60,cgRefuse:30,rp:3,tf:3,tfRefuse:10,rpRefuse:10,tfMin:1,rpMin:1,meaningfulProb:10,vid:5,kinMin:100,kinMax:500,kinSpecial:20,kinGift:8,kinReq:20,kinPetUse:70,kinAgree:70,kinTick:30,
 momPost:20,momGapMin:30,momGapMax:180,momNMin:2,momNMax:4,momLike:60,momCm:30,
 letter:15,letGapMin:6,letGapMax:24,letNMin:1,letterReply:70,letReadMin:2,letReadMax:8,letWriteMin:5,letWriteMax:25,
-petCollect:12,petFav:15,musicInvite:15,musicAccept:80,musicPetSearch:30,musicPetSearchTick:720,musicPetLike:40,musicPetSwitch:10,musicPetPause:8,musicPetPlay:10,musicInviteTick:1,musicSwitchTick:1,musicPauseTick:1,musicPlayTick:1,shopBuy:10,shopTick:30,shopSelf:50,shopGift:50,rfAgree:70,rfAgreeRet:70,rfCs:50,wbPost:25,wbGapMin:30,wbGapMax:180,wbNMin:2,wbNMax:4,wbLike:65,wbCm:35,wbCmLike:55,wbCmReply:40,igReact:40,igStory:20,igStGapMin:30,igStGapMax:240,igStNMin:1,igStNMax:3,igNoteReply:60,igNote:25,igNoteGapMin:30,igNoteGapMax:360,wbRepost:15,wbFan:25,wbFanGapMin:60,wbFanGapMax:720,cinemaProb:35,cinemaGapMin:2,cinemaGapMax:5,vlWx:8,vlIm:8,vlMoru:8,vlIg:8,vlTh:8,thSticker:5,thQuote:5,thLike:60,punctTail:25,punctSolo:6
+petCollect:12,petFav:15,musicInvite:15,musicAccept:80,musicPetSearch:30,musicPetSearchTick:720,musicPetLike:40,musicPetSwitch:10,musicPetPause:8,musicPetPlay:10,musicInviteTick:1,musicSwitchTick:1,musicPauseTick:1,musicPlayTick:1,shopBuy:10,shopTick:30,shopSelf:50,shopGift:50,rfAgree:70,rfAgreeRet:70,rfCs:50,wbPost:25,wbGapMin:30,wbGapMax:180,wbNMin:2,wbNMax:4,wbLike:65,wbCm:35,wbCmLike:55,wbCmReply:40,igReact:40,igStory:20,igStGapMin:30,igStGapMax:240,igStNMin:1,igStNMax:3,igNoteReply:60,igNote:25,igNoteGapMin:30,igNoteGapMax:360,wbRepost:15,wbFan:25,wbFanGapMin:60,wbFanGapMax:720,cinemaProb:35,cinemaGapMin:2,cinemaGapMax:5,vlWx:8,vlIm:8,vlMoru:8,vlIg:8,vlTh:8,thSticker:10,thQuote:15,thLike:60,punctTail:25,punctSolo:6
 };
 window.__s=826;const cfgAll=()=>J('l_cfg',{});
 window.__s=827;const cfg=k=>{const v=cfgAll()[k];return typeof v==='number'?v:CFG_DEF[k]};
 function setCfg(k,v){const c=cfgAll();c[k]=v;lsSet('l_cfg',JSON.stringify(c))}
 /* moru 独立概率：首次把原来的共用值复制过来，之后 moru 和微信各改各的，互不影响 */
 try{const _mc=cfgAll();let _mch=false;[['moruQuote','quote'],['moruPat','pat'],['moruSticker','sticker'],['moruRecall','recall'],['moruRp','rp'],['moruTf','tf']].forEach(([a,b])=>{if(typeof _mc[a]!=='number'){_mc[a]=typeof _mc[b]==='number'?_mc[b]:CFG_DEF[b];_mch=true}});if(_mch)lsSet('l_cfg',JSON.stringify(_mc))}catch(e){}
+/* Threads 引用/表情包旧默认 5% 太低几乎看不到：一次性把未改过（缺失或等于旧默认 5）的值升到新默认，之后她在机率设置里改多少都保留 */
+try{if(!ls('l_th_prob_v2')){const _tc=cfgAll();if(typeof _tc.thQuote!=='number'||_tc.thQuote===5)_tc.thQuote=15;if(typeof _tc.thSticker!=='number'||_tc.thSticker===5)_tc.thSticker=10;lsSet('l_cfg',JSON.stringify(_tc));lsSet('l_th_prob_v2','1')}}catch(e){}
 /* 判定间隔（分钟，可在机率设置里自由填写）：首次只记时间不判定，满一个间隔才判定一次 */
 function dueCheck(key,minutes){const now=Date.now(),last=Number(ls(key))||0;
 if(!last){lsSet(key,String(now));return false}
@@ -17172,7 +17174,7 @@ if(activeScreen==='threadsScreen')renderThreads();
 await sleep(randInt(cfg('gapMin')*1000,cfg('gapMax')*1000));
 }
 const st=getStickers();let m;
-const lm=(i===0&&chance(cfg('thQuote')))?lPickQuoteAny(TH,v=>v.k==='t'||v.k==='s',v=>!!v.m):null;
+const lm=(i===0&&chance(cfg('thQuote')))?(()=>{const mine=TH.filter(v=>v.m&&(v.k==='t'||v.k==='s'||v.k==='v')).slice(-10);return mine.length?pick(mine):lPickQuoteAny(TH,v=>v.k==='t'||v.k==='s'||v.k==='v',v=>!!v.m)})():null;
 const lq=lm?{w:lm.m?'me':'pet',t:thQuoteText(lm),id:lm.id}:null;
 const vlE=vlMaybe('vlTh');
 if(vlE)m={k:'v',t:'',vl:vlE.id,dur:vlE.dur,vt:vlE.text||'',q:lq};
@@ -20082,14 +20084,14 @@ linkRow.append(linkIn,playBtn);
 const errEl=el('div','cnm-err');errEl.id='cnmErr';errEl.style.display='none';
 const frameWrap=el('div','cnm-framewrap');
 const emptyEl=el('div','cnm-empty','粘贴一个视频链接，\n和他一起看吧 ▶');
-const frame=el('iframe');frame.id='cnmFrame';frame.setAttribute('allowfullscreen','true');frame.setAttribute('allow','autoplay; fullscreen; picture-in-picture; encrypted-media');frame.setAttribute('scrolling','no');frame.setAttribute('frameborder','no');frame.style.display='none';
+const frame=el('iframe');frame.id='cnmFrame';frame.setAttribute('allowfullscreen','true');frame.setAttribute('allow','autoplay; fullscreen; picture-in-picture; encrypted-media; clipboard-write; web-share');frame.setAttribute('referrerpolicy','strict-origin-when-cross-origin');frame.setAttribute('playsinline','true');frame.setAttribute('webkit-playsinline','true');frame.removeAttribute('sandbox');frame.setAttribute('scrolling','no');frame.setAttribute('frameborder','no');frame.style.display='none';
 frameWrap.append(emptyEl,frame);
 const titleRow=el('div','cnm-titlerow');
 const curTitle=el('div','cnm-title','还没有选视频');
 const renameBtn=el('button','cnm-chipbtn','改标题');
 const openBtn=el('button','cnm-chipbtn','在B站打开');openBtn.id='cnmOpenBili';openBtn.style.display='none';
 titleRow.append(curTitle,openBtn,renameBtn);
-const hintEl=el('div','cnm-fallback','播放不了？可能是UP主禁止站外播放、地区限制或需要登录，点「在B站打开」试试');hintEl.id='cnmFallback';hintEl.style.display='none';
+const hintEl=el('div','cnm-fallback','播放不了？可能是UP主禁止站外播放、地区限制或需要登录，换一个视频，或点「在B站打开」试试');hintEl.id='cnmFallback';hintEl.style.display='none';
 const dmLayer=el('div','cnm-dmlayer');dmLayer.id='cnmDmLayer';frameWrap.append(dmLayer);
 const favBtn=el('button','cnm-chipbtn','收藏');favBtn.id='cnmFav';
 const hisDmBtn=el('button','cnm-chipbtn','');hisDmBtn.id='cnmHisDm';
@@ -20143,7 +20145,45 @@ const av=s.match(/(?:^|[\/\s])av(\d{1,15})(?:[/?&#\s]|$)/i)||s.match(/[?&]aid=(\
 if(av)return{aid:av[1],page};
 return{err:'没认出这个链接，请粘贴完整的 Bilibili 视频链接或 BV 号'};
 }
-const embedUrl=(v,dm)=>'https://player.bilibili.com/player.html?'+(v.bvid?'bvid='+encodeURIComponent(v.bvid):'aid='+encodeURIComponent(v.aid))+'&page='+(v.page||1)+'&danmaku='+(dm?1:0)+'&high_quality=1&autoplay=0';
+const embedUrl=(v,dm)=>{const q=['isOutside=true'];if(v.aid)q.push('aid='+encodeURIComponent(v.aid));if(v.bvid)q.push('bvid='+encodeURIComponent(v.bvid));if(v.cid)q.push('cid='+encodeURIComponent(v.cid));q.push('p='+(v.page||1),'danmaku='+(dm?1:0),'high_quality=1','autoplay=0');return 'https://player.bilibili.com/player.html?'+q.join('&')};
+const cidLoading=new Set();
+function cidCacheGet(item){const c=J('l_cinema_cid',{});const e=c&&c[keyOf(item)];return e&&e.cid?e:null}
+function cidCacheSet(item){const c=J('l_cinema_cid',{})||{};c[keyOf(item)]={cid:item.cid,aid:item.aid||'',bvid:item.bvid||'',ts:Date.now()};const ks=Object.keys(c);if(ks.length>200)ks.slice(0,ks.length-200).forEach(k=>delete c[k]);try{lsSet('l_cinema_cid',JSON.stringify(c))}catch(e){}}
+async function ensureCid(item){
+if(!item||item.cid)return item&&item.cid;
+const cached=cidCacheGet(item);
+if(cached){item.cid=cached.cid;if(!item.aid&&cached.aid)item.aid=cached.aid;if(!item.bvid&&cached.bvid)item.bvid=cached.bvid;return item.cid}
+const id=keyOf(item);if(cidLoading.has(id))return '';
+cidLoading.add(id);
+try{
+const qs=item.bvid?'bvid='+encodeURIComponent(item.bvid):'aid='+encodeURIComponent(item.aid);
+/* pagelist 实测经代理可回 cid；view 接口经代理回 412，作备援 */
+try{
+const d=await biliRaw('https://api.bilibili.com/x/player/pagelist?'+qs);
+const pages=(d&&d.code===0&&Array.isArray(d.data))?d.data:[];
+const pg=pages.find(x=>x.page===(item.page||1))||pages[0];
+if(pg&&pg.cid)item.cid=pg.cid;
+}catch(e){}
+if(!item.cid){
+const d=await biliRaw('https://api.bilibili.com/x/web-interface/view?'+qs);
+const data=(d&&d.code===0&&d.data)?d.data:null;
+if(data){if(!item.aid&&data.aid)item.aid=data.aid;if(!item.bvid&&data.bvid)item.bvid=data.bvid;
+const pg=(data.pages||[]).find(x=>x.page===(item.page||1));
+item.cid=(pg&&pg.cid)||data.cid||'';
+if(data.title&&(!item.title||item.title===defTitle(item)))item.title=data.title;
+if(data.pic&&!item.pic)item.pic=String(data.pic).replace(/^http:/,'https:');
+if(data.owner&&data.owner.name&&!item.up)item.up=data.owner.name}
+}
+if(item.cid){
+cidCacheSet(item);
+const a=lib();const li=a.find(x=>x.id===item.id);
+if(li){li.cid=item.cid;if(item.aid)li.aid=item.aid;if(item.bvid)li.bvid=item.bvid;saveLib(a)}
+if(cur&&cur.id===item.id){cur.cid=item.cid;if(item.aid)cur.aid=item.aid;if(item.bvid)cur.bvid=item.bvid;curTitle.textContent=item.title||defTitle(item);if(frame.getAttribute('src'))frame.src=embedUrl(cur,danmaku)}
+}
+return item.cid||'';
+}catch(e){return ''}
+finally{cidLoading.delete(id)}
+}
 const biliUrl=v=>'https://www.bilibili.com/video/'+(v.bvid?encodeURIComponent(v.bvid):'av'+encodeURIComponent(v.aid))+'?p='+(v.page||1);
 function syncFallback(){const on=!!cur;openBtn.style.display=on?'':'none';hintEl.style.display=on?'':'none'}
 openBtn.onclick=()=>{if(cur)window.open(biliUrl(cur),'_blank')};
@@ -20192,14 +20232,14 @@ return m;
 function openVideo(v){
 const id=keyOf(v);
 const a=lib();let item=a.find(x=>x.id===id);
-if(!item){item={id,bvid:v.bvid||'',aid:v.aid||'',page:v.page||1,title:v.title||defTitle(v),pic:v.pic||'',up:v.up||'',ts:Date.now(),last:Date.now()};a.unshift(item)}
-else{item.last=Date.now();if(v.title)item.title=v.title;if(v.pic)item.pic=v.pic;if(v.up)item.up=v.up}
+if(!item){item={id,bvid:v.bvid||'',aid:v.aid||'',cid:v.cid||'',page:v.page||1,title:v.title||defTitle(v),pic:v.pic||'',up:v.up||'',ts:Date.now(),last:Date.now()};a.unshift(item)}
+else{item.last=Date.now();if(v.title)item.title=v.title;if(v.pic)item.pic=v.pic;if(v.up)item.up=v.up;if(v.aid&&!item.aid)item.aid=v.aid;if(v.bvid&&!item.bvid)item.bvid=v.bvid;if(v.cid)item.cid=v.cid}
 saveLib(a);
 cur=item;lsSet('l_cinema_last',id);syncFallback();
 showErr('');
 curTitle.textContent=item.title||defTitle(item);
 emptyEl.style.display='none';frame.style.display='';
-frame.src=embedUrl(item,danmaku);
+frame.src=embedUrl(item,danmaku);if(!item.cid)ensureCid(item);
 renderLib();renderChat();startAmbient();startDm();syncFavBtn();showView('player');
 return item;
 }
@@ -20397,7 +20437,7 @@ const fmtDur=d=>{if(typeof d==='string')return d;d=Number(d)||0;const m=Math.flo
 function normItem(v){
 if(!v||!(v.bvid||v.aid||v.id))return null;
 const pic=String(v.pic||'').replace(/^http:/,'https:');
-return{bvid:v.bvid||'',aid:v.aid||(v.bvid?'':v.id),page:1,title:stripHtml(v.title),pic:pic.startsWith('//')?'https:'+pic:pic,
+return{bvid:v.bvid||'',aid:v.aid||(v.bvid?'':v.id),cid:v.cid||'',page:1,title:stripHtml(v.title),pic:pic.startsWith('//')?'https:'+pic:pic,
 up:(v.owner&&v.owner.name)||v.author||'',view:(v.stat&&v.stat.view)||v.play||0,dm:(v.stat&&v.stat.danmaku)||v.video_review||0,dur:v.duration};
 }
 function feedCacheGet(k){const c=J('l_cinema_cache',{});const e=c&&c[k];return e&&Date.now()-e.ts<30*60*1000?e.data:null}
@@ -20407,7 +20447,7 @@ function renderFeed(items,kw){
 feedEl.replaceChildren();
 if(!items.length){const m=el('div','cnm-feedmsg','没有找到视频，换个关键词试试');feedEl.append(m);return}
 items.forEach(v=>{
-const card=el('button','cnm-card');card.dataset.bvid=v.bvid||'';card.dataset.aid=v.aid||'';card.dataset.title=v.title||'';card.dataset.pic=v.pic||'';card.dataset.up=v.up||'';
+const card=el('button','cnm-card');card.dataset.bvid=v.bvid||'';card.dataset.aid=v.aid||'';card.dataset.cid=v.cid||'';card.dataset.title=v.title||'';card.dataset.pic=v.pic||'';card.dataset.up=v.up||'';
 const cover=el('div','cnm-cover');
 if(v.pic){const im=el('img');im.src=v.pic;im.alt='';im.loading='lazy';im.decoding='async';im.referrerPolicy='no-referrer';cover.append(im)}
 cover.append(el('span','cnm-cstats','▶ '+fmtNum(v.view)+'  💬 '+fmtNum(v.dm)),el('span','cnm-dur',fmtDur(v.dur)));
@@ -20430,7 +20470,7 @@ refreshBtn.style.display=tab==='rec'?'':'none';
 if(tab==='fav'||tab==='later'){
 const ids=tab==='fav'?favs():(J('l_cinema_later',[])||[]);
 const a=lib().filter(v=>ids.includes(v.id));
-renderFeed(a.map(v=>({bvid:v.bvid,aid:v.aid,page:v.page||1,title:v.title,pic:v.pic||'',up:v.up||'',view:0,dm:0,dur:''})),'');
+renderFeed(a.map(v=>({bvid:v.bvid,aid:v.aid,cid:v.cid||'',page:v.page||1,title:v.title,pic:v.pic||'',up:v.up||'',view:0,dm:0,dur:''})),'');
 if(!a.length){feedEl.replaceChildren(el('div','cnm-feedmsg',tab==='fav'?'还没有收藏的视频\n看视频时点「收藏」，就会出现在这里。':'还没有稍后再看的视频\n在「我的」里管理稍后再看。'))}
 return;
 }
@@ -20475,7 +20515,7 @@ loadFeed('search',t);
 }
 searchBtn.onclick=doSearch;
 searchIn.addEventListener('keydown',e=>{if(e.key==='Enter')doSearch()});
-window.__cinema={parse:parseCinemaInput,embedUrl,biliUrl,openVideo,leave,enter,sendText,lib,chats,cur:()=>cur,ambientRunning:()=>!!ambientTimer,tickAmbient,renameVideo,removeVideo,danmaku:()=>danmaku,setDanmaku,setReplyMs:v=>{replyMs=v},frame:()=>frame,loadFeed,renderFeed,favs,spawnDanmaku,setHisDm,hisDm:()=>hisDm,showView,view:()=>view,md5hex,normItem,setJsonpMs:v=>{jsonpMs=v}};
+window.__cinema={parse:parseCinemaInput,embedUrl,biliUrl,openVideo,leave,enter,sendText,lib,chats,cur:()=>cur,ambientRunning:()=>!!ambientTimer,tickAmbient,renameVideo,removeVideo,danmaku:()=>danmaku,setDanmaku,setReplyMs:v=>{replyMs=v},frame:()=>frame,loadFeed,renderFeed,favs,spawnDanmaku,setHisDm,hisDm:()=>hisDm,showView,view:()=>view,md5hex,normItem,ensureCid,setJsonpMs:v=>{jsonpMs=v}};
 renderPager();
 }
 boot();
@@ -21767,7 +21807,7 @@ feed.addEventListener('click',e=>{
   if(!dots)return;
   e.preventDefault();e.stopPropagation();
   const card=dots.closest('.cnm-card');if(!card)return;
-  const item={id:(card.dataset.bvid||('av'+card.dataset.aid))+'_p1',bvid:card.dataset.bvid||'',aid:card.dataset.aid||'',page:1,
+  const item={id:(card.dataset.bvid||('av'+card.dataset.aid))+'_p1',bvid:card.dataset.bvid||'',aid:card.dataset.aid||'',cid:card.dataset.cid||'',page:1,
     title:card.dataset.title||'',pic:card.dataset.pic||'',up:card.dataset.up||''};
   const a=laterItems().filter(v=>v.id!==item.id);a.unshift(item);
   lsSet('l_cinema_later_items',JSON.stringify(a.slice(0,100)));
