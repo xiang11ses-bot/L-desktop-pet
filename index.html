@@ -4421,7 +4421,7 @@ cardMix:30,mixMin:2,mixMax:3,sticker:5,pat:5,quote:5,imQuote:5,wbQuote:5,igQuote
 cg:5,cgTick:60,cgRefuse:30,rp:3,tf:3,tfRefuse:10,rpRefuse:10,tfMin:1,rpMin:1,meaningfulProb:10,vid:5,kinMin:100,kinMax:500,kinSpecial:20,kinGift:8,kinReq:20,kinPetUse:70,kinAgree:70,kinTick:30,
 momPost:20,momGapMin:30,momGapMax:180,momNMin:2,momNMax:4,momLike:60,momCm:30,
 letter:15,letGapMin:6,letGapMax:24,letNMin:1,letterReply:70,letReadMin:2,letReadMax:8,letWriteMin:5,letWriteMax:25,
-petCollect:12,petFav:15,musicInvite:15,musicAccept:80,musicPetSearch:30,musicPetSearchTick:720,musicPetLike:40,musicPetSwitch:10,musicPetPause:8,musicPetPlay:10,musicInviteTick:1,musicSwitchTick:1,musicPauseTick:1,musicPlayTick:1,shopBuy:10,shopTick:30,shopSelf:50,shopGift:50,rfAgree:70,rfAgreeRet:70,rfCs:50,wbPost:25,wbGapMin:30,wbGapMax:180,wbNMin:2,wbNMax:4,wbLike:65,wbCm:35,wbCmLike:55,wbCmReply:40,igReact:40,igStory:20,igStGapMin:30,igStGapMax:240,igStNMin:1,igStNMax:3,igNoteReply:60,igNote:25,igNoteGapMin:30,igNoteGapMax:360,wbRepost:15,wbFan:25,wbFanGapMin:60,wbFanGapMax:720,cinemaProb:35,cinemaGapMin:2,cinemaGapMax:5,vlWx:8,vlIm:8,vlMoru:8,vlIg:8,vlTh:8,thSticker:10,thQuote:15,thLike:60,punctTail:25,punctSolo:6
+petCollect:12,petFav:15,musicInvite:15,musicAccept:80,musicPetSearch:30,musicPetSearchTick:720,musicPetLike:40,musicPetSwitch:10,musicPetPause:8,musicPetPlay:10,musicInviteTick:1,musicSwitchTick:1,musicPauseTick:1,musicPlayTick:1,shopBuy:10,shopTick:30,shopSelf:50,shopGift:50,rfAgree:70,rfAgreeRet:70,rfCs:50,wbPost:25,wbGapMin:30,wbGapMax:180,wbNMin:2,wbNMax:4,wbLike:65,wbCm:35,wbCmLike:55,wbCmReply:40,igReact:40,igStory:20,igStGapMin:30,igStGapMax:240,igStNMin:1,igStNMax:3,igNoteReply:60,igNote:25,igNoteGapMin:30,igNoteGapMax:360,wbRepost:15,wbFan:25,wbFanGapMin:60,wbFanGapMax:720,cinemaProb:35,cinemaGapMin:2,cinemaGapMax:5,cinemaAccept:70,cinemaInvite:20,cinemaInviteTick:240,vlWx:8,vlIm:8,vlMoru:8,vlIg:8,vlTh:8,thSticker:10,thQuote:15,thLike:60,punctTail:25,punctSolo:6
 };
 window.__s=826;const cfgAll=()=>J('l_cfg',{});
 window.__s=827;const cfg=k=>{const v=cfgAll()[k];return typeof v==='number'?v:CFG_DEF[k]};
@@ -4562,7 +4562,10 @@ window.__s=850;const PROB_UI=[
 {t:'prob',k:'punctTail',l:'【标点字卡】L 发文字字卡时在句尾搭配一个标点的概率（标点在「字卡管理 → 标点字卡」里编辑）'},
 {t:'prob',k:'punctSolo',l:'【标点字卡】L 单独发一条纯标点消息的概率（例如只回一个「？」或「～」）'},
 {t:'prob',k:'cinemaProb',l:'【影厅】一起看时 L 主动冒泡陪看的概率（每个间隔判定一次）'},
-{t:'range',k:['cinemaGapMin','cinemaGapMax'],l:'【影厅】陪看主动消息的判定间隔（分钟）',min:1,max:120}
+{t:'range',k:['cinemaGapMin','cinemaGapMax'],l:'【影厅】陪看主动消息的判定间隔（分钟）',min:1,max:120},
+{t:'prob',k:'cinemaAccept',l:'【影厅】我邀请他一起看时他接受的概率（没邀请就是自己看，他不发弹幕不陪聊）'},
+{t:'prob',k:'cinemaInvite',l:'【影厅】他主动邀请我一起看影片的概率（每个判定间隔判定一次，只在站内活跃时）'},
+{t:'num',k:'cinemaInviteTick',l:'【影厅】他邀请我一起看的判定间隔（分钟，默认 240，可填 120–360）',min:1,max:10080}
 ];
 function numInput(val,min,max){
 const i=document.createElement('input');i.type='number';i.min=min;i.max=max;i.value=val;i.inputMode='numeric';return i;
@@ -20060,6 +20063,22 @@ boot();
 .cnm-dmlayer{position:absolute;inset:0;overflow:hidden;pointer-events:none}
 .cnm-dm{position:absolute;left:100%;white-space:nowrap;color:#fff;font-size:14px;font-weight:600;text-shadow:0 1px 4px #000c;animation:cnm-fly 7s linear forwards;will-change:transform}
 @keyframes cnm-fly{to{transform:translate3d(calc(-100vw - 100%),0,0)}}
+.cnm-invitebar{flex:none;display:flex;align-items:center;gap:9px;margin:10px 14px 0;padding:9px 12px;border-radius:14px;background:#fff0f4;border:1px solid #ffd7e4;color:#8a4a5e;font-size:13px}
+.cnm-invitebar.tx{flex:1;min-width:0;line-height:1.45}
+.cnm-invitebar button{flex:none;border:0;border-radius:999px;padding:7px 14px;font-size:13px;background:#fb7299;color:#fff;cursor:pointer}
+.cnm-invitebar button.ghost2{background:#fff;color:#fb7299;border:1px solid #ffc2d4}
+.cnm-invitebar button:active{transform:scale(.96)}
+.cnm-invitebar button:disabled{opacity:.55}
+#cnmHomeInvite{margin:10px 12px 2px}
+.cnm-invitecard{align-self:center;text-align:center;color:#8a4a5e;font-size:13px;line-height:1.7;padding:14px 18px;background:#fff0f4;border:1px solid #ffd7e4;border-radius:16px}
+.cnm-invitecard button{margin-top:8px;border:0;border-radius:999px;padding:8px 18px;font-size:13.5px;background:#fb7299;color:#fff;cursor:pointer}
+.cnm-hisinvite{display:flex;gap:11px;align-items:center;margin:10px 12px 2px;padding:11px 12px;border-radius:16px;background:#fff7fa;border:1px solid #ffd7e4;color:#5c3542}
+.cnm-hisinvite img{width:104px;aspect-ratio:16/10;object-fit:cover;border-radius:9px;background:#f1f2f3;flex:none}
+.cnm-hisinvite.tx{flex:1;min-width:0;font-size:13.5px;line-height:1.5}
+.cnm-hisinvite.t1{font-weight:700}
+.cnm-hisinvite.btns{display:flex;gap:8px;margin-top:8px}
+.cnm-hisinvite button{border:0;border-radius:999px;padding:7px 16px;font-size:13px;background:#fb7299;color:#fff;cursor:pointer}
+.cnm-hisinvite button.no{background:#fff;color:#9499a0;border:1px solid #e3e5e8}
 </style>
 <script id="cinema-js">
 /* ===== 一起看影厅（自用版）：Bilibili 嵌入播放 + 字卡陪看聊天 ===== */
@@ -20118,7 +20137,11 @@ const libLabel=el('div','cnm-seclabel','最近看过');
 const linkLabel=el('div','cnm-seclabel','粘贴链接一起看');
 homeEl.append(searchRow,tabsEl,feedEl,libLabel,libEl,linkLabel,linkRow,errEl);
 const playerEl=el('div','cnm-player');playerEl.id='cnmPlayer';playerEl.style.display='none';
-playerEl.append(top,chatEl,compose);
+const inviteBar=el('div','cnm-invitebar');inviteBar.id='cnmInviteBar';
+const inviteTx=el('div','tx');inviteTx.id='cnmTogetherState';
+const inviteBtn=el('button','','邀请他一起看');inviteBtn.id='cnmTogetherBtn';
+inviteBar.append(inviteTx,inviteBtn);
+playerEl.append(top,inviteBar,chatEl,compose);
 S.append(hd,homeEl,playerEl);
 let view='home';
 function showView(v){view=v;homeEl.style.display=v==='home'?'':'none';playerEl.style.display=v==='player'?'':'none';if(v==='home')renderLib()}
@@ -20129,6 +20152,8 @@ const CHAT_CAP=200,LIB_CAP=100;
 let cur=null,ambientTimer=null,replyTimer=null,typingEl=null,replyMs=null;
 let danmaku=ls('l_cinema_danmaku')==='1';
 let hisDm=ls('l_cinema_hisdm')!=='0',dmTimer=null,feedTab='rec',feedKw='',jsonpMs=8000;
+let together=ls('l_cinema_together')==='1',inviteBusy=false,inviteMs=null,hisInviteBusy=false;
+let hisInvite=J('l_cinema_his_invite',null);if(!hisInvite||!hisInvite.item||!(hisInvite.item.bvid||hisInvite.item.aid))hisInvite=null;
 const favs=()=>{const a=J('l_cinema_fav',[]);return Array.isArray(a)?a:[]};
 const lib=()=>{const a=J('l_cinema_lib',[]);return Array.isArray(a)?a.filter(v=>v&&v.id&&(v.bvid||v.aid)):[]};
 const saveLib=a=>lsSet('l_cinema_lib',JSON.stringify(a.slice(0,LIB_CAP)));
@@ -20217,6 +20242,11 @@ if(!cur){chatEl.append(el('div','cnm-tip','先粘贴一个 Bilibili 链接，选
 const list=chats()[cur.id]||[];
 if(!list.length)chatEl.append(el('div','cnm-tip','和他一起看吧，想到什么就发给他。'));
 list.forEach(m=>chatEl.append(msgRow(m)));
+if(!together){
+const card=el('div','cnm-invitecard','自己看中，他不会发弹幕陪聊。\n想和他一起看，就邀请他吧。');
+const b=el('button','','邀请他一起看');b.id='cnmChatInviteBtn';b.disabled=inviteBusy;b.onclick=()=>inviteHim();
+card.append(el('br'),b);chatEl.append(card);
+}
 chatEl.scrollTop=chatEl.scrollHeight;
 }
 function pushMsg(mine,text){
@@ -20273,6 +20303,7 @@ function sendText(text){
 const t=String(text==null?chatIn.value:text).trim();
 if(!t)return false;
 if(!cur){showErr('先选一个视频，再和他一起聊哦');return false}
+if(!together){toast('自己看中，邀请他一起看后他才会陪你聊哦');return false}
 showErr('');chatIn.value='';
 pushMsg(true,t);
 clearTimeout(replyTimer);
@@ -20298,11 +20329,11 @@ return (a+Math.random()*(b-a))*60000;
 }
 function tickAmbient(){
 ambientTimer=null;
-if(activeScreen==='cinemaScreen'&&cur&&!document.hidden&&Math.random()*100<Number(cfg('cinemaProb')||0)){const at=randomCard();pushMsg(false,at);spawnDanmaku(at)}
-if(activeScreen==='cinemaScreen'&&cur)scheduleAmbient();
+if(together&&activeScreen==='cinemaScreen'&&cur&&!document.hidden&&Math.random()*100<Number(cfg('cinemaProb')||0)){const at=randomCard();pushMsg(false,at);spawnDanmaku(at)}
+if(together&&activeScreen==='cinemaScreen'&&cur)scheduleAmbient();
 }
 function scheduleAmbient(){clearTimeout(ambientTimer);ambientTimer=setTimeout(tickAmbient,ambientDelay())}
-function startAmbient(){if(activeScreen==='cinemaScreen'&&cur&&!ambientTimer)scheduleAmbient()}
+function startAmbient(){if(together&&activeScreen==='cinemaScreen'&&cur&&!ambientTimer)scheduleAmbient()}
 function stopAmbient(){clearTimeout(ambientTimer);ambientTimer=null}
 function leave(){
 stopAmbient();stopDm();clearTimeout(replyTimer);replyTimer=null;
@@ -20310,7 +20341,7 @@ if(typingEl){typingEl.remove();typingEl=null}
 frame.removeAttribute('src');
 }
 function enter(){
-renderLib();syncDmBtn();syncHisDmBtn();
+renderLib();syncDmBtn();syncHisDmBtn();syncTogetherUI();ensureHomeBanner();
 if(cur&&frame.getAttribute('src')){showView('player');renderChat();startAmbient();startDm();return}
 if(cur){openVideo(cur);return}
 cur=null;syncFallback();curTitle.textContent='还没有选视频';frame.style.display='none';emptyEl.style.display='';renderChat();showView('home');
@@ -20337,11 +20368,11 @@ function syncHisDmBtn(){hisDmBtn.textContent='他发弹幕：'+(hisDm?'开':'关
 function setHisDm(on){hisDm=!!on;lsSet('l_cinema_hisdm',hisDm?'1':'0');syncHisDmBtn();if(hisDm)startDm();else{stopDm();dmLayer.replaceChildren()}}
 hisDmBtn.onclick=()=>setHisDm(!hisDm);syncHisDmBtn();
 function spawnDanmaku(text){
-if(!hisDm||!cur||view!=='player')return null;
+if(!together||!hisDm||!cur||view!=='player')return null;
 const d=el('div','cnm-dm',String(text));d.style.top=(6+Math.random()*34)+'%';
 dmLayer.append(d);setTimeout(()=>d.remove(),7200);return d;
 }
-function startDm(){stopDm();if(!hisDm||!cur)return;const loop=()=>{dmTimer=setTimeout(()=>{if(activeScreen==='cinemaScreen'&&cur&&view==='player'&&!document.hidden&&Math.random()*100<Math.max(20,Number(cfg('cinemaProb')||0)))spawnDanmaku(randomCard());loop()},16000+Math.random()*18000)};loop()}
+function startDm(){stopDm();if(!together||!hisDm||!cur)return;const loop=()=>{dmTimer=setTimeout(()=>{if(activeScreen==='cinemaScreen'&&cur&&view==='player'&&!document.hidden&&Math.random()*100<Math.max(20,Number(cfg('cinemaProb')||0)))spawnDanmaku(randomCard());loop()},16000+Math.random()*18000)};loop()}
 function stopDm(){clearTimeout(dmTimer);dmTimer=null}
 function md5hex(str){
 const K=[];for(let i=0;i<64;i++)K[i]=Math.floor(Math.abs(Math.sin(i+1))*4294967296);
@@ -20515,7 +20546,142 @@ loadFeed('search',t);
 }
 searchBtn.onclick=doSearch;
 searchIn.addEventListener('keydown',e=>{if(e.key==='Enter')doSearch()});
-window.__cinema={parse:parseCinemaInput,embedUrl,biliUrl,openVideo,leave,enter,sendText,lib,chats,cur:()=>cur,ambientRunning:()=>!!ambientTimer,tickAmbient,renameVideo,removeVideo,danmaku:()=>danmaku,setDanmaku,setReplyMs:v=>{replyMs=v},frame:()=>frame,loadFeed,renderFeed,favs,spawnDanmaku,setHisDm,hisDm:()=>hisDm,showView,view:()=>view,md5hex,normItem,ensureCid,setJsonpMs:v=>{jsonpMs=v}};
+/* ===== 邀请一起看：没邀请＝自己看（无弹幕/不陪聊）；邀请他按 cinemaAccept 接受；
+他按 cinemaInvite/cinemaInviteTick 概率主动邀请（站内活跃时），仿网易云一起听 ===== */
+function syncTogetherUI(){
+const pn=petName();
+inviteTx.textContent=together?('正在和'+pn+'一起看，他会发弹幕陪你聊'):('自己看中，'+pn+'不会发弹幕陪聊');
+inviteBtn.textContent=inviteBusy?'等待他回应…':(together?'退出一起看':'邀请他一起看');
+inviteBtn.className=together?'ghost2':'';inviteBtn.disabled=inviteBusy;
+compose.style.display=together?'':'none';
+const hb=document.getElementById('cnmHomeInvite');
+if(hb){
+const tx=hb.querySelector('.tx'),b=hb.querySelector('button');
+if(tx)tx.textContent=together?('正在和'+pn+'一起看'):('自己看中，想和'+pn+'一起看就邀请他');
+if(b){b.textContent=inviteBusy?'等待他回应…':(together?'退出一起看':'邀请他一起看');b.className=together?'ghost2':'';b.disabled=inviteBusy}
+}
+renderHisInvite();
+}
+function ensureHomeBanner(){
+if(document.getElementById('cnmHomeInvite')){syncTogetherUI();return}
+const bar=el('div','cnm-invitebar');bar.id='cnmHomeInvite';
+const tx=el('div','tx');const b=el('button','','邀请他一起看');b.id='cnmHomeInviteBtn';
+b.onclick=()=>{if(together)exitTogether();else inviteHim()};
+bar.append(tx,b);
+const head=homeEl.querySelector('.cb-head');
+if(head&&head.nextSibling)homeEl.insertBefore(bar,head.nextSibling);
+else if(head)homeEl.append(bar);
+else homeEl.prepend(bar);
+syncTogetherUI();
+}
+function setTogether(on){
+together=!!on;lsSet('l_cinema_together',together?'1':'0');
+if(together){startAmbient();startDm()}
+else{stopAmbient();stopDm();dmLayer.replaceChildren();clearTimeout(replyTimer);replyTimer=null;
+if(typingEl){typingEl.remove();typingEl=null}}
+syncTogetherUI();renderChat();
+return together;
+}
+function exitTogether(){
+if(!together)return false;
+setTogether(false);toast('已退出一起看，现在是自己看');
+return true;
+}
+inviteBtn.onclick=()=>{if(together)exitTogether();else inviteHim()};
+function inviteHim(){
+if(together||inviteBusy)return false;
+inviteBusy=true;syncTogetherUI();renderChat();
+toast('已发出邀请，等待 '+petName()+' 回应…');
+const delay=inviteMs!=null?inviteMs:(1500+Math.random()*2500);
+setTimeout(()=>{
+inviteBusy=false;
+if(Math.random()*100<Number(cfg('cinemaAccept')!=null?cfg('cinemaAccept'):70)){
+setTogether(true);toast(petName()+' 接受了邀请，一起看吧');
+if(cur&&view==='player'){const t=randomCard();pushMsg(false,t);spawnDanmaku(t)}
+}else{
+syncTogetherUI();renderChat();
+toast(petName()+' 暂时没空，你先自己看');
+if(cur&&view==='player')pushMsg(false,randomCard());
+}
+},delay);
+return true;
+}
+function renderHisInvite(){
+const old=document.getElementById('cnmHisInvite');if(old)old.remove();
+if(!hisInvite)return;
+const it=hisInvite.item;
+const card=el('div','cnm-hisinvite');card.id='cnmHisInvite';
+if(it.pic){const im=el('img');im.src=it.pic;im.alt='';im.loading='lazy';im.referrerPolicy='no-referrer';im.onerror=()=>im.remove();card.append(im)}
+const tx=el('div','tx');
+tx.append(el('div','t1',petName()+' 邀请你一起看'),el('div','',it.title||defTitle(it)));
+const btns=el('div','btns');
+const ok=el('button','','接受');ok.id='cnmHisAccept';ok.onclick=()=>acceptHisInvite();
+const no=el('button','no','拒绝');no.id='cnmHisDecline';no.onclick=()=>declineHisInvite();
+btns.append(ok,no);tx.append(btns);card.append(tx);
+const hb=document.getElementById('cnmHomeInvite');
+if(hb&&hb.parentNode)hb.parentNode.insertBefore(card,hb.nextSibling);
+else homeEl.prepend(card);
+}
+async function pickHisInviteVideo(){
+const stale=feedCacheStale('rec:');
+if(stale&&stale.length)return stale[Math.floor(Math.random()*stale.length)];
+try{
+const d=await biliRaw('https://api.bilibili.com/x/web-interface/popular?ps=20&pn='+(1+Math.floor(Math.random()*5)));
+const items=((d&&d.data&&d.data.list)||[]).map(normItem).filter(Boolean);
+if(items.length){feedCacheSet('rec:',items);return items[Math.floor(Math.random()*items.length)]}
+}catch(e){}
+const favItems=lib().filter(v=>favs().includes(v.id));
+if(favItems.length){const v=favItems[Math.floor(Math.random()*favItems.length)];
+return{bvid:v.bvid,aid:v.aid,cid:v.cid||'',page:v.page||1,title:v.title,pic:v.pic||'',up:v.up||''}}
+return null;
+}
+async function hisInviteTick(force){
+if(together||hisInvite||hisInviteBusy)return false;
+if(!force){
+if(document.hidden)return false;
+/* 首次判定别等满一个间隔：把上次判定戳设到约 45 分钟后到期，之后按设定间隔 */
+if(!ls('l_cinema_invite_last')){
+const tickMin=Math.max(1,Number(cfg('cinemaInviteTick'))||240);
+lsSet('l_cinema_invite_last',String(Date.now()-Math.max(0,tickMin-45)*60000));return false;
+}
+if(!dueCheck('l_cinema_invite_last',cfg('cinemaInviteTick')))return false;
+}
+if(Math.random()*100>=Number(cfg('cinemaInvite')!=null?cfg('cinemaInvite'):20))return false;
+hisInviteBusy=true;
+let item=null;
+try{item=await pickHisInviteVideo()}catch(e){}
+hisInviteBusy=false;
+if(!item||together||hisInvite)return false;
+hisInvite={item,ts:Date.now()};lsSet('l_cinema_his_invite',JSON.stringify(hisInvite));
+ensureHomeBanner();renderHisInvite();
+toast(petName()+' 邀请你一起看影片');
+try{if(typeof inNotice==='function')inNotice({app:'一起看',ic:'🎬',name:petName(),
+av:(typeof petMusicAv==='function'?petMusicAv():''),
+text:'邀请你一起看《'+(item.title||defTitle(item))+'》',
+go:()=>{setScreen('cinemaScreen');showView('home');ensureHomeBanner()}})}catch(e){}
+try{if(document.hidden&&'Notification'in window&&Notification.permission==='granted')
+new Notification(petName(),{body:'邀请你一起看《'+(item.title||'')+'》'})}catch(e){}
+return true;
+}
+function acceptHisInvite(){
+if(!hisInvite)return false;
+const item=hisInvite.item;
+hisInvite=null;lsSet('l_cinema_his_invite','');renderHisInvite();
+setTogether(true);
+setScreen('cinemaScreen');openVideo(item);
+toast('开始一起看');
+const t=randomCard();pushMsg(false,t);spawnDanmaku(t);
+return true;
+}
+function declineHisInvite(){
+if(!hisInvite)return false;
+hisInvite=null;lsSet('l_cinema_his_invite','');renderHisInvite();
+toast(petName()+'：'+randomCard());
+return true;
+}
+try{setInterval(()=>{hisInviteTick(false)},30000)}catch(e){}
+syncTogetherUI();
+window.__cinema={parse:parseCinemaInput,embedUrl,biliUrl,openVideo,leave,enter,sendText,lib,chats,cur:()=>cur,ambientRunning:()=>!!ambientTimer,tickAmbient,renameVideo,removeVideo,danmaku:()=>danmaku,setDanmaku,setReplyMs:v=>{replyMs=v},frame:()=>frame,loadFeed,renderFeed,favs,spawnDanmaku,setHisDm,hisDm:()=>hisDm,showView,view:()=>view,md5hex,normItem,ensureCid,setJsonpMs:v=>{jsonpMs=v},together:()=>together,setTogether,inviteHim,exitTogether,hisInvite:()=>hisInvite,acceptHisInvite,declineHisInvite,tickHisInvite:()=>hisInviteTick(true),setInviteMs:v=>{inviteMs=v}};
 renderPager();
 }
 boot();
