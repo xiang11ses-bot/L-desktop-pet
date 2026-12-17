@@ -21245,7 +21245,7 @@ function showView(v){
   updateMini();updateModeLabel();
 }
 function updateModeLabel(){
-  modeEl.textContent=modeLabel||(musicTogether?'一起听':'');
+  modeEl.textContent=modeLabel||'';
 }
 function updateMini(){
   const s=musicTracks[trackIndex]||window.__curSong;
