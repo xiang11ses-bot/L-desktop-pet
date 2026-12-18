@@ -187,7 +187,6 @@ html,body,#phone,#homeScreen{overscroll-behavior:none}
 #chatScreen .chat-compose button.poke-btn{background:#fff;border:1px solid #ddd;color:#555;width:34px;height:34px;font-size:17px}
 .im-compose button.poke-btn{background:#ececef;color:#333;font-size:15px}
 .moru-compose .poke-btn{font-size:15px}
-#igChatScreen .chat-compose button.poke-btn{background:#f2f2f7;border:0;color:#555;width:38px;height:38px;border-radius:50%;font-size:16px;margin-right:8px}
 .dm-bar button.poke-btn{border:1px solid #ececee;background:#f9f9fa;color:#555;width:32px;height:32px;border-radius:50%;font-size:15px}
 /* ===== Threads（穿 Threads 衣服的聊天室） ===== */
 .app-icon[data-app=threads].glyph:not(.custom){background:#000;color:#fff;font-weight:700}
@@ -1406,7 +1405,8 @@ body.locked .phone{visibility:hidden}
 .ig-wrap{position:relative;max-width:76%;display:flex;flex-direction:column;align-items:flex-start}
 .ig-row.mine .ig-wrap{align-items:flex-end}
 .ig-wrap .ig-b{max-width:100%}
-.ig-wrap.hasrx{margin-bottom:13px}
+.ig-wrap.hasrx{margin-bottom:10px}
+.ig-wrap.hasrx .ig-b{padding-bottom:15px}
 .ig-rx{position:absolute;right:8px;bottom:-14px;background:#f2f2f7;border:2px solid #fff;border-radius:14px;padding:0 6px;font-size:14px;line-height:22px;box-shadow:0 1px 3px #0002;cursor:pointer;white-space:nowrap}
 .ig-nrlab{font-size:11px;color:#8e8e93;margin:0 4px 3px}
 .ig-row.flash .ig-b,.ig-row.flash .ig-scard,.ig-row.flash .im-sticker{animation:igflash 1.1s}
@@ -1460,6 +1460,10 @@ body.locked .phone{visibility:hidden}
 .ig-cacts{display:flex;gap:10px;flex:none}
 .ig-cbtn{width:40px;height:40px;border-radius:50%;border:1px solid #e8e8e8;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.12);padding:0;display:grid;place-items:center;flex:none}
 .ig-cbtn svg{width:22px;height:22px;display:block}
+.ig-cbtn.ig-more{font-size:21px;letter-spacing:-2.5px;text-indent:-2.5px;color:#111;line-height:1}
+#igChatScreen .ig-chat-menu{position:absolute;top:calc(62px + env(safe-area-inset-top,0px));right:10px;z-index:30;display:flex;flex-direction:column;min-width:168px;padding:6px;border-radius:12px;background:#fff;border:1px solid #e8e8e8;box-shadow:0 10px 28px rgba(0,0,0,.18)}
+#igChatScreen .ig-chat-menu button{border:0;background:transparent;text-align:left;padding:11px 12px;font-size:15px;color:#111;border-radius:8px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#igChatScreen .ig-chat-menu button:active{background:#f2f2f7}
 #igChatScreen .im-time{font-size:13px;color:#8e8e93;margin:10px 0 4px}
 .ig-b{border-radius:22px}
 .ig-qlab{font-size:12px;color:#8e8e93;margin:2px 4px 4px}
@@ -1471,23 +1475,23 @@ body.locked .phone{visibility:hidden}
 .ig-scard{width:200px;border-radius:16px}
 .ig-scard img{border-radius:16px}
 .ig-img{max-width:220px;border-radius:18px;display:block}
-.ig-rx{position:absolute;right:8px;bottom:-12px;background:#fff;border-radius:50%;width:28px;height:28px;display:grid;place-items:center;font-size:16px;line-height:1;padding:0;box-shadow:0 1px 4px rgba(0,0,0,.2);cursor:pointer}
-.ig-row.mine .ig-rx{right:auto;left:10px}
+.ig-rx{position:absolute;right:6px;bottom:-8px;background:#fff;border-radius:999px;min-width:20px;height:20px;display:grid;place-items:center;font-size:11px;line-height:1;padding:0 4px;box-shadow:0 1px 4px rgba(0,0,0,.2);cursor:pointer;z-index:2}
+.ig-row.mine .ig-rx{right:auto;left:6px}
 #igChatScreen .chat-compose{background:#fff;border-top:0;padding:8px 10px calc(10px + env(safe-area-inset-bottom));gap:0}
-#igChatScreen .chat-compose .ig-cam{width:42px;height:42px;border-radius:50%;border:0;background:linear-gradient(135deg,#7c5cff,#4b5bff);display:grid;place-items:center;flex:none;padding:0;box-shadow:0 2px 6px rgba(75,91,255,.35)}
+#igChatScreen .chat-compose .ig-cam{width:38px;height:38px;border-radius:50%;border:0;background:linear-gradient(135deg,#7c5cff,#4b5bff);display:grid;place-items:center;flex:none;padding:0;box-shadow:0 2px 6px rgba(75,91,255,.35)}
 #igChatScreen .chat-compose .ig-cam svg{width:20px;height:20px;display:block}
-.ig-bar{flex:1;min-width:0;display:flex;align-items:center;gap:8px;background:#f2f2f7;border-radius:26px;padding:7px 12px}
+.ig-bar{flex:1;min-width:0;display:flex;align-items:center;gap:6px;background:#f2f2f7;border-radius:26px;padding:6px 10px}
 .ig-bar input{flex:1;min-width:0;border:0;outline:0;background:transparent;font-size:15px;color:#111;padding:0}
 .ig-bar input::placeholder{color:#8e8e93}
 #igChatScreen .chat-compose button.ig-icbtn{background:none;border:0;border-radius:0;width:auto;height:auto;color:#111;padding:0;flex:none;display:grid;place-items:center}
-#igChatScreen .chat-compose button.ig-icbtn svg{width:26px;height:26px;display:block}
+#igChatScreen .chat-compose button.ig-icbtn svg{width:24px;height:24px;display:block}
 #igChatScreen .chat-compose button.ig-send{background:linear-gradient(135deg,#8b5cf6,#7c3aed);color:#fff;width:34px;height:34px;border-radius:50%;font-size:17px;flex:none;padding:0}
 #igChatScreen .chat-compose.no-text button.ig-send{display:none}
 #igChatScreen .chat-compose.has-text button.ig-mic{display:none}
 #igChatScreen .ig-mic{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;touch-action:none;-webkit-tap-highlight-color:transparent}
 #igChatScreen .ig-rec-bar{display:none;flex:1;min-width:0;align-items:center;gap:8px;padding:0 4px;font-size:14px;color:#111}
 #igChatScreen .chat-compose.recording .ig-rec-bar{display:flex}
-#igChatScreen .chat-compose.recording #igInput,#igChatScreen .chat-compose.recording .ig-icbtn:not(.ig-mic),#igChatScreen .chat-compose.recording .ig-cam,#igChatScreen .chat-compose.recording .poke-btn{display:none}
+#igChatScreen .chat-compose.recording #igInput,#igChatScreen .chat-compose.recording .ig-icbtn:not(.ig-mic),#igChatScreen .chat-compose.recording .ig-cam{display:none}
 #igChatScreen .ig-rec-dot{width:9px;height:9px;border-radius:50%;background:#e5484d;flex:none;animation:igRecBlink 1s infinite}
 @keyframes igRecBlink{50%{opacity:.25}}
 #igChatScreen .ig-rec-time{font-variant-numeric:tabular-nums;font-weight:600;flex:none}
@@ -2784,6 +2788,7 @@ body{background:#eceef2}
 #chatScreen .chat-message.wx-grouped{margin-top:-9px}
 #chatScreen .chat-message.wx-grouped>img.av{visibility:hidden;margin-top:0}
 #chatScreen .chat-message.wx-grouped .chat-name{display:none}
+#chatScreen .chat-message.wx-grouped .chat-bubble:before{content:none!important;display:none!important}
 #chatScreen .chat-msg-time,#chatScreen .rd-tag{display:none!important}
 #chatScreen .chat-message .rd-tag.wx-rd-hide{display:none}
 #chatScreen .chat-message{width:fit-content;max-width:86%;gap:8px;flex:none;align-self:flex-start}
@@ -16792,9 +16797,16 @@ const bStk=mel('button','ig-cbtn');bStk.innerHTML=IG_ICONS.smile;bStk.title='表
 bStk.onclick=()=>{renderIgStk();$('igStk').classList.toggle('hidden')};
 const bPh=mel('button','ig-cbtn');bPh.innerHTML=IG_ICONS.phone;bPh.title='通话';
 bPh.onclick=()=>setScreen('callScreen');
-const bTag=mel('button','ig-cbtn');bTag.innerHTML=IG_ICONS.tag;bTag.title='聊天室设置';
-bTag.onclick=()=>setScreen('igChatSet');
-acts.append(bStk,bPh,bTag);
+const bMore=mel('button','ig-cbtn ig-more','···');bMore.id='igMoreBtn';bMore.title='更多';bMore.setAttribute('aria-label','更多');
+const igMenuEl=mel('div','ig-chat-menu hidden');igMenuEl.id='igChatMenu';
+const igMenuPoke=mel('button','','让他主动说话');igMenuPoke.id='igMenuPoke';igMenuPoke.type='button';
+igMenuPoke.onclick=()=>{igMenuEl.classList.add('hidden');igScheduleReply()};
+const igMenuSet=mel('button','','聊天室设置');igMenuSet.id='igMenuSettings';igMenuSet.type='button';
+igMenuSet.onclick=()=>{igMenuEl.classList.add('hidden');setScreen('igChatSet')};
+igMenuEl.append(igMenuPoke,igMenuSet);
+bMore.onclick=e=>{e.stopPropagation();igMenuEl.classList.toggle('hidden')};
+document.addEventListener('click',e=>{if(!e.target.closest('#igChatMenu,#igMoreBtn'))igMenuEl.classList.add('hidden')});
+acts.append(bStk,bPh,bMore);
 hd.append(back,mid,acts);
 const bd=mel('div','app-body ig-cbody');bd.id='igCBody';
 const sp=mel('div','sticker-panel hidden');sp.id='igStk';
@@ -16822,14 +16834,12 @@ const plus=mel('button','ig-icbtn');plus.innerHTML=IG_ICONS.plus;plus.title='更
 plus.onclick=()=>igComposeSheet();
 const send=btn('↑',()=>igSend(),'ig-send');
 bar.append(cam,inp,rec,mic,pic,stk,plus,send);
-const poke=mel('button','poke-btn','⋯');poke.id='igPokeBtn';poke.title='让他先说话';poke.setAttribute('aria-label','让他先说话');
-poke.onclick=()=>igScheduleReply();
-cp.append(poke,bar);
+cp.append(bar);
 const pb2=mel('div','ig-pinbar hidden');pb2.id='igPinBar';
 const dn=mel('button','ig-down hidden','↓');dn.id='igDown';
 dn.onclick=()=>scrollElToBottom(bd);
 bd.addEventListener('scroll',()=>{dn.classList.toggle('hidden',bd.scrollHeight-bd.scrollTop-bd.clientHeight<80)});
-sec.append(hd,pb2,bd,sp,qb,cp,dn);$('phone').append(sec);
+sec.append(hd,igMenuEl,pb2,bd,sp,qb,cp,dn);$('phone').append(sec);
 let lp=null;
 const st=e=>{const el=e.target.closest('.ig-b,.im-sticker,.ig-scard,.ig-img');if(!el)return;const row=el.closest('.ig-row');const pt=e.touches?e.touches[0]:e;lp={x:pt.clientX,y:pt.clientY,t:setTimeout(()=>{lp=null;try{getSelection().removeAllRanges()}catch(_){}igMenu(row.dataset.id)},450)}};
 bd.addEventListener('touchstart',st,{passive:true});
