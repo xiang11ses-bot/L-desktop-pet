@@ -2428,20 +2428,20 @@ html.hb-doc-hidden .hb-runwin,html.hb-doc-hidden .hb-runin,html.hb-doc-hidden .h
 /* 三页图标统一尺寸：不因页数/小组件/图标数缩放，防 iOS 文字自动放大 */
 .home-screen{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .pager{transform:translateZ(0)}
-.pager .page{contain:layout paint}
+.pager .page{min-width:0}
 .pager .app-grid{grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:78px;min-height:178px}
 .pager .app-icon{width:100%;height:78px;padding:2px;font-size:11px;line-height:1.25;display:flex;flex-direction:column;align-items:center;justify-content:flex-start}
 .pager .app-icon .glyph{flex:none;width:53px;height:53px;margin:0 auto 6px;font-size:26px}
 .dock button{width:53px;height:53px;border-radius:17px}
-/* 滑页时降重绘：暂停动画、去毛玻璃/投影，will-change 只在滑动期间 */
-.home-screen.paging .pager .page{will-change:transform}
-.home-screen.paging .widget,.home-screen.paging .dock,.home-screen.paging .edit-bar button{backdrop-filter:none;-webkit-backdrop-filter:none}
-.home-screen.paging .pet-stage img{filter:none}
-.home-screen.paging .app-icon .glyph,.home-screen.paging .dock button,.home-screen.paging .widget,.home-screen.paging .dock{box-shadow:none}
+/* 滑页性能：paging 只暂停心跳动画，不再切换毛玻璃/阴影/滤镜（切换本身就是全页重绘） */
 .home-screen.paging .hb-runwin,.home-screen.paging .hb-runin,.home-screen.paging .hb-foot em{animation-play-state:paused!important}
+#homeScreen{overflow:hidden;will-change:auto;touch-action:pan-y}
+#homePet{-webkit-user-drag:none}
+.pager.dragging{scroll-snap-type:none}
+.pager .app-icon:not(.dragging){opacity:1;visibility:visible}
 .widget-page::-webkit-scrollbar{display:none}
 .home-screen.p2 .home-widgets,.home-screen.p2 .pet-stage,.home-screen.p3 .home-widgets,.home-screen.p3 .pet-stage{display:none}
-.home-screen.p2 #widgetPage,.home-screen.p3 #widgetPage3{display:grid;animation:wgIn .3s ease}
+.home-screen.p2 #widgetPage,.home-screen.p3 #widgetPage3{display:grid}
 @keyframes wgIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 .widget-page .hb-card{margin:0;grid-column:1/-1}
 .wg{position:relative;min-height:118px;border-radius:22px;padding:13px 14px;color:#4b4c52;background:linear-gradient(160deg,#fffdfa,#fbf1ec);border:1px solid #ffffffb3;box-shadow:0 8px 22px #2b2d3226;cursor:pointer;overflow:hidden;-webkit-tap-highlight-color:transparent;display:flex;flex-direction:column}
@@ -3927,7 +3927,7 @@ const t=e.touches[0];const dx=t.clientX-homeEdge.x,dy=t.clientY-homeEdge.y;
 if(Math.abs(dx)<=Math.abs(dy))return;
 if((homeEdge.left<=0&&dx>0)||(homeEdge.left>=homeEdge.max-1&&dx<0))e.preventDefault();
 },{passive:false});
-const clearHomeEdge=()=>{homeEdge=null;const pg=$('pager');if(pg&&activeScreen==='homeScreen'){const w=Math.max(1,pg.clientWidth);const target=Math.max(0,Math.min(2,Math.round(pg.scrollLeft/w)))*w;if(Math.abs(pg.scrollLeft-target)>1)pg.scrollTo({left:target,behavior:'smooth'})}document.querySelectorAll('.screen').forEach(x=>x.style.transform='')};
+const clearHomeEdge=()=>{homeEdge=null;document.querySelectorAll('.screen').forEach(x=>x.style.transform='');const hs=$('homeScreen');if(hs)setTimeout(()=>hs.classList.remove('paging'),250)};
 document.addEventListener('touchend',clearHomeEdge);
 document.addEventListener('touchcancel',clearHomeEdge);
 }
@@ -3988,7 +3988,7 @@ ids.forEach(id=>{
 const b=document.createElement('button');
 b.className='app-icon';b.dataset.app=id;
 const g=document.createElement('span');g.className='glyph';g.textContent=APPS[id].g;
-const cu=iconGet(id);if(cu){g.textContent='';g.classList.add('custom');g.style.background='url("'+cu+'") center/cover no-repeat'}
+const cu=iconGet(id);if(cu){g.textContent='';g.classList.add('custom');g.style.background='url("'+cu+'") center/cover no-repeat';try{const im=new Image();im.src=cu;if(im.decode)im.decode().catch(()=>{})}catch(e){}}
 b.append(g,APPS[id].n);
 grid.append(b);
 });
@@ -4015,10 +4015,16 @@ b.innerHTML='<i></i>';
 b.onclick=()=>goPage(i);
 d.append(b);
 }
-updateDots();
+__dotsPage=-1;updateDots();
 }
-function updateDots(){[...$('dots').children].forEach((b,i)=>b.classList.toggle('on',i===curPage()));const hs=$('homeScreen');if(hs){hs.classList.toggle('p2',curPage()===1);hs.classList.toggle('p3',curPage()===2)}}
-try{let __pgRaf=0,__pgSettle=0;const __pgScroll=()=>{const hs=$('homeScreen');if(hs)hs.classList.add('paging');if(!__pgRaf)__pgRaf=requestAnimationFrame(()=>{__pgRaf=0;[...$('dots').children].forEach((b,i)=>b.classList.toggle('on',i===curPage()))});clearTimeout(__pgSettle);__pgSettle=setTimeout(()=>{updateDots();const h2=$('homeScreen');if(h2)h2.classList.remove('paging')},140)};pager.addEventListener('scroll',__pgScroll,{passive:true});pager.addEventListener('touchstart',()=>{const hs=$('homeScreen');if(hs)hs.classList.add('paging')},{passive:true});
+let __dotsPage=-1;function updateDots(){const p=curPage();if(p===__dotsPage)return;__dotsPage=p;[...$('dots').children].forEach((b,i)=>b.classList.toggle('on',i===p));const hs=$('homeScreen');if(hs){hs.classList.toggle('p2',p===1);hs.classList.toggle('p3',p===2)}}
+try{let __pgRaf=0,__pgSettle=0,__pgLast=-1;const __pgDone=()=>{clearTimeout(__pgSettle);const hs=$('homeScreen');if(hs)hs.classList.remove('paging');updateDots()};const __pgScroll=()=>{const hs=$('homeScreen');if(hs&&!hs.classList.contains('paging'))hs.classList.add('paging');if(!__pgRaf)__pgRaf=requestAnimationFrame(()=>{__pgRaf=0;const p=curPage();if(p!==__pgLast){__pgLast=p;[...$('dots').children].forEach((b,i)=>b.classList.toggle('on',i===p))}});clearTimeout(__pgSettle);__pgSettle=setTimeout(__pgDone,160)};pager.addEventListener('scroll',__pgScroll,{passive:true});pager.addEventListener('scrollend',__pgDone,{passive:true});document.addEventListener('visibilitychange',()=>{if(document.hidden)__pgDone()});
+/* 小组件/立绘区不在 pager 里：在整页任意空白处左右滑都跟手换页，纵向仍交给小组件滚动 */
+let __sw=null;const __hs=$('homeScreen');
+__hs.addEventListener('touchstart',e=>{__sw=null;if((typeof editing!=='undefined'&&editing)||e.touches.length!==1)return;if(e.target.closest('#pager,.dock,#editBar,button,input,textarea,select,a'))return;const t=e.touches[0];__sw={x:t.clientX,y:t.clientY,dx:0,left:pager.scrollLeft,page:curPage(),lock:0,w:Math.max(1,pager.clientWidth)}},{passive:true});
+__hs.addEventListener('touchmove',e=>{if(!__sw||e.touches.length!==1)return;const t=e.touches[0],dx=t.clientX-__sw.x,dy=t.clientY-__sw.y;__sw.dx=dx;if(!__sw.lock){if(Math.abs(dx)<8&&Math.abs(dy)<8)return;__sw.lock=Math.abs(dx)>Math.abs(dy)*1.2?1:-1;if(__sw.lock===1)pager.classList.add('dragging')}if(__sw.lock!==1)return;e.preventDefault();pager.scrollLeft=Math.max(0,Math.min(__sw.w*2,__sw.left-dx))},{passive:false});
+const __swEnd=()=>{if(!__sw)return;const sw=__sw;__sw=null;pager.classList.remove('dragging');if(sw.lock===1)goPage(Math.abs(sw.dx)>40?sw.page+(sw.dx<0?1:-1):curPage())};
+__hs.addEventListener('touchend',__swEnd,{passive:true});__hs.addEventListener('touchcancel',__swEnd,{passive:true});
 }catch(__e){__rep(__e,391)}
 try{window.addEventListener('resize',()=>{goPage(curPage(),false);clampMiniCall()});
 }catch(__e){__rep(__e,392)}
@@ -17781,7 +17787,7 @@ s.append(h,i);
 });
 }
 try{setInterval(()=>{
-if(document.hidden||activeScreen!=='homeScreen')return;
+if(document.hidden||activeScreen!=='homeScreen'||$('homeScreen').classList.contains('paging'))return;
 document.querySelectorAll('.widget-page .wg-clock').forEach(r=>wgClockFill(r));
 document.querySelectorAll('.widget-page .wg-world').forEach(r=>wg2WorldFill(r));
 const cl=document.querySelector('.widget-page .wg-cal'),n=new Date();
