@@ -81,6 +81,16 @@ html,body,#phone,#homeScreen{overscroll-behavior:none}
 
 .wx-search-box{padding:8px 12px}
 .wx-search-input{width:100%;border:0;border-radius:8px;background:#fff;padding:8px 12px;text-align:center;font-size:14px;color:#333}
+.wx-pinbar{display:flex;align-items:center;gap:14px;width:calc(100% - 24px);margin:0 12px 8px;background:#fff;border:0;border-radius:8px;padding:13px 16px;text-align:left;font-size:14px;color:#333;box-shadow:0 0 0 1px #f0f0f0}
+.wx-pinbar-ic{flex:none;width:22px;height:22px;color:#555;display:grid;place-items:center}
+.wx-pinbar-ic svg{width:21px;height:21px}
+.wx-pinbar-txt{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.wx-pinbar-txt.empty{color:#aaa}
+.wx-suite.wx-dark .wx-pinbar{background:#1c1c1e;color:#f2f2f7;box-shadow:0 0 0 1px #2c2c2e}
+.wx-suite.wx-dark .wx-pinbar-ic{color:#c7c7cc}
+.wx-pin-edit{padding:12px 14px}
+.wx-pin-edit input{width:100%;border:0;border-radius:8px;background:#f2f2f2;padding:10px 12px;font-size:14px;color:#333}
+.wx-suite.wx-dark .wx-pin-edit input{background:#2c2c2e;color:#fff}
 
 .wx-list-card{background:#fff;border-top:1px solid #ebebeb;border-bottom:1px solid #ebebeb}
 .wx-contact-row{display:flex;align-items:center;gap:12px;width:100%;background:#fff;border:0;border-bottom:1px solid #f0f0f0;padding:11px 14px;text-align:left}
@@ -3669,7 +3679,9 @@ showMin:true,
 showAmPm:false,
 themeMode:'system',
 fontSize:14,
-replyAnim:true
+replyAnim:true,
+pinOn:true,
+pinText:''
 },p||{});
 }
 function saveWxPrefs(next){
@@ -8981,6 +8993,21 @@ top.append(leftBtn,mid,rightBtn||mel('span','','','wx-top-btn'));
 return top;
 }
 
+function wxEditPinText(){
+showModal(c=>{
+c.append(mel('h3','','置顶语'));
+const inp=mel('input','wx-search-input');inp.style.textAlign='left';inp.maxLength=60;
+inp.placeholder='写一句置顶语';inp.value=getWxPrefs().pinText||'';
+c.append(inp);
+const r=mel('div','row');r.style.marginTop='12px';
+r.append(
+btn('取消',()=>closeModal()),
+btn('保存',()=>{const p=getWxPrefs();p.pinText=inp.value.trim();p.pinOn=true;saveWxPrefs(p);closeModal();renderWechatSuite();toast('置顶语已保存')},'pri')
+);
+c.append(r);
+setTimeout(()=>inp.focus(),80);
+});
+}
 function renderWechatChats(box){
 box.append(renderWechatTop('WeChat',btn('＋',()=>{
 showModal(c=>{
@@ -9001,6 +9028,17 @@ sInp.value=wxSearchQ;
 sInp.oninput=()=>{wxSearchQ=sInp.value.trim();renderWechatSuite()};
 sBox.append(sInp);
 box.append(sBox);
+
+const _pinP=getWxPrefs();
+if(_pinP.pinOn&&!wxSearchQ){
+const pinBar=mel('button','wx-pinbar');
+const pinIc=mel('span','wx-pinbar-ic');
+pinIc.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M12 2.8 20.5 7.5v9L12 21.2 3.5 16.5v-9Z"/><path d="M3.5 7.5 12 12l8.5-4.5M12 12v9.2"/></svg>';
+const pinTxt=mel('span','wx-pinbar-txt'+(_pinP.pinText?'':' empty'),_pinP.pinText||'点击设置置顶语');
+pinBar.append(pinIc,pinTxt);
+pinBar.onclick=wxEditPinText;
+box.append(pinBar);
+}
 
 const listCard=mel('div','wx-list-card');
 const wxItems=[];
@@ -9284,6 +9322,16 @@ const animGroup=mel('div','wx-set-group');
 animGroup.append(addSwitchRow('回复动画','',p.replyAnim,v=>{p.replyAnim=v;saveWxPrefs(p)}));
 animGroup.append(mel('div','wx-set-note','关闭后对方仍会照常回复，只是不播放「正在输入」动画；顶栏「对方正在输入中…」不受影响。'));
 box.append(animGroup);
+
+box.append(mel('div','wx-set-sec','置顶语'));
+const pinGroup=mel('div','wx-set-group');
+pinGroup.append(addSwitchRow('显示置顶语','聊天列表搜索框下方',p.pinOn!==false,v=>{p.pinOn=v;saveWxPrefs(p);renderWechatSuite()}));
+const pinEditWrap=mel('div','wx-pin-edit');
+const pinInp=mel('input');pinInp.maxLength=60;pinInp.placeholder='写一句置顶语';pinInp.value=p.pinText||'';
+pinInp.onchange=()=>{p.pinText=pinInp.value.trim();saveWxPrefs(p);toast('置顶语已保存')};
+pinEditWrap.append(pinInp);
+pinGroup.append(pinEditWrap);
+box.append(pinGroup);
 
 const blGroup=mel('div','wx-set-group');
 blGroup.style.marginTop='10px';
