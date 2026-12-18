@@ -393,6 +393,14 @@ html,body,#phone,#homeScreen{overscroll-behavior:none}
 .cardrow .t{flex:1;word-break:break-all;line-height:1.45}
 .cardrow select{width:92px!important;flex:none;padding:6px!important;font-size:12px}
 .cardrow .x{flex:none;background:none!important;color:#c0614b!important;padding:6px!important;font-size:15px!important}
+.cardrow.sel{background:#eef2fb;border-radius:10px;padding-left:6px;padding-right:6px}
+.cardck{flex:none;width:22px;height:22px;border:1.5px solid #b9c2d4;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;color:#fff;background:#fff}
+.cardrow.sel .cardck{background:#7286ad;border-color:#7286ad}
+#cardBatchBar{background:#f4f6fb;border-radius:14px;padding:10px;margin:8px 0}
+#cardBatchBar .row{flex-wrap:wrap}
+#cardBatchBar button{flex:none;padding:7px 10px;font-size:12px}
+#cardBatchBar select{flex:1;min-width:110px}
+.chip{cursor:pointer}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 .chip{background:#eff1f6;border-radius:14px;padding:5px 6px 5px 11px;font-size:12px;display:flex;align-items:center;gap:4px}
 .chip button{padding:0 6px!important;background:none!important;color:#c0614b!important;font-size:14px!important}
@@ -3235,6 +3243,12 @@ body{background:#eceef2}
 <input id="cardSearch" placeholder="搜索字卡关键词">
 <select id="cardFilter"></select>
 <div class="subnote" id="cardCount"></div>
+<div class="row" style="margin:6px 0"><button id="cardBatchToggle" style="flex:none;padding:7px 14px;font-size:13px">多选</button><span class="subnote">点「多选」后勾选很多张，一键移到分类，不用一张张选</span></div>
+<div id="cardBatchBar" class="hidden">
+<div class="row"><b id="cardSelCount" style="font-size:13px">已选 0 张</b><button id="cardSelAll">全选当前列表</button><button id="cardSelNone">取消全选</button></div>
+<div class="row" style="margin-top:8px"><select id="cardBatchCat"></select><button id="cardBatchMove">移到这个分类</button></div>
+<div class="row" style="margin-top:8px"><button id="cardBatchDel" style="color:#c0614b">批量删除</button><button id="cardBatchExit">退出多选</button></div>
+</div>
 <div id="cardList"></div>
 <button id="cardMore" class="hidden" style="margin-top:8px">显示更多</button>
 </div>
@@ -3269,6 +3283,8 @@ body{background:#eceef2}
 <div class="settings-card">
 <h3>批量导入（一行一张）</h3>
 <textarea id="batchText" placeholder="一行一张字卡，短语字卡也用这里导入&#10;例如：&#10;我一直在&#10;今天也辛苦了&#10;想你了"></textarea>
+<div class="subnote" style="margin-top:8px">导入到分类</div>
+<select id="batchCat"></select>
 <div class="row" style="margin-top:8px"><button id="batchImport">批量导入</button></div>
 <div class="subnote" id="batchTip">空行会自动忽略，重复的字卡会自动跳过。</div>
 </div>
@@ -4383,14 +4399,19 @@ const cats=CL.cats.map(c=>[c,c]);
 fill('cardFilter',[['__all','全部分类'],['','未分组'],...cats]);
 fill('newCardCat',[['','未分组'],...cats]);
 fill('importCat',[['','未分组'],...cats]);
+if($('batchCat'))fill('batchCat',[['','未分组'],...cats]);
+if($('cardBatchCat'))fill('cardBatchCat',[['','未分组'],...cats,['__new','＋ 新建分类…']]);
+document.querySelectorAll('#cardList .cardrow select').forEach(sel=>{const v=sel.value;sel.replaceChildren();[['','未分组'],...cats].forEach(([vv,n])=>{const o=document.createElement('option');o.value=vv;o.textContent=n;sel.append(o)});sel.value=[...sel.options].some(o=>o.value===v)?v:''});
 const box=$('catList');box.replaceChildren();
-if(!CL.cats.length){box.innerHTML='<span class="subnote">还没有自建分类</span>'}
+[['__all','全部',CL.cards.length],['','未分组',CL.cards.filter(x=>!x.c).length]].forEach(([v,n,cnt])=>{const d=document.createElement('div');d.className='chip';d.title='点一下只看这个分类的字卡';d.textContent=n+'（'+cnt+'）';d.onclick=()=>{if(typeof setCardTab==='function')setCardTab('lib');$('cardFilter').value=v;renderCards(true)};box.append(d)});
+if(!CL.cats.length){const sp=document.createElement('span');sp.className='subnote';sp.textContent='还没有自建分类';box.append(sp)}
 CL.cats.forEach(c=>{
 const n=CL.cards.filter(x=>x.c===c).length;
-const d=document.createElement('div');d.className='chip';
+const d=document.createElement('div');d.className='chip';d.title='点一下只看这个分类的字卡';
 d.append(document.createTextNode(`${c}（${n}）`));
+d.onclick=()=>{if(typeof setCardTab==='function')setCardTab('lib');$('cardFilter').value=c;renderCards(true)};
 const x=document.createElement('button');x.textContent='✕';
-x.onclick=()=>{
+x.onclick=e=>{e.stopPropagation();
 if(!confirm(`删除分类「${c}」？其中的字卡会回到「未分组」。`))return;
 CL.cats=CL.cats.filter(v=>v!==c);
 CL.cards.forEach(k=>{if(k.c===c)k.c=''});
@@ -4399,15 +4420,17 @@ saveLib();refreshCatSelects();renderCards();
 d.append(x);box.append(d);
 });
 }
-window.__s=722;let cardLimit=60;
+window.__s=722;let cardLimit=60;let cardBatch=false;const cardSel=new Set();
+function cardFiltered(){const q=$('cardSearch').value.trim().toLowerCase(),f=$('cardFilter').value||'';return CL.cards.filter(c=>(f==='__all'||c.c===f)&&(!q||c.t.toLowerCase().includes(q)))}
+function cardBatchUI(){const bar=$('cardBatchBar');if(bar)bar.classList.toggle('hidden',!cardBatch);const t=$('cardBatchToggle');if(t)t.textContent=cardBatch?'退出多选':'多选';const n=$('cardSelCount');if(n)n.textContent='已选 '+cardSel.size+' 张'}
 function renderCards(resetLimit){
 if(resetLimit)cardLimit=60;
-const q=$('cardSearch').value.trim().toLowerCase(),f=$('cardFilter').value||'';
-const list=CL.cards.filter(c=>(f==='__all'||c.c===f)&&(!q||c.t.toLowerCase().includes(q)));
+const list=cardFiltered();
 $('cardCount').textContent=`字卡库共 ${CL.cards.length} 张，当前显示 ${Math.min(list.length,cardLimit)} / ${list.length} 张`;
 const box=$('cardList');box.replaceChildren();
 list.slice(0,cardLimit).forEach(c=>{
-const r=document.createElement('div');r.className='cardrow';r.dataset.id=c.id;
+const r=document.createElement('div');r.className='cardrow'+(cardBatch&&cardSel.has(c.id)?' sel':'');r.dataset.id=c.id;
+if(cardBatch){const ck=document.createElement('div');ck.className='cardck';ck.textContent=cardSel.has(c.id)?'✓':'';r.append(ck);r.onclick=()=>{cardSel.has(c.id)?cardSel.delete(c.id):cardSel.add(c.id);r.classList.toggle('sel',cardSel.has(c.id));ck.textContent=cardSel.has(c.id)?'✓':'';cardBatchUI()}}
 const t=document.createElement('div');t.className='t';t.textContent=c.t;
 const s=document.createElement('select');
 [['','未分组'],...CL.cats.map(v=>[v,v])].forEach(([v,n])=>{const o=document.createElement('option');o.value=v;o.textContent=n;s.append(o)});
@@ -4415,10 +4438,10 @@ s.value=c.c;
 s.onchange=()=>{c.c=s.value;saveLib();refreshCatSelects()};
 const x=document.createElement('button');x.className='x';x.textContent='✕';
 x.onclick=()=>{CL.cards=CL.cards.filter(k=>k.id!==c.id);saveLib();refreshCatSelects();renderCards()};
-r.append(t,s,x);box.append(r);
+if(cardBatch){r.append(t)}else{r.append(t,s,x)}box.append(r);
 });
 if(!list.length)box.innerHTML='<div class="empty-tip">没有符合的字卡</div>';
-$('cardMore').classList.toggle('hidden',list.length<=cardLimit);
+$('cardMore').classList.toggle('hidden',list.length<=cardLimit);cardBatchUI();
 }
 let petCardLimit=60;
 function renderPetCards(reset){
@@ -4449,6 +4472,29 @@ try{$('cardSearch').oninput=()=>renderCards(true);
 }catch(__e){__rep(__e,744)}
 try{$('cardFilter').onchange=()=>renderCards(true);
 }catch(__e){__rep(__e,745)}
+try{
+const setBatch=v=>{cardBatch=v;if(!v)cardSel.clear();refreshCatSelects();renderCards()};
+$('cardBatchToggle').onclick=()=>setBatch(!cardBatch);
+$('cardBatchExit').onclick=()=>setBatch(false);
+if($('batchCat'))$('batchCat').onchange=()=>{$('importCat').value=$('batchCat').value};
+$('importCat').onchange=()=>{if($('batchCat'))$('batchCat').value=$('importCat').value};
+$('cardSelAll').onclick=()=>{cardFiltered().forEach(c=>cardSel.add(c.id));renderCards()};
+$('cardSelNone').onclick=()=>{cardSel.clear();renderCards()};
+$('cardBatchMove').onclick=()=>{
+if(!cardSel.size)return toast('先勾选要移动的字卡');
+let target=$('cardBatchCat').value;
+if(target==='__new'){const n=(prompt('新分类名称')||'').trim();if(!n)return;if(n==='未分组')return toast('这个名字不能用');if(!CL.cats.includes(n))CL.cats.push(n);target=n}
+let moved=0;CL.cards.forEach(c=>{if(cardSel.has(c.id)){c.c=target;moved++}});
+saveLib();cardSel.clear();refreshCatSelects();renderCards();
+toast('已把 '+moved+' 张移到「'+(target||'未分组')+'」');
+};
+$('cardBatchDel').onclick=()=>{
+if(!cardSel.size)return toast('先勾选要删除的字卡');
+if(!confirm('删除选中的 '+cardSel.size+' 张字卡？'))return;
+CL.cards=CL.cards.filter(c=>!cardSel.has(c.id));const n=cardSel.size;cardSel.clear();
+saveLib();refreshCatSelects();renderCards();toast('已删除 '+n+' 张');
+};
+}catch(__e){__rep(__e,7451)}
 try{$('addCard').onclick=()=>{
 const t=$('newCardText').value.trim();
 if(!t)return toast('请先输入字卡内容');
@@ -4463,14 +4509,14 @@ const n=$('newCatName').value.trim();
 if(!n)return;
 if(n==='未分组'||CL.cats.includes(n))return toast('分类已存在');
 CL.cats.push(n);$('newCatName').value='';
-saveLib();refreshCatSelects();
+saveLib();refreshCatSelects();renderCards();toast('分类「'+n+'」已创建，字卡下拉里可以选了');
 };
 }catch(__e){__rep(__e,754)}
 window.__s=761;let cardTab='lib';
 try{$('batchImport').onclick=()=>{
 const lines=$('batchText').value.split(/\r?\n/).map(t=>t.trim()).filter(Boolean);
 if(!lines.length)return toast('请先输入字卡，一行一张');
-const target=$('importCat').value;
+const target=($('batchCat')?$('batchCat').value:$('importCat').value);
 if($('importReplace').checked){if(!confirm('将先清空现有全部字卡再导入，确定吗？'))return;CL.cards=[]}
 const have=new Set(CL.cards.map(c=>c.t+'\u0000'+c.c));let added=0;
 lines.forEach(t=>{const k=t+'\u0000'+target;if(have.has(k))return;have.add(k);CL.cards.push({id:uid(),t,c:target});added++});
