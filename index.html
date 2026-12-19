@@ -5236,14 +5236,15 @@ function hideMenu(){const m=$('msgMenu');if(m)m.remove()}
 function showMsgMenu(id,el){
 hideMenu();
 const x=LOG.find(v=>v.id===id);
-if(!x||x.k==='sys')return;
+if(!x)return;
+const sysLike=x.k==='sys'||x.k==='cg';if(sysLike)window.__lpMenuAt=Date.now();
 const m=document.createElement('div');m.id='msgMenu';m.className='msg-menu';
 const add=(l,fn)=>{const b=document.createElement('button');b.textContent=l;b.onclick=ev=>{ev.stopPropagation();hideMenu();fn()};m.append(b)};
-if(x.k==='t')add('复制',()=>{try{navigator.clipboard.writeText(x.t)}catch{};toast('已复制')});
+if(x.k==='t'||sysLike)add('复制',()=>{try{navigator.clipboard.writeText(x.t||x.ph||'')}catch{};toast('已复制')});
 if(x.k==='v'&&x.vl)add('转文字',()=>vlToggleTr(el,x));
-add('收藏',()=>addFavoriteFromItem('wx',x));
+if(!sysLike){add('收藏',()=>addFavoriteFromItem('wx',x));
 add('引用',()=>setQuote(x));
-if(x.m)add('撤回',()=>{if(confirm('确定撤回这条消息？'))recallMsg(id)});
+if(x.m)add('撤回',()=>{if(confirm('确定撤回这条消息？'))recallMsg(id)});}
 add('删除',()=>{if(confirm('确定删除这条消息？'))deleteMsg(id)});
 document.body.append(m);
 const r=el.getBoundingClientRect();
@@ -5259,10 +5260,11 @@ if(!e.target.closest('#plusMenu')&&e.target.id!=='plusBtn')$('plusMenu').classLi
 },true);
 }catch(__e){__rep(__e,1272)}
 window.__s=1277;let lp=null;
+document.addEventListener('click',e=>{if(Date.now()-(window.__lpMenuAt||0)<700&&e.target.closest&&e.target.closest('.chat-sys,.chat-cg')){e.stopPropagation();e.preventDefault()}},true);
 function lpStart(e){
-const el=e.target.closest('.chat-bubble,.chat-sticker,.chat-money,.chat-img');
+const el=e.target.closest('.chat-bubble,.chat-sticker,.chat-money,.chat-img,.chat-cg,.chat-sys');
 if(!el)return;
-const row=el.closest('.chat-message');
+const row=el.closest('.chat-message')||el;
 const pt=e.touches?e.touches[0]:e;
 lp={x:pt.clientX,y:pt.clientY,t:setTimeout(()=>{lp=null;showMsgMenu(row.dataset.id,el)},450)};
 }
@@ -5289,10 +5291,10 @@ try{msgBox.addEventListener('mousemove',lpMove);
 try{msgBox.addEventListener('mouseup',lpEnd);
 }catch(__e){__rep(__e,1298)}
 try{msgBox.addEventListener('contextmenu',e=>{
-const el=e.target.closest('.chat-bubble,.chat-sticker,.chat-money,.chat-img');
+const el=e.target.closest('.chat-bubble,.chat-sticker,.chat-money,.chat-img,.chat-cg,.chat-sys');
 if(!el)return;
 e.preventDefault();
-showMsgMenu(el.closest('.chat-message').dataset.id,el);
+showMsgMenu((el.closest('.chat-message')||el).dataset.id,el);
 });
 }catch(__e){__rep(__e,1299)}
 
@@ -12182,12 +12184,13 @@ if(document.hidden&&'Notification'in window&&Notification.permission==='granted'
 function wbDmMenu(thread,id,el,isCo){
 hideMenu();
 const x=thread.find(v=>v.id===id);if(!x)return;
+if(x.k==='sys')window.__lpMenuAt=Date.now();
 const m=document.createElement('div');m.id='msgMenu';m.className='msg-menu';
 const add=(l,f)=>{const b=document.createElement('button');b.textContent=l;b.onclick=ev=>{ev.stopPropagation();hideMenu();f()};m.append(b)};
 if(x.k!=='s')add('复制',()=>{try{navigator.clipboard.writeText(x.t)}catch{};toast('已复制')});
-add('收藏',()=>addFavoriteFromItem('wb',{id:x.id,m:x.from==='me'?1:0,k:x.k==='s'?'s':'t',t:x.t,sid:x.sid,ts:x.ts}));
+if(x.k!=='sys'){add('收藏',()=>addFavoriteFromItem('wb',{id:x.id,m:x.from==='me'?1:0,k:x.k==='s'?'s':'t',t:x.t,sid:x.sid,ts:x.ts}));
 add('引用',()=>{wbDmQuote={w:x.from==='me'?'me':'pet',t:x.k==='s'?'[表情包]':String(x.t).slice(0,40),id:x.id};renderWeibo();setTimeout(()=>{const i=document.getElementById('wbDmInput');if(i)i.focus()},50)});
-if(x.from==='me'&&['t','s'].includes(x.k))add('撤回',()=>{if(!confirm('确定撤回这条消息？'))return;x.k='sys';x.t='你撤回了一条消息';x.q=null;x.sid=null;x.go=null;saveWbDms();renderWeibo()});
+if(x.from==='me'&&['t','s'].includes(x.k))add('撤回',()=>{if(!confirm('确定撤回这条消息？'))return;x.k='sys';x.t='你撤回了一条消息';x.q=null;x.sid=null;x.go=null;saveWbDms();renderWeibo()});}
 add('删除',()=>{if(!confirm('确定删除这条私信？'))return;const i=thread.findIndex(v=>v.id===id);if(i>=0)thread.splice(i,1);saveWbDms();renderWeibo()});
 document.body.append(m);
 const r=el.getBoundingClientRect();
@@ -12215,7 +12218,7 @@ dmWrap.append(head);
 const th=mel('div','wb-dm-thread');
 if(!thread.length)th.append(mel('div','empty-tip','还没有私信消息，发一条试试吧'));
 thread.forEach(m=>{
-if(m.k==='sys'){const s=mel('div','chat-sys',m.t);s.style.margin='4px auto';if(m.go){s.style.cursor='pointer';s.style.color='#576b95';s.style.textDecoration='underline';s.onclick=()=>gotoLink(m.go)}th.append(s);return}
+if(m.k==='sys'){const s=mel('div','chat-sys',m.t);s.dataset.id=m.id;s.style.margin='4px auto';if(m.go){s.style.cursor='pointer';s.style.color='#576b95';s.style.textDecoration='underline';s.onclick=()=>gotoLink(m.go)}th.append(s);return}
 const r=mel('div','dm-row'+(m.from==='me'?' me':''));r.dataset.id=m.id;
 const av=mel('img');av.src=m.from==='me'?wbAv('me'):partnerAv;
 let body;
@@ -12236,11 +12239,11 @@ if(m.q){const qe=mel('div','im-quote',(m.q.w==='me'?userName():partnerName)+'：
 if(m.from==='me'){const col=mel('div','dm-col');col.append(body,rdTag(m));r.append(av,col)}else r.append(av,body);th.append(r);
 });
 let lp=null;
-const st0=e=>{const el=e.target.closest('.dm-bub,.im-sticker');if(!el)return;const row=el.closest('.dm-row');const pt=e.touches?e.touches[0]:e;lp={x:pt.clientX,y:pt.clientY,t:setTimeout(()=>{lp=null;wbDmMenu(thread,row.dataset.id,el,isCo)},450)}};
+const st0=e=>{const el=e.target.closest('.dm-bub,.im-sticker,.chat-sys');if(!el)return;const row=el.closest('.dm-row')||el;const pt=e.touches?e.touches[0]:e;lp={x:pt.clientX,y:pt.clientY,t:setTimeout(()=>{lp=null;wbDmMenu(thread,row.dataset.id,el,isCo)},450)}};
 th.addEventListener('touchstart',st0,{passive:true});
 th.addEventListener('touchmove',e=>{if(!lp)return;const p=e.touches[0];if(Math.hypot(p.clientX-lp.x,p.clientY-lp.y)>10){clearTimeout(lp.t);lp=null}},{passive:true});
 th.addEventListener('touchend',()=>{if(lp){clearTimeout(lp.t);lp=null}});
-th.addEventListener('contextmenu',e=>{const el=e.target.closest('.dm-bub,.im-sticker');if(!el)return;e.preventDefault();wbDmMenu(thread,el.closest('.dm-row').dataset.id,el,isCo)});
+th.addEventListener('contextmenu',e=>{const el=e.target.closest('.dm-bub,.im-sticker,.chat-sys');if(!el)return;e.preventDefault();wbDmMenu(thread,(el.closest('.dm-row')||el).dataset.id,el,isCo)});
 dmWrap.append(th);
 if(wbDmStkOn){
 const sp=mel('div','sticker-panel');
@@ -14000,13 +14003,14 @@ function showImMsgMenu(id,el){
 hideMenu();
 const x=IM.find(v=>v.id===id);
 if(!x)return;
+if(x.k==='sys')window.__lpMenuAt=Date.now();
 const m=document.createElement('div');m.id='msgMenu';m.className='msg-menu';
 const add=(l,fn)=>{const b=document.createElement('button');b.textContent=l;b.onclick=ev=>{ev.stopPropagation();hideMenu();fn()};m.append(b)};
 if(x.k!=='s'&&x.k!=='v')add('复制',()=>{try{navigator.clipboard.writeText(x.t||'')}catch{};toast('已复制')});
 if(x.k==='v'&&x.vl)add('转文字',()=>vlToggleTr(el,x));
-add('收藏',()=>addFavoriteFromItem('im',x));
+if(x.k!=='sys'){add('收藏',()=>addFavoriteFromItem('im',x));
 add('引用',()=>setImQuote(x));
-if(x.m&&['t','s'].includes(x.k))add('撤回',()=>{if(confirm('确定撤回这条消息？'))recallImMsg(id)});
+if(x.m&&['t','s'].includes(x.k))add('撤回',()=>{if(confirm('确定撤回这条消息？'))recallImMsg(id)});}
 add('删除',()=>{if(confirm('确定删除这条消息？'))deleteImMsg(id)});
 document.body.append(m);
 const r=el.getBoundingClientRect();
@@ -14019,9 +14023,9 @@ window.__s=8766;let imLp=null;
 let imBodyEl;try{imBodyEl=$('imBody')
 }catch(__e){__rep(__e,8767)}
 try{imBodyEl.addEventListener('touchstart',e=>{
-const el=e.target.closest('.im-b,.im-sticker');
+const el=e.target.closest('.im-b,.im-sticker,.chat-sys');
 if(!el)return;
-const row=el.closest('.im-row');
+const row=el.closest('.im-row')||el;
 const pt=e.touches[0];
 imLp={x:pt.clientX,y:pt.clientY,t:setTimeout(()=>{imLp=null;showImMsgMenu(row.dataset.id,el)},450)};
 },{passive:true});
@@ -14038,9 +14042,9 @@ try{imBodyEl.addEventListener('touchend',imLpEnd);
 try{imBodyEl.addEventListener('touchcancel',imLpEnd);
 }catch(__e){__rep(__e,8782)}
 try{imBodyEl.addEventListener('mousedown',e=>{
-const el=e.target.closest('.im-b,.im-sticker');
+const el=e.target.closest('.im-b,.im-sticker,.chat-sys');
 if(!el)return;
-imLp={x:e.clientX,y:e.clientY,t:setTimeout(()=>{imLp=null;showImMsgMenu(el.closest('.im-row').dataset.id,el)},450)};
+imLp={x:e.clientX,y:e.clientY,t:setTimeout(()=>{imLp=null;showImMsgMenu((el.closest('.im-row')||el).dataset.id,el)},450)};
 });
 }catch(__e){__rep(__e,8783)}
 try{imBodyEl.addEventListener('mousemove',e=>{if(imLp&&Math.hypot(e.clientX-imLp.x,e.clientY-imLp.y)>10){clearTimeout(imLp.t);imLp=null}});
@@ -14048,10 +14052,10 @@ try{imBodyEl.addEventListener('mousemove',e=>{if(imLp&&Math.hypot(e.clientX-imLp
 try{imBodyEl.addEventListener('mouseup',imLpEnd);
 }catch(__e){__rep(__e,8789)}
 try{imBodyEl.addEventListener('contextmenu',e=>{
-const el=e.target.closest('.im-b,.im-sticker');
+const el=e.target.closest('.im-b,.im-sticker,.chat-sys');
 if(!el)return;
 e.preventDefault();
-showImMsgMenu(el.closest('.im-row').dataset.id,el);
+showImMsgMenu((el.closest('.im-row')||el).dataset.id,el);
 });
 }catch(__e){__rep(__e,8790)}
 
@@ -14064,7 +14068,7 @@ let prevDay='';
 IM.forEach(x=>{
 const d=dayStr(x.ts||Date.now());
 if(d!==prevDay){prevDay=d;b.append(mel('div','im-time',d))}
-if(x.k==='sys'){const s=mel('div','chat-sys',x.t);s.style.margin='4px auto';if(x.go){s.style.cursor='pointer';s.style.color='#576b95';s.style.textDecoration='underline';s.onclick=()=>gotoLink(x.go)}b.append(s);return}
+if(x.k==='sys'){const s=mel('div','chat-sys',x.t);s.dataset.id=x.id;s.style.margin='4px auto';if(x.go){s.style.cursor='pointer';s.style.color='#576b95';s.style.textDecoration='underline';s.onclick=()=>gotoLink(x.go)}b.append(s);return}
 const r=mel('div','im-row'+(x.m?' mine':''));
 r.dataset.id=x.id;
 if(x.k==='s'){
@@ -14291,7 +14295,7 @@ MORU.forEach(x=>{
 const d=dayStr(x.ts||Date.now());
 if(d!==prevDay){prevDay=d;b.append(mel('div','moru-day',d));prevM=null}
 if(x.k==='sys'){
-const s=mel('div','chat-sys',x.t);
+const s=mel('div','chat-sys',x.t);s.dataset.id=x.id;
 if(x.go){s.style.cssText='cursor:pointer;color:#576b95;text-decoration:underline';s.onclick=()=>gotoLink(x.go)}
 b.append(s);
 return;
@@ -14494,13 +14498,14 @@ function hideMoruMsgMenu(){const m=$('moruMsgMenu');if(m)m.remove()}
 function showMoruMsgMenu(id,el){
 hideMoruMsgMenu();
 const x=MORU.find(v=>v.id===id);
-if(!x||x.k==='sys')return;
+if(!x)return;
+if(x.k==='sys')window.__lpMenuAt=Date.now();
 const m=document.createElement('div');m.id='moruMsgMenu';m.className='msg-menu';
 const add=(l,fn)=>{const b=document.createElement('button');b.textContent=l;b.onclick=ev=>{ev.stopPropagation();hideMoruMsgMenu();fn()};m.append(b)};
-if(x.k==='t')add('复制',()=>{try{navigator.clipboard.writeText(x.t)}catch(e){}toast('已复制')});
+if(x.k==='t'||x.k==='sys')add('复制',()=>{try{navigator.clipboard.writeText(x.t||'')}catch(e){}toast('已复制')});
 if(x.k==='v'&&x.vl)add('转文字',()=>vlToggleTr(el,x));
-add('引用',()=>setMoruQuote(x));
-if(x.m&&['t','s','v'].includes(x.k))add('撤回',()=>{if(confirm('确定撤回这条消息？'))recallMoruMsg(id)});
+if(x.k!=='sys'){add('引用',()=>setMoruQuote(x));
+if(x.m&&['t','s','v'].includes(x.k))add('撤回',()=>{if(confirm('确定撤回这条消息？'))recallMoruMsg(id)});}
 add('删除',()=>{if(confirm('确定删除这条消息？'))deleteMoruMsg(id)});
 document.body.append(m);
 const r=el.getBoundingClientRect();
@@ -14510,9 +14515,9 @@ m.style.left=Math.min(Math.max(8,r.left),innerWidth-m.offsetWidth-8)+'px';
 }
 let moruLp=null;
 function moruLpStart(e){
-const el=e.target.closest('.moru-b,.moru-sticker,.moru-money-b');
+const el=e.target.closest('.moru-b,.moru-sticker,.moru-money-b,.chat-sys');
 if(!el)return;
-const row=el.closest('.moru-row');if(!row)return;
+const row=el.closest('.moru-row')||el;
 const pt=e.touches?e.touches[0]:e;
 moruLp={x:pt.clientX,y:pt.clientY,t:setTimeout(()=>{moruLp=null;showMoruMsgMenu(row.dataset.id,el)},450)};
 }
@@ -14531,7 +14536,7 @@ mb.addEventListener('mousedown',moruLpStart);
 mb.addEventListener('mousemove',moruLpMove);
 mb.addEventListener('mouseup',moruLpEnd);
 mb.addEventListener('click',e=>{const mc=e.target.closest('.chat-money');if(mc&&mc.dataset.tid&&!$('moruMsgMenu'))openTxDetail(mc.dataset.tid)});
-mb.addEventListener('contextmenu',e=>{const el=e.target.closest('.moru-b,.moru-sticker,.moru-money-b');if(!el)return;e.preventDefault();const row=el.closest('.moru-row');if(row)showMoruMsgMenu(row.dataset.id,el)});
+mb.addEventListener('contextmenu',e=>{const el=e.target.closest('.moru-b,.moru-sticker,.moru-money-b,.chat-sys');if(!el)return;e.preventDefault();const row=el.closest('.moru-row')||el;showMoruMsgMenu(row.dataset.id,el)});
 }catch(__e){__rep(__e,12120)}
 try{$('moruBack').onclick=()=>setScreen('moruContactsScreen')}catch(__e){__rep(__e,12102)}
 try{$('moruMore').onclick=e=>{e.stopPropagation();$('moruMenu').classList.toggle('hidden')}}catch(__e){__rep(__e,12103)}
@@ -16898,12 +16903,12 @@ dn.onclick=()=>scrollElToBottom(bd);
 bd.addEventListener('scroll',()=>{dn.classList.toggle('hidden',bd.scrollHeight-bd.scrollTop-bd.clientHeight<80)});
 sec.append(hd,igMenuEl,pb2,bd,sp,qb,cp,dn);$('phone').append(sec);
 let lp=null;
-const st=e=>{const el=e.target.closest('.ig-b,.im-sticker,.ig-scard,.ig-img');if(!el)return;const row=el.closest('.ig-row');const pt=e.touches?e.touches[0]:e;lp={x:pt.clientX,y:pt.clientY,t:setTimeout(()=>{lp=null;try{getSelection().removeAllRanges()}catch(_){}igMenu(row.dataset.id)},450)}};
+const st=e=>{const el=e.target.closest('.ig-b,.im-sticker,.ig-scard,.ig-img,.chat-sys');if(!el)return;const row=el.closest('.ig-row')||el;const pt=e.touches?e.touches[0]:e;lp={x:pt.clientX,y:pt.clientY,t:setTimeout(()=>{lp=null;try{getSelection().removeAllRanges()}catch(_){}igMenu(row.dataset.id)},450)}};
 bd.addEventListener('touchstart',st,{passive:true});
 bd.addEventListener('touchmove',e=>{if(!lp)return;const p=e.touches[0];if(Math.hypot(p.clientX-lp.x,p.clientY-lp.y)>10){clearTimeout(lp.t);lp=null}},{passive:true});
 bd.addEventListener('touchend',()=>{if(lp){clearTimeout(lp.t);lp=null}});
 bd.addEventListener('selectstart',e=>{const n=e.target.nodeType===1?e.target:e.target.parentElement;if(n&&n.closest&&n.closest('.ig-row'))e.preventDefault()});
-bd.addEventListener('contextmenu',e=>{const el=e.target.closest('.ig-b,.im-sticker,.ig-scard,.ig-img');if(!el)return;e.preventDefault();igMenu(el.closest('.ig-row').dataset.id)});
+bd.addEventListener('contextmenu',e=>{const el=e.target.closest('.ig-b,.im-sticker,.ig-scard,.ig-img,.chat-sys');if(!el)return;e.preventDefault();igMenu((el.closest('.ig-row')||el).dataset.id)});
 }
 function renderIgStk(){
 const g=$('igStkGrid');g.replaceChildren();
@@ -16928,10 +16933,11 @@ return String(v.t||'[消息]').slice(0,40);
 function igMenu(id){
 closeIgMenu();
 const x=IG.chat.find(v=>v.id===id);if(!x)return;
+if(x.k==='sys')window.__lpMenuAt=Date.now();
 const src=document.querySelector('#igCBody .ig-row[data-id="'+id+'"] .ig-wrap');
 const ov=mel('div','ig-mo');ov.id='igMo';ov.onclick=closeIgMenu;
 const col=mel('div','ig-mcol'+(x.m?' mine':''));
-if(!x.m){
+if(!x.m&&x.k!=='sys'){
 const bar=mel('div','ig-ebar');
 const setRx=e=>{x.rx=x.rx||{};if(x.rx.me===e)delete x.rx.me;else x.rx.me=e;saveIg();closeIgMenu();renderIgChat()};
 const drawBar=()=>{
@@ -16949,11 +16955,11 @@ drawBar();col.append(bar);
 if(src){const cl=src.cloneNode(true);cl.style.maxWidth='88%';col.append(cl)}
 const m=mel('div','ig-mmenu');
 const add=(ic,l,f,cls)=>{const b=mel('button',cls||'');b.append(mel('i','',ic),document.createTextNode(l));b.onclick=ev=>{ev.stopPropagation();closeIgMenu();f()};m.append(b)};
-add('↩','回覆',()=>{igQuote={w:x.m?'me':'pet',t:igQuoteText(x),id:x.id};$('igQt').textContent='回复：'+igQuote.t;$('igQb').classList.remove('hidden');$('igInput').focus()});
-if(x.k==='t')add('⧉','复制',()=>{try{navigator.clipboard.writeText(x.t)}catch{};toast('已复制')});
+if(x.k!=='sys')add('↩','回覆',()=>{igQuote={w:x.m?'me':'pet',t:igQuoteText(x),id:x.id};$('igQt').textContent='回复：'+igQuote.t;$('igQb').classList.remove('hidden');$('igInput').focus()});
+if(x.k==='t'||x.k==='sys')add('⧉','复制',()=>{try{navigator.clipboard.writeText(x.t)}catch{};toast('已复制')});
 if(x.k==='v'&&x.vl)add('文','转文字',()=>vlToggleTr(document.querySelector('#igCBody .ig-row[data-id="'+id+'"]'),x));
-add('☆','收藏',()=>addFavoriteFromItem('ig',x));
-add('📌',x.pin?'取消钉选':'钉选',()=>{if(x.pin)delete x.pin;else x.pin=Date.now();saveIg();renderIgChat()});
+if(x.k!=='sys')add('☆','收藏',()=>addFavoriteFromItem('ig',x));
+if(x.k!=='sys')add('📌',x.pin?'取消钉选':'钉选',()=>{if(x.pin)delete x.pin;else x.pin=Date.now();saveIg();renderIgChat()});
 if(x.m&&['t','s','img','v'].includes(x.k))add('⤺','撤回',()=>{if(!confirm('确定撤回这条消息？'))return;x.k='sys';x.t='你撤回了一条消息';x.q=null;x.sid=null;x.src=null;x.img=null;x.u=null;x.vl=null;x.vt='';x.go=null;delete x.rx;delete x.pin;delete x.nr;saveIg();renderIgChat()});
 add('🗑','对你删除',()=>{if(!confirm('确定删除这条消息？'))return;IG.chat=IG.chat.filter(v=>v.id!==id);saveIg();renderIgChat()},'danger');
 col.append(m);ov.append(col);document.body.append(ov);
@@ -17013,7 +17019,7 @@ let last=0;
 IG.chat.forEach((x,ix)=>{
 if(x.ts-last>600000)bd.append(mel('div','im-time',fmtTime(x.ts)));
 last=x.ts;
-if(x.k==='sys'){const s=mel('div','chat-sys',x.t);s.style.margin='4px auto';if(x.go){s.style.cursor='pointer';s.style.color='#576b95';s.style.textDecoration='underline';s.onclick=()=>gotoLink(x.go)}bd.append(s);return}
+if(x.k==='sys'){const s=mel('div','chat-sys',x.t);s.dataset.id=x.id;s.style.margin='4px auto';if(x.go){s.style.cursor='pointer';s.style.color='#576b95';s.style.textDecoration='underline';s.onclick=()=>gotoLink(x.go)}bd.append(s);return}
 const r=mel('div','ig-row'+(x.m?' mine':''));r.dataset.id=x.id;
 const rxs=x.rx?[x.rx.me,x.rx.pet].filter(Boolean):[];
 const w=mel('div','ig-wrap'+(rxs.length?' hasrx':''));
