@@ -81,9 +81,9 @@ html,body,#phone,#homeScreen{overscroll-behavior:none}
 
 .wx-search-box{padding:8px 12px}
 .wx-search-input{width:100%;border:0;border-radius:8px;background:#fff;padding:8px 12px;text-align:center;font-size:14px;color:#333}
-.wx-pinbar{display:flex;align-items:center;gap:14px;width:calc(100% - 24px);margin:0 12px 8px;background:#fff;border:0;border-radius:8px;padding:13px 16px;text-align:left;font-size:14px;color:#333;box-shadow:0 0 0 1px #f0f0f0}
-.wx-pinbar-ic{flex:none;width:22px;height:22px;color:#555;display:grid;place-items:center}
-.wx-pinbar-ic svg{width:21px;height:21px}
+.wx-pinbar{display:flex;align-items:center;gap:10px;width:calc(100% - 24px);margin:0 12px 6px;background:#fff;border:0;border-radius:7px;padding:8px 14px;text-align:left;font-size:13px;line-height:1.35;color:#333;box-shadow:0 0 0 1px #f0f0f0}
+.wx-pinbar-ic{flex:none;width:18px;height:18px;color:#555;display:grid;place-items:center}
+.wx-pinbar-ic svg{width:17px;height:17px}
 .wx-pinbar-txt{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .wx-pinbar-txt.empty{color:#aaa}
 .wx-suite.wx-dark .wx-pinbar{background:#1c1c1e;color:#f2f2f7;box-shadow:0 0 0 1px #2c2c2e}
@@ -2799,6 +2799,13 @@ body{background:#eceef2}
 #chatScreen .chat-message.wx-grouped>img.av{visibility:hidden;margin-top:0}
 #chatScreen .chat-message.wx-grouped .chat-name{display:none}
 #chatScreen .chat-message.wx-grouped .chat-bubble:before{content:none!important;display:none!important}
+#chatScreen .chat-message>img.av,#chatScreen .chat-message>.av-fallback{width:38px;height:38px;border-radius:6px;flex:none;object-fit:cover;background:#e8e8e8}
+#chatScreen .chat-message>.av-fallback{display:grid;place-items:center;color:#8a8f98;font-size:15px;font-weight:600}
+#chatScreen .chat-message.mine>img.av,#chatScreen .chat-message.mine>.av-fallback{margin-top:0}
+#chatScreen .chat-message:not(.mine)>img.av,#chatScreen .chat-message:not(.mine)>.av-fallback{margin-top:17px}
+#chatScreen .chat-message.wx-grouped>img.av,#chatScreen .chat-message.wx-grouped>.av-fallback{visibility:hidden;margin-top:0}
+#chatScreen .chat-bubble:before{top:14px;left:-4px;border-width:4px}
+#chatScreen .chat-message.mine .chat-bubble:before{right:-4px;border-width:4px}
 #chatScreen .chat-msg-time,#chatScreen .rd-tag{display:none!important}
 #chatScreen .chat-message .rd-tag.wx-rd-hide{display:none}
 #chatScreen .chat-message{width:fit-content;max-width:86%;gap:8px;flex:none;align-self:flex-start}
@@ -5099,9 +5106,11 @@ const d=document.createElement('div');d.className='chat-sys';d.dataset.id=x.id;d
 const row=document.createElement('div');
 row.className='chat-message'+(x.m?' mine':'');
 row.dataset.id=x.id;row.dataset.side=x.m?'me':'pet';row.dataset.ts=x.ts||0;
-const av=document.createElement('img');
-av.className='av';av.dataset.side=x.m?'me':'pet';av.alt=x.m?'我':'L';
-setImg(av,x.m?meAv():petAv());
+const avSrc=x.m?meAv():petAv();
+let av;
+if(avSrc&&avSrc!==DEF_AV){av=document.createElement('img');av.alt='';av.onerror=()=>{const fb=document.createElement('div');fb.className='av av-fallback';fb.dataset.side=av.dataset.side;fb.textContent=((x.m?userName():petName())||'').trim().slice(0,1)||(x.m?'我':'L');av.replaceWith(fb)};av.src=avSrc}
+else{av=document.createElement('div');av.className='av av-fallback';av.textContent=((x.m?userName():petName())||'').trim().slice(0,1)||(x.m?'我':'L')}
+av.classList.add('av');av.dataset.side=x.m?'me':'pet';
 
 const colWrap=document.createElement('div');colWrap.className='chat-col';
 let body;
@@ -5131,7 +5140,7 @@ body.append(f,s);
 const t=document.createElement('div');t.textContent=x.t;body.append(t);
 }
 }
-colWrap.append(mel('div','chat-name',x.m?'我':wechatName()),body);
+if(!x.m)colWrap.append(mel('div','chat-name',wechatName()));colWrap.append(body);
 if(x.q){
 const sq=document.createElement('div');sq.className='chat-quote';
 const qText=String(x.q.t||'');
@@ -17431,7 +17440,6 @@ thShow=60;
 ensureThreads();renderThreads();
 };}catch(__e){__rep(__e,10720)}
 window.__threads={posts:()=>TH,send:thSend,schedule:thScheduleReply,render:renderThreads,ensure:ensureThreads,menu:thMenu};
-
 /* ===== L 的 emoji 回应库 ===== */
 window.__s=10742;const IG_EMO_DEF=['❤️','🥹','😂','😍','🫶','🔥'];
 function igEmojis(){const a=J('l_ig_emojis',null);return Array.isArray(a)?a:IG_EMO_DEF.slice()}
