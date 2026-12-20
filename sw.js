@@ -2,7 +2,7 @@
 /* L · Pocket Companion — Service Worker（离线优先 · 安全更新）
  * 改了 sw.js 本身或想强制所有设备换新缓存时，把 VERSION 加 1 即可。
  * 发版四件套一起 bump：本文件 VERSION、index 的 L_SW_VER、meta l-version＋L_VERSION、index 尾部 L_MAIN_END 标记。 */
-const VERSION='v16';
+const VERSION='v17';
 const CACHE='l-companion-'+VERSION;          // 程序外壳（随版本更换）
 const RUNTIME='l-companion-runtime';         // 运行时资源（图片、字体等，跨版本保留）
 const KEEP=[CACHE,RUNTIME];
@@ -24,7 +24,7 @@ self.addEventListener('install',event=>{
 event.waitUntil((async()=>{
 try{
 const cache=await caches.open(CACHE);
-const res=await fetch('./index.html',{cache:'reload'});
+const res=await fetch('./index.html?lfresh='+Date.now()+'-'+Math.random(),{cache:'no-store'});
 if(!res.ok||!(await validShell(res)))throw new Error('index.html 预缓存不完整，放弃本次更新');
 await cache.put('./index.html',res.clone());
 await cache.put('./',res);
@@ -42,9 +42,15 @@ self.addEventListener('activate',event=>{
 event.waitUntil((async()=>{
 const keys=await caches.keys();
 await Promise.all(keys.filter(k=>k.startsWith('l-companion-')&&!KEEP.includes(k)).map(k=>caches.delete(k)));
+/* 清掉舊版誤快取的 sw.js 版本檢查回應（v16 病因：ignoreSearch 匹配到舊 sw.js） */
+try{const rt=await caches.open(RUNTIME);const reqs=await rt.keys();
+await Promise.all(reqs.filter(r=>{try{const u=new URL(r.url);return u.pathname.endsWith('/sw.js')||u.searchParams.has('__vcheck')}catch(_){return false}}).map(r=>rt.delete(r)))}catch(_){}
 await self.clients.claim();
-const cs=await self.clients.matchAll({type:'window'});
-cs.forEach(c=>c.postMessage({type:'SW_UPDATED',version:VERSION}));
+const notify=async()=>{const cs=await self.clients.matchAll({type:'window',includeUncontrolled:true});
+cs.forEach(c=>c.postMessage({type:'SW_UPDATED',version:VERSION}))};
+await notify();
+await new Promise(r=>setTimeout(r,2500));
+await notify(); /* 再通知一次：舊頁面忙碌/正在重載時也不漏接 */
 })());
 });
 
@@ -62,6 +68,7 @@ if(req.method!=='GET')return;                       // POST（AI 请求等）一
 if(req.headers.has('range'))return;                 // 音视频分段请求交给浏览器
 const url=new URL(req.url);
 const sameOrigin=url.origin===self.location.origin;
+if(sameOrigin&&(url.pathname.endsWith('/sw.js')||url.searchParams.has('__vcheck')))return; /* 版本檢查直通網路，絕不攔截/快取 */
 if(!sameOrigin&&!FONT_HOSTS.includes(url.hostname))return;   // 其他跨域（含 AI 服务）不拦截
 if(sameOrigin&&NO_CACHE.test(url.pathname))return;           // 同源接口不缓存
 if(req.mode==='navigate'){event.respondWith(handleNavigate(event));return}
@@ -72,6 +79,12 @@ const isCore=url=>CORE.concat(ASSETS).some(f=>new URL(f,self.location).href===ur
 
 /* 打开页面：外壳优先读缓存，同时后台检查更新 */
 async function handleNavigate(event){
+const navUrl=new URL(event.request.url);
+if(navUrl.searchParams.has('lfresh')||navUrl.searchParams.has('v')){
+ try{const res=await fetch('./index.html?lfresh='+Date.now()+'-'+Math.random(),{cache:'no-store'});
+ if(res&&res.ok&&(await validShell(res))){const cache=await caches.open(CACHE);
+ await cache.put('./index.html',res.clone());await cache.put('./',res.clone());return res}}catch(_){}
+}
 const cached=(await caches.match('./index.html'))||(await caches.match('./'));
 if(cached&&(await validShell(cached))){event.waitUntil(updateShell());return cached}
 /* 无缓存 / 缓存已被截断污染：绕过 HTTP 缓存抓一份完整的并修复缓存 */
@@ -94,7 +107,7 @@ return new Response(OFFLINE_HTML,{status:200,headers:{'Content-Type':'text/html;
 /* 后台更新外壳；内容真的变了才通知页面「新版本已下载」 */
 async function updateShell(){
 try{
-const res=await fetch('./index.html',{cache:'no-store'});
+const res=await fetch('./index.html?lfresh='+Date.now()+'-'+Math.random(),{cache:'no-store'});
 if(!res.ok||!(res.headers.get('content-type')||'').includes('text/html'))return;
 if(!(await validShell(res)))return;   // 截断文件不进缓存，旧版继续可用   // 防止把断网认证页等写进缓存
 const cache=await caches.open(CACHE);
@@ -108,14 +121,14 @@ changed=(await h(nb))!==(await h(ob));
 if(!changed)return;
 await cache.put('./index.html',res.clone());
 await cache.put('./',res);
-const cs=await self.clients.matchAll({type:'window'});
+const cs=await self.clients.matchAll({type:'window',includeUncontrolled:true});
 cs.forEach(c=>c.postMessage({type:'SHELL_UPDATED',version:VERSION}));
 }catch(_){/* 网络不可用：保持现有缓存 */}
 }
 
 /* 其他资源：优先缓存，同时后台刷新（stale-while-revalidate） */
 async function handleAsset(event,req,sameOrigin){
-const cached=(await caches.match(req))||(sameOrigin?await caches.match(req,{ignoreSearch:true}):undefined);   // 版本参数变化时仍可离线回退
+const cached=(await caches.match(req))||(sameOrigin&&/\.png$/i.test(new URL(req.url).pathname)?await caches.match(req,{ignoreSearch:true}):undefined);   // 仅立绘图片可忽略版本参数；sw.js/其他一律精確匹配，避免讀到舊版
 const fetching=fetch(req,{cache:'no-cache'}).then(async res=>{
 if(res&&(res.status===200||res.type==='opaque')){
 const name=sameOrigin&&isCore(req.url)?CACHE:RUNTIME;
