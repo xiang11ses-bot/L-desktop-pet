@@ -18329,6 +18329,216 @@ ed.append(help);
 try{new MutationObserver(()=>{const s=$('settingsScreen');if(s&&!s.classList.contains('active')&&BUB_DRAFT){BUB_DRAFT=null;bubApplyAll()}}).observe($('settingsScreen'),{attributes:true,attributeFilter:['class']})}catch(__e){__rep(__e,12001)}
 try{bubApplyAll()}catch(__e){__rep(__e,12002)}
 
+/* ===== 锁手机（自用版，单 Load） ===== */
+try{
+const LK_APPS=[
+{k:'wechat',n:'微信',chat:1,scr:['wechatScreen','chatScreen']},
+{k:'imessage',n:'iMessage',chat:1,scr:['imsgContactsScreen','imsgScreen','imsgInfoScreen']},
+{k:'moru',n:'moru',chat:1,scr:['moruContactsScreen','moruChatScreen']},
+{k:'instagram',n:'Instagram',chat:1,scr:['igScreen','igChatScreen','igChatSet']},
+{k:'weibo',n:'微博',chat:1,scr:['weiboScreen','wbProfScreen']},
+{k:'threads',n:'Threads',chat:1,scr:['threadsScreen']},
+{k:'music',n:'网易云音乐',scr:['musicScreen','musicSetScreen']},
+{k:'cinema',n:'一起看',scr:['cinemaScreen']},
+{k:'tarot',n:'塔罗',scr:['tarotScreen']},
+{k:'letter',n:'写信',scr:['lettersScreen','letterReadScreen','letterWriteScreen']},
+{k:'survey',n:'问卷',scr:['surveyScreen']},
+{k:'icity',n:'iCity',scr:['icityScreen']},
+{k:'call',n:'通话',scr:['callScreen']},
+{k:'pet',n:'陪伴',scr:['petScreen']},
+{k:'phone',n:'他的手机',scr:['petPhoneScreen']},
+{k:'notes',n:'备忘录',scr:['notesScreen']}
+];
+const LK_KW=['求','解','解锁','放我','放开','开锁','别锁','不要锁','求求','拜托'];
+const lkName=k=>{const a=LK_APPS.find(v=>v.k===k);return a?a.n:k};
+const lkAppOf=id=>{const a=LK_APPS.find(v=>v.scr.includes(id));return a?a.k:null};
+function lkCfg(){const d={prob:5,tick:60,soften:50,apps:null,text:'我已经把你的APP锁起来了',softenLines:'',refuseLines:'',state:null,last:0,lastBeg:0,lastRoll:0};const v=J('l_lockphone',null);return Object.assign(d,(v&&typeof v==='object')?v:{})}
+function lkSave(c){S('l_lockphone',c)}
+function lkPool(){const c=lkCfg();if(Array.isArray(c.apps))return c.apps.filter(k=>LK_APPS.some(a=>a.k===k));return LK_APPS.filter(a=>!a.chat).map(a=>a.k)}
+function lkMap(c){if(!c.state)return{};if(c.state.apps&&typeof c.state.apps==='object')return c.state.apps;return{}}
+function lkLocked(){const m=lkMap(lkCfg());return Object.keys(m).filter(k=>Date.now()<m[k].until)}
+function lkUnlock(appK,why){const c=lkCfg();const m=lkMap(c);if(appK)delete m[appK];else Object.keys(m).forEach(k=>delete m[k]);c.state=Object.keys(m).length?{apps:m}:null;lkSave(c);const ov=$('lkOv');if(ov&&(!appK||ov.dataset.app===appK))ov.remove();toast(petName()+(why==='beg'?'心软了，把':'把')+(appK?lkName(appK):'APP')+'解锁了');if($('lkView'))lkRenderSet()}
+function lkHisLine(appK,text){try{
+if(appK==='imessage')addImMsg(0,text);
+else if(appK==='moru')addMoruMsg(0,text);
+else if(appK==='instagram')igPushPet({k:'t',t:text});
+else if(appK==='threads')thPushPet({k:'t',t:text});
+else if(appK==='weibo')wbPushPet({k:'t',t:text});
+else addMsg({m:0,t:text});
+}catch(e){}}
+function lkShow(appK){
+if(!appK)appK=lkLocked()[0];
+let ov=$('lkOv');if(ov)ov.remove();
+ov=mel('div','lk-ov');ov.id='lkOv';ov.dataset.app=appK||'';
+const card=mel('div','lk-card');
+const av=mel('img','lk-av');av.alt='';setImg(av,petAv());
+card.append(av,mel('div','lk-nm',petName()),mel('div','lk-tx',lkCfg().text||'我已经把你的APP锁起来了'),mel('div','lk-sub',appK?('「'+lkName(appK)+'」被锁住了'):''));
+card.append(btn('求他解锁',()=>lkAsk(appK),'lk-btn'),btn('等他放我出去',()=>{ov.remove();setScreen('homeScreen')},'lk-btn plain'));
+ov.append(card);document.body.append(ov);
+}
+function lkAsk(appK){
+const old=$('lkAskOv');if(old)old.remove();
+if(!appK)appK=lkLocked()[0];
+const ov=mel('div','lk-ov');ov.id='lkAskOv';
+const card=mel('div','lk-card');
+const av=mel('img','lk-av');av.alt='';setImg(av,petAv());
+const st=mel('div','lk-sub','求求他，说不定他就心软解锁了');
+const row=mel('div','lk-row');
+const ok=btn('求他解锁',null,'lk-btn');const no=btn('先不求了',()=>ov.remove(),'lk-btn plain');
+no.onclick=()=>ov.remove();
+ok.onclick=()=>{
+ok.disabled=no.disabled=true;row.style.display='none';
+st.textContent='对方正在思索要不要同意你的申请…';
+setTimeout(()=>{
+row.style.display='flex';row.replaceChildren();
+const done=btn('知道了',()=>ov.remove(),'lk-btn');done.style.flex='1';row.append(done);
+const c=lkCfg();const m=lkMap(c);
+if(!appK||!m[appK]||Date.now()>=m[appK].until){st.textContent='已经解锁了';if(appK)lkUnlock(appK,'time');return}
+const soft=(c.softenLines||'').split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
+const ref=(c.refuseLines||'').split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
+if(chance(c.soften)){const line=soft.length?pick(soft):'好吧，这次先放过你。';st.textContent='对方同意了你的申请：「'+line+'」';lkUnlock(appK,'beg');lkHisLine('wechat',line)}
+else{const line=ref.length?pick(ref):'不解。再求求看。';st.textContent='对方拒绝了你的申请：「'+line+'」';lkHisLine('wechat',line)}
+},randInt(1800,3200));
+};
+row.append(ok,no);
+card.append(av,mel('div','lk-nm',petName()),mel('div','lk-tx',(lkCfg().text||'我已经把你的APP锁起来了')+(appK?'（'+lkName(appK)+'）':'')),st,row);
+ov.append(card);document.body.append(ov);
+}
+function lkBeg(appK,text){
+if(!text)return;
+const locked=lkLocked();if(!locked.length)return;
+if(!LK_KW.some(k=>text.includes(k)))return;
+const c=lkCfg();const now=Date.now();
+if(now-(c.lastBeg||0)<15000)return;
+c.lastBeg=now;lkSave(c);
+const soft=(c.softenLines||'').split(/\r?\n/).map(s=>s.trim()).filter(Boolean);
+const ref=(c.refuseLines||'').split(/\r?\n/).map(s=>s.trim()).filter(Boolean);
+setTimeout(()=>{
+if(chance(lkCfg().soften)){const ov=$('lkOv');lkUnlock((ov&&locked.includes(ov.dataset.app))?ov.dataset.app:pick(locked),'beg');lkHisLine(appK,soft.length?pick(soft):'好吧，这次先放过你。')}
+else lkHisLine(appK,ref.length?pick(ref):'不解。再求求看。');
+},900);
+}
+function lkLoop(){
+try{
+const lsEl=$('lockScreen');if(lsEl&&!lsEl.classList.contains('hidden'))return;
+const now=Date.now();let c=lkCfg();const m=lkMap(c);let changed=false;
+Object.keys(m).forEach(k=>{if(now>=m[k].until){delete m[k];changed=true;const ov=$('lkOv');if(ov&&ov.dataset.app===k)ov.remove();toast(petName()+' 把'+lkName(k)+'解锁了')}});
+if(Object.keys(m).length&&now-(c.lastRoll||0)>=60000){c.lastRoll=now;changed=true;if(chance(3)){const k=pick(Object.keys(m));delete m[k];const ov=$('lkOv');if(ov&&ov.dataset.app===k)ov.remove();toast(petName()+' 把'+lkName(k)+'解锁了')}}
+c.state=Object.keys(m).length?{apps:m}:null;
+if(!c.last){c.last=now;changed=true}
+else if(now-c.last>=Math.max(1,c.tick)*60000){
+c.last=now;changed=true;
+const poolAll=lkPool();
+const pool=poolAll.filter(k=>!m[k]);
+/* 永不全锁池：至少留一个可用的 */
+const room=Math.max(0,poolAll.length-1-Object.keys(m).filter(k=>poolAll.includes(k)).length);
+if(pool.length&&room>0&&chance(c.prob)){
+const n=Math.min(room,pool.length,1+Math.floor(Math.random()*3));
+const ks=pool.slice().sort(()=>Math.random()-.5).slice(0,n);
+ks.forEach(k=>{m[k]={ts:now,until:now+(5+Math.floor(Math.random()*26))*60000}});
+c.state={apps:m};
+toast(petName()+' 把你的'+ks.map(lkName).join('、')+'锁起来了');
+const cur=lkAppOf(activeScreen);
+if(cur&&ks.includes(cur))lkShow(cur);
+}
+}
+if(changed)lkSave(c);
+}catch(e){}
+}
+setInterval(lkLoop,5000);
+/* 拦截进入被锁 APP；设置永不锁 */
+const _lkSetScreen=setScreen;
+setScreen=function(id){
+if(id!=='settingsScreen'){
+const appK=lkAppOf(id);
+if(appK&&lkLocked().includes(appK)){lkShow(appK);return}
+}
+return _lkSetScreen(id);
+};
+/* 聊天关键词求解锁（备用；主路径是点被锁 APP 弹窗） */
+function lkWrap(name,appK,inputId){
+try{
+const orig=eval(name);
+const wrapped=function(){const inp=inputId?$(inputId):null;const text=inp?inp.value.trim():'';const r=orig.apply(this,arguments);if(text)lkBeg(appK,text);return r};
+eval(name+'=wrapped');
+}catch(e){}
+}
+lkWrap('sendMessage','wechat','messageInput');
+lkWrap('sendIm','imessage','imInput');
+lkWrap('sendMoru','moru','moruInput');
+lkWrap('igSend','instagram','igInput');
+lkWrap('thSend','threads','thInput');
+/* ---- 设置 → 锁手机 ---- */
+const lkStyle=document.createElement('style');
+lkStyle.textContent='.lk-ov{position:fixed;inset:0;z-index:1200;background:rgba(250,250,252,.72);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);display:flex;align-items:center;justify-content:center;padding:28px}.lk-card{background:#fff;border:1px solid #f0f0f3;border-radius:24px;box-shadow:0 18px 50px rgba(60,60,90,.10);padding:26px 22px 20px;width:100%;max-width:320px;text-align:center}.lk-av{width:56px;height:56px;border-radius:50%;object-fit:cover}.lk-nm{font-size:13px;color:#333;margin-top:10px;letter-spacing:.04em}.lk-tx{font-size:12px;color:#999;line-height:1.7;margin-top:6px}.lk-sub{font-size:11px;color:#bbb;line-height:1.7;margin-top:4px}.lk-btn{display:block;width:100%;margin-top:14px;background:#222;color:#fff;border:0;border-radius:999px;padding:11px;font-size:13px}.lk-btn.plain{background:#f5f5f7;color:#888;margin-top:8px}.lk-row{display:flex;gap:8px}.lk-row .lk-btn{flex:1}.lk-app-row{display:flex;align-items:center;gap:10px;padding:11px 2px;border-bottom:1px solid #f6f6f8;font-size:14px;color:#333}.lk-app-row:last-child{border-bottom:0}.lk-app-row input{width:18px;height:18px;accent-color:#222}.lk-app-row .tag{margin-left:auto;font-size:11px;color:#c4c4cc}.lk-num{display:flex;align-items:center;gap:10px;font-size:13px;color:#555;margin:10px 0}.lk-num input{width:76px!important;flex:none;text-align:center}';
+document.head.append(lkStyle);
+function lkRenderSet(){
+const view=$('lkView');if(!view)return;
+const c=lkCfg();const pool=lkPool();const locked=lkLocked();
+view.replaceChildren();
+const card=mel('div','settings-card');
+card.append(mel('h3','','锁手机'));
+card.append(mel('p','','勾选的是「可以被锁」的 APP 池。每次触发时他会随机锁其中 1–3 个（可叠加），不会把池子全锁完，设置永远不会被锁。点被锁的 APP 就能求他解锁；在聊天里说「求 / 解锁」之类的话也可以。到期或他随机心软会自动解。'));
+LK_APPS.forEach(a=>{
+const row=mel('label','lk-app-row');
+const cb=mel('input');cb.type='checkbox';cb.checked=pool.includes(a.k);cb.dataset.lkApp=a.k;
+cb.onchange=()=>{const cc=lkCfg();const cur=new Set(lkPool());if(cb.checked)cur.add(a.k);else cur.delete(a.k);cc.apps=[...cur];lkSave(cc);lkRenderSet()};
+row.append(cb,mel('span','',a.n));
+if(locked.includes(a.k))row.append(mel('span','tag','已锁住'));
+else if(a.chat)row.append(mel('span','tag','聊天'));
+card.append(row);
+});
+view.append(card);
+const card2=mel('div','settings-card');
+card2.append(mel('h3','','机率与文案'));
+const num=(label,val,min,max,fn)=>{
+const r=mel('div','lk-num');const inp=mel('input');inp.type='number';inp.min=min;inp.max=max;inp.value=val;
+inp.onchange=()=>{let v=parseFloat(inp.value);if(isNaN(v))v=val;v=Math.max(min,Math.min(max,v));inp.value=v;fn(v)};
+r.append(mel('span','',label),inp);return r;
+};
+card2.append(
+num('每轮触发机率 %',c.prob,0,100,v=>{const cc=lkCfg();cc.prob=v;lkSave(cc)}),
+num('检测间隔（分钟）',c.tick,1,1440,v=>{const cc=lkCfg();cc.tick=v;lkSave(cc)}),
+num('求他时心软机率 %',c.soften,0,100,v=>{const cc=lkCfg();cc.soften=v;lkSave(cc)})
+);
+const tx=(label,val,ph,fn)=>{
+const w=mel('div');w.append(mel('p','',label));
+const ta=mel('textarea');ta.value=val||'';ta.placeholder=ph;ta.rows=2;
+ta.onchange=()=>fn(ta.value);
+w.append(ta);return w;
+};
+card2.append(
+tx('锁住时显示的文案',c.text,'我已经把你的APP锁起来了',v=>{const cc=lkCfg();cc.text=v.trim()||'我已经把你的APP锁起来了';lkSave(cc)}),
+tx('心软时他说的话（一行一句，留空用默认）',c.softenLines,'好吧，这次先放过你。',v=>{const cc=lkCfg();cc.softenLines=v;lkSave(cc)}),
+tx('拒绝时他说的话（一行一句，留空用默认）',c.refuseLines,'不解。再求求看。',v=>{const cc=lkCfg();cc.refuseLines=v;lkSave(cc)})
+);
+if(locked.length){
+const r=mel('div','row');
+r.append(btn('现在全部解锁',()=>lkUnlock(null,'manual')));
+card2.append(r);
+}
+view.append(card2);
+}
+try{
+SEC_TITLES.lockphone='锁手机';
+const menu=$('setMenu');
+if(menu&&!menu.querySelector('[data-sec="lockphone"]')){
+const b=mel('button','nav-row');b.dataset.sec='lockphone';
+b.innerHTML='<span class="i">🔐</span>锁手机';
+b.onclick=()=>showSec('lockphone');
+menu.append(b);
+}
+const body=document.querySelector('#settingsScreen .app-body');
+if(body&&!$('sec-lockphone')){
+const sec=mel('div','set-sec hidden');sec.id='sec-lockphone';
+const view=mel('div');view.id='lkView';sec.append(view);body.append(sec);
+}
+const _lkShowSec=showSec;
+showSec=function(id){_lkShowSec(id);if(id==='lockphone')lkRenderSet()};
+}catch(e){}
+window.__lk={cfg:lkCfg,pool:lkPool,locked:lkLocked,show:lkShow,ask:lkAsk,unlock:lkUnlock,loop:lkLoop,renderSet:lkRenderSet};
+}catch(__e){try{__rep(__e,15001)}catch(e){}}
+
 try{window.__appReady=1;
 }catch(__e){__rep(__e,11148)}
 var __ls;try{__ls=document.getElementById("lockScreen")
