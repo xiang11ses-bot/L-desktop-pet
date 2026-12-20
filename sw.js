@@ -1,7 +1,8 @@
 
 /* L · Pocket Companion — Service Worker（离线优先 · 安全更新）
- * 改了 sw.js 本身或想强制所有设备换新缓存时，把 VERSION 加 1 即可。 */
-const VERSION='v11';
+ * 改了 sw.js 本身或想强制所有设备换新缓存时，把 VERSION 加 1 即可。
+ * 发版四件套一起 bump：本文件 VERSION、index 的 L_SW_VER、meta l-version＋L_VERSION、index 尾部 L_MAIN_END 标记。 */
+const VERSION='v12';
 const CACHE='l-companion-'+VERSION;          // 程序外壳（随版本更换）
 const RUNTIME='l-companion-runtime';         // 运行时资源（图片、字体等，跨版本保留）
 const KEEP=[CACHE,RUNTIME];
@@ -13,6 +14,9 @@ const ASSETS=['avatar','cute'].concat(MOODS).map(n=>'./'+n+'.png?v=9').concat(['
 const FONT_HOSTS=['fonts.googleapis.com','fonts.gstatic.com'];
 /* 同源下的 AI / 接口路径：永远不缓存、不拦截，避免旧缓存伪装成功 */
 const NO_CACHE=/^\/(api|v1|ai|chat|completions?)(\/|$)/i;
+/* 完整性校验：截断的 index.html 绝不写进缓存（旧缓存继续可用） */
+function shellComplete(t){return typeof t==='string'&&t.length>500000&&t.includes('L · Pocket Companion')&&/L_MAIN_END_\d{8}/.test(t)&&/<\/html>\s*$/.test(t)}
+async function validShell(res){try{return shellComplete(await res.clone().text())}catch(_){return false}}
 const OFFLINE_HTML='<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>离线</title><body style="font-family:-apple-system,sans-serif;text-align:center;padding:40vh 24px 0;color:#555">您已离线，且没有缓存 APP；<br>请联网后重新打开 APP。</body>';
 
 /* ---------- 安装：把新版本完整缓存好；失败则放弃本次更新，旧版本继续可用 ---------- */
@@ -21,7 +25,7 @@ event.waitUntil((async()=>{
 try{
 const cache=await caches.open(CACHE);
 const res=await fetch('./index.html',{cache:'reload'});
-if(!res.ok)throw new Error('index.html 预缓存失败');
+if(!res.ok||!(await validShell(res)))throw new Error('index.html 预缓存不完整，放弃本次更新');
 await cache.put('./index.html',res.clone());
 await cache.put('./',res);
 for(const f of CORE.slice(1).concat(ASSETS)){try{await cache.add(new Request(f,{cache:'reload'}))}catch(_){}}   // 单个资源失败不影响整体安装
@@ -29,7 +33,7 @@ for(const f of CORE.slice(1).concat(ASSETS)){try{await cache.add(new Request(f,{
 try{await caches.delete(CACHE)}catch(_){}
 throw err; // 安装失败 → 浏览器继续使用旧版 Service Worker，不影响现有使用
 }
-/* 不主动 skipWaiting：新版本等 APP 完全关闭后下次启动才接管，避免使用中途被换版本 */
+await self.skipWaiting(); /* 新版缓存就绪立即接管，页面收到通知后自动刷新一次（打字中延后） */
 })());
 });
 
@@ -39,6 +43,8 @@ event.waitUntil((async()=>{
 const keys=await caches.keys();
 await Promise.all(keys.filter(k=>k.startsWith('l-companion-')&&!KEEP.includes(k)).map(k=>caches.delete(k)));
 await self.clients.claim();
+const cs=await self.clients.matchAll({type:'window'});
+cs.forEach(c=>c.postMessage({type:'SW_UPDATED',version:VERSION}));
 })());
 });
 
@@ -67,12 +73,20 @@ const isCore=url=>CORE.concat(ASSETS).some(f=>new URL(f,self.location).href===ur
 /* 打开页面：外壳优先读缓存，同时后台检查更新 */
 async function handleNavigate(event){
 const cached=(await caches.match('./index.html'))||(await caches.match('./'));
-if(cached){event.waitUntil(updateShell());return cached}
+if(cached&&(await validShell(cached))){event.waitUntil(updateShell());return cached}
+/* 无缓存 / 缓存已被截断污染：绕过 HTTP 缓存抓一份完整的并修复缓存 */
 try{
-const res=await fetch(event.request);
-if(res&&res.ok)event.waitUntil(updateShell());
-return res;
+const res=await fetch('./index.html?lfresh='+Date.now(),{cache:'no-store'});
+if(res&&res.ok&&(await validShell(res))){
+ const cache=await caches.open(CACHE);
+ await cache.put('./index.html',res.clone());await cache.put('./',res.clone());
+ return res;
+}
+if(cached)return cached;
+if(res&&res.ok)return res;
+throw new Error('shell fetch failed');
 }catch(_){
+if(cached)return cached;
 return new Response(OFFLINE_HTML,{status:200,headers:{'Content-Type':'text/html;charset=utf-8'}});
 }
 }
@@ -80,8 +94,9 @@ return new Response(OFFLINE_HTML,{status:200,headers:{'Content-Type':'text/html;
 /* 后台更新外壳；内容真的变了才通知页面「新版本已下载」 */
 async function updateShell(){
 try{
-const res=await fetch('./index.html',{cache:'no-cache'});
-if(!res.ok||!(res.headers.get('content-type')||'').includes('text/html'))return;   // 防止把断网认证页等写进缓存
+const res=await fetch('./index.html',{cache:'no-store'});
+if(!res.ok||!(res.headers.get('content-type')||'').includes('text/html'))return;
+if(!(await validShell(res)))return;   // 截断文件不进缓存，旧版继续可用   // 防止把断网认证页等写进缓存
 const cache=await caches.open(CACHE);
 const oldRes=await cache.match('./index.html');
 const [nb,ob]=await Promise.all([res.clone().arrayBuffer(),oldRes?oldRes.arrayBuffer():Promise.resolve(null)]);
