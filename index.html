@@ -2,7 +2,7 @@
 <html lang="zh-Hans">
 <head>
 <meta charset="utf-8">
-<meta name="l-version" content="20261220-1">
+<meta name="l-version" content="20261220-4">
 <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#f6f7f9">
@@ -2793,18 +2793,14 @@ body{background:#eceef2}
 .wx-head-actions{position:absolute;right:8px;top:50%;transform:translateY(-50%);z-index:1;display:flex;align-items:center;justify-content:flex-end}
 .wx-head-actions button{width:38px;height:40px;padding:0;font-size:20px;line-height:1}
 #chatSettingsOpen{font-size:21px;letter-spacing:-2.5px;text-indent:-2.5px}
-#chatScreen .chat-body{background-color:var(--wxb-bg);gap:8px;padding:12px 12px 16px;overflow-y:auto;-webkit-overflow-scrolling:touch}
+#chatScreen{background-color:var(--wxb-bg);background-image:var(--chatwall,none);background-size:cover;background-position:center;background-repeat:no-repeat}
+#chatScreen .chat-body{background-color:transparent;background-image:none;gap:8px;padding:12px 12px 16px;overflow-y:auto;-webkit-overflow-scrolling:touch}
 #chatScreen .chat-date{color:var(--wxb-sub);font-size:12px;margin:8px 0 14px}
 #chatScreen #messages{gap:14px;flex:none}
-#chatScreen .chat-message.wx-grouped{margin-top:-9px}
-#chatScreen .chat-message.wx-grouped>img.av{visibility:hidden;margin-top:0}
-#chatScreen .chat-message.wx-grouped .chat-name{display:none}
-#chatScreen .chat-message.wx-grouped .chat-bubble:before{content:none!important;display:none!important}
 #chatScreen .chat-message>img.av,#chatScreen .chat-message>.av-fallback{width:38px;height:38px;border-radius:6px;flex:none;object-fit:cover;background:#e8e8e8}
 #chatScreen .chat-message>.av-fallback{display:grid;place-items:center;color:#8a8f98;font-size:15px;font-weight:600}
 #chatScreen .chat-message.mine>img.av,#chatScreen .chat-message.mine>.av-fallback{margin-top:0}
 #chatScreen .chat-message:not(.mine)>img.av,#chatScreen .chat-message:not(.mine)>.av-fallback{margin-top:17px}
-#chatScreen .chat-message.wx-grouped>img.av,#chatScreen .chat-message.wx-grouped>.av-fallback{visibility:hidden;margin-top:0}
 #chatScreen .chat-bubble:before{top:14px;left:-4px;border-width:4px}
 #chatScreen .chat-message.mine .chat-bubble:before{right:-4px;border-width:4px}
 #chatScreen .chat-msg-time,#chatScreen .rd-tag{display:none!important}
@@ -2812,21 +2808,22 @@ body{background:#eceef2}
 #chatScreen .chat-message{width:fit-content;max-width:86%;gap:8px;flex:none;align-self:flex-start}
 #chatScreen .chat-message.mine{align-self:flex-end}
 #chatScreen .chat-message>img.av{width:38px;height:38px;border-radius:6px;margin-top:18px;background:#ddd}
-#chatScreen .chat-col{display:block;flex:0 1 auto;min-width:0;max-width:100%}
-#chatScreen .chat-col>.chat-name,#chatScreen .chat-col>.chat-quote,#chatScreen .chat-col>.chat-translation,#chatScreen .chat-col>.rd-tag,#chatScreen .chat-col>.chat-msg-time,#chatScreen .chat-col>.chat-petcard-tag{display:block;width:fit-content;max-width:100%}
+#chatScreen .chat-col{display:flex;flex-direction:column;align-items:flex-start;flex:0 1 auto;min-width:0;max-width:min(74vw,340px)}
+#chatScreen .chat-message.mine .chat-col{align-items:flex-end}
+#chatScreen .chat-col>.chat-name,#chatScreen .chat-col>.chat-quote,#chatScreen .chat-col>.chat-translation,#chatScreen .chat-col>.rd-tag,#chatScreen .chat-col>.chat-msg-time,#chatScreen .chat-col>.chat-petcard-tag{display:block;width:fit-content;max-width:min(72vw,330px);box-sizing:border-box}
 #chatScreen .chat-message.mine .chat-col>.chat-name,#chatScreen .chat-message.mine .chat-col>.chat-quote,#chatScreen .chat-message.mine .chat-col>.chat-translation,#chatScreen .chat-message.mine .chat-col>.rd-tag,#chatScreen .chat-message.mine .chat-col>.chat-msg-time,#chatScreen .chat-message.mine .chat-col>.chat-petcard-tag{margin-left:auto}
 #chatScreen .chat-col{text-align:left}
 #chatScreen .chat-message.mine .chat-col{text-align:right}
-#chatScreen .chat-col>.chat-bubble{display:inline-block;width:auto;max-width:min(74vw,340px);text-align:left;vertical-align:top}
+#chatScreen .chat-col>.chat-bubble{display:block;width:fit-content;min-width:0;max-width:min(74vw,340px);text-align:left;box-sizing:border-box}
 #chatScreen .chat-col>.chat-money,#chatScreen .chat-col>.chat-cg,#chatScreen .chat-col>.tg-card,#chatScreen .chat-col>.mu-card,#chatScreen .chat-col>.o6-lc{max-width:100%}
 #chatScreen .chat-col>.chat-img,#chatScreen .chat-col>.chat-sticker{width:fit-content;max-width:100%}
 #chatScreen .chat-message.mine .chat-col>.chat-money,#chatScreen .chat-message.mine .chat-col>.chat-cg,#chatScreen .chat-message.mine .chat-col>.tg-card,#chatScreen .chat-message.mine .chat-col>.mu-card,#chatScreen .chat-message.mine .chat-col>.o6-lc,#chatScreen .chat-message.mine .chat-col>.chat-img,#chatScreen .chat-message.mine .chat-col>.chat-sticker{margin-left:auto}
 #chatScreen .chat-name{align-self:flex-start;max-width:100%;margin:0 2px 3px;color:var(--wxb-sub);font-size:11px;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #chatScreen .chat-message.mine .chat-name{align-self:flex-end;text-align:right}
 #chatScreen .chat-bubble{border-radius:6px;padding:9px 12px;background:var(--wxb-him);color:var(--wxb-ink);box-shadow:none;line-height:1.45;width:fit-content;min-width:0;max-width:min(74vw,340px);box-sizing:border-box;overflow-wrap:anywhere}
-#chatScreen .chat-col>.chat-bubble.voice-b{display:inline-flex;align-items:center;gap:8px;width:auto;min-width:150px;max-width:min(62vw,260px);flex-wrap:wrap;text-align:left}
+#chatScreen .chat-col>.chat-bubble.voice-b{display:inline-flex;align-items:center;gap:8px;width:fit-content;min-width:150px;max-width:min(62vw,260px);flex-wrap:wrap;text-align:left}
 #chatScreen .chat-bubble.voice-b .v-play,#chatScreen .chat-bubble.voice-b .v-bars,#chatScreen .chat-bubble.voice-b .v-dur{flex:none;white-space:nowrap}
-#chatScreen .chat-quote,#chatScreen .chat-translation{width:fit-content;min-width:0;box-sizing:border-box}
+#chatScreen .chat-col>.chat-quote,#chatScreen .chat-col>.chat-translation{width:fit-content;min-width:0;max-width:min(72vw,330px);box-sizing:border-box}
 #chatScreen .chat-bubble:before{top:12px;left:-5px;border-width:5px;border-right-color:var(--wxb-him)}
 #chatScreen .chat-message.mine .chat-bubble{background:var(--wxb-me);color:#111}
 #chatScreen.wx-dark .chat-message.mine .chat-bubble{color:#fff}
@@ -3211,7 +3208,7 @@ body{background:#eceef2}
 </div>
 <div id="wgtMoreBox"></div>
 </div>
-<div class="set-sec hidden" id="sec-data"><div class="settings-card"><h3>数据管理与备份</h3><p>将所有 APP 数据、设置、图片素材及立绘一起备份为 JSON。备份可能包含个人聊天、账号设置等资料，请妥善保管。导入会替换当前 APP 数据，请先确认。</p><div class="backup-actions"><button class="pri" id="exportFullBackup">⬇ 导出完整备份</button><button id="chooseFullBackup">⬆ 导入备份</button><button id="mergeChatBackup">🔀 合并旧备份（补缺不覆盖）</button></div><input id="fullBackupInput" type="file" accept=".json,application/json" style="display:none"><input id="mergeChatInput" type="file" accept=".json,application/json" style="display:none"><p class="subnote" style="margin-top:8px">「合并旧备份」：把旧备份里缺少的聊天、商城订单（物流卡片）、转账/红包/亲属卡明细，以及聊天用到的图片、视频一起补回来；已有的记录和当前余额、设置都不会被覆盖。</p><div id="backupStatus" class="subnote" style="margin-top:10px">尚未执行备份操作</div></div><div class="settings-card" style="margin-top:12px"><h3>网络与本地数据状态</h3><div id="offStatus" class="subnote" style="white-space:pre-line">检测中…</div><div class="backup-actions"><button id="offPersist">申请持久化存储</button><button id="offCheck">检查本地数据</button></div></div><div class="settings-card" style="margin-top:12px"><h3>网站更新</h3><div class="subnote" id="lVerInfo">当前版本：20261220-1</div><div class="backup-actions"><button id="lCheckUpdate">检查更新</button></div><div class="subnote">打开网站、切回前台时会自动检查，有新版会自动刷新一次，不用自己反复刷新。不要清浏览器网站数据，会删掉聊天记录和语音库。</div></div></div>
+<div class="set-sec hidden" id="sec-data"><div class="settings-card"><h3>数据管理与备份</h3><p>将所有 APP 数据、设置、图片素材及立绘一起备份为 JSON。备份可能包含个人聊天、账号设置等资料，请妥善保管。导入会替换当前 APP 数据，请先确认。</p><div class="backup-actions"><button class="pri" id="exportFullBackup">⬇ 导出完整备份</button><button id="chooseFullBackup">⬆ 导入备份</button><button id="mergeChatBackup">🔀 合并旧备份（补缺不覆盖）</button></div><input id="fullBackupInput" type="file" accept=".json,application/json" style="display:none"><input id="mergeChatInput" type="file" accept=".json,application/json" style="display:none"><p class="subnote" style="margin-top:8px">「合并旧备份」：把旧备份里缺少的聊天、商城订单（物流卡片）、转账/红包/亲属卡明细，以及聊天用到的图片、视频一起补回来；已有的记录和当前余额、设置都不会被覆盖。</p><div id="backupStatus" class="subnote" style="margin-top:10px">尚未执行备份操作</div></div><div class="settings-card" style="margin-top:12px"><h3>网络与本地数据状态</h3><div id="offStatus" class="subnote" style="white-space:pre-line">检测中…</div><div class="backup-actions"><button id="offPersist">申请持久化存储</button><button id="offCheck">检查本地数据</button></div></div><div class="settings-card" style="margin-top:12px"><h3>网站更新</h3><div class="subnote" id="lVerInfo">当前版本：20261220-4</div><div class="backup-actions"><button id="lCheckUpdate">检查更新</button></div><div class="subnote">打开网站、切回前台时会自动检查，有新版会自动刷新一次，不用自己反复刷新。不要清浏览器网站数据，会删掉聊天记录和语音库。</div></div></div>
 <!-- 机率 -->
 <div class="set-sec hidden" id="sec-voicelib">
 <div class="settings-card">
@@ -4328,7 +4325,7 @@ if(!ls('l_moru_contacts_wall_init')){if(!ls('l_moru_contacts_wall')&&ls('l_moru_
 const set=(el,prop,key)=>{const v=ls(key);v?el.style.setProperty(prop,`url("${v}")`):el.style.removeProperty(prop)};
 set($('phone'),'--wallpaper','l_home_wall');
 set($('lockScreen'),'--lockwall','l_lock_wall');
-set($('chatBody'),'--chatwall','l_chat_wall');
+set($('chatScreen'),'--chatwall','l_chat_wall');
 set($('imsgScreen'),'--imwall','l_im_wall');
 set($('moruContactsScreen'),'--moru-wall','l_moru_contacts_wall');
 set($('moruChatScreen'),'--moru-wall','l_moru_wall');
@@ -5156,13 +5153,8 @@ row.append(av,colWrap);
 return row;
 }
 function wxApplyGrouping(){
-const rows=[...document.querySelectorAll('#messages > *')];let prev=null;
-rows.forEach(r=>{
-if(!r.classList||!r.classList.contains('chat-message')){prev=null;return}
-const ts=+r.dataset.ts||0,pts=prev?(+prev.dataset.ts||0):0;
-const grouped=!!prev&&prev.dataset.side===r.dataset.side&&ts&&pts&&ts>=pts&&ts-pts<=5*60*1000;
-r.classList.toggle('wx-grouped',grouped);prev=r;
-});
+/* 真微信式：每条消息都配自己的头像，不做连续消息分组隐藏 */
+document.querySelectorAll('#messages .chat-message.wx-grouped').forEach(r=>r.classList.remove('wx-grouped'));
 }
 function addMsg(x,opts={}){
 x=Object.assign({id:uid(),ts:Date.now(),k:'t',m:0,q:null,t:''},x);
@@ -13891,6 +13883,8 @@ css+=rule(im+' .im-row:not(.mine) .im-b,'+im+' .im-preview-row:not(.mine) .im-pr
 css+=rule(im+' .im-row.mine .im-b,'+im+' .im-preview-row.mine .im-preview-bub',t.m);
 css+=rule(ig+' .ig-row:not(.mine) .ig-b',t.o);
 css+=rule(ig+' .ig-row.mine .ig-b',t.m);
+css+=ig+' .ig-row .ig-qb.ig-qb-pet{background:'+t.o.bg+';color:'+t.o.tx+';border:'+(t.o.bd||'0')+';'+(t.o.sh?'box-shadow:'+t.o.sh+';':'')+'border-radius:'+(t.o.r||'16px')+'}';
+css+=ig+' .ig-row .ig-qb.ig-qb-me{background:'+t.m.bg+';color:'+t.m.tx+';border:'+(t.m.bd||'0')+';'+(t.m.sh?'box-shadow:'+t.m.sh+';':'')+'border-radius:'+(t.m.r||'16px')+'}';
 const wb='html[data-wb="'+t.id+'"]';
 css+=rule(wb+' .dm-row:not(.me) .dm-bub',t.o);
 css+=rule(wb+' .dm-row.me .dm-bub',t.m);
@@ -14343,7 +14337,7 @@ if(x.go){bub.classList.add('go');bub.onclick=()=>gotoLink(x.go)}
 col.append(bub);
 if(!x.m&&x.k==='t'&&x.petCard)col.append(mel('div','moru-petcard-tag','💭 L 用了你说过的话回复'));
 }
-if(x.q){const qb=mel('div','moru-b moru-quote-b');qb.append(mel('div','moru-quote','：'+x.q.t));col.append(qb)}
+if(x.q){const qb=mel('div','moru-b moru-quote-b '+(x.q.w==='me'?'moru-q-me':'moru-q-pet'));qb.append(mel('div','moru-quote','：'+x.q.t));col.append(qb)}
 r.append(col);
 b.append(r);
 }
@@ -17028,7 +17022,7 @@ if(x.nr)w.append(mel('div','ig-nrlab',x.m?'你回覆了 '+igName('pet')+' 的便
 if(x.q){
 if(!x.nr)w.append(mel('div','ig-qlab'+(x.m?' mine':''),x.m?'你已回覆':'回覆了你的讯息'));
 const qTarget=x.q.id?IG.chat.find(v=>v.id===x.q.id):null;
-const qb=mel('div','ig-qb',qTarget?igQuoteText(qTarget):x.q.t);
+const qb=mel('div','ig-qb '+(((x.q.w||(qTarget?(qTarget.m?'me':'pet'):(x.m?'pet':'me')))==='me')?'ig-qb-me':'ig-qb-pet'),qTarget?igQuoteText(qTarget):x.q.t);
 qBind(qb,x.q,IG.chat,v=>v.m,igQuoteText,id=>$('igCBody').querySelector('.ig-row[data-id="'+id+'"]'));
 w.append(qb);
 }
@@ -18047,8 +18041,8 @@ var BUB_APPS={
 wx:{n:'微信',ic:'💬',me:'.chat-message.mine .chat-bubble',him:'.chat-message:not(.mine) .chat-bubble'},
 im:{n:'iMessage',ic:'✉️',me:'.im-row.mine .im-b,.im-preview-row.mine .im-preview-bub',him:'.im-row:not(.mine) .im-b,.im-preview-row:not(.mine) .im-preview-bub'},
 wb:{n:'微博 · 私信',ic:'◉',me:'.dm-row.me .dm-bub',him:'.dm-row:not(.me) .dm-bub'},
-ig:{n:'Instagram',ic:'◎',me:'.ig-row.mine .ig-b',him:'.ig-row:not(.mine) .ig-b'},
-moru:{n:'moru',g:'🫧',me:'.moru-row.mine .moru-b',him:'.moru-row:not(.mine) .moru-b'}
+ig:{n:'Instagram',ic:'◎',me:'.ig-row.mine .ig-b,.ig-row .ig-qb.ig-qb-me',him:'.ig-row:not(.mine) .ig-b,.ig-row .ig-qb.ig-qb-pet'},
+moru:{n:'moru',g:'🫧',me:'.moru-row.mine .moru-b:not(.moru-quote-b),.moru-row .moru-quote-b.moru-q-me',him:'.moru-row:not(.mine) .moru-b:not(.moru-quote-b),.moru-row .moru-quote-b.moru-q-pet'}
 };
 var BUB_DRAFT=null,bubView='',bubTab='preset';
 let bubFromMoru=false;
@@ -18151,7 +18145,7 @@ else if(nm==='media'||nm==='supports')out+=pre+'{'+bubWalk(body,A)+'}';
 continue;
 }
 const sels=bubSplit(pre,',').map(s=>bubSel(s,A)).filter(Boolean).join(',');
-const decl=bubSplit(body,';').map(x=>x.trim()).filter(Boolean).map(x=>/^[-\w]+\s*:/.test(x)?(/!\s*important\s*$/i.test(x)?x:x+' !important'):'').filter(Boolean).join(';');
+const decl=bubSplit(body,';').map(x=>x.trim()).filter(Boolean).map(x=>{if(!/^[-\w]+\s*:/.test(x))return '';x=x.replace(/^(min-)?width\s*:\s*100(%|vw)\s*(!\s*important)?$/i,'width:fit-content').replace(/^display\s*:\s*contents\s*(!\s*important)?$/i,'display:block');return /!\s*important\s*$/i.test(x)?x:x+' !important'}).filter(Boolean).join(';');
 if(sels&&decl)out+=sels+'{'+decl+'}\n';
 }
 return out;
@@ -18244,7 +18238,7 @@ if(a==='im'&&!bubOn('im'))box.classList.add('im-theme-'+imBubbleStyle());
 const me=w==='me';
 if(a==='wx'){const r=mel('div','chat-message'+(me?' mine':''));const av=mel('img','av');setImg(av,me?meAv():petAv());const col=mel('div');col.append(mel('div','chat-bubble',t));r.append(av,col);box.append(r)}
 else if(a==='im'){const r=mel('div','im-row'+(me?' mine':''));r.append(mel('div','im-b',t));box.append(r)}
-else if(a==='ig'){const r=mel('div','ig-row'+(me?' mine':''));r.append(mel('div','ig-b',t));box.append(r)}
+else if(a==='ig'){const r=mel('div','ig-row'+(me?' mine':''));const wp=mel('div','ig-wrap');if(me)wp.append(mel('div','ig-qb ig-qb-pet','引用他的消息'));wp.append(mel('div','ig-b',t));r.append(wp);box.append(r)}
 else if(a==='moru'){const r=mel('div','moru-row'+(me?' mine':''));const col=mel('div','moru-col');col.append(mel('div','moru-b',t));r.append(col);box.append(r)}
 else{const r=mel('div','dm-row'+(me?' me':''));const av=mel('img');setImg(av,me?meAv():petAv());r.append(av,mel('div','dm-bub',t));box.append(r)}
 });
@@ -18405,7 +18399,7 @@ var iv=setInterval(function(){
  * 有新版自动刷新一次，不用等提示再自己重载；正在打字时延后。
  * 以后每次发版记得一起 bump：sw.js 的 VERSION、下面 L_SW_VER、meta l-version＋L_VERSION、文件尾部 L_MAIN_END 标记。 */
 (function(){
-var L_VERSION='20261220-1',L_SW_VER=12;
+var L_VERSION='20261220-4',L_SW_VER=15;
 var checking=false,pendingVer=null,updTimer=null,regRef=null;
 function busy(){var a=document.activeElement;if(a&&((a.tagName==='INPUT'||a.tagName==='TEXTAREA')&&a.value&&a.value.trim()))return true;if(a&&a.isContentEditable&&a.textContent&&a.textContent.trim())return true;var ids=['messageInput','moruInput','imInput'];for(var i=0;i<ids.length;i++){var e=document.getElementById(ids[i]);if(e&&e.value&&e.value.trim())return true}return false}
 function guard(v){try{var p=(sessionStorage.getItem('l_reloaded_version')||'').split('|');return p[0]!==v?{count:0,at:0}:{count:Number(p[1]||0),at:Number(p[2]||0)}}catch(e){return{count:0,at:0}}}
@@ -18519,7 +18513,7 @@ else window.addEventListener('load',function(){setTimeout(reg,2500)});
 </style>
 <script>
 (function(){
-const K=[['wx','微信','#chatBody'],['wb','微博','#weiboScreen .wb-dm-thread'],['im','iMessage','#imBody'],['ig','Instagram','#igCBody']];
+const K=[['wx','微信','#chatScreen'],['wb','微博','#weiboScreen .wb-dm-thread'],['im','iMessage','#imBody'],['ig','Instagram','#igCBody']];
 function boot(){
 if(typeof lsSet!=='function'||typeof SEC_TITLES==='undefined'||!document.getElementById('cbgView'))return setTimeout(boot,300);
 SEC_TITLES.cbg='聊天背景图';
@@ -22322,7 +22316,7 @@ boot();
 })();
 </script>
 
-<script>/*L_MAIN_END_20261220-1*/</script>
+<script>/*L_MAIN_END_20261220-4*/</script>
 </body>
 
 </html>
