@@ -2,7 +2,7 @@
 <html lang="zh-Hans">
 <head>
 <meta charset="utf-8">
-<meta name="l-version" content="20261220-6">
+<meta name="l-version" content="20261220-7">
 <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#f6f7f9">
@@ -3211,7 +3211,7 @@ body{background:#eceef2}
 </div>
 <div id="wgtMoreBox"></div>
 </div>
-<div class="set-sec hidden" id="sec-data"><div class="settings-card"><h3>数据管理与备份</h3><p>将所有 APP 数据、设置、图片素材及立绘一起备份为 JSON。备份可能包含个人聊天、账号设置等资料，请妥善保管。导入会替换当前 APP 数据，请先确认。</p><div class="backup-actions"><button class="pri" id="exportFullBackup">⬇ 导出完整备份</button><button id="chooseFullBackup">⬆ 导入备份</button><button id="mergeChatBackup">🔀 合并旧备份（补缺不覆盖）</button></div><input id="fullBackupInput" type="file" accept=".json,application/json" style="display:none"><input id="mergeChatInput" type="file" accept=".json,application/json" style="display:none"><p class="subnote" style="margin-top:8px">「合并旧备份」：把旧备份里缺少的聊天、商城订单（物流卡片）、转账/红包/亲属卡明细，以及聊天用到的图片、视频一起补回来；已有的记录和当前余额、设置都不会被覆盖。</p><div id="backupStatus" class="subnote" style="margin-top:10px">尚未执行备份操作</div></div><div class="settings-card" style="margin-top:12px"><h3>网络与本地数据状态</h3><div id="offStatus" class="subnote" style="white-space:pre-line">检测中…</div><div class="backup-actions"><button id="offPersist">申请持久化存储</button><button id="offCheck">检查本地数据</button></div></div><div class="settings-card" style="margin-top:12px"><h3>网站更新</h3><div class="subnote" id="lVerInfo">当前版本：20261220-6</div><div class="backup-actions"><button id="lCheckUpdate">检查更新</button></div><div class="subnote">打开网站、切回前台、点按屏幕时会自动检查，停留时每分钟也会检查；有新版会自动刷新一次，不用自己反复刷新。不要清浏览器网站数据，会删掉聊天记录和语音库。</div></div></div>
+<div class="set-sec hidden" id="sec-data"><div class="settings-card"><h3>数据管理与备份</h3><p>将所有 APP 数据、设置、图片素材及立绘一起备份为 JSON。备份可能包含个人聊天、账号设置等资料，请妥善保管。导入会替换当前 APP 数据，请先确认。</p><div class="backup-actions"><button class="pri" id="exportFullBackup">⬇ 导出完整备份</button><button id="chooseFullBackup">⬆ 导入备份</button><button id="mergeChatBackup">🔀 合并旧备份（补缺不覆盖）</button></div><input id="fullBackupInput" type="file" accept=".json,application/json" style="display:none"><input id="mergeChatInput" type="file" accept=".json,application/json" style="display:none"><p class="subnote" style="margin-top:8px">「合并旧备份」：把旧备份里缺少的聊天、商城订单（物流卡片）、转账/红包/亲属卡明细，以及聊天用到的图片、视频一起补回来；已有的记录和当前余额、设置都不会被覆盖。</p><div id="backupStatus" class="subnote" style="margin-top:10px">尚未执行备份操作</div></div><div class="settings-card" style="margin-top:12px"><h3>网络与本地数据状态</h3><div id="offStatus" class="subnote" style="white-space:pre-line">检测中…</div><div class="backup-actions"><button id="offPersist">申请持久化存储</button><button id="offCheck">检查本地数据</button></div></div><div class="settings-card" style="margin-top:12px"><h3>网站更新</h3><div class="subnote" id="lVerInfo">当前版本：20261220-7</div><div class="backup-actions"><button id="lCheckUpdate">检查更新</button></div><div class="subnote">打开网站、切回前台、点按屏幕时会自动检查，停留时每分钟也会检查；有新版会自动刷新一次，不用自己反复刷新。不要清浏览器网站数据，会删掉聊天记录和语音库。</div></div></div>
 <!-- 机率 -->
 <div class="set-sec hidden" id="sec-voicelib">
 <div class="settings-card">
@@ -18613,7 +18613,7 @@ var iv=setInterval(function(){
  * v16 病因：版本检查 fetch 被旧 SW 的 ignoreSearch 快取匹配到旧 sw.js，永远读到旧版。
  * 以后每次发版记得一起 bump：sw.js 的 VERSION、下面 L_SW_VER、meta l-version＋L_VERSION、文件尾部 L_MAIN_END 标记。 */
 (function(){
-var L_VERSION='20261220-6',L_SW_VER=17;
+var L_VERSION='20261220-7',L_SW_VER=17;
 var checking=false,pendingVer=null,updTimer=null,regRef=null,lastCheck=0,waitingSW=false,reloading=false;
 var hadController=false;try{hadController=!!(navigator.serviceWorker&&navigator.serviceWorker.controller)}catch(e){}
 function busy(){var a=document.activeElement;if(!a)return false;
@@ -18639,6 +18639,18 @@ var go=function(){if(done)return;done=true;waitingSW=false;doReload(v)};
 try{var pr=regRef.update();if(pr&&pr.then)pr.then(function(){setTimeout(go,800)},go);else setTimeout(go,800)}catch(e){go()}
 setTimeout(go,6000);return}
 if(!waitingSW)doReload(v)}
+function verCmp(a,b){var pa=String(a).split('-'),pb=String(b).split('-');
+if(pa[0]!==pb[0])return pa[0]>pb[0]?1:-1;var na=Number(pa[1]||0),nb=Number(pb[1]||0);
+return na===nb?0:(na>nb?1:-1)}
+function fetchHead(url,headers){return fetch(url,{cache:'no-store',credentials:'same-origin',headers:headers})
+.then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);
+if(r.body&&r.body.getReader){var rd=r.body.getReader(),buf='',dec=null;
+try{dec=new TextDecoder()}catch(_){}
+var step=function(){return rd.read().then(function(x){
+if(x.done||buf.length>8192){try{rd.cancel()}catch(_){}return buf}
+buf+=dec?dec.decode(x.value,{stream:true}):String.fromCharCode.apply(null,x.value);
+return step()})};return step()}
+return r.text().then(function(t){return t.slice(0,8192)})})}
 function checkUpdate(manual,retry){
 if(typeof fetch==='undefined'||!/^https?:$/.test(location.protocol))return Promise.resolve(null);
 if(document.hidden&&!manual)return Promise.resolve(null);
@@ -18648,17 +18660,27 @@ if(!manual&&now-lastCheck<20000)return Promise.resolve(null);
 lastCheck=now;checking=true;
 if(regRef){try{regRef.update()}catch(_){}}
 var bust=now+'-'+Math.floor(Math.random()*1e9);
-return fetch('./sw.js?__vcheck='+bust,{cache:'no-store',credentials:'same-origin',headers:{'Cache-Control':'no-cache','Pragma':'no-cache'}})
-.then(function(r){return r.text()}).then(function(t){
-checking=false;var m=t.match(/VERSION\s*=\s*['"]v(\d+)['"]/);var v=m?Number(m[1]):null;
-if(v&&v>L_SW_VER)maybeReload('sw'+v);
-else if(manual&&v!==null&&v<L_SW_VER&&!retry){
-try{toast('读到旧缓存，正在重新检查…')}catch(_){}
-return new Promise(function(res){setTimeout(function(){res(checkUpdate(true,1))},1500)})}
-else if(manual){try{toast(v===L_SW_VER?'已经是最新版了':'检查更新失败，请确认网络后再试')}catch(_){}}
-return v}).catch(function(){checking=false;
+var fail=function(reason){checking=false;
 if(manual&&!retry)return new Promise(function(res){setTimeout(function(){res(checkUpdate(true,1))},1500)});
-if(manual){try{toast('检查更新失败，请确认网络后再试')}catch(_){}}return null})}
+if(manual){try{toast('检查更新失败：'+reason+'，请完全关掉页面再打开试试（不要清网站数据）')}catch(_){}}
+return null};
+return fetchHead('./sw.js?__vcheck='+bust,{'Cache-Control':'no-cache','Pragma':'no-cache'})
+.then(function(t){
+var m=t.match(/VERSION\s*=\s*['"]v(\d+)['"]/);var v=m?Number(m[1]):null;
+if(v&&v>L_SW_VER){checking=false;maybeReload('sw'+v);return v}
+return fetchHead('./index.html?__vcheck='+bust,{'Cache-Control':'no-cache','Range':'bytes=0-4095'})
+.then(function(h){checking=false;
+var mm=h.match(/l-version" content="([\d-]+)"/);
+if(mm&&verCmp(mm[1],L_VERSION)>0){maybeReload('web'+mm[1]);return mm[1]}
+if(v!==null&&v<L_SW_VER){
+if(manual&&!retry){try{toast('读到旧缓存，正在重新检查…')}catch(_){}
+return new Promise(function(res){setTimeout(function(){res(checkUpdate(true,1))},1500)})}
+if(manual){try{toast('服务器还是旧版 v'+v+'，请完全关掉页面再打开（不要清网站数据）')}catch(_){}}
+return v}
+if(manual){try{toast(mm?'已经是最新版了':'检查更新失败：读不到服务器版本，请完全关掉页面再打开试试')}catch(_){}}
+return mm?mm[1]:v});
+return v}).catch(function(e){
+return fail(e&&e.message?e.message:String(e||'网络异常'))})}
 window.__lUpdate={version:L_VERSION,swVer:L_SW_VER,check:checkUpdate,maybeReload:maybeReload,pending:function(){return pendingVer}};
 document.addEventListener('visibilitychange',function(){if(!document.hidden)checkUpdate()});
 window.addEventListener('pageshow',function(){checkUpdate()});
@@ -22549,7 +22571,7 @@ boot();
 })();
 </script>
 
-<script>/*L_MAIN_END_20261220-6*/</script>
+<script>/*L_MAIN_END_20261220-7*/</script>
 </body>
 
 </html>
