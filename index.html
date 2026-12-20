@@ -2,7 +2,7 @@
 <html lang="zh-Hans">
 <head>
 <meta charset="utf-8">
-<meta name="l-version" content="20261220-7">
+<meta name="l-version" content="20261220-8">
 <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#f6f7f9">
@@ -2805,8 +2805,9 @@ body{background:#eceef2}
 #chatScreen .chat-message.mine .chat-bubble:before{right:-4px;border-width:4px}
 #chatScreen .chat-msg-time,#chatScreen .rd-tag{display:none!important}
 #chatScreen .chat-message .rd-tag.wx-rd-hide{display:none}
-#chatScreen .chat-message{display:flex;width:100%;max-width:100%;box-sizing:border-box;gap:8px;flex:none;align-self:stretch;justify-content:flex-start}
-#chatScreen .chat-message.mine{justify-content:flex-end}
+#chatScreen .chat-message{display:flex;flex-direction:row;width:100%;max-width:100%;box-sizing:border-box;gap:8px;flex:none;align-self:stretch;justify-content:flex-start;margin-left:0;margin-right:0}
+/* mine 是 row-reverse：主軸起點在右，justify 必須 flex-start 才靠右（flex-end 會整組跑左） */
+#chatScreen .chat-message.mine{flex-direction:row-reverse;justify-content:flex-start}
 #chatScreen .chat-message>img.av{width:38px;height:38px;border-radius:6px;margin-top:18px;background:#ddd}
 #chatScreen .chat-col{display:flex;flex-direction:column;align-items:flex-start;flex:0 1 auto;width:fit-content;min-width:0;max-width:min(74vw,340px)}
 #chatScreen .chat-message.mine .chat-col{align-items:flex-end}
@@ -2868,6 +2869,27 @@ body{background:#eceef2}
 .wx-theme-pills{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
 .wx-theme-pills button{border:1px solid #e4e4e4;background:#f7f7f7;color:#333;border-radius:999px;padding:7px 14px;font-size:13px;cursor:pointer}
 .wx-theme-pills button.on{background:#07c160;border-color:#07c160;color:#fff;font-weight:600}
+/* ===== 微信訊息幾何硬化：方向/寬度/對齊不被自訂氣泡 CSS 拉跑（外觀仍可自訂） ===== */
+#chatScreen #messages{display:flex!important;flex-direction:column!important;width:100%!important;box-sizing:border-box!important}
+#chatScreen .chat-message{display:flex!important;flex-direction:row!important;width:100%!important;max-width:100%!important;box-sizing:border-box!important;justify-content:flex-start!important;margin-left:0!important;margin-right:0!important;flex:none!important}
+#chatScreen .chat-message.mine{flex-direction:row-reverse!important;justify-content:flex-start!important}
+#chatScreen .chat-message>.av{flex:none!important;width:38px!important;height:38px!important}
+#chatScreen .chat-message.mine>.av{margin-top:0!important;margin-left:0!important;margin-right:0!important}
+#chatScreen .chat-message:not(.mine)>.av{margin-top:17px!important;margin-left:0!important;margin-right:0!important}
+#chatScreen .chat-col{display:flex!important;flex-direction:column!important;width:fit-content!important;min-width:0!important;max-width:min(74vw,340px)!important;flex:0 1 auto!important;margin-left:0!important;margin-right:0!important}
+#chatScreen .chat-message:not(.mine) .chat-col{align-items:flex-start!important}
+#chatScreen .chat-message.mine .chat-col{align-items:flex-end!important}
+#chatScreen .chat-col>.chat-bubble{width:fit-content!important;min-width:0!important;max-width:min(74vw,340px)!important;flex:none!important;margin-left:0!important;margin-right:0!important;box-sizing:border-box!important}
+#chatScreen .chat-col>.chat-bubble:not(.voice-b){display:block!important}
+#chatScreen .chat-col>.chat-bubble.voice-b{display:flex!important;min-width:min(150px,62vw)!important;max-width:min(62vw,260px)!important}
+#chatScreen .chat-message:not(.mine) .chat-col>.chat-bubble{align-self:flex-start!important}
+#chatScreen .chat-message.mine .chat-col>.chat-bubble{align-self:flex-end!important}
+#chatScreen .chat-col>.chat-quote,#chatScreen .chat-col>.chat-translation,#chatScreen .chat-col>.chat-name,#chatScreen .chat-col>.chat-petcard-tag{width:fit-content!important;min-width:0!important;max-width:min(72vw,330px)!important;flex:none!important;box-sizing:border-box!important}
+#chatScreen .chat-message:not(.mine) .chat-col>.chat-quote,#chatScreen .chat-message:not(.mine) .chat-col>.chat-translation,#chatScreen .chat-message:not(.mine) .chat-col>.chat-name{margin-left:0!important;margin-right:auto!important;align-self:flex-start!important}
+#chatScreen .chat-message.mine .chat-col>.chat-quote,#chatScreen .chat-message.mine .chat-col>.chat-translation,#chatScreen .chat-message.mine .chat-col>.chat-name{margin-left:auto!important;margin-right:0!important;align-self:flex-end!important}
+#chatScreen .chat-col>.chat-money,#chatScreen .chat-col>.chat-cg,#chatScreen .chat-col>.tg-card,#chatScreen .chat-col>.mu-card,#chatScreen .chat-col>.o6-lc,#chatScreen .chat-col>.chat-img,#chatScreen .chat-col>.chat-sticker{flex:none!important;max-width:100%!important;box-sizing:border-box!important}
+#chatScreen .chat-message:not(.mine) .chat-col>.chat-money,#chatScreen .chat-message:not(.mine) .chat-col>.chat-cg,#chatScreen .chat-message:not(.mine) .chat-col>.tg-card,#chatScreen .chat-message:not(.mine) .chat-col>.mu-card,#chatScreen .chat-message:not(.mine) .chat-col>.o6-lc,#chatScreen .chat-message:not(.mine) .chat-col>.chat-img,#chatScreen .chat-message:not(.mine) .chat-col>.chat-sticker{margin-left:0!important;margin-right:auto!important;align-self:flex-start!important}
+#chatScreen .chat-message.mine .chat-col>.chat-money,#chatScreen .chat-message.mine .chat-col>.chat-cg,#chatScreen .chat-message.mine .chat-col>.tg-card,#chatScreen .chat-message.mine .chat-col>.mu-card,#chatScreen .chat-message.mine .chat-col>.o6-lc,#chatScreen .chat-message.mine .chat-col>.chat-img,#chatScreen .chat-message.mine .chat-col>.chat-sticker{margin-left:auto!important;margin-right:0!important;align-self:flex-end!important}
 </style>
 </head>
 <body class="locked">
@@ -3211,7 +3233,7 @@ body{background:#eceef2}
 </div>
 <div id="wgtMoreBox"></div>
 </div>
-<div class="set-sec hidden" id="sec-data"><div class="settings-card"><h3>数据管理与备份</h3><p>将所有 APP 数据、设置、图片素材及立绘一起备份为 JSON。备份可能包含个人聊天、账号设置等资料，请妥善保管。导入会替换当前 APP 数据，请先确认。</p><div class="backup-actions"><button class="pri" id="exportFullBackup">⬇ 导出完整备份</button><button id="chooseFullBackup">⬆ 导入备份</button><button id="mergeChatBackup">🔀 合并旧备份（补缺不覆盖）</button></div><input id="fullBackupInput" type="file" accept=".json,application/json" style="display:none"><input id="mergeChatInput" type="file" accept=".json,application/json" style="display:none"><p class="subnote" style="margin-top:8px">「合并旧备份」：把旧备份里缺少的聊天、商城订单（物流卡片）、转账/红包/亲属卡明细，以及聊天用到的图片、视频一起补回来；已有的记录和当前余额、设置都不会被覆盖。</p><div id="backupStatus" class="subnote" style="margin-top:10px">尚未执行备份操作</div></div><div class="settings-card" style="margin-top:12px"><h3>网络与本地数据状态</h3><div id="offStatus" class="subnote" style="white-space:pre-line">检测中…</div><div class="backup-actions"><button id="offPersist">申请持久化存储</button><button id="offCheck">检查本地数据</button></div></div><div class="settings-card" style="margin-top:12px"><h3>网站更新</h3><div class="subnote" id="lVerInfo">当前版本：20261220-7</div><div class="backup-actions"><button id="lCheckUpdate">检查更新</button></div><div class="subnote">打开网站、切回前台、点按屏幕时会自动检查，停留时每分钟也会检查；有新版会自动刷新一次，不用自己反复刷新。不要清浏览器网站数据，会删掉聊天记录和语音库。</div></div></div>
+<div class="set-sec hidden" id="sec-data"><div class="settings-card"><h3>数据管理与备份</h3><p>将所有 APP 数据、设置、图片素材及立绘一起备份为 JSON。备份可能包含个人聊天、账号设置等资料，请妥善保管。导入会替换当前 APP 数据，请先确认。</p><div class="backup-actions"><button class="pri" id="exportFullBackup">⬇ 导出完整备份</button><button id="chooseFullBackup">⬆ 导入备份</button><button id="mergeChatBackup">🔀 合并旧备份（补缺不覆盖）</button></div><input id="fullBackupInput" type="file" accept=".json,application/json" style="display:none"><input id="mergeChatInput" type="file" accept=".json,application/json" style="display:none"><p class="subnote" style="margin-top:8px">「合并旧备份」：把旧备份里缺少的聊天、商城订单（物流卡片）、转账/红包/亲属卡明细，以及聊天用到的图片、视频一起补回来；已有的记录和当前余额、设置都不会被覆盖。</p><div id="backupStatus" class="subnote" style="margin-top:10px">尚未执行备份操作</div></div><div class="settings-card" style="margin-top:12px"><h3>网络与本地数据状态</h3><div id="offStatus" class="subnote" style="white-space:pre-line">检测中…</div><div class="backup-actions"><button id="offPersist">申请持久化存储</button><button id="offCheck">检查本地数据</button></div></div><div class="settings-card" style="margin-top:12px"><h3>网站更新</h3><div class="subnote" id="lVerInfo">当前版本：20261220-8</div><div class="backup-actions"><button id="lCheckUpdate">检查更新</button></div><div class="subnote">打开网站、切回前台、点按屏幕时会自动检查，停留时每分钟也会检查；有新版会自动刷新一次，不用自己反复刷新。不要清浏览器网站数据，会删掉聊天记录和语音库。</div></div></div>
 <!-- 机率 -->
 <div class="set-sec hidden" id="sec-voicelib">
 <div class="settings-card">
@@ -18148,7 +18170,17 @@ else if(nm==='media'||nm==='supports')out+=pre+'{'+bubWalk(body,A)+'}';
 continue;
 }
 const sels=bubSplit(pre,',').map(s=>bubSel(s,A)).filter(Boolean).join(',');
-const decl=bubSplit(body,';').map(x=>x.trim()).filter(Boolean).map(x=>{if(!/^[-\w]+\s*:/.test(x))return '';x=x.replace(/^(min-)?width\s*:\s*(100(%|vw)|auto|stretch|-webkit-fill-available)\s*(!\s*important)?$/i,'width:fit-content').replace(/^display\s*:\s*(contents|inline-block|inline)\s*(!\s*important)?$/i,'display:block').replace(/^align-self\s*:\s*stretch\s*(!\s*important)?$/i,'align-self:auto').replace(/^flex(-grow)?\s*:\s*[1-9][^;]*$/i,'flex:none');return /!\s*important\s*$/i.test(x)?x:x+' !important'}).filter(Boolean).join(';');
+const pseudoOnly=sels&&sels.split(',').every(x=>/::(before|after)/.test(x));
+const decl=bubSplit(body,';').map(x=>x.trim()).filter(Boolean).map(x=>{if(!/^[-\w]+\s*:/.test(x))return '';
+if(!pseudoOnly){
+/* gallery 的百分比/vw 寬度多半是寫給訊息列的，映射到氣泡會把短氣泡拉寬；版面屬性一律不讓自訂 CSS 改 */
+if(/^(min-)?width\s*:[^;]*(%|vw|vh)\s*(!\s*important)?$/i.test(x))return 'width:fit-content !important';
+if(/^(margin|margin-left|margin-right|align-self|justify-self|justify-content|align-items|flex|flex-grow|flex-shrink|flex-basis|float|clear|order)\s*:/i.test(x))return '';
+if(/^position\s*:\s*(absolute|fixed)\b/i.test(x))return '';
+if(/^(left|right|top|bottom|inset)\s*:/i.test(x))return '';
+if(/^transform\s*:[^;]*translate/i.test(x))return '';
+}
+x=x.replace(/^(min-)?width\s*:\s*(100(%|vw)|auto|stretch|-webkit-fill-available)\s*(!\s*important)?$/i,'width:fit-content').replace(/^display\s*:\s*(contents|inline-block|inline)\s*(!\s*important)?$/i,'display:block').replace(/^align-self\s*:\s*stretch\s*(!\s*important)?$/i,'align-self:auto').replace(/^flex(-grow)?\s*:\s*[1-9][^;]*$/i,'flex:none');return /!\s*important\s*$/i.test(x)?x:x+' !important'}).filter(Boolean).join(';');
 if(sels&&decl)out+=sels+'{'+decl+'}\n';
 }
 return out;
@@ -18613,7 +18645,7 @@ var iv=setInterval(function(){
  * v16 病因：版本检查 fetch 被旧 SW 的 ignoreSearch 快取匹配到旧 sw.js，永远读到旧版。
  * 以后每次发版记得一起 bump：sw.js 的 VERSION、下面 L_SW_VER、meta l-version＋L_VERSION、文件尾部 L_MAIN_END 标记。 */
 (function(){
-var L_VERSION='20261220-7',L_SW_VER=17;
+var L_VERSION='20261220-8',L_SW_VER=17;
 var checking=false,pendingVer=null,updTimer=null,regRef=null,lastCheck=0,waitingSW=false,reloading=false;
 var hadController=false;try{hadController=!!(navigator.serviceWorker&&navigator.serviceWorker.controller)}catch(e){}
 function busy(){var a=document.activeElement;if(!a)return false;
@@ -22571,7 +22603,7 @@ boot();
 })();
 </script>
 
-<script>/*L_MAIN_END_20261220-7*/</script>
+<script>/*L_MAIN_END_20261220-8*/</script>
 </body>
 
 </html>
