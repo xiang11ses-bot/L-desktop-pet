@@ -2,7 +2,7 @@
 /* L · Pocket Companion — Service Worker（离线优先 · 安全更新）
  * 改了 sw.js 本身或想强制所有设备换新缓存时，把 VERSION 加 1 即可。
  * 发版四件套一起 bump：本文件 VERSION、index 的 L_SW_VER、meta l-version＋L_VERSION、index 尾部 L_MAIN_END 标记。 */
-const VERSION='v32';
+const VERSION='v33';
 const CACHE='l-companion-'+VERSION;          // 程序外壳（随版本更换）
 const RUNTIME='l-companion-runtime';         // 运行时资源（图片、字体等，跨版本保留）
 const KEEP=[CACHE,RUNTIME];
@@ -49,8 +49,6 @@ await self.clients.claim();
 const notify=async()=>{const cs=await self.clients.matchAll({type:'window',includeUncontrolled:true});
 cs.forEach(c=>c.postMessage({type:'SW_UPDATED',version:VERSION}))};
 await notify();
-await new Promise(r=>setTimeout(r,2500));
-await notify(); /* 再通知一次：舊頁面忙碌/正在重載時也不漏接 */
 })());
 });
 
@@ -119,10 +117,15 @@ const h=async b=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',
 changed=(await h(nb))!==(await h(ob));
 }
 if(!changed)return;
+const verOf=async r=>{try{const m=(await r.clone().text()).match(/l-version" content="([\d-]+)"/);return m?m[1]:null}catch(_){return null}};
+const newVer=await verOf(res),oldVer=oldRes?await verOf(oldRes):null;
+const cmp=(a,b)=>{const pa=a.split('-'),pb=b.split('-');return pa[0]!==pb[0]?(pa[0]>pb[0]?1:-1):(Number(pa[1]||0)-Number(pb[1]||0))};
+const newer=!oldVer||!newVer||cmp(newVer,oldVer)>0;
 await cache.put('./index.html',res.clone());
 await cache.put('./',res);
+if(!newer||!newVer)return; /* 同版內容差異（CDN 抖動）不通知、不重載 */
 const cs=await self.clients.matchAll({type:'window',includeUncontrolled:true});
-cs.forEach(c=>c.postMessage({type:'SHELL_UPDATED',version:VERSION}));
+cs.forEach(c=>c.postMessage({type:'SHELL_UPDATED',version:VERSION,shellVersion:newVer}));
 }catch(_){/* 网络不可用：保持现有缓存 */}
 }
 

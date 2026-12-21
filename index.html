@@ -2,7 +2,7 @@
 <html lang="zh-Hans">
 <head>
 <meta charset="utf-8">
-<meta name="l-version" content="20261221-15">
+<meta name="l-version" content="20261221-16">
 <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#f6f7f9">
@@ -19635,32 +19635,37 @@ var iv=setInterval(function(){
  * v16 病因：版本检查 fetch 被旧 SW 的 ignoreSearch 快取匹配到旧 sw.js，永远读到旧版。
  * 以后每次发版记得一起 bump：sw.js 的 VERSION、下面 L_SW_VER、meta l-version＋L_VERSION、文件尾部 L_MAIN_END 标记。 */
 (function(){
-var L_VERSION='20261221-15',L_SW_VER=32;
+var L_VERSION='20261221-16',L_SW_VER=33;
 var checking=false,pendingVer=null,updTimer=null,regRef=null,lastCheck=0,waitingSW=false,reloading=false,busySince=0,hintShown=false;
 var hadController=false;try{hadController=!!(navigator.serviceWorker&&navigator.serviceWorker.controller)}catch(e){}
 function lockVisible(){try{var l=document.getElementById('lockScreen');return !!(l&&!l.classList.contains('hidden'))}catch(e){return false}}
-function busy(){if(lockVisible())return false;var a=document.activeElement;if(!a)return false;
-if((a.tagName==='INPUT'||a.tagName==='TEXTAREA')&&a.value&&a.value.trim())return true;
-if(a.isContentEditable&&a.textContent&&a.textContent.trim())return true;return false}
-function guard(v){try{var p=(sessionStorage.getItem('l_reloaded_version')||'').split('|');
-if(p[0]!==v)return{count:0,at:0};var g={count:Number(p[1]||0),at:Number(p[2]||0)};
-if(g.count>0&&Date.now()-g.at>10*60*1000)return{count:0,at:0};return g}catch(e){return{count:0,at:0}}}
+var composing=false;
+document.addEventListener('compositionstart',function(){composing=true},true);
+document.addEventListener('compositionend',function(){composing=false},true);
+function busy(){if(lockVisible())return false;if(composing)return true;var a=document.activeElement;if(!a)return false;
+if(a.tagName==='INPUT'||a.tagName==='TEXTAREA'||a.isContentEditable)return true;return false}
+function guard(v){try{var m=JSON.parse(localStorage.getItem('l_reloaded_versions')||'{}')||{};
+var g=m[v];return g?{count:Number(g.count||0),at:Number(g.at||0)}:{count:0,at:0}}catch(e){return{count:0,at:0}}}
+function guardSave(v,count){try{var m=JSON.parse(localStorage.getItem('l_reloaded_versions')||'{}')||{};
+m[v]={count:count,at:Date.now()};var ks=Object.keys(m);if(ks.length>12)ks.slice(0,ks.length-12).forEach(function(k){delete m[k]});
+localStorage.setItem('l_reloaded_versions',JSON.stringify(m))}catch(e){}}
 function doReload(v){if(reloading)return;reloading=true;var g=guard(v);
-try{sessionStorage.setItem('l_reloaded_version',v+'|'+(g.count+1)+'|'+Date.now())}catch(e){}
+guardSave(v,g.count+1);
 try{toast('发现新版本，正在更新…')}catch(_){}
 var url=location.pathname+'?v='+encodeURIComponent(v)+'&lfresh='+Date.now()+'-'+Math.floor(Math.random()*1e9)+(location.hash||'');
 window.__lReloadAttempt=url;
 setTimeout(function(){try{location.replace(url)}catch(e){try{location.reload()}catch(_){}}},500);
-setTimeout(function(){try{location.href=url+'&r2='+Date.now()}catch(_){}},3000);
-setTimeout(function(){try{location.reload()}catch(_){}},6500);
+setTimeout(function(){try{location.reload()}catch(_){}},6000);
 setTimeout(function(){reloading=false;try{toast('更新没刷过去，请完全关掉页面再打开（不要清网站数据）')}catch(_){}},11000)}
+function isNewer(v){
+var m=/^sw(\d+)$/.exec(String(v||''));if(m)return Number(m[1])>L_SW_VER;
+m=/^web(\d{8}-\d+)$/.exec(String(v||''));if(m)return verCmp(m[1],L_VERSION)>0;
+return false}
 function maybeReload(v){
-if(!v||reloading)return;
-var g=guard(v);if(g.count>=3){if(!hintShown){hintShown=true;try{toast('新版本还没刷过去，请完全关掉页面再打开（不要清网站数据）')}catch(_){}}return}
-if(g.count>0&&Date.now()-g.at<15000){clearTimeout(updTimer);updTimer=setTimeout(function(){maybeReload(v)},16000);return}
+if(!v||reloading||!isNewer(v))return;
+var g=guard(v);if(g.count>=1){if(!hintShown){hintShown=true;try{toast('新版本还没刷过去，请完全关掉页面再打开（不要清网站数据）')}catch(_){}}return}
 pendingVer=v;
-if(busy()){if(!busySince)busySince=Date.now();
-if(Date.now()-busySince<45000){clearTimeout(updTimer);updTimer=setTimeout(function(){maybeReload(pendingVer)},15000);return}}busySince=0;
+if(busy()){clearTimeout(updTimer);updTimer=setTimeout(function(){maybeReload(pendingVer)},15000);return}
 if(regRef&&!waitingSW){waitingSW=true;var done=false;
 var go=function(){if(done)return;done=true;waitingSW=false;doReload(v)};
 try{var pr=regRef.update();if(pr&&pr.then)pr.then(function(){setTimeout(go,800)},go);else setTimeout(go,800)}catch(e){go()}
@@ -19683,7 +19688,7 @@ if(typeof fetch==='undefined'||!/^https?:$/.test(location.protocol))return Promi
 if(document.hidden&&!manual)return Promise.resolve(null);
 var now=Date.now();
 if(checking)return Promise.resolve(null);
-if(!manual&&now-lastCheck<20000)return Promise.resolve(null);
+if(!manual&&now-lastCheck<60000)return Promise.resolve(null);
 lastCheck=now;checking=true;
 if(regRef){try{regRef.update()}catch(_){}}
 var bust=now+'-'+Math.floor(Math.random()*1e9);
@@ -19708,7 +19713,7 @@ if(manual){try{toast(mm?'已经是最新版了':'检查更新失败：读不到�
 return mm?mm[1]:v});
 return v}).catch(function(e){
 return fail(e&&e.message?e.message:String(e||'网络异常'))})}
-window.__lUpdate={version:L_VERSION,swVer:L_SW_VER,check:checkUpdate,maybeReload:maybeReload,busy:busy,lockVisible:lockVisible,pending:function(){return pendingVer}};
+window.__lUpdate={version:L_VERSION,swVer:L_SW_VER,check:checkUpdate,maybeReload:maybeReload,busy:busy,lockVisible:lockVisible,pending:function(){return pendingVer},isNewer:isNewer,guard:guard};
 document.addEventListener('visibilitychange',function(){if(!document.hidden)checkUpdate()});
 window.addEventListener('pageshow',function(){checkUpdate()});
 window.addEventListener('focus',function(){checkUpdate()});
@@ -19720,15 +19725,15 @@ if(!('serviceWorker' in navigator)||!/^https?:$/.test(location.protocol))return;
 navigator.serviceWorker.addEventListener('message',function(e){
 var d=e.data||{};var mv=d.version?Number(String(d.version).replace(/\D/g,'')):null;
 if(d.type==='SW_UPDATED'&&mv&&mv>L_SW_VER)maybeReload('sw'+mv);
-else if(d.type==='SHELL_UPDATED')maybeReload('shell-'+(d.version||L_VERSION));
+else if(d.type==='SHELL_UPDATED'&&d.shellVersion)maybeReload('web'+d.shellVersion);
 });
 navigator.serviceWorker.addEventListener('controllerchange',function(){
-if(hadController)maybeReload(pendingVer||'sw-controller');hadController=true});
+if(hadController){if(pendingVer&&isNewer(pendingVer))maybeReload(pendingVer);else checkUpdate()}hadController=true});
 navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).then(function(r){regRef=r;
 try{r.update()}catch(_){}
-if(r.waiting){try{r.waiting.postMessage({type:'SKIP_WAITING'})}catch(_){}maybeReload('sw-waiting')}
+if(r.waiting){try{r.waiting.postMessage({type:'SKIP_WAITING'})}catch(_){}checkUpdate()}
 r.addEventListener('updatefound',function(){var w=r.installing;if(w)w.addEventListener('statechange',function(){
-if(w.state==='installed'&&navigator.serviceWorker.controller)maybeReload('sw-installed')})});
+if(w.state==='installed'&&navigator.serviceWorker.controller)checkUpdate()})});
 setTimeout(function(){checkUpdate()},800);
 }).catch(function(){setTimeout(function(){checkUpdate()},800)});
 })();</script>
@@ -23598,7 +23603,7 @@ boot();
 })();
 </script>
 
-<script>/*L_MAIN_END_20261221-15*/</script>
+<script>/*L_MAIN_END_20261221-16*/</script>
 </body>
 
 </html>
