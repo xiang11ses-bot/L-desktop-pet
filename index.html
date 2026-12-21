@@ -2,7 +2,7 @@
 <html lang="zh-Hans">
 <head>
 <meta charset="utf-8">
-<meta name="l-version" content="20261221-13">
+<meta name="l-version" content="20261221-14">
 <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#f6f7f9">
@@ -3009,6 +3009,9 @@ body{background:#eceef2}
 .free-item>.widget{height:100%;min-height:0}
 .free-item.dragging{opacity:.25}
 .editing .free-item{touch-action:none;animation:jig .28s ease-in-out infinite alternate}
+.wg-del{position:absolute;top:-7px;left:-7px;z-index:6;width:23px;height:23px;border-radius:50%;border:none;background:rgba(90,90,100,.88);color:#fff;font-size:13px;line-height:1;display:none;align-items:center;justify-content:center;padding:0;box-shadow:0 2px 7px rgba(0,0,0,.25);cursor:pointer;-webkit-tap-highlight-color:transparent}
+.editing .wg-del{display:flex}
+.ghost .wg-del{display:none!important}
 .editing .free-item:nth-child(2n){animation-delay:-.14s}
 .ghost.free-item{height:auto}
 /* 20261221-13 桌面固定空間：每頁列數固定、不縱向捲動，放不下自動到下一頁 */
@@ -4495,15 +4498,18 @@ function deleteDeskPage(pg,opts){
  if(__free.pages.length<=3){toast('桌面最少保留 3 页');return false}
  if(pg<=0){toast('第一页不能删除');return false}
  if(pg>=__free.pages.length)return false;
- if(!opts.skipConfirm&&!confirm('删除第'+deskPageName(pg+1)+'页？这一页的图标和小组件会移到后面的页面。'))return false;
- const snapshot=JSON.stringify(__free.pages);
+ const isLast=pg===__free.pages.length-1;
+ const items0=__free.pages[pg];
+ if(!opts.skipConfirm&&!confirm('删除第'+deskPageName(pg+1)+'页？'+(items0.length?(isLast?'这一页的图标和小组件会移到前面的页面。':'这一页的图标和小组件会移到后面的页面。'):'')))return false;
  const items=__free.pages[pg];
  __free.pages.splice(pg,1);
  const maxPg=__free.pages.length-1;
+ /* 最後一頁往前移、其他頁往後移；先找既有頁面的空位，真的全滿才溢到新頁，絕不因放不下擋刪除 */
+ const order=isLast?Array.from({length:maxPg+1},(_,i)=>maxPg-i):[...Array.from({length:maxPg-pg+1},(_,i)=>pg+i),...Array.from({length:pg},(_,i)=>pg-1-i)];
  for(const it of items){
-  if(freeInsertBounded(pg,it,maxPg)<0){
-   __free.pages=JSON.parse(snapshot);toast('后面的页面放不下，先移走一些再删这一页');return false;
-  }
+  let placed=-1;
+  for(const tp of order){const sp=freeSpot(tp,it,null);if(sp){it.x=sp.x;it.y=sp.y;__free.pages[tp].push(it);placed=tp;break}}
+  if(placed<0)freeInsert(isLast?maxPg:pg,it);
  }
  syncAllWidgetCfg();freePersist();renderPager();goPage(Math.min(pg,__free.pages.length-1),false);
  toast('已删除这一页');updateDeskPageInfo();return true;
@@ -4553,6 +4559,29 @@ function freeCfgFromDrag(k,pg){
 }
 function standeeOn(){return freeLoad().standee!==0}
 function applyStandeeClass(){$('homeScreen').classList.toggle('standee-off',!standeeOn());const t=$('standeeToggle');if(t)t.checked=standeeOn()}
+function removeWidgetFromDesk(k){
+ freeLoad();
+ __free.pages.forEach((items,pg)=>{__free.pages[pg]=items.filter(it=>it.k!==k)});
+ try{
+  if(k==='hb'){const c=hbCfg();c.page=0;c.on=false;S('l_hb',c)}
+  else if(k.startsWith('wg:')){const key=k.slice(3),c=wgCfg();if(c[key]){c[key].page=0;c[key].on=false;S('l_wgt',c)}}
+ }catch(e){}
+ freePersist();renderPager();
+ try{if(typeof curSec!=='undefined'&&curSec==='widgets'){if(typeof renderWidgetSet==='function')renderWidgetSet();else if(typeof renderWgtSet==='function')renderWgtSet()}}catch(e){}
+ toast('已从桌面移除小组件');
+}
+function addWidgetDelButtons(){
+ pager.querySelectorAll('.free-item[data-free]').forEach(slot=>{
+  const k=slot.dataset.free;
+  if(!(k==='hb'||k.startsWith('wg:')))return;
+  if(slot.querySelector(':scope>.wg-del'))return;
+  const b=document.createElement('button');
+  b.className='wg-del';b.type='button';b.textContent='✕';b.setAttribute('aria-label','删除小组件');
+  b.addEventListener('pointerdown',e=>{e.stopPropagation();e.preventDefault()});
+  b.addEventListener('click',e=>{e.stopPropagation();e.preventDefault();removeWidgetFromDesk(k)});
+  slot.append(b);
+ });
+}
 function renderPager(){
 freeLoad();measureDeskRows();
 const __before=JSON.stringify(__free.pages);normalizeOverflow();
@@ -4606,6 +4635,7 @@ badges();
 if(typeof renderWgt==='function')renderWgt();
 if(typeof renderHbWidget==='function')renderHbWidget();
 fillHomeWidgets();
+addWidgetDelButtons();
 }
 function fillHomeWidgets(){
  const hw=document.querySelector('.home-widgets');if(!hw)return;
@@ -4869,6 +4899,7 @@ function endDrag(cancel){
  if(snapped)setTimeout(finish,170);else finish();
 }
 try{pager.addEventListener('pointerdown',e=>{
+ if(e.target.closest('.wg-del'))return;
  lastTouch=Date.now();
  if(e.button!=null&&e.button!==0&&e.pointerType==='mouse')return;
  const ic=e.target.closest('.app-icon,.free-item:not(.wg-empty)');
@@ -18417,6 +18448,7 @@ box.classList.toggle('hidden',!c.on);
 box.replaceChildren();
 if(c.on){box.append(hbBuild(c));hbTick()}
 if(typeof renderWgt==='function')renderWgt();
+if(typeof addWidgetDelButtons==='function')addWidgetDelButtons();
 }
 try{$('hbWidget').addEventListener('click',()=>{if(typeof editing!=='undefined'&&editing)return;openSettings('widgets')});
 }catch(__e){__rep(__e,10851)}
@@ -18706,6 +18738,7 @@ Object.keys(WG_DEF).forEach(k=>{
  if(c[k].page)slot.replaceChildren(wgBuild(k,c[k]));
  else slot.replaceChildren();
 });
+if(typeof addWidgetDelButtons==='function')addWidgetDelButtons();
 }
 function renderWgtSet(){
 const box=$('wgtMoreBox');if(!box)return;
@@ -19585,7 +19618,7 @@ var iv=setInterval(function(){
  * v16 病因：版本检查 fetch 被旧 SW 的 ignoreSearch 快取匹配到旧 sw.js，永远读到旧版。
  * 以后每次发版记得一起 bump：sw.js 的 VERSION、下面 L_SW_VER、meta l-version＋L_VERSION、文件尾部 L_MAIN_END 标记。 */
 (function(){
-var L_VERSION='20261221-13',L_SW_VER=30;
+var L_VERSION='20261221-14',L_SW_VER=31;
 var checking=false,pendingVer=null,updTimer=null,regRef=null,lastCheck=0,waitingSW=false,reloading=false,busySince=0,hintShown=false;
 var hadController=false;try{hadController=!!(navigator.serviceWorker&&navigator.serviceWorker.controller)}catch(e){}
 function lockVisible(){try{var l=document.getElementById('lockScreen');return !!(l&&!l.classList.contains('hidden'))}catch(e){return false}}
@@ -23548,7 +23581,7 @@ boot();
 })();
 </script>
 
-<script>/*L_MAIN_END_20261221-13*/</script>
+<script>/*L_MAIN_END_20261221-14*/</script>
 </body>
 
 </html>
