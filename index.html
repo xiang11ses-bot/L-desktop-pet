@@ -2,7 +2,7 @@
 <html lang="zh-Hans">
 <head>
 <meta charset="utf-8">
-<meta name="l-version" content="20261221-16">
+<meta name="l-version" content="20261221-17">
 <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#f6f7f9">
@@ -233,7 +233,7 @@ html,body,#phone,#homeScreen{overscroll-behavior:none}
 .th-sticker-gone{color:#999;font-size:12.5px;margin-top:5px}
 .th-voice-wrap{margin-top:5px;max-width:100%}
 .th-voice.voice-b{display:flex;flex-wrap:nowrap;align-items:center;gap:7px;height:36px;box-sizing:border-box;border:1px solid #e6e6e6;border-radius:999px;padding:0 12px 0 5px;background:#fafafa;color:#111;width:fit-content;max-width:100%;min-width:0}
-.th-voice .v-play{width:26px;height:26px;flex:none;background:#111;color:#fff;font-size:10px}
+.th-voice .v-play{width:26px;height:26px;min-width:26px;min-height:26px;aspect-ratio:1/1;flex:none;flex-shrink:0;background:#111;color:#fff;font-size:10px}
 .th-voice .v-bars{width:auto;flex:1 1 auto;min-width:40px;height:18px;gap:2px;overflow:hidden}
 .th-voice .v-bars i{opacity:.65}
 .th-voice .v-dur{font-size:12.5px;color:#888;flex:none;white-space:nowrap;line-height:1}
@@ -639,9 +639,9 @@ body.locked .phone{visibility:hidden}
 .moru-rec-bar.cancel .moru-rec-hint,.moru-rec-bar.cancel .moru-rec-time{color:#e5484d}
 
 /* ===== moru 精致版（ins 清透玻璃）：无紫灰/奶油色，玻璃无色、透出壁纸；中档=定稿尺寸 ===== */
-.moru-screen,.bub-prev{--mink:#161616;--mink2:rgba(22,22,22,.56);--mink3:rgba(22,22,22,.38);--mga:.26;--mga-hi:.40;--mga-lo:.12;--mblur:16px;--medge:rgba(255,255,255,.62);--medge-soft:rgba(255,255,255,.42);--mfs:12.5px;--mav:30px;--mbp:6px 10px;--mradius:14px;--mgname:12px;--mgtime:10px;--mheart:8.5px;--mheart-gap:8.5px;--mrbtn:34px;--mcap-av:25px;--mcap-name:12px;--mcap-status:9px;--mcap-h:34px;--mpill-h:35px;--mc-av:40px;--mc-name:13px;--mc-pv:11.5px;color:var(--mink)}
-.moru-screen.moru-sz-tiny{--mfs:11.5px;--mav:27px;--mbp:5px 9px;--mradius:13px;--mgname:11px;--mgtime:9.5px;--mheart:7.5px;--mheart-gap:7px;--mrbtn:31px;--mcap-av:23px;--mcap-name:11px;--mcap-h:31px;--mpill-h:32px;--mc-av:36px;--mc-name:12px;--mc-pv:10.5px}
-.moru-screen.moru-sz-roomy{--mfs:14px;--mav:34px;--mbp:8px 12px;--mradius:17px;--mgname:13px;--mgtime:11px;--mheart:9.5px;--mheart-gap:9.5px;--mrbtn:37px;--mcap-av:27px;--mcap-name:13px;--mcap-status:10px;--mcap-h:37px;--mpill-h:39px;--mc-av:44px;--mc-name:14px;--mc-pv:12.5px}
+.moru-screen,.bub-prev{--mink:#161616;--mink2:rgba(22,22,22,.56);--mink3:rgba(22,22,22,.38);--mga:.26;--mga-hi:.40;--mga-lo:.12;--mblur:16px;--medge:rgba(255,255,255,.62);--medge-soft:rgba(255,255,255,.42);--mfs:12.5px;--mav:30px;--mbp:6px 10px;--mradius:14px;--mgname:12px;--mgtime:10px;--mheart:8.5px;--mheart-gap:8.5px;--mrbtn:34px;--mcap-av:25px;--mcap-name:12px;--mcap-status:9px;--mcap-h:34px;--mpill-h:35px;--mc-av:40px;--mc-name:13px;--mc-pv:11.5px;--minput:14px;--miph:12.5px;--mpillbtn:32px;color:var(--mink)}
+.moru-screen.moru-screen.moru-sz-tiny{--mfs:11.5px;--mav:27px;--mbp:5px 9px;--mradius:13px;--mgname:11px;--mgtime:9.5px;--mheart:7.5px;--mheart-gap:7px;--mrbtn:31px;--mcap-av:23px;--mcap-name:11px;--mcap-status:8.5px;--mcap-h:31px;--mpill-h:32px;--mc-av:36px;--mc-name:12px;--mc-pv:10.5px;--minput:13px;--miph:11.5px;--mpillbtn:29px}
+.moru-screen.moru-sz-roomy{--mfs:15px;--mav:38px;--mbp:9px 13px;--mradius:19px;--mgname:14px;--mgtime:11.5px;--mheart:11px;--mheart-gap:11px;--mrbtn:42px;--mcap-av:34px;--mcap-name:14.5px;--mcap-status:11px;--mcap-h:44px;--mpill-h:46px;--mc-av:48px;--mc-name:15px;--mc-pv:13px;--minput:15.5px;--miph:14px;--mpillbtn:38px}
 .moru-screen.moru-ink-light{--mink:#fff;--mink2:rgba(255,255,255,.74);--mink3:rgba(255,255,255,.52);--medge:rgba(255,255,255,.5);--medge-soft:rgba(255,255,255,.32)}
 .screen.app-screen.moru-screen{background-color:#eef1f0;background-image:var(--moru-wall,radial-gradient(120% 70% at 18% 0%,rgba(255,255,255,.9),rgba(255,255,255,0) 55%),radial-gradient(90% 60% at 86% 12%,rgba(255,255,255,.65),rgba(255,255,255,0) 60%),linear-gradient(180deg,#f7f9f8,#e4eae7));background-size:cover;background-position:center;padding-bottom:0}
 .moru-screen .moru-contact-card,.moru-screen .moru-capsule,.moru-screen .moru-round-btn,.moru-screen .moru-input-pill,.moru-screen .moru-b,.bub-prev .moru-b,.moru-screen .moru-plus button,.moru-screen .moru-day,.moru-screen .moru-search{background:linear-gradient(118deg,rgb(255 255 255/var(--mga-hi)),rgb(255 255 255/var(--mga)) 46%,rgb(255 255 255/var(--mga-lo)));backdrop-filter:blur(var(--mblur)) saturate(1.65);-webkit-backdrop-filter:blur(var(--mblur)) saturate(1.65);border:1px solid var(--medge-soft);box-shadow:inset 0 1px 0 rgba(255,255,255,.8),inset 0 -1px 0 rgba(255,255,255,.16),0 8px 24px rgba(25,35,30,.10)}
@@ -650,6 +650,8 @@ body.locked .phone{visibility:hidden}
 .moru-screen .moru-round-btn{width:var(--mrbtn);height:var(--mrbtn);color:var(--mink);font-size:16px}
 .moru-screen .moru-round-btn svg{width:15px;height:15px;stroke:var(--mink);fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;display:block}
 .moru-screen .moru-head{padding:8px 8px 4px}
+.moru-head-actions{flex:none;display:flex;align-items:center;gap:7px}
+.moru-screen .moru-poke-btn svg{width:19px;height:19px}
 .moru-screen .moru-capsule{min-height:var(--mcap-h);gap:6px;padding:3px 10px 3px 3px;max-width:64%}
 .moru-screen .moru-capsule img{width:var(--mcap-av);height:var(--mcap-av);border-radius:50%;border:1px solid rgba(255,255,255,.75)}
 .moru-screen .moru-cap-meta{line-height:1.15}
@@ -684,9 +686,9 @@ body.locked .phone{visibility:hidden}
 .moru-screen .moru-plus button{border-radius:16px;padding:9px 0;font-size:13px;color:var(--mink)}
 .moru-screen .moru-compose{gap:2px;padding:6px 8px calc(8px + env(safe-area-inset-bottom))}
 .moru-screen .moru-input-pill{min-height:var(--mpill-h);gap:2px;padding:2px 3px 2px 11px}
-.moru-screen .moru-input-pill input{font-size:14px;color:var(--mink);padding:4px 0}
-.moru-screen .moru-input-pill input::placeholder{color:var(--mink3);font-size:12.5px;letter-spacing:.03em}
-.moru-screen .moru-pill-btn{width:32px;height:32px;color:var(--mink)}
+.moru-screen .moru-input-pill input{font-size:var(--minput,14px);color:var(--mink);padding:4px 0}
+.moru-screen .moru-input-pill input::placeholder{color:var(--mink3);font-size:var(--miph,12.5px);letter-spacing:.03em}
+.moru-screen .moru-pill-btn{width:var(--mpillbtn,32px);height:var(--mpillbtn,32px);flex:none;aspect-ratio:1/1;color:var(--mink)}
 .moru-screen .moru-pill-btn svg{width:17px;height:17px}
 .moru-screen .moru-pill-btn.moru-send{width:27px;height:27px;background:#161616;color:#fff;font-size:14px}
 .moru-screen.moru-ink-light .moru-pill-btn.moru-send{background:#fff;color:#161616}
@@ -1596,7 +1598,7 @@ body.locked .phone{visibility:hidden}
 #igChatScreen .ig-rec-hint{color:#8a8e99;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #igChatScreen .ig-rec-bar.cancel .ig-rec-hint,#igChatScreen .ig-rec-bar.cancel .ig-rec-time{color:#e5484d}
 .voice-b{display:flex;align-items:center;gap:8px;min-width:120px}
-.v-play{flex:none;width:28px;height:28px;border-radius:50%;border:0;background:rgba(120,125,140,.2);color:inherit;font-size:11px;display:grid;place-items:center;cursor:pointer;padding:0}
+.v-play{flex:none;flex-shrink:0;width:28px;height:28px;min-width:28px;min-height:28px;aspect-ratio:1/1;border-radius:50%;border:0;background:rgba(120,125,140,.2);color:inherit;font-size:11px;display:grid;place-items:center;cursor:pointer;padding:0;box-sizing:border-box}
 .v-bars{flex:none;width:56px;display:flex;align-items:center;gap:2px;height:22px}
 .v-bars i{flex:none;width:2px;background:currentColor;opacity:.55;border-radius:2px}
 .voice-b.vl-gone .v-bars{width:auto}
@@ -1611,7 +1613,7 @@ body.locked .phone{visibility:hidden}
 .vl-row.vl-txt{font-size:14px;word-break:break-word}
 .vl-row.vl-sub{font-size:12px;color:#94969e;margin-top:2px}
 .vl-row button{flex:none;border:0;border-radius:10px;padding:7px 10px;background:#f1f3f7;color:#5d5e64;font-size:13px;cursor:pointer}
-.vl-row.vl-playbtn{width:34px;height:34px;border-radius:50%;padding:0;font-size:12px}
+.vl-row.vl-playbtn{flex:none;flex-shrink:0;width:34px;height:34px;min-width:34px;min-height:34px;aspect-ratio:1/1;border-radius:50%;padding:0;font-size:12px;box-sizing:border-box}
 .vl-prog{height:8px;border-radius:99px;background:#eee;overflow:hidden;margin:12px 0}
 .vl-prog i{display:block;height:100%;width:0;background:#8f7cc9;border-radius:99px;transition:width.3s}
 .ig-down{position:absolute;right:14px;bottom:calc(66px + env(safe-area-inset-bottom));width:40px;height:40px;border-radius:50%;background:#fff;box-shadow:0 2px 10px rgba(0,0,0,.25);border:0;font-size:20px;color:#111;z-index:5;padding:0}
@@ -2924,7 +2926,7 @@ body{background:#eceef2}
 #chatScreen .quote-bar button{color:var(--wxb-sub)}
 #chatScreen .chat-compose{gap:7px;padding:8px 9px calc(8px + env(safe-area-inset-bottom));background:var(--wxb-bar);border-top:1px solid var(--wxb-line);color:var(--wxb-ink)}
 #chatScreen .chat-compose button{flex:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
-#chatScreen .wx-voice-btn{width:34px;height:34px;padding:0;border:1.5px solid var(--wxb-ink);border-radius:50%;background:transparent;color:var(--wxb-ink);display:grid;place-items:center}
+#chatScreen .wx-voice-btn{flex:none;flex-shrink:0;width:34px;height:34px;min-width:34px;min-height:34px;aspect-ratio:1/1;padding:0;box-sizing:border-box;border:1.5px solid var(--wxb-ink);border-radius:50%;background:transparent;color:var(--wxb-ink);display:grid;place-items:center}
 #chatScreen .wx-voice-btn svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;display:block}
 #chatScreen .chat-compose input{flex:1 1 auto;min-width:0;height:40px;box-sizing:border-box;border:0;border-radius:6px;padding:9px 11px;background:var(--wxb-input);color:var(--wxb-ink);font-size:16px;outline:none}
 #chatScreen .chat-compose input::placeholder{color:#9a9a9a}
@@ -3389,7 +3391,7 @@ body{background:#eceef2}
 <img id="moruAvatar" src="./avatar.png?v=9" alt="">
 <div class="moru-cap-meta"><b id="moruName">L</b><small id="moruSub">♥ 在线</small></div>
 </div>
-<button class="moru-round-btn more" id="moruMore" title="更多">•••</button>
+<span class="moru-head-actions"><button class="moru-round-btn moru-poke-btn" id="moruPokeBtn" title="让他先说话" aria-label="让他先说话"><svg viewBox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3h11A2.5 2.5 0 0 1 20 5.5v8a2.5 2.5 0 0 1-2.5 2.5H12l-4.6 4v-4H6.5A2.5 2.5 0 0 1 4 13.5z"/><path d="M8.2 9.5h.01M12 9.5h.01M15.8 9.5h.01" stroke-width="2.6"/></svg></button><button class="moru-round-btn more" id="moruMore" title="更多">•••</button></span>
 <div class="moru-menu hidden" id="moruMenu">
 <button id="moruMenuWall">换聊天页壁纸</button>
 <button id="moruMenuBub">气泡样式</button>
@@ -3409,7 +3411,6 @@ body{background:#eceef2}
 </div>
 <div class="moru-quote-bar hidden" id="moruQuoteBar"><span id="moruQuoteText"></span><button id="moruQuoteCancel">✕</button></div>
 <div class="moru-compose">
-<button class="moru-round-btn poke-btn" id="moruPokeBtn" title="让他先说话" aria-label="让他先说话">⋯</button>
 <button class="moru-round-btn" id="moruPlusBtn" title="更多">＋</button>
 <div class="moru-input-pill">
 <input id="moruInput" placeholder="message...">
@@ -15039,7 +15040,7 @@ const saveMoru=()=>S('l_moru',MORU);
 function fmtMoruTime(ts){const d=new Date(ts),p=n=>String(n).padStart(2,'0');return p(d.getMonth()+1)+'/'+p(d.getDate())+' '+(d.getHours()>=12?'PM':'AM')+' '+p(d.getHours())+':'+p(d.getMinutes())}
 const MORU_HEART='<svg viewBox="0 0 24 24"><path d="M12 20.5C6 16.5 3 13.2 3 9.6 3 6.9 5 5 7.4 5c1.8 0 3.5 1 4.6 2.6C13.1 6 14.8 5 16.6 5 19 5 21 6.9 21 9.6c0 3.6-3 6.9-9 10.9z"/></svg>';
 function moruHearts(){const h=mel('div','moru-hearts');h.setAttribute('aria-hidden','true');h.innerHTML=MORU_HEART.repeat(9);return h}
-function moruUiSize(){const v=ls('l_moru_ui_size');return ['tiny','mid','roomy'].includes(v)?v:'mid'}
+function moruUiSize(){try{if(ls('l_moru_ui_size_v17')!=='1'){lsSet('l_moru_ui_size','roomy');lsSet('l_moru_ui_size_v17','1')}}catch(e){}const v=ls('l_moru_ui_size');return ['tiny','mid','roomy'].includes(v)?v:'roomy'}
 function applyMoruUi(){const sz=moruUiSize(),light=ls('l_moru_ink')==='light';['moruContactsScreen','moruChatScreen'].forEach(id=>{const el=$(id);if(!el)return;el.classList.toggle('moru-sz-tiny',sz==='tiny');el.classList.toggle('moru-sz-roomy',sz==='roomy');el.classList.toggle('moru-ink-light',light)})}
 function openMoruWall(which){const contacts=which==='contacts',key=contacts?'l_moru_contacts_wall':'l_moru_wall',label=contacts?'联系人页':'聊天页';showModal(c=>{c.append(mel('h3','','换'+label+'壁纸'),mel('p','subnote','只换 moru '+label+'的壁纸，不影响'+(contacts?'聊天页':'联系人页')+'。传你自己的图，清透玻璃会透出这张壁纸。'));const r=mel('div','row');r.append(btn('上传自己的图',()=>{closeModal();pickImg(1200,v=>{lsSet(key,v);applyWalls();toast('moru '+label+'壁纸已更新')})},'pri'),btn('恢复默认',()=>{lsSet(key,'');applyWalls();closeModal();toast('已恢复'+label+'默认壁纸')}),btn('取消',closeModal));c.append(r)})}
 function openMoruUiModal(){showModal(c=>{c.append(mel('h3','','界面大小'));const seg=(items,cur,fn)=>{const d=mel('div','moru-seg');items.forEach(([k,t])=>{const b=mel('button',k===cur?'sel':'',t);b.onclick=()=>{fn(k);openMoruUiModal()};d.append(b)});return d};c.append(seg([['tiny','更小'],['mid','精致小'],['roomy','标准']],moruUiSize(),k=>{lsSet('l_moru_ui_size',k);applyMoruUi()}),mel('div','subnote','字色（深色壁纸选白字）'),seg([['dark','黑字'],['light','白字']],ls('l_moru_ink')==='light'?'light':'dark',k=>{lsSet('l_moru_ink',k);applyMoruUi()}));const r=mel('div','row');r.append(btn('完成',closeModal,'pri'));c.append(r)})}
@@ -19175,7 +19176,8 @@ css+=bubWalk(bubStrip(e.css),A);
 /* 特殊氣泡守衛（在用戶 CSS 之後）：語音列/轉帳紅包/問卷卡/引用不被自訂 display/padding/高度拆成直排大方塊，border-image 照常顯示 */
 const sp=':is('+A.me+','+A.him+')';
 css+=sp+'.voice-b{display:flex!important;flex-direction:row!important;flex-wrap:wrap!important;align-items:center!important;height:auto!important;min-height:0!important;max-height:none!important;aspect-ratio:auto!important;width:fit-content!important;max-width:min(74vw,320px)!important;padding:10px 14px!important;box-sizing:border-box!important;text-align:left!important}\n';
-css+=sp+'.voice-b>.v-play,'+sp+'.voice-b>.v-bars,'+sp+'.voice-b>.v-dur{flex:none!important;height:auto!important;min-height:0!important}\n';
+css+=sp+'.voice-b>.v-play{flex:none!important;flex-shrink:0!important;width:28px!important;height:28px!important;min-width:28px!important;min-height:28px!important;aspect-ratio:1/1!important;border-radius:50%!important;padding:0!important;box-sizing:border-box!important}\n';
+css+=sp+'.voice-b>.v-bars,'+sp+'.voice-b>.v-dur{flex:none!important;height:auto!important;min-height:0!important}\n';
 css+=sp+'.voice-b>.vl-tr{flex:1 1 100%!important;width:auto!important;height:auto!important;min-height:0!important;max-height:none!important}\n';
 css+=sp+'.moru-money-b,'+sp+'.moru-card-b,'+sp+'.ig-scard{height:auto!important;min-height:0!important;max-height:none!important;aspect-ratio:auto!important;width:fit-content!important;max-width:min(82vw,350px)!important;padding:8px!important;box-sizing:border-box!important}\n';
 css+=sp+'.moru-quote-b,'+sp+'.ig-qb{height:auto!important;min-height:0!important;max-height:none!important;aspect-ratio:auto!important}\n';
@@ -19635,7 +19637,7 @@ var iv=setInterval(function(){
  * v16 病因：版本检查 fetch 被旧 SW 的 ignoreSearch 快取匹配到旧 sw.js，永远读到旧版。
  * 以后每次发版记得一起 bump：sw.js 的 VERSION、下面 L_SW_VER、meta l-version＋L_VERSION、文件尾部 L_MAIN_END 标记。 */
 (function(){
-var L_VERSION='20261221-16',L_SW_VER=33;
+var L_VERSION='20261221-17',L_SW_VER=34;
 var checking=false,pendingVer=null,updTimer=null,regRef=null,lastCheck=0,waitingSW=false,reloading=false,busySince=0,hintShown=false;
 var hadController=false;try{hadController=!!(navigator.serviceWorker&&navigator.serviceWorker.controller)}catch(e){}
 function lockVisible(){try{var l=document.getElementById('lockScreen');return !!(l&&!l.classList.contains('hidden'))}catch(e){return false}}
@@ -23603,7 +23605,7 @@ boot();
 })();
 </script>
 
-<script>/*L_MAIN_END_20261221-16*/</script>
+<script>/*L_MAIN_END_20261221-17*/</script>
 </body>
 
 </html>
