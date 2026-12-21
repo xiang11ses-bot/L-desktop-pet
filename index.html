@@ -2,7 +2,7 @@
 <html lang="zh-Hans">
 <head>
 <meta charset="utf-8">
-<meta name="l-version" content="20261221-12">
+<meta name="l-version" content="20261221-13">
 <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#f6f7f9">
@@ -3011,7 +3011,7 @@ body{background:#eceef2}
 .editing .free-item{touch-action:none;animation:jig .28s ease-in-out infinite alternate}
 .editing .free-item:nth-child(2n){animation-delay:-.14s}
 .ghost.free-item{height:auto}
-/* 20261221-12 桌面固定空間：每頁列數固定、不縱向捲動，放不下自動到下一頁 */
+/* 20261221-13 桌面固定空間：每頁列數固定、不縱向捲動，放不下自動到下一頁 */
 .home-screen.desk-full .pager{flex:1;height:auto;min-height:0}
 .pager .page{min-height:0;overflow:hidden}
 .pager .page .app-grid.free{overflow:hidden;touch-action:pan-x;grid-template-rows:repeat(var(--desk-rows,6),minmax(0,1fr));grid-auto-rows:minmax(0,1fr);padding:10px 0 12px}
@@ -3025,6 +3025,16 @@ body{background:#eceef2}
 .standee-switch input:checked+i:after{transform:translateX(22px)}
 .edit-bar{gap:6px;flex-wrap:wrap;justify-content:flex-end}
 .edit-bar button{font-size:12px;padding:7px 10px}
+
+/* 20261221-13 拖曳順暢化：transform-only ghost、佔位格、鄰居 transform 預覽、拖曳時停動畫/陰影重繪 */
+.ghost{left:0;top:0;will-change:transform;animation:none!important;transition:none}
+.ghost.free-item{height:auto}
+.editing .app-icon{touch-action:none}
+.home-screen.desk-dragging .free-item,.home-screen.desk-dragging .app-icon{animation:none!important}
+.home-screen.desk-dragging *{animation-play-state:paused!important}
+.home-screen.desk-dragging .widget,.home-screen.desk-dragging .wg,.home-screen.desk-dragging .hb-in{box-shadow:none!important}
+.home-screen.desk-dragging [data-free]{transition:transform .18s ease}
+.drag-ph{border:2px dashed rgba(123,134,163,.6);border-radius:18px;background:rgba(255,255,255,.3);pointer-events:none;min-width:0;min-height:0}
 
 /* ===== 20261221-5 新小組件（照她 iPhone 桌面：紀念日大數字/情侶/拍立得/日期/手帳） ===== */
 .pager .page .app-grid.free{grid-auto-rows:80px;padding:10px 0 18px}
@@ -4335,7 +4345,7 @@ function freeDefault(){
  /* 第二/三頁：新小組件打頭、圖標緊接著從上方排滿，不留大片空白、不被 dock 裁掉。
     預設：二頁 情侶(4x2)+紀念日(2x2)；三頁 拍立得+日期。其餘已啟用小組件（含心跳線）接著排。 */
  const wgPage=k=>{try{const c=wgCfg();return c[k]?c[k].page:0}catch(e){return 0}};
- /* 20261221-12：App 默認全在第二頁（第一頁底部＋第二頁），小組件從第三頁開始排，
+ /* 20261221-13：App 默認全在第二頁（第一頁底部＋第二頁），小組件從第三頁開始排，
     不再讓小組件佔第二頁把 App 擠到後面。放不下的小組件往後頁流。 */
  const appIds=legacy[1].concat(legacy[2]);
  appIds.forEach((id,i)=>put(1,'app:'+id,i%4,Math.floor(i/4)));
@@ -4370,7 +4380,7 @@ function freeCompact(pg){
  __free.pages[pg]=items;
 }
 function migrateAppsToPage2(){
- /* 20261221-12 一次性遷移：舊版小組件佔第二頁把 App 擠到後面。
+ /* 20261221-13 一次性遷移：舊版小組件佔第二頁把 App 擠到後面。
     App 依原順序收回第一頁底部＋第二頁最上面幾排，小組件依原順序排到第三頁起。只跑一次（v12 標記），之後她自己怎麼排都不動。 */
  measureDeskRows();
  const sortIt=a=>[...a].sort((x,y)=>x.y-y.y||x.x-y.x);
@@ -4420,9 +4430,22 @@ function freeLoad(){
   Object.keys(APPS).forEach(id=>{if(!seen.has('app:'+id))freeInsert(1,{k:'app:'+id,x:0,y:99,w:1,h:1})});
   ['home:date','home:status'].forEach((k,i)=>{if(!seen.has(k))freeInsert(0,{k,x:i*2,y:0,w:2,h:1})});
   if(!__free.v12){migrateAppsToPage2();__free.v12=1}
-  normalizeOverflow();freePersist();
- }else{__free=freeDefault();normalizeOverflow()}
+  deoverlapLayout();normalizeOverflow();freePersist();
+ }else{__free=freeDefault();deoverlapLayout();normalizeOverflow()}
  return __free;
+}
+
+function deoverlapLayout(){
+ /* 載入時去重疊：同 key 只留第一個；重疊的依序移到同頁最近空位，放不下到下一頁，順序/頁面盡量保留 */
+ const seen=new Set();
+ __free.pages.forEach((items,pg)=>{__free.pages[pg]=items.filter(it=>{if(seen.has(it.k))return false;seen.add(it.k);return true})});
+ for(let pg=0;pg<__free.pages.length;pg++){
+  const items=[...__free.pages[pg]].sort((a,b)=>a.y-b.y||a.x-b.x);
+  const keep=[],over=[];
+  items.forEach(it=>{if(keep.some(o=>freeOverlap(it,o)))over.push(it);else keep.push(it)});
+  __free.pages[pg]=keep;
+  over.forEach(it=>{const sp=freeSpot(pg,it,null);if(sp){it.x=sp.x;it.y=sp.y;keep.push(it)}else freeInsert(pg+1,it)});
+ }
 }
 function freeOverlap(a,b){return a.x<b.x+b.w&&b.x<a.x+a.w&&a.y<b.y+b.h&&b.y<a.y+a.h}
 function freeSpot(pg,it,avoid){
@@ -4675,40 +4698,41 @@ try{$('standeeToggle').onchange=e=>{freeLoad();__free.standee=e.target.checked?1
 try{$('resetLayout2').onclick=resetLayout;
 }catch(__e){__rep(__e,431)}
 
-function startPress(ic,x,y){
+function startPress(ic,x,y,pid){
 if(drag)return;
-if(editing){beginDrag(ic,x,y);return}
-press={ic,x,y,timer:setTimeout(()=>{const p=press;press=null;if(!p)return;enterEdit();beginDrag(p.ic,p.x,p.y)},480)};
+if(editing){beginDrag(ic,x,y,pid);return}
+press={ic,x,y,pid,timer:setTimeout(()=>{const p=press;press=null;if(!p)return;enterEdit();beginDrag(p.ic,p.x,p.y,p.pid)},480)};
 }
-function beginDrag(ic,x,y){
+function dragGrid(pg){return pager.children[pg]&&pager.children[pg].querySelector('.app-grid')}
+function beginDrag(ic,x,y,pid){
+const f=ic.dataset.free?freeFind(ic.dataset.free):null;
+if(!f)return;
 const r0=ic.getBoundingClientRect();
 const g=ic.cloneNode(true);
-g.classList.add('ghost');
+g.classList.add('ghost');g.removeAttribute('data-free');
 g.style.width=r0.width+'px';g.style.height=r0.height+'px';
+g.style.transform='translate3d('+(x-(x-r0.left))+'px,'+(y-(y-r0.top))+'px,0) scale(1.06)';
 document.body.append(g);
 ic.classList.add('dragging');
-drag={ic,ghost:g,edge:0,gx:x-r0.left,gy:y-r0.top};
+$('homeScreen').classList.add('desk-dragging');
+try{if(pid!=null)ic.setPointerCapture(pid)}catch(e){}
+drag={ic,ghost:g,edge:0,gx:x-r0.left,gy:y-r0.top,x,y,raf:0,pg:f.pg,tx:f.it.x,ty:f.it.y,ph:null,preview:[],pid};
 moveDrag(x,y);
 }
 function dragItem(){return drag&&drag.ic.dataset.free?freeFind(drag.ic.dataset.free):null}
 function applyFreePos(){
  __free.pages.forEach((items,pg)=>{
-  const grid=pager.children[pg]&&pager.children[pg].querySelector('.app-grid');
-  if(!grid)return;
+  const grid=dragGrid(pg);if(!grid)return;
   if(pg===0&&standeeOn()){
    [...items].filter(it=>it.k.startsWith('app:')).sort((a,b)=>a.y-b.y||a.x-b.x).forEach(it=>{
     const el=grid.querySelector('[data-free="'+it.k+'"]');
     if(el){el.style.gridColumn='';el.style.gridRow='';grid.append(el)}
-   });
-   return;
+   });return;
   }
-  items.forEach(it=>{
-   const el=grid.querySelector('[data-free="'+it.k+'"]');
-   if(el){el.style.gridColumn=(it.x+1)+' / span '+it.w;el.style.gridRow=(it.y+1)+' / span '+it.h}
-  });
+  items.forEach(it=>{const el=grid.querySelector('[data-free="'+it.k+'"]');
+   if(el){el.style.gridColumn=(it.x+1)+' / span '+it.w;el.style.gridRow=(it.y+1)+' / span '+it.h}});
  });
 }
-/* 第一頁立繪開時圖標只佔底部兩排：拖動後把圖標依序收回 y=1..2，避免擠出畫面 */
 function normalizePage1(){
  const apps=__free.pages[0].filter(it=>it.k.startsWith('app:')).sort((a,b)=>a.y-b.y||a.x-b.x);
  apps.forEach((it,i)=>{it.x=i%4;it.y=1+Math.floor(i/4)});
@@ -4719,115 +4743,151 @@ function edgeHint(edge){
  hs.classList.toggle('edge-r',edge>0);
  const r=$('edgeHintR');if(r)r.textContent=curPage()>=deskPageCount()-1?'＋':'›';
 }
+function clearPreview(){
+ if(!drag)return;
+ drag.preview.forEach(el=>{el.style.transform='';el.style.opacity=''});
+ drag.preview=[];
+ if(drag.ph){drag.ph.remove();drag.ph=null}
+}
+function planPreview(pg,tx,ty){
+ /* 只算不改資料：被擠到的鄰居用 transform 預覽新位置，放不下的淡出（落下時去下一頁） */
+ clearPreview();
+ const f=dragItem();if(!f)return;
+ const grid=dragGrid(pg);if(!grid||!grid.classList.contains('free'))return;
+ const gr=grid.getBoundingClientRect();
+ const cellW=(gr.width||390)/4,cellH=(gr.height||560)/Math.max(1,deskRows());
+ const ph=document.createElement('div');ph.className='drag-ph';
+ ph.style.gridColumn=(tx+1)+' / span '+f.it.w;ph.style.gridRow=(ty+1)+' / span '+f.it.h;
+ grid.append(ph);drag.ph=ph;
+ const target={...f.it,x:tx,y:ty};
+ const items=(__free.pages[pg]||[]).filter(o=>o!==f.it);
+ const displaced=items.filter(o=>freeOverlap(target,o));
+ const occ=[target,...items.filter(o=>!displaced.includes(o))];
+ displaced.forEach(o=>{
+  let spot=null;
+  for(let yy=0;yy<=deskRows()-o.h&&!spot;yy++)for(let xx=0;xx<=4-o.w;xx++){
+   const c={...o,x:xx,y:yy};
+   if(!occ.some(q=>freeOverlap(c,q))){spot={x:xx,y:yy};break}
+  }
+  const el=grid.querySelector('[data-free="'+o.k+'"]');if(!el)return;
+  if(spot){occ.push({...o,x:spot.x,y:spot.y});
+   el.style.transform='translate3d('+((spot.x-o.x)*cellW)+'px,'+((spot.y-o.y)*cellH)+'px,0)';
+  }else{el.style.transform='scale(.92)';el.style.opacity='.35'}
+  drag.preview.push(el);
+ });
+}
 function scheduleEdgeTurn(){
  clearTimeout(edgeT);
  edgeT=setTimeout(()=>{
   if(!drag||!drag.edge)return;
   const edge=drag.edge;let p=curPage()+edge;
   if(p<0){drag.edge=0;edgeHint(0);return}
-  if(p>=deskPageCount()){__free.pages.push([]);renderPager();updateDeskPageInfo()}
+  const f=dragItem();if(!f)return;
+  if(p===0&&standeeOn()&&!f.it.k.startsWith('app:')){drag.edge=0;edgeHint(0);return}
+  if(p>=deskPageCount()){__free.pages.push([]);const keepGhost=drag.ghost;renderPager();updateDeskPageInfo();
+   const el=pager.querySelector('[data-free="'+f.it.k+'"]');if(el){drag.ic=el;el.classList.add('dragging')}}
   goPage(p,false);updateDots();
-  const f=dragItem();
-  if(f&&f.pg!==p){
-   if(p===0&&standeeOn()&&f.it.k.startsWith('app:')&&__free.pages[0].filter(i=>i.k.startsWith('app:')).length>=8){/* 第一頁滿了不塞 */}
-   else{
-    __free.pages[f.pg]=__free.pages[f.pg].filter(i=>i!==f.it);
-    __free.pages[p].push(f.it);
-    const tx=edge>0?0:4-f.it.w;
-    freePlace(p,f.it,tx,Math.min(f.it.y,deskRows()-f.it.h));
-    if(p===0&&standeeOn())normalizePage1();
-    const grid=pager.children[p]&&pager.children[p].querySelector('.app-grid');
-    if(grid)grid.append(drag.ic);
-    applyFreePos();freePersist();
-   }
-  }
+  drag.pg=p;
+  drag.tx=edge>0?0:Math.max(0,4-f.it.w);
+  drag.ty=Math.max(0,Math.min(deskRows()-f.it.h,f.it.y));
+  if(p===0&&standeeOn()){drag.ty=Math.max(1,Math.min(2,drag.ty||1))}
+  planPreview(p,drag.tx,drag.ty);
   edgeHint(edge);
-  scheduleEdgeTurn(); /* 還停在邊緣就繼續翻下一頁 */
+  scheduleEdgeTurn();
  },400);
 }
+function dragFrame(){
+ if(!drag)return;drag.raf=0;
+ const x=drag.x,y=drag.y;
+ drag.ghost.style.transform='translate3d('+(x-drag.gx)+'px,'+(y-drag.gy)+'px,0) scale(1.06)';
+ const r=pager.getBoundingClientRect();
+ let edge=0;
+ if(x<r.left+56)edge=-1;else if(x>r.right-56)edge=1;
+ if(edge&&!(edge<0&&curPage()===0)){
+  if(drag.edge!==edge){drag.edge=edge;edgeHint(edge);scheduleEdgeTurn()}
+  return;
+ }
+ clearTimeout(edgeT);drag.edge=0;edgeHint(0);
+ const f=dragItem();if(!f)return;
+ const pg=Math.min(curPage(),pager.children.length-1);if(pg<0)return;
+ const grid=dragGrid(pg);if(!grid)return;
+ const gr=grid.getBoundingClientRect();
+ const cellW=(gr.width||390)/4;
+ let tx,ty;
+ if(pg===0&&standeeOn()){
+  if(!f.it.k.startsWith('app:'))return;
+  tx=Math.max(0,Math.min(3,Math.round((x-drag.gx-gr.left)/cellW)));
+  ty=Math.max(1,Math.min(2,Math.round((y-drag.gy-gr.top-12)/94)+1));
+ }else{
+  if(!grid.classList.contains('free'))return;
+  const cellH=(gr.height||560)/Math.max(1,deskRows());
+  tx=Math.max(0,Math.min(4-f.it.w,Math.round((x-drag.gx-gr.left)/cellW)));
+  ty=Math.max(0,Math.min(deskRows()-f.it.h,Math.round((y-drag.gy-gr.top-10)/cellH)));
+ }
+ if(pg!==drag.pg||tx!==drag.tx||ty!==drag.ty){drag.pg=pg;drag.tx=tx;drag.ty=ty;planPreview(pg,tx,ty)}
+}
 function moveDrag(x,y){
-if(!drag)return;
-drag.x=x;drag.y=y;
-const g=drag.ghost;
-g.style.left=(x-drag.gx)+'px';
-g.style.top=(y-drag.gy)+'px';
-const r=pager.getBoundingClientRect();
-let edge=0;
-if(x<r.left+56)edge=-1;else if(x>r.right-56)edge=1;
-if(edge&&!(edge<0&&curPage()===0)){
-if(drag.edge!==edge){drag.edge=edge;edgeHint(edge);scheduleEdgeTurn()}
-return;
+ if(!drag)return;
+ drag.x=x;drag.y=y;
+ if(!drag.raf)drag.raf=requestAnimationFrame(dragFrame);
 }
-clearTimeout(edgeT);drag.edge=0;edgeHint(0);
-const f=dragItem();if(!f)return;
-const pg=Math.min(curPage(),pager.children.length-1);
-if(f.pg!==pg||pg<0)return;
-const grid=pager.children[pg].querySelector('.app-grid');
-if(!grid)return;
-const gr=grid.getBoundingClientRect();
-const cellW=gr.width/4;
-if(pg===0&&standeeOn()){
- if(!f.it.k.startsWith('app:'))return;
- const tx=Math.max(0,Math.min(3,Math.round((x-drag.gx-gr.left)/cellW)));
- const ty=Math.max(1,Math.min(2,Math.round((y-drag.gy-gr.top-12)/94)+1));
- if(tx!==f.it.x||ty!==f.it.y){freePlace(pg,f.it,tx,ty);normalizePage1();applyFreePos()}
- return;
+function endDrag(cancel){
+ if(!drag||drag.ending)return;
+ drag.ending=true;
+ clearTimeout(edgeT);edgeHint(0);
+ if(drag.raf)cancelAnimationFrame(drag.raf);
+ const d=drag,f=dragItem();
+ const finish=()=>{
+  clearPreview();
+  d.ghost.remove();
+  d.ic.classList.remove('dragging');
+  $('homeScreen').classList.remove('desk-dragging');
+  drag=null;dragJustEndedAt=Date.now();
+  if(!cancel&&f){
+   const it=f.it;
+   __free.pages[f.pg]=__free.pages[f.pg].filter(i=>i!==it);
+   while(__free.pages.length<=d.pg)__free.pages.push([]);
+   __free.pages[d.pg].push(it);
+   freePlace(d.pg,it,d.tx,d.ty);
+   if(d.pg===0&&standeeOn())normalizePage1();
+   deoverlapLayout();normalizeOverflow();
+   freeCfgFromDrag(it.k,freeFind(it.k).pg);
+   saveLayout();renderPager();goPage(Math.min(d.pg,deskPageCount()-1),false);updateDots();
+  }
+ };
+ /* snap 動畫：ghost 滑到佔位格再落下 */
+ let snapped=false;
+ try{
+  const targetEl=d.ph||d.ic;
+  const tr=targetEl.getBoundingClientRect();
+  if(tr.width>0&&!cancel){
+   d.ghost.style.transition='transform .16s ease';
+   d.ghost.style.transform='translate3d('+tr.left+'px,'+tr.top+'px,0) scale(1)';
+   snapped=true;
+  }
+ }catch(e){}
+ if(snapped)setTimeout(finish,170);else finish();
 }
-if(!grid.classList.contains('free'))return;
-const cellH=gr.height/Math.max(1,deskRows());
-const tx=Math.round((x-drag.gx-gr.left)/cellW);
-const ty=Math.max(0,Math.min(deskRows()-f.it.h,Math.round((y-drag.gy-gr.top-10)/cellH)));
-if(tx!==f.it.x||ty!==f.it.y){freePlace(pg,f.it,tx,ty);applyFreePos()}
-}
-function endDrag(){
-if(!drag)return;
-clearTimeout(edgeT);edgeHint(0);
-const f=dragItem();
-drag.ghost.remove();
-drag.ic.classList.remove('dragging');
-drag=null;
-dragJustEndedAt=Date.now();
-if(f)freeCfgFromDrag(f.it.k,f.pg);
-saveLayout();
-}
-try{pager.addEventListener('touchstart',e=>{
-lastTouch=Date.now();
-const ic=e.target.closest('.app-icon,.free-item:not(.wg-empty)');
-if(!ic)return;
-const t=e.touches[0];
-startPress(ic,t.clientX,t.clientY);
-},{passive:true});
-}catch(__e){__rep(__e,495)}
-try{pager.addEventListener('touchmove',e=>{
-const t=e.touches[0];
-if(drag){e.preventDefault();moveDrag(t.clientX,t.clientY)}
-else if(press&&Math.hypot(t.clientX-press.x,t.clientY-press.y)>10){clearTimeout(press.timer);press=null}
-},{passive:false});
-}catch(__e){__rep(__e,502)}
-window.__s=507;const touchEnd=()=>{lastTouch=Date.now();if(press){clearTimeout(press.timer);press=null}if(drag)endDrag()};
-try{pager.addEventListener('touchend',touchEnd);
+try{pager.addEventListener('pointerdown',e=>{
+ lastTouch=Date.now();
+ if(e.button!=null&&e.button!==0&&e.pointerType==='mouse')return;
+ const ic=e.target.closest('.app-icon,.free-item:not(.wg-empty)');
+ if(!ic)return;
+ if(editing)e.preventDefault();
+ startPress(ic,e.clientX,e.clientY,e.pointerId);
+});}catch(__e){__rep(__e,495)}
+try{document.addEventListener('pointermove',e=>{
+ if(drag){if(drag.pid!=null&&e.pointerId!==drag.pid)return;e.preventDefault();moveDrag(e.clientX,e.clientY)}
+ else if(press&&Math.hypot(e.clientX-press.x,e.clientY-press.y)>10){clearTimeout(press.timer);press=null}
+},{passive:false});}catch(__e){__rep(__e,502)}
+const __ptrEnd=cancel=>e=>{
+ lastTouch=Date.now();
+ if(press){clearTimeout(press.timer);press=null}
+ if(drag&&(drag.pid==null||e.pointerId===drag.pid))endDrag(cancel);
+};
+try{document.addEventListener('pointerup',__ptrEnd(false));
+document.addEventListener('pointercancel',__ptrEnd(true));
 }catch(__e){__rep(__e,508)}
-try{pager.addEventListener('touchcancel',touchEnd);
-}catch(__e){__rep(__e,509)}
-try{pager.addEventListener('mousedown',e=>{
-if(Date.now()-lastTouch<800||e.button!==0)return;
-const ic=e.target.closest('.app-icon,.free-item:not(.wg-empty)');
-if(!ic)return;
-e.preventDefault();
-startPress(ic,e.clientX,e.clientY);
-});
-}catch(__e){__rep(__e,510)}
-try{document.addEventListener('mousemove',e=>{
-if(drag)moveDrag(e.clientX,e.clientY);
-else if(press&&Math.hypot(e.clientX-press.x,e.clientY-press.y)>10){clearTimeout(press.timer);press=null}
-});
-}catch(__e){__rep(__e,517)}
-try{document.addEventListener('mouseup',()=>{
-if(Date.now()-lastTouch<800)return;
-if(press){clearTimeout(press.timer);press=null}
-if(drag)endDrag();
-});
-}catch(__e){__rep(__e,521)}
 try{pager.addEventListener('contextmenu',e=>e.preventDefault());
 }catch(__e){__rep(__e,526)}
 try{pager.addEventListener('click',e=>{
@@ -19525,7 +19585,7 @@ var iv=setInterval(function(){
  * v16 病因：版本检查 fetch 被旧 SW 的 ignoreSearch 快取匹配到旧 sw.js，永远读到旧版。
  * 以后每次发版记得一起 bump：sw.js 的 VERSION、下面 L_SW_VER、meta l-version＋L_VERSION、文件尾部 L_MAIN_END 标记。 */
 (function(){
-var L_VERSION='20261221-12',L_SW_VER=29;
+var L_VERSION='20261221-13',L_SW_VER=30;
 var checking=false,pendingVer=null,updTimer=null,regRef=null,lastCheck=0,waitingSW=false,reloading=false,busySince=0,hintShown=false;
 var hadController=false;try{hadController=!!(navigator.serviceWorker&&navigator.serviceWorker.controller)}catch(e){}
 function lockVisible(){try{var l=document.getElementById('lockScreen');return !!(l&&!l.classList.contains('hidden'))}catch(e){return false}}
@@ -23488,7 +23548,7 @@ boot();
 })();
 </script>
 
-<script>/*L_MAIN_END_20261221-12*/</script>
+<script>/*L_MAIN_END_20261221-13*/</script>
 </body>
 
 </html>
