@@ -2,7 +2,7 @@
 <html lang="zh-Hans">
 <head>
 <meta charset="utf-8">
-<meta name="l-version" content="20261221-14">
+<meta name="l-version" content="20261221-15">
 <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#f6f7f9">
@@ -3009,6 +3009,7 @@ body{background:#eceef2}
 .free-item>.widget{height:100%;min-height:0}
 .free-item.dragging{opacity:.25}
 .editing .free-item{touch-action:none;animation:jig .28s ease-in-out infinite alternate}
+.wg-xiangload .xlavs{display:flex;gap:8px;justify-content:center;margin-top:4px}.wg-xiangload .xlavs img{width:34px;height:34px;border-radius:50%;object-fit:cover}
 .wg-del{position:absolute;top:-7px;left:-7px;z-index:6;width:23px;height:23px;border-radius:50%;border:none;background:rgba(90,90,100,.88);color:#fff;font-size:13px;line-height:1;display:none;align-items:center;justify-content:center;padding:0;box-shadow:0 2px 7px rgba(0,0,0,.25);cursor:pointer;-webkit-tap-highlight-color:transparent}
 .editing .wg-del{display:flex}
 .ghost .wg-del{display:none!important}
@@ -18426,6 +18427,7 @@ const root=mel('div','hb-in');root.style.setProperty('--hbc',c.color);
 root.innerHTML='<div class="hb-top"><img class="hb-av l" alt=""><div class="hb-text"></div><img class="hb-av r" alt=""></div><div class="hb-ecg"><svg viewBox="0 0 300 40" preserveAspectRatio="none" aria-hidden="true"><path class="hb-base" d="'+HB_D+'"/></svg><div class="hb-runwin"><svg class="hb-runin" viewBox="0 0 300 40" preserveAspectRatio="none" aria-hidden="true"><path class="hb-run" d="'+HB_D+'"/></svg></div></div><div class="hb-bar"><i></i></div><div class="hb-times"><span class="hb-t1">00:00</span><span>'+hbMmss(HB_TOTAL)+'</span></div><div class="hb-foot"><span class="hb-lab"></span><em>♥</em><b class="hb-d"></b><span>天</span></div>';
 root.querySelector('.hb-av.l').src=c.left||ls('l_chat_me')||DEF_AV;
 root.querySelector('.hb-av.r').src=c.right||ls('l_chat_pet')||DEF_AV;
+[['.hb-av.l','left'],['.hb-av.r','right']].forEach(([sel,field])=>{const el=root.querySelector(sel);el.style.cursor='pointer';el.onclick=e=>{if(!root.closest('#pager'))return;e.stopPropagation();if(typeof editing!=='undefined'&&editing)return;pickSquare(360,v=>hbSave({[field]:v}))}});
 root.querySelector('.hb-text').textContent=c.text||' ';
 root.querySelector('.hb-lab').textContent=c.label||'在一起';
 root.querySelector('.hb-d').textContent=hbDays(c);
@@ -18506,18 +18508,18 @@ todo:{on:false,items:[{t:'',d:false},{t:'',d:false},{t:'',d:false}]},
 world:{page:0},
 count:{page:0,title:'我们的约定',date:''},
 anniv:{page:3,title:'Hide in your heart',date:''},
-couple:{page:3,text:'We fall in love'},
+couple:{page:3,text:'We fall in love',imgMe:'',imgPet:''},
 polaroid:{page:3,img:'',cap:'Xiang & Load'},
-datewg:{page:3,sub:'have a nice day'},
-quote:{page:3,text:'直到确定手的温度来自你的掌心',sub:'- 幸福=你 -',img:'',right:'讨厌爱上了你\n被否定我存在的意义\n事事迁就你'},
+datewg:{page:3,sub:'have a nice day',img:''},
+quote:{page:3,text:'直到确定手的温度来自你的掌心',sub:'- 幸福=你 -',img:'',imgMe:'',imgPet:'',imgChibi:'',right:'讨厌爱上了你\n被否定我存在的意义\n事事迁就你'},
 lovely:{page:3,img:'',batt:'95',storage:'198.3/255G'},
-gentle:{page:3,text:'Gentle Wind'},
+gentle:{page:3,text:'Gentle Wind',img:''},
 loadscript:{page:0,img:'',img2:''},
-xiangload:{page:0,text:'Xiang&Load.'},
-heartavs:{page:0,text:'永遠に一緒にいよう'},
+xiangload:{page:0,text:'Xiang&Load.',imgMe:'',imgPet:''},
+heartavs:{page:0,text:'永遠に一緒にいよう',imgMe:'',imgPet:''},
 pixelcat:{page:0,text:''},
 profile:{page:0,img:'',name:'Xiang...♡9',loc:'台南市'},
-belong:{page:0,text:'私に属する。',sub:'days in the life.'},
+belong:{page:0,text:'私に属する。',sub:'days in the life.',imgPet:'',imgMe:''},
 vinyl:{page:0,img:''},
 house:{page:0,img:'',cap:'>with my lover'}
 };
@@ -18572,6 +18574,10 @@ const a=new Date(c.date+'T00:00:00'),b=new Date();b.setHours(0,0,0,0);
 const n=Math.round((a-b)/864e5);if(isNaN(n))return '还有 ? 天';
 return n>0?'还有 '+n+' 天':n===0?'就是今天':'已过 '+(-n)+' 天';
 }
+function wgPhotoTap(el,k,field,size){
+ el.style.cursor='pointer';
+ el.onclick=e=>{e.stopPropagation();if(typeof editing!=='undefined'&&editing)return;pickSquare(size||420,v=>wgSave(k,{[field]:v},true))};
+}
 function wgBuild(k,c){
 const d=mel('div','wg wg-'+k);d.dataset.wg=k;
 d.onclick=()=>{if(typeof editing!=='undefined'&&editing)return;openSettings('widgets')};
@@ -18591,6 +18597,7 @@ d.append(g);
 }else if(k==='pola'){
 const ph=mel('div','ph',c.img?'':'♡');
 if(c.img)ph.style.backgroundImage='url("'+c.img+'")';
+wgPhotoTap(ph,'pola','img',360);
 d.append(ph,mel('div','cp wg-serif',c.cap||' '));
 }else if(k==='todo'){
 d.append(mel('div','ti wg-serif','to do ✓'));
@@ -18610,8 +18617,8 @@ const c2=c.date?Object.assign({},hbCfg(),{start:c.date}):hbCfg();
 d.append(mel('div','hrt2','" ♡ "'),mel('div','big',hbDays(c2)),mel('div','days','days'),mel('div','cap wg-serif',c.title||' '));
 }else if(k==='couple'){
 const avs=mel('div','avs');
-const i1=mel('img');i1.alt='';setImg(i1,meAv());
-const i2=mel('img');i2.alt='';setImg(i2,petAv());
+const i1=mel('img');i1.alt='';setImg(i1,c.imgMe||meAv());wgPhotoTap(i1,'couple','imgMe',360);
+const i2=mel('img');i2.alt='';setImg(i2,c.imgPet||petAv());wgPhotoTap(i2,'couple','imgPet',360);
 avs.append(i1,i2);
 const love=mel('div','love');love.append(mel('span','',c.text||'We fall in love'),mel('b','',hbDays(hbCfg())+' 天'));
 const mini=mel('div','mini');
@@ -18629,10 +18636,10 @@ d.onclick=()=>{if(typeof editing!=='undefined'&&editing)return;setScreen('musicS
 const ph=mel('div','ph',c.img?'':'♡');
 if(c.img)ph.style.backgroundImage='url("'+c.img+'")';
 d.append(ph,mel('div','cp wg-serif',c.cap||' '));
-if(!c.img)d.onclick=e=>{e.stopPropagation();if(typeof editing!=='undefined'&&editing)return;pickSquare(420,v=>wgSave('polaroid',{img:v},true))};
+wgPhotoTap(ph,'polaroid','img',420);
 }else if(k==='datewg'){
 const n=new Date();
-const av=mel('img','av');av.alt='';setImg(av,petAv());
+const av=mel('img','av');av.alt='';setImg(av,c.img||petAv());wgPhotoTap(av,'datewg','img',360);
 d.append(av,mel('div','dow',n.toLocaleDateString('en-US',{weekday:'short'})+'.'),mel('div','md',(n.getMonth()+1)+'月'+n.getDate()+'日'),mel('div','sub wg-serif',c.sub||' '));
 }else if(k==='quote'){
 const book=mel('div','book');
@@ -18645,10 +18652,10 @@ pl.append(bph,mel('div','plog','☆Plog ♥ ⁺'),mel('div','bsub',c.sub||' '));
 const pc=mel('div','pg pg-c');pc.append(mel('div','qt',c.text||' '));
 const pr=mel('div','pg pg-r');
 const bavs=mel('div','bavs');
-const ba1=mel('img');ba1.alt='';setImg(ba1,petAv());
-const ba2=mel('img');ba2.alt='';setImg(ba2,meAv());
+const ba1=mel('img');ba1.alt='';setImg(ba1,c.imgPet||petAv());wgPhotoTap(ba1,'quote','imgPet',360);
+const ba2=mel('img');ba2.alt='';setImg(ba2,c.imgMe||meAv());wgPhotoTap(ba2,'quote','imgMe',360);
 bavs.append(mel('span','wing','🪽'),ba1,ba2,mel('span','wing','🪽'));
-const chibi=mel('img','bchibi');chibi.alt='';setImg(chibi,petAv());
+const chibi=mel('img','bchibi');chibi.alt='';setImg(chibi,c.imgChibi||petAv());wgPhotoTap(chibi,'quote','imgChibi',360);
 pr.append(bavs,mel('div','brt',c.right||' '),chibi);
 const r1=mel('div','rings');r1.style.left='31%';for(let i=0;i<4;i++)r1.append(mel('i'));
 const r2=mel('div','rings');r2.style.left='62%';for(let i=0;i<4;i++)r2.append(mel('i'));
@@ -18666,7 +18673,7 @@ row2.append(mel('span','lheart','♥'),stor);
 rt.append(pill,row2);d.append(ph,rt);
 try{if(navigator.getBattery)navigator.getBattery().then(bt=>{const u=()=>{const el=d.querySelector('.batt-num');if(el)el.textContent=Math.round(bt.level*100)+'%'};u();bt.onlevelchange=u}).catch(()=>{})}catch(e){}
 }else if(k==='gentle'){
-const av=mel('img','gav');av.alt='';setImg(av,petAv());
+const av=mel('img','gav');av.alt='';setImg(av,c.img||petAv());wgPhotoTap(av,'gentle','img',360);
 const mid=mel('div','gmid');mid.append(mel('span','gwing l','🪽'),av,mel('span','gwing r','🪽'));
 d.append(mel('div','halo'),mid,mel('div','gtx wg-serif','˚₊· '+(c.text||'Gentle Wind')+' ·₊˚'));
 }else if(k==='loadscript'){
@@ -18682,10 +18689,11 @@ d.append(top,bar,prog);
 d.onclick=()=>{if(typeof editing!=='undefined'&&editing)return;setScreen('musicScreen')};
 }else if(k==='xiangload'){
 d.append(mel('div','xlt wg-serif',c.text||'Xiang&Load.'),mel('div','xlh','-ˋˏ 𓆩 💜 𓆪 ˎˊ-'));
+if(c.imgMe||c.imgPet){const xar=mel('div','xlavs');const xa1=mel('img');xa1.alt='';setImg(xa1,c.imgMe||meAv());wgPhotoTap(xa1,'xiangload','imgMe',360);const xa2=mel('img');xa2.alt='';setImg(xa2,c.imgPet||petAv());wgPhotoTap(xa2,'xiangload','imgPet',360);xar.append(xa1,xa2);d.append(xar)}
 }else if(k==='heartavs'){
 const row=mel('div','harow');
-[['Xiang',meAv()],['Load',petAv()]].forEach(([nm,src])=>{const col=mel('div','hacol');
-const bub=mel('div','habub','♥');const av=mel('img','haav');av.alt='';setImg(av,src);
+[['Xiang',c.imgMe||meAv(),'imgMe'],['Load',c.imgPet||petAv(),'imgPet']].forEach(([nm,src,field])=>{const col=mel('div','hacol');
+const bub=mel('div','habub','♥');const av=mel('img','haav');av.alt='';setImg(av,src);wgPhotoTap(av,'heartavs',field,360);
 col.append(bub,av,mel('div','hanm',nm));row.append(col)});
 d.append(row,mel('div','hatx',c.text||'永遠に一緒にいよう'));
 }else if(k==='pixelcat'){
@@ -18700,8 +18708,8 @@ const card2=mel('div','pfcard');
 card2.append(mel('div','pfnm',c.name||'Xiang...♡9'),mel('div','pfloc','♥ | '+(c.loc||'台南市')),mel('div','pfpill wg-serif','have a nice day ˚₊·'));
 d.append(av,card2);
 }else if(k==='belong'){
-const av=mel('img','blav');av.alt='';setImg(av,petAv());
-const small=mel('img','blsmall');small.alt='';setImg(small,meAv());
+const av=mel('img','blav');av.alt='';setImg(av,c.imgPet||petAv());wgPhotoTap(av,'belong','imgPet',360);
+const small=mel('img','blsmall');small.alt='';setImg(small,c.imgMe||meAv());wgPhotoTap(small,'belong','imgMe',360);
 const p2=mel('div','blpill sub');p2.append(mel('span','',(c.sub||'days in the life.')+' ♥'),small);
 d.append(av,mel('div','blpill',c.text||'私に属する。'),p2);
 }else if(k==='vinyl'){
@@ -18759,24 +18767,31 @@ pr.append(sel);s.append(pr);
 if(extra)extra(s);
 box.append(s);
 };
+const photo=(s,k,label,field,clearLabel)=>{field=field||'img';const r=mel('div','row');r.style.marginTop='8px';
+r.append(btn(label,()=>pickSquare(420,v=>wgSave(k,{[field]:v},true))),btn(clearLabel||'清除照片',()=>wgSave(k,{[field]:''},true)));s.append(r)};
 card('anniv',s=>{
 txt(s,'下方小字',c.anniv.title,'Hide in your heart',30,v=>wgSave('anniv',{title:v}));
 const h=mel('h3','','起始日期（不填就用心跳线纪念日的日期）');h.style.marginTop='8px';
 const i=mel('input');i.type='date';i.value=c.anniv.date||'';i.onchange=()=>wgSave('anniv',{date:i.value});
 s.append(h,i);
 });
-card('couple',s=>txt(s,'中间那句话',c.couple.text,'We fall in love',26,v=>wgSave('couple',{text:v})));
+card('couple',s=>{photo(s,'couple','更换我的头像','imgMe','恢复默认头像');photo(s,'couple','更换他的头像','imgPet','恢复默认头像');
+txt(s,'中间那句话',c.couple.text,'We fall in love',26,v=>wgSave('couple',{text:v}))});
 card('polaroid',s=>{
 const r=mel('div','row');r.style.marginTop='8px';
 r.append(btn('更换照片',()=>pickSquare(420,v=>wgSave('polaroid',{img:v},true))),btn('清除照片',()=>wgSave('polaroid',{img:''},true)));
 s.append(r);
 txt(s,'照片下方的字',c.polaroid.cap,'Xiang & Load',22,v=>wgSave('polaroid',{cap:v}));
 });
-card('datewg',s=>txt(s,'下方小字',c.datewg.sub,'have a nice day',26,v=>wgSave('datewg',{sub:v})));
+card('datewg',s=>{photo(s,'datewg','更换头像','img','恢复默认头像');
+txt(s,'下方小字',c.datewg.sub,'have a nice day',26,v=>wgSave('datewg',{sub:v}))});
 card('quote',s=>{
 const r=mel('div','row');r.style.marginTop='8px';
 r.append(btn('更换左页照片',()=>pickSquare(420,v=>wgSave('quote',{img:v},true))),btn('清除照片',()=>wgSave('quote',{img:''},true)));
 s.append(r);
+photo(s,'quote','更换右页他的头像','imgPet','恢复默认头像');
+photo(s,'quote','更换右页我的头像','imgMe','恢复默认头像');
+photo(s,'quote','更换右下小头像','imgChibi','恢复默认头像');
 txt(s,'中间大字',c.quote.text,'直到确定手的温度来自你的掌心',60,v=>wgSave('quote',{text:v}));
 txt(s,'左页下方小字',c.quote.sub,'- 幸福=你 -',26,v=>wgSave('quote',{sub:v}));
 const h=mel('h3','','右页小字（一行一句）');h.style.marginTop='8px';
@@ -18810,20 +18825,22 @@ const h=mel('h3','','日期');h.style.marginTop='8px';
 const i=mel('input');i.type='date';i.value=c.count.date||'';i.onchange=()=>wgSave('count',{date:i.value});
 s.append(h,i);
 });
-const photo=(s,k,label,field)=>{field=field||'img';const r=mel('div','row');r.style.marginTop='8px';
-r.append(btn(label,()=>pickSquare(420,v=>wgSave(k,{[field]:v},true))),btn('清除照片',()=>wgSave(k,{[field]:''},true)));s.append(r)};
 card('lovely',s=>{photo(s,'lovely','更换左侧照片');
 txt(s,'电量 %（浏览器读不到时显示这个）',c.lovely.batt,'95',3,v=>wgSave('lovely',{batt:v.replace(/[^0-9]/g,'')}));
 txt(s,'存储胶囊',c.lovely.storage,'198.3/255G',16,v=>wgSave('lovely',{storage:v}));});
-card('gentle',s=>txt(s,'花体字',c.gentle.text,'Gentle Wind',24,v=>wgSave('gentle',{text:v})));
+card('gentle',s=>{photo(s,'gentle','更换头像','img','恢复默认头像');
+txt(s,'花体字',c.gentle.text,'Gentle Wind',24,v=>wgSave('gentle',{text:v}))});
 card('loadscript',s=>{photo(s,'loadscript','更换左拍立得');photo(s,'loadscript','更换右拍立得','img2')});
-card('xiangload',s=>txt(s,'花体字',c.xiangload.text,'Xiang&Load.',24,v=>wgSave('xiangload',{text:v})));
-card('heartavs',s=>txt(s,'下方那句话',c.heartavs.text,'永遠に一緒にいよう',24,v=>wgSave('heartavs',{text:v})));
+card('xiangload',s=>{photo(s,'xiangload','加上/更换我的头像','imgMe','移除头像');photo(s,'xiangload','加上/更换他的头像','imgPet','移除头像');
+txt(s,'花体字',c.xiangload.text,'Xiang&Load.',24,v=>wgSave('xiangload',{text:v}))});
+card('heartavs',s=>{photo(s,'heartavs','更换我的头像','imgMe','恢复默认头像');photo(s,'heartavs','更换他的头像','imgPet','恢复默认头像');
+txt(s,'下方那句话',c.heartavs.text,'永遠に一緒にいよう',24,v=>wgSave('heartavs',{text:v}))});
 card('pixelcat',s=>txt(s,'下方小字（可留空）',c.pixelcat.text,'',20,v=>wgSave('pixelcat',{text:v})));
-card('profile',s=>{photo(s,'profile','更换头像照片');
+card('profile',s=>{photo(s,'profile','更换头像照片','img','恢复默认头像');
 txt(s,'名字',c.profile.name,'Xiang...♡9',20,v=>wgSave('profile',{name:v}));
 txt(s,'地点',c.profile.loc,'台南市',12,v=>wgSave('profile',{loc:v}));});
-card('belong',s=>{txt(s,'第一行胶囊',c.belong.text,'私に属する。',20,v=>wgSave('belong',{text:v}));
+card('belong',s=>{photo(s,'belong','更换大头像','imgPet','恢复默认头像');photo(s,'belong','更换小头像','imgMe','恢复默认头像');
+txt(s,'第一行胶囊',c.belong.text,'私に属する。',20,v=>wgSave('belong',{text:v}));
 txt(s,'第二行胶囊',c.belong.sub,'days in the life.',24,v=>wgSave('belong',{sub:v}));});
 card('vinyl',s=>photo(s,'vinyl','更换唱片中心照片'));
 card('house',s=>{photo(s,'house','更换房子里照片');
@@ -19618,7 +19635,7 @@ var iv=setInterval(function(){
  * v16 病因：版本检查 fetch 被旧 SW 的 ignoreSearch 快取匹配到旧 sw.js，永远读到旧版。
  * 以后每次发版记得一起 bump：sw.js 的 VERSION、下面 L_SW_VER、meta l-version＋L_VERSION、文件尾部 L_MAIN_END 标记。 */
 (function(){
-var L_VERSION='20261221-14',L_SW_VER=31;
+var L_VERSION='20261221-15',L_SW_VER=32;
 var checking=false,pendingVer=null,updTimer=null,regRef=null,lastCheck=0,waitingSW=false,reloading=false,busySince=0,hintShown=false;
 var hadController=false;try{hadController=!!(navigator.serviceWorker&&navigator.serviceWorker.controller)}catch(e){}
 function lockVisible(){try{var l=document.getElementById('lockScreen');return !!(l&&!l.classList.contains('hidden'))}catch(e){return false}}
@@ -23581,7 +23598,7 @@ boot();
 })();
 </script>
 
-<script>/*L_MAIN_END_20261221-14*/</script>
+<script>/*L_MAIN_END_20261221-15*/</script>
 </body>
 
 </html>
