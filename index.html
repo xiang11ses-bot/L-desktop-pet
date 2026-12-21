@@ -2,7 +2,7 @@
 <html lang="zh-Hans">
 <head>
 <meta charset="utf-8">
-<meta name="l-version" content="20261221-10">
+<meta name="l-version" content="20261221-11">
 <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#f6f7f9">
@@ -3008,6 +3008,20 @@ body{background:#eceef2}
 .editing .free-item{touch-action:none;animation:jig .28s ease-in-out infinite alternate}
 .editing .free-item:nth-child(2n){animation-delay:-.14s}
 .ghost.free-item{height:auto}
+/* 20261221-11 桌面固定空間：每頁列數固定、不縱向捲動，放不下自動到下一頁 */
+.home-screen.desk-full .pager{flex:1;height:auto;min-height:0}
+.pager .page{min-height:0;overflow:hidden}
+.pager .page .app-grid.free{overflow:hidden;touch-action:pan-x;grid-template-rows:repeat(var(--desk-rows,6),minmax(0,1fr));grid-auto-rows:minmax(0,1fr);padding:10px 0 12px}
+.standee-switch{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:14px;border:1.5px solid #d9dce6;border-radius:16px;background:linear-gradient(135deg,#fff,#f4f5fa);cursor:pointer;margin:6px 0 12px}
+.standee-switch strong{display:block;font-size:16px;color:#2c2e38}
+.standee-switch small{display:block;margin-top:4px;font-size:12px;line-height:1.5;color:#777b8a}
+.standee-switch input{position:absolute;opacity:0;pointer-events:none}
+.standee-switch i{flex:none;width:52px;height:30px;border-radius:999px;background:#cfd3de;position:relative;transition:.2s}
+.standee-switch i:after{content:'';position:absolute;left:3px;top:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 2px 6px #0002;transition:.2s}
+.standee-switch input:checked+i{background:#7b86a3}
+.standee-switch input:checked+i:after{transform:translateX(22px)}
+.edit-bar{gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.edit-bar button{font-size:12px;padding:7px 10px}
 
 /* ===== 20261221-5 新小組件（照她 iPhone 桌面：紀念日大數字/情侶/拍立得/日期/手帳） ===== */
 .pager .page .app-grid.free{grid-auto-rows:80px;padding:10px 0 18px}
@@ -3147,7 +3161,7 @@ body{background:#eceef2}
 <section class="screen home-screen active" id="homeScreen">
 <div class="home-top">
 <div class="home-title" id="homeTitle">L 的陪伴空间</div>
-<div class="edit-bar hidden" id="editBar"><button id="resetLayout">恢复默认桌面布局</button><button id="doneEdit">完成</button></div>
+<div class="edit-bar hidden" id="editBar"><button id="addPageBtn">＋ 新增页面</button><button id="delPageBtn">删除本页</button><button id="resetLayout">恢复默认</button><button id="doneEdit">完成</button></div>
 </div>
 <div class="home-widgets">
 <div class="widget"><small>今天</small><strong id="homeDate">欢迎回来</strong></div>
@@ -3419,6 +3433,13 @@ body{background:#eceef2}
 <div class="set-sec hidden" id="sec-cbg"><div id="cbgView"></div></div>
 <div class="set-sec hidden" id="sec-appearance">
 <div class="settings-card">
+<h3>桌面布局</h3>
+<label class="standee-switch"><span><strong>第一页显示立绘</strong><small>关掉后，第一页和第二、三页一样，图标与小组件可以自由拖放。</small></span><input type="checkbox" id="standeeToggle"><i></i></label>
+<div class="pin-row"><span id="deskPageInfo">桌面页面：3 页（最少 3 页）</span><div class="btns"><button id="addDeskPage">＋ 新增页面</button><button id="delDeskPage">删除最后一页</button></div></div>
+<button id="resetLayout2">恢复默认桌面布局</button>
+<p>每页空间固定，不会上下滚动；图标或小组件放不下时，会自动排到下一页，没有下一页就自动新增。长按主屏幕进入编辑模式，也可以新增页面、删除本页和跨页拖动。</p>
+</div>
+<div class="settings-card">
 <h3>桌布预览（点击缩略图可直接选图）</h3>
 <div class="pickrow"><div class="pv" data-pv="l_home_wall"></div><div class="name">主屏幕背景</div><div class="btns"><label class="filebtn">选择<input type="file" accept="image/*" data-stage="l_home_wall"></label><button data-clear="l_home_wall">默认</button></div></div>
 <div class="pickrow"><div class="pv" data-pv="l_lock_wall"></div><div class="name">锁屏背景</div><div class="btns"><label class="filebtn">选择<input type="file" accept="image/*" data-stage="l_lock_wall"></label><button data-clear="l_lock_wall">默认</button></div></div>
@@ -3428,12 +3449,6 @@ body{background:#eceef2}
 <div class="pickrow"><div class="name">聊天背景深浅（系统提示颜色）</div><div class="btns"><select id="chatWallTone"><option value="auto">自动侦测</option><option value="dark">深色背景</option><option value="light">浅色背景</option></select></div></div>
 <div class="pickrow"><div class="pv" data-pv="l_rp_cover"></div><div class="name">红包封面（收红包界面）</div><div class="btns"><label class="filebtn">选择<input type="file" accept="image/*" data-stage="l_rp_cover"></label><button data-clear="l_rp_cover">默认</button></div></div>
 <p>点击缩略图或「选择」后点「保存设定」生效；各 APP 内的头像与背景也可直接点击画面更换。</p>
-</div>
-<div class="settings-card">
-<h3>桌面布局</h3>
-<label style="display:flex;gap:8px;align-items:center;font-size:13px;margin:6px 0"><input type="checkbox" id="standeeToggle" style="width:auto;margin:0"> 第一页显示立绘（关掉后第一页和第二、三页一样，图标与小组件可自由拖放）</label>
-<button id="resetLayout2">恢复默认桌面布局</button>
-<p>在主屏幕长按任意图标或小组件进入编辑模式，可自由拖到任意位置、跨页移动；点击空白处或「完成」即可停止摇晃。</p>
 </div>
 </div>
 
@@ -4286,6 +4301,26 @@ let pager;try{pager=$('pager')
 
 /* ===== 20261221-3 玻璃圖標＋自由排版 ===== */
 const FREE_KEY='l_free_layout_v1';
+let __deskRows=7;
+function deskRows(){return __deskRows}
+function measureDeskRows(){
+ try{
+  const hs=$('homeScreen'),dock=hs&&hs.querySelector('.dock'),dots=$('dots'),top=hs&&hs.querySelector('.home-top');
+  if(hs&&dock&&hs.clientHeight>300){
+   const avail=dock.getBoundingClientRect().top-(top?top.getBoundingClientRect().bottom:hs.getBoundingClientRect().top)-(dots?dots.offsetHeight+8:24);
+   if(avail>300)__deskRows=Math.max(4,Math.min(7,Math.floor((avail-22+10)/90)));
+  }
+ }catch(e){}
+ return __deskRows;
+}
+function deskPageCount(){freeLoad();return __free.pages.length}
+function deskPageName(pg){return ['','一','二','三','四','五','六','七','八','九','十'][pg]||String(pg)}
+function updateDeskPageInfo(){
+ const n=deskPageCount(),info=$('deskPageInfo');
+ if(info)info.textContent='桌面页面：'+n+' 页（最少 3 页）';
+ const del=$('delDeskPage');if(del)del.disabled=n<=3;
+ const del2=$('delPageBtn');if(del2)del2.disabled=n<=3;
+}
 const freeSize=k=>k==='hb'||['wg:couple','wg:quote','wg:lovely','wg:loadscript','wg:heartavs'].includes(k)?[4,2]:k.startsWith('wg:')?[2,2]:k.startsWith('home:')?[2,1]:[1,1];
 const WG_REMOVED=['wg:tarot','wg:card','wg:mood'];
 function freeDefault(){
@@ -4299,7 +4334,7 @@ function freeDefault(){
  const placed=new Set();
  const pack=(pg,keys,ids)=>{
   const occ=[];const taken=(x,y,w,h)=>occ.some(o=>x<o.x+o.w&&o.x<x+w&&y<o.y+o.h&&o.y<y+h);
-  const spot=(w,h)=>{for(let y=0;y<40;y++)for(let x=0;x<=4-w;x++)if(!taken(x,y,w,h))return{x,y};return{x:0,y:40}};
+  const spot=(w,h)=>{for(let y=0;y<=deskRows()-h;y++)for(let x=0;x<=4-w;x++)if(!taken(x,y,w,h))return{x,y};return{x:0,y:deskRows()}};
   keys.forEach(k=>{if(placed.has(k))return;const[w,h]=freeSize(k);const{x,y}=spot(w,h);occ.push({x,y,w,h});put(pg,k,x,y);placed.add(k)});
   ids.forEach(id=>{const{x,y}=spot(1,1);occ.push({x,y,w:1,h:1});put(pg,'app:'+id,x,y)});
  };
@@ -4322,46 +4357,110 @@ function freeCompact(pg){
  /* 舊排版遷移/被擠到底部時：整頁依序往上收緊，消掉頂部大空白與底部裁切；順序不變 */
  const items=[...__free.pages[pg]].sort((a,b)=>a.y-b.y||a.x-b.x);
  const occ=[];const taken=(x,y,w,h)=>occ.some(o=>x<o.x+o.w&&o.x<x+w&&y<o.y+o.h&&o.y<y+h);
- items.forEach(it=>{let done=false;for(let y=0;y<40&&!done;y++)for(let x=0;x<=4-it.w;x++)if(!taken(x,y,it.w,it.h)){it.x=x;it.y=y;occ.push(it);done=true;break}});
+ items.forEach(it=>{let done=false;for(let y=0;y<=deskRows()-it.h&&!done;y++)for(let x=0;x<=4-it.w;x++)if(!taken(x,y,it.w,it.h)){it.x=x;it.y=y;occ.push(it);done=true;break}if(!done){it.x=0;it.y=deskRows()}});
  __free.pages[pg]=items;
 }
 let __free=null;
 function freeLoad(){
  if(__free)return __free;
  const saved=J(FREE_KEY,null);
- if(saved&&Array.isArray(saved.pages)&&saved.pages.length===3){
+ if(saved&&Array.isArray(saved.pages)&&saved.pages.length>=3){
   __free={standee:saved.standee===0?0:1,pages:saved.pages.map(pg=>Array.isArray(pg)?pg.filter(it=>it&&typeof it.k==='string'&&!WG_REMOVED.includes(it.k)).map(it=>{const[w,h]=freeSize(it.k);return{k:it.k,x:Math.max(0,Math.min(4-w,it.x|0)),y:Math.max(0,it.y|0),w,h}}):[])};
   /* 修舊排版：二/三頁頂部大空白、重疊、或被擠到第 8 列以下被裁掉的，整頁往上收緊 */
-  [1,2].forEach(pg=>{const items=__free.pages[pg];if(!items.length)return;
-   const minY=Math.min(...items.map(i=>i.y)),maxY=Math.max(...items.map(i=>i.y+i.h));
+  __free.pages.forEach((items,pg)=>{if(pg===0||!items.length)return;
+   const minY=Math.min(...items.map(i=>i.y));
    const ovl=items.some((a,i)=>items.some((b,j)=>j>i&&freeOverlap(a,b)));
-   if(minY>0||ovl||maxY>8)freeCompact(pg)});
+   if(minY>0||ovl)freeCompact(pg)});
   // ensure all apps present
   const seen=new Set();__free.pages.forEach(pg=>pg.forEach(it=>seen.add(it.k)));
-  Object.keys(APPS).forEach(id=>{if(!seen.has('app:'+id)){const pg=__free.pages.findIndex(p=>p.length<14);freeInsert(pg<0?2:pg,{k:'app:'+id,x:0,y:99,w:1,h:1})}});
+  Object.keys(APPS).forEach(id=>{if(!seen.has('app:'+id))freeInsert(1,{k:'app:'+id,x:0,y:99,w:1,h:1})});
   ['home:date','home:status'].forEach((k,i)=>{if(!seen.has(k))freeInsert(0,{k,x:i*2,y:0,w:2,h:1})});
- }else __free=freeDefault();
+  normalizeOverflow();freePersist();
+ }else{__free=freeDefault();normalizeOverflow()}
  return __free;
 }
 function freeOverlap(a,b){return a.x<b.x+b.w&&b.x<a.x+a.w&&a.y<b.y+b.h&&b.y<a.y+a.h}
 function freeSpot(pg,it,avoid){
- for(let y=0;y<40;y++)for(let x=0;x<=4-it.w;x++){
+ if(!__free.pages[pg])return null;
+ for(let y=0;y<=deskRows()-it.h;y++)for(let x=0;x<=4-it.w;x++){
   const cand={...it,x,y};
   if(avoid&&freeOverlap(cand,avoid))continue;
   if(!__free.pages[pg].some(o=>o!==it&&freeOverlap(cand,o)))return{x,y};
  }
- return{x:0,y:40};
+ return null;
+}
+function freeInsertBounded(start,it,maxPg){
+ for(let pg=Math.max(0,start);pg<=maxPg;pg++){
+  while(__free.pages.length<=pg)__free.pages.push([]);
+  const s=freeSpot(pg,it,null);
+  if(s){it.x=s.x;it.y=s.y;__free.pages[pg].push(it);return pg}
+ }
+ return -1;
+}
+function normalizeOverflow(){
+ measureDeskRows();
+ while(__free.pages.length<3)__free.pages.push([]);
+ for(let pg=0;pg<__free.pages.length;pg++){
+  const items=[...__free.pages[pg]].sort((a,b)=>a.y-b.y||a.x-b.x);
+  const keep=[],overflow=[];let appCount=0;
+  items.forEach(it=>{
+   if(pg===0&&standeeOn()&&it.k.startsWith('app:'))appCount++;
+   const overRows=it.y+it.h>deskRows();
+   const overPage1=pg===0&&standeeOn()&&it.k.startsWith('app:')&&appCount>8;
+   const ovl=keep.some(o=>freeOverlap(it,o));
+   if(overRows||overPage1||ovl)overflow.push(it);else keep.push(it);
+  });
+  __free.pages[pg]=keep;
+  overflow.forEach(it=>freeInsert(pg+1,it));
+ }
+ while(__free.pages.length<3)__free.pages.push([]);
+}
+function syncAllWidgetCfg(){
+ __free.pages.forEach((items,pg)=>items.forEach(it=>{if(it.k==='hb'||it.k.startsWith('wg:'))freeCfgFromDrag(it.k,pg)}));
+}
+function addDeskPage(){
+ freeLoad();__free.pages.push([]);freePersist();renderPager();goPage(__free.pages.length-1);
+ toast('已新增第'+deskPageName(__free.pages.length)+'页');updateDeskPageInfo();
+}
+function deleteDeskPage(pg,opts){
+ freeLoad();opts=opts||{};
+ if(__free.pages.length<=3){toast('桌面最少保留 3 页');return false}
+ if(pg<=0){toast('第一页不能删除');return false}
+ if(pg>=__free.pages.length)return false;
+ if(!opts.skipConfirm&&!confirm('删除第'+deskPageName(pg+1)+'页？这一页的图标和小组件会移到后面的页面。'))return false;
+ const snapshot=JSON.stringify(__free.pages);
+ const items=__free.pages[pg];
+ __free.pages.splice(pg,1);
+ const maxPg=__free.pages.length-1;
+ for(const it of items){
+  if(freeInsertBounded(pg,it,maxPg)<0){
+   __free.pages=JSON.parse(snapshot);toast('后面的页面放不下，先移走一些再删这一页');return false;
+  }
+ }
+ syncAllWidgetCfg();freePersist();renderPager();goPage(Math.min(pg,__free.pages.length-1),false);
+ toast('已删除这一页');updateDeskPageInfo();return true;
 }
 function freeInsert(pg,it){
- __free.pages[pg].push(it);
- const s=freeSpot(pg,it,null);it.x=s.x;it.y=s.y;return it;
+ const start=Math.max(0,pg|0);
+ for(let p=start;;p++){
+  while(__free.pages.length<=p)__free.pages.push([]);
+  const s=freeSpot(p,it,null);
+  if(s){
+   it.x=s.x;it.y=s.y;__free.pages[p].push(it);
+   if(p!==start&&(it.k==='hb'||it.k.startsWith('wg:'))){try{freeCfgFromDrag(it.k,p)}catch(e){}}
+   return p;
+  }
+ }
 }
-function freeFind(k){for(let pg=0;pg<3;pg++){const it=__free.pages[pg].find(i=>i.k===k);if(it)return{pg,it}}return null}
+function freeFind(k){for(let pg=0;pg<__free.pages.length;pg++){const it=__free.pages[pg].find(i=>i.k===k);if(it)return{pg,it}}return null}
 function freePlace(pg,it,x,y){
- x=Math.max(0,Math.min(4-it.w,x));y=Math.max(0,y);
+ x=Math.max(0,Math.min(4-it.w,x));y=Math.max(0,Math.min(deskRows()-it.h,y));
  it.x=x;it.y=y;
- // neighbors shift to nearest free cells
- __free.pages[pg].filter(o=>o!==it&&freeOverlap(it,o)).forEach(o=>{const s=freeSpot(pg,o,it);o.x=s.x;o.y=s.y});
+ __free.pages[pg].filter(o=>o!==it&&freeOverlap(it,o)).forEach(o=>{
+  const s=freeSpot(pg,o,it);
+  if(s){o.x=s.x;o.y=s.y}
+  else{__free.pages[pg]=__free.pages[pg].filter(i=>i!==o);freeInsert(pg+1,o)}
+ });
 }
 function freePersist(){
  lsSet(FREE_KEY,JSON.stringify(__free));
@@ -4371,9 +4470,11 @@ function freePersist(){
 function freeSyncWidget(k,page){ // settings chose a page (1-3) or 0=off
  freeLoad();
  if(!page)return;
- const f=freeFind(k);
- if(!f){const[w,h]=freeSize(k);freeInsert(page-1,{k,x:0,y:99,w,h})}
- else if(f.pg!==page-1){__free.pages[f.pg]=__free.pages[f.pg].filter(i=>i!==f.it);freeInsert(page-1,f.it)}
+ const f=freeFind(k);let actual=page-1;
+ if(!f){const[w,h]=freeSize(k);actual=freeInsert(page-1,{k,x:0,y:99,w,h})}
+ else if(f.pg!==page-1){__free.pages[f.pg]=__free.pages[f.pg].filter(i=>i!==f.it);actual=freeInsert(page-1,f.it)}
+ else actual=f.pg;
+ if(actual!==page-1)freeCfgFromDrag(k,actual);
  freePersist();
 }
 function freeCfgFromDrag(k,pg){
@@ -4385,7 +4486,12 @@ function freeCfgFromDrag(k,pg){
 function standeeOn(){return freeLoad().standee!==0}
 function applyStandeeClass(){$('homeScreen').classList.toggle('standee-off',!standeeOn());const t=$('standeeToggle');if(t)t.checked=standeeOn()}
 function renderPager(){
-freeLoad();applyStandeeClass();
+freeLoad();measureDeskRows();
+const __before=JSON.stringify(__free.pages);normalizeOverflow();
+if(JSON.stringify(__free.pages)!==__before)freePersist();
+applyStandeeClass();
+$('homeScreen').style.setProperty('--desk-rows',deskRows());
+updateDeskPageInfo();
 // rescue persistent nodes before destroying pager DOM
 const hw=document.querySelector('.home-widgets');
 if(hw){const dn=document.getElementById('homeDate')?document.getElementById('homeDate').closest('.widget'):null;
@@ -4416,7 +4522,7 @@ sorted.forEach(it=>{
   grid.append(w);
  }
 });
-if(free&&pg>0&&!items.some(it=>it.k==='hb'||it.k.startsWith('wg:'))){
+if(free&&pg>0&&items.reduce((m,it)=>Math.max(m,it.y+it.h),0)<deskRows()&&!items.some(it=>it.k==='hb'||it.k.startsWith('wg:'))){
  const e=document.createElement('div');e.className='wg-empty free-item';e.dataset.free='empty:'+pg;
  e.textContent='还没有小组件 ♡\n点这里去挑几个放上来';
  e.style.gridColumn='1 / span 4';
@@ -4445,14 +4551,14 @@ function fillHomeWidgets(){
  });
 }
 function saveLayout(){freeLoad();freePersist()}
-function curPage(){return Math.max(0,Math.min(2,Math.round(pager.scrollLeft/Math.max(1,pager.clientWidth))))}
+function curPage(){return Math.max(0,Math.min(deskPageCount()-1,Math.round(pager.scrollLeft/Math.max(1,pager.clientWidth))))}
 function goPage(i,smooth=true){
-i=Math.max(0,Math.min(2,i));
-pager.scrollTo({left:i*pager.clientWidth,behavior:smooth?'smooth':'auto'});
+i=Math.max(0,Math.min(deskPageCount()-1,i));
+if(pager.scrollTo)pager.scrollTo({left:i*pager.clientWidth,behavior:smooth?'smooth':'auto'});else pager.scrollLeft=i*pager.clientWidth;
 }
 function renderDots(){
 const d=$('dots');d.replaceChildren();
-for(let i=0;i<3;i++){
+for(let i=0;i<deskPageCount();i++){
 const b=document.createElement('button');
 b.setAttribute('aria-label','第 '+(i+1)+' 页');
 b.innerHTML='<i></i>';
@@ -4461,12 +4567,12 @@ d.append(b);
 }
 __dotsPage=-1;updateDots();
 }
-let __dotsPage=-1;function updateDots(){const p=curPage();if(p===__dotsPage)return;__dotsPage=p;[...$('dots').children].forEach((b,i)=>b.classList.toggle('on',i===p));const hs=$('homeScreen');if(hs){hs.classList.toggle('p2',p===1);hs.classList.toggle('p3',p===2);hs.dataset.page=p}}
+let __dotsPage=-1;function updateDots(){const p=curPage();if(p===__dotsPage)return;__dotsPage=p;[...$('dots').children].forEach((b,i)=>b.classList.toggle('on',i===p));const hs=$('homeScreen');if(hs){hs.classList.toggle('p2',p===1);hs.classList.toggle('p3',p>=2);hs.classList.toggle('desk-full',p>0||!standeeOn());hs.dataset.page=p}}
 try{let __pgRaf=0,__pgSettle=0,__pgLast=-1;const __pgDone=()=>{clearTimeout(__pgSettle);__pgSettle=0;const hs=$('homeScreen');if(hs)hs.classList.remove('paging');updateDots()};const __pgScroll=()=>{const hs=$('homeScreen');if(hs&&!hs.classList.contains('paging'))hs.classList.add('paging');if(!__pgRaf)__pgRaf=requestAnimationFrame(()=>{__pgRaf=0;const p=curPage();if(p!==__pgLast){__pgLast=p;[...$('dots').children].forEach((b,i)=>b.classList.toggle('on',i===p))}});clearTimeout(__pgSettle);__pgSettle=setTimeout(__pgDone,160)};pager.addEventListener('scroll',__pgScroll,{passive:true});pager.addEventListener('scrollend',__pgDone,{passive:true});document.addEventListener('visibilitychange',()=>{if(document.hidden)__pgDone()});
 /* 小组件/立绘区不在 pager 里：在整页任意空白处左右滑都跟手换页，纵向仍交给小组件滚动 */
 let __sw=null;const __hs=$('homeScreen');
 __hs.addEventListener('touchstart',e=>{__sw=null;if((typeof editing!=='undefined'&&editing)||e.touches.length!==1)return;if(e.target.closest('#pager,.dock,#editBar,button,input,textarea,select,a'))return;const t=e.touches[0];__sw={x:t.clientX,y:t.clientY,dx:0,left:pager.scrollLeft,page:curPage(),lock:0,w:Math.max(1,pager.clientWidth)}},{passive:true});
-__hs.addEventListener('touchmove',e=>{if(!__sw||e.touches.length!==1)return;const t=e.touches[0],dx=t.clientX-__sw.x,dy=t.clientY-__sw.y;__sw.dx=dx;if(!__sw.lock){if(Math.abs(dx)<8&&Math.abs(dy)<8)return;__sw.lock=Math.abs(dx)>Math.abs(dy)*1.2?1:-1;if(__sw.lock===1){pager.classList.add('dragging');__hs.classList.add('paging')}}if(__sw.lock!==1)return;e.preventDefault();pager.scrollLeft=Math.max(0,Math.min(__sw.w*2,__sw.left-dx))},{passive:false});
+__hs.addEventListener('touchmove',e=>{if(!__sw||e.touches.length!==1)return;const t=e.touches[0],dx=t.clientX-__sw.x,dy=t.clientY-__sw.y;__sw.dx=dx;if(!__sw.lock){if(Math.abs(dx)<8&&Math.abs(dy)<8)return;__sw.lock=Math.abs(dx)>Math.abs(dy)*1.2?1:-1;if(__sw.lock===1){pager.classList.add('dragging');__hs.classList.add('paging')}}if(__sw.lock!==1)return;e.preventDefault();pager.scrollLeft=Math.max(0,Math.min(__sw.w*(deskPageCount()-1),__sw.left-dx))},{passive:false});
 const __swEnd=()=>{if(!__sw)return;const sw=__sw;__sw=null;pager.classList.remove('dragging');if(sw.lock===1)goPage(Math.abs(sw.dx)>40?sw.page+(sw.dx<0?1:-1):curPage())};
 __hs.addEventListener('touchend',__swEnd,{passive:true});__hs.addEventListener('touchcancel',__swEnd,{passive:true});
 }catch(__e){__rep(__e,391)}
@@ -4515,6 +4621,10 @@ toast('已恢复默认桌面布局');
 }
 try{$('resetLayout').onclick=resetLayout;
 }catch(__e){__rep(__e,430)}
+try{$('addPageBtn').onclick=addDeskPage;$('addDeskPage').onclick=addDeskPage;
+$('delPageBtn').onclick=()=>deleteDeskPage(curPage());
+$('delDeskPage').onclick=()=>deleteDeskPage(deskPageCount()-1);
+}catch(__e){__rep(__e,4321)}
 try{$('standeeToggle').onchange=e=>{freeLoad();__free.standee=e.target.checked?1:0;freePersist();renderPager();goPage(0,false);toast(e.target.checked?'第一页立绘已打开':'立绘已关掉，第一页可自由排版')};
 }catch(__e){__rep(__e,432)}
 try{$('resetLayout2').onclick=resetLayout;
@@ -4573,7 +4683,7 @@ drag.edge=edge;
 edgeT=setTimeout(()=>{
 if(!drag)return;
 const p=curPage()+edge;
-if(p<0||p>2)return;
+if(p<0||p>=deskPageCount())return;
 goPage(p);
 const f=dragItem();
 if(f&&f.pg!==p&&!(p===0&&standeeOn()&&f.it.k.startsWith('app:')&&__free.pages[0].filter(i=>i.k.startsWith('app:')).length>=8)){
@@ -4603,9 +4713,9 @@ if(pg===0&&standeeOn()){
  return;
 }
 if(!grid.classList.contains('free'))return;
-const cellH=92;
+const cellH=gr.height/Math.max(1,deskRows());
 const tx=Math.round((x-drag.gx-gr.left)/cellW);
-const ty=Math.round((y-drag.gy-gr.top+grid.scrollTop-12)/cellH);
+const ty=Math.max(0,Math.min(deskRows()-f.it.h,Math.round((y-drag.gy-gr.top-10)/cellH)));
 if(tx!==f.it.x||ty!==f.it.y){freePlace(pg,f.it,tx,ty);applyFreePos()}
 }
 function endDrag(){
@@ -18203,7 +18313,10 @@ if(curSec==='widgets')renderWidgetSet();
 function renderWidgetSet(){
 const c=hbCfg();
 const pv=$('hbPrev');pv.replaceChildren();pv.append(hbBuild(c));hbTick();
-$('hbPage').value=String(c.page);
+(()=>{const sel=$('hbPage'),n=Math.max(deskPageCount(),c.page);sel.replaceChildren();
+const o0=document.createElement('option');o0.value='0';o0.textContent='不放';sel.append(o0);
+for(let i=1;i<=n;i++){const o=document.createElement('option');o.value=String(i);o.textContent='第'+deskPageName(i)+'页';sel.append(o)}
+sel.value=String(c.page)})();
 $('hbPvL').style.backgroundImage='url("'+(c.left||ls('l_chat_me')||DEF_AV)+'")';
 $('hbPvR').style.backgroundImage='url("'+(c.right||ls('l_chat_pet')||DEF_AV)+'")';
 if(document.activeElement!==$('hbText'))$('hbText').value=c.text;
@@ -18213,7 +18326,7 @@ if(typeof renderWgtSet==='function')renderWgtSet();
 const sw=$('hbSw');sw.replaceChildren();
 HB_COLORS.forEach(col=>{const b=mel('button',col===c.color?'on':'');b.style.background=col;b.onclick=()=>hbSave({color:col});sw.append(b)});
 }
-try{$('hbPage').onchange=()=>{const pg=Number($('hbPage').value);hbSave({page:pg});toast(pg?'已放到主屏幕第'+['','一','二','三'][pg]+'页':'已从主屏幕移除')};
+try{$('hbPage').onchange=()=>{const pg=Number($('hbPage').value);hbSave({page:pg});toast(pg?'已放到主屏幕第'+deskPageName(pg)+'页（放不下会自动往后排）':'已从主屏幕移除')};
 }catch(__e){__rep(__e,10872)}
 try{$('hbPickL').onclick=$('hbPvL').onclick=()=>pickSquare(160,v=>hbSave({left:v}));
 }catch(__e){__rep(__e,10873)}
@@ -18261,7 +18374,7 @@ function wgCfg(){
 const c=J('l_wgt',{})||{},o={};
 Object.keys(WG_DEF).forEach(k=>{o[k]=JSON.parse(JSON.stringify(Object.assign({},WG_DEF[k],c[k]||{})));
 const rawW=(c[k]||{});
-o[k].page=[0,1,2,3].includes(rawW.page)?rawW.page:(rawW.on!==undefined?(rawW.on?2:0):(WG_DEF[k].page||0));
+o[k].page=(Number.isInteger(rawW.page)&&rawW.page>=0)?rawW.page:(rawW.on!==undefined?(rawW.on?2:0):(WG_DEF[k].page||0));
 o[k].on=o[k].page>0;});
 if(!Array.isArray(o.todo.items)||o.todo.items.length!==3)o.todo.items=JSON.parse(JSON.stringify(WG_DEF.todo.items));
 return o;
@@ -18485,9 +18598,9 @@ const card=(k,extra)=>{
 const s=mel('div','settings-card');s.append(mel('h3','',WG_NAMES[k]));
 const pr=mel('div','pin-row');pr.style.marginTop='10px';pr.append(mel('span','','放在主屏幕'));
 const sel=mel('select','wg2-sel');
-[['0','不放'],['1','第一页'],['2','第二页'],['3','第三页']].forEach(([v,t])=>{const o=document.createElement('option');o.value=v;o.textContent=t;sel.append(o)});
+[['0','不放']].concat(Array.from({length:Math.max(deskPageCount(),c[k].page||0)},(_,i)=>[String(i+1),'第'+deskPageName(i+1)+'页'])).forEach(([v,t])=>{const o=document.createElement('option');o.value=v;o.textContent=t;sel.append(o)});
 sel.value=String(c[k].page||0);
-sel.onchange=()=>{const pg=Number(sel.value);wgSave(k,{page:pg});toast(pg?'已放到主屏幕第'+['','一','二','三'][pg]+'页':'已从主屏幕移除')};
+sel.onchange=()=>{const pg=Number(sel.value);wgSave(k,{page:pg});toast(pg?'已放到主屏幕第'+deskPageName(pg)+'页（放不下会自动往后排）':'已从主屏幕移除')};
 pr.append(sel);s.append(pr);
 if(extra)extra(s);
 box.append(s);
@@ -19351,7 +19464,7 @@ var iv=setInterval(function(){
  * v16 病因：版本检查 fetch 被旧 SW 的 ignoreSearch 快取匹配到旧 sw.js，永远读到旧版。
  * 以后每次发版记得一起 bump：sw.js 的 VERSION、下面 L_SW_VER、meta l-version＋L_VERSION、文件尾部 L_MAIN_END 标记。 */
 (function(){
-var L_VERSION='20261221-10',L_SW_VER=27;
+var L_VERSION='20261221-11',L_SW_VER=28;
 var checking=false,pendingVer=null,updTimer=null,regRef=null,lastCheck=0,waitingSW=false,reloading=false,busySince=0,hintShown=false;
 var hadController=false;try{hadController=!!(navigator.serviceWorker&&navigator.serviceWorker.controller)}catch(e){}
 function lockVisible(){try{var l=document.getElementById('lockScreen');return !!(l&&!l.classList.contains('hidden'))}catch(e){return false}}
@@ -23314,7 +23427,7 @@ boot();
 })();
 </script>
 
-<script>/*L_MAIN_END_20261221-10*/</script>
+<script>/*L_MAIN_END_20261221-11*/</script>
 </body>
 
 </html>
