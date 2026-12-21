@@ -2,7 +2,7 @@
 <html lang="zh-Hans">
 <head>
 <meta charset="utf-8">
-<meta name="l-version" content="20261221-11">
+<meta name="l-version" content="20261221-12">
 <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#f6f7f9">
@@ -50,7 +50,10 @@ html,body,#phone,#homeScreen{overscroll-behavior:none}
 .app-icon:active{transform:scale(.94)}
 .bdg{position:absolute;top:-2px;right:6px;min-width:18px;height:18px;border-radius:9px;background:#ff3b30;color:#fff;font-size:11px;font-style:normal;display:grid;place-items:center;padding:0 5px;pointer-events:none}
 .bdg.dot{min-width:10px;width:10px;height:10px;padding:0;top:1px;right:12px;border-radius:50%}
-.editing .pager{overflow-x:hidden}
+.editing .pager{overflow-x:auto}
+.edge-hint{position:absolute;top:50%;transform:translateY(-50%);z-index:60;width:34px;height:96px;border-radius:17px;background:#ffffff59;border:1px solid #ffffffa6;color:#5f6987;display:grid;place-items:center;font-size:20px;opacity:0;pointer-events:none;transition:opacity .15s}
+.edge-hint.l{left:6px}.edge-hint.r{right:6px}
+.home-screen.edge-l .edge-hint.l,.home-screen.edge-r .edge-hint.r{opacity:1}
 .editing .app-icon{touch-action:none}
 .editing .app-icon .glyph{animation:jig .28s ease-in-out infinite alternate}
 .editing .app-icon:nth-child(2n) .glyph{animation-delay:-.14s}
@@ -3008,7 +3011,7 @@ body{background:#eceef2}
 .editing .free-item{touch-action:none;animation:jig .28s ease-in-out infinite alternate}
 .editing .free-item:nth-child(2n){animation-delay:-.14s}
 .ghost.free-item{height:auto}
-/* 20261221-11 桌面固定空間：每頁列數固定、不縱向捲動，放不下自動到下一頁 */
+/* 20261221-12 桌面固定空間：每頁列數固定、不縱向捲動，放不下自動到下一頁 */
 .home-screen.desk-full .pager{flex:1;height:auto;min-height:0}
 .pager .page{min-height:0;overflow:hidden}
 .pager .page .app-grid.free{overflow:hidden;touch-action:pan-x;grid-template-rows:repeat(var(--desk-rows,6),minmax(0,1fr));grid-auto-rows:minmax(0,1fr);padding:10px 0 12px}
@@ -3163,6 +3166,7 @@ body{background:#eceef2}
 <div class="home-title" id="homeTitle">L 的陪伴空间</div>
 <div class="edit-bar hidden" id="editBar"><button id="addPageBtn">＋ 新增页面</button><button id="delPageBtn">删除本页</button><button id="resetLayout">恢复默认</button><button id="doneEdit">完成</button></div>
 </div>
+<div class="edge-hint l" id="edgeHintL">‹</div><div class="edge-hint r" id="edgeHintR">›</div>
 <div class="home-widgets">
 <div class="widget"><small>今天</small><strong id="homeDate">欢迎回来</strong></div>
 <div class="widget"><small>陪伴状态</small><strong>♡ 我在这里</strong></div>
@@ -3437,7 +3441,7 @@ body{background:#eceef2}
 <label class="standee-switch"><span><strong>第一页显示立绘</strong><small>关掉后，第一页和第二、三页一样，图标与小组件可以自由拖放。</small></span><input type="checkbox" id="standeeToggle"><i></i></label>
 <div class="pin-row"><span id="deskPageInfo">桌面页面：3 页（最少 3 页）</span><div class="btns"><button id="addDeskPage">＋ 新增页面</button><button id="delDeskPage">删除最后一页</button></div></div>
 <button id="resetLayout2">恢复默认桌面布局</button>
-<p>每页空间固定，不会上下滚动；图标或小组件放不下时，会自动排到下一页，没有下一页就自动新增。长按主屏幕进入编辑模式，也可以新增页面、删除本页和跨页拖动。</p>
+<p>每页空间固定，不会上下滚动；图标或小组件放不下时，会自动排到下一页，没有下一页就自动新增。App 默认在第二页，小组件从第三页开始。长按主屏幕进入编辑模式：没拖东西时可以左右滑换页，拖着图标停在屏幕左右边缘会自动翻页，也可以新增页面、删除本页。</p>
 </div>
 <div class="settings-card">
 <h3>桌布预览（点击缩略图可直接选图）</h3>
@@ -4331,27 +4335,32 @@ function freeDefault(){
  /* 第二/三頁：新小組件打頭、圖標緊接著從上方排滿，不留大片空白、不被 dock 裁掉。
     預設：二頁 情侶(4x2)+紀念日(2x2)；三頁 拍立得+日期。其餘已啟用小組件（含心跳線）接著排。 */
  const wgPage=k=>{try{const c=wgCfg();return c[k]?c[k].page:0}catch(e){return 0}};
- const placed=new Set();
- const pack=(pg,keys,ids)=>{
-  const occ=[];const taken=(x,y,w,h)=>occ.some(o=>x<o.x+o.w&&o.x<x+w&&y<o.y+o.h&&o.y<y+h);
-  const spot=(w,h)=>{for(let y=0;y<=deskRows()-h;y++)for(let x=0;x<=4-w;x++)if(!taken(x,y,w,h))return{x,y};return{x:0,y:deskRows()}};
-  keys.forEach(k=>{if(placed.has(k))return;const[w,h]=freeSize(k);const{x,y}=spot(w,h);occ.push({x,y,w,h});put(pg,k,x,y);placed.add(k)});
-  ids.forEach(id=>{const{x,y}=spot(1,1);occ.push({x,y,w:1,h:1});put(pg,'app:'+id,x,y)});
- };
- const extra=pg=>{
-  const ks=[];
-  try{if(typeof hbCfg==='function'&&hbCfg().on&&hbCfg().page===pg+1)ks.push('hb')}catch(e){}
-  try{const c=wgCfg();Object.keys(WG_DEF).forEach(k=>{if(c[k].page===pg+1&&!['anniv','couple','polaroid','datewg','quote','lovely','gentle'].includes(k))ks.push('wg:'+k)})}catch(e){}
-  return ks;
- };
- pack(1,['wg:lovely','wg:couple','wg:anniv'].filter(k=>wgPage(k.slice(3))===2).concat(extra(1)),legacy[1]);
- pack(2,['wg:polaroid','wg:datewg','wg:quote','wg:gentle'].filter(k=>wgPage(k.slice(3))===3).concat(extra(2)),legacy[2]);
+ /* 20261221-12：App 默認全在第二頁（第一頁底部＋第二頁），小組件從第三頁開始排，
+    不再讓小組件佔第二頁把 App 擠到後面。放不下的小組件往後頁流。 */
+ const appIds=legacy[1].concat(legacy[2]);
+ appIds.forEach((id,i)=>put(1,'app:'+id,i%4,Math.floor(i/4)));
+ const mainWg=['wg:lovely','wg:couple','wg:anniv','wg:polaroid','wg:datewg','wg:quote','wg:gentle'];
+ const wgKeys=mainWg.filter(k=>wgPage(k.slice(3))>=2);
+ try{if(typeof hbCfg==='function'&&hbCfg().on&&hbCfg().page>=2)wgKeys.push('hb')}catch(e){}
+ try{const c=wgCfg();Object.keys(WG_DEF).forEach(k=>{if(c[k].page>=2&&!mainWg.includes('wg:'+k))wgKeys.push('wg:'+k)})}catch(e){}
+ let pg=2;const occByPg={};
+ const occFor=q=>occByPg[q]||(occByPg[q]=[]);
+ wgKeys.forEach(k=>{
+  const[w,h]=freeSize(k);let placed=false;
+  for(let q=pg;!placed;q++){
+   while(pages.length<=q)pages.push([]);
+   const occ=occFor(q);
+   for(let y=0;y<=deskRows()-h&&!placed;y++)for(let x=0;x<=4-w;x++){
+    if(!occ.some(o=>x<o.x+o.w&&o.x<x+w&&y<o.y+o.h&&o.y<y+h)){occ.push({x,y,w,h});put(q,k,x,y);pg=q;placed=true;break}
+   }
+  }
+ });
  /* 第一頁若設定了小組件（立繪關時用），接在圖標後面 */
  try{const c=wgCfg();let y=pages[0].reduce((m,it)=>Math.max(m,it.y+it.h),0),x=0;
   Object.keys(WG_DEF).forEach(k=>{if(c[k].page!==1)return;const[w,h]=freeSize('wg:'+k);if(x+w>4){x=0;y+=2}put(0,'wg:'+k,x,y);x+=w;if(x>=4){x=0;y+=2}});
   if(typeof hbCfg==='function'&&hbCfg().on&&hbCfg().page===1){const y2=pages[0].reduce((m,it)=>Math.max(m,it.y+it.h),0);put(0,'hb',0,y2)}
  }catch(e){}
- return {standee:1,pages};
+ return {standee:1,pages,v12:1};
 }
 function freeCompact(pg){
  /* 舊排版遷移/被擠到底部時：整頁依序往上收緊，消掉頂部大空白與底部裁切；順序不變 */
@@ -4360,12 +4369,47 @@ function freeCompact(pg){
  items.forEach(it=>{let done=false;for(let y=0;y<=deskRows()-it.h&&!done;y++)for(let x=0;x<=4-it.w;x++)if(!taken(x,y,it.w,it.h)){it.x=x;it.y=y;occ.push(it);done=true;break}if(!done){it.x=0;it.y=deskRows()}});
  __free.pages[pg]=items;
 }
+function migrateAppsToPage2(){
+ /* 20261221-12 一次性遷移：舊版小組件佔第二頁把 App 擠到後面。
+    App 依原順序收回第一頁底部＋第二頁最上面幾排，小組件依原順序排到第三頁起。只跑一次（v12 標記），之後她自己怎麼排都不動。 */
+ measureDeskRows();
+ const sortIt=a=>[...a].sort((x,y)=>x.y-y.y||x.x-y.x);
+ const p1=__free.pages[0]||[];
+ const home=p1.filter(it=>it.k.startsWith('home:'));
+ const p1wg=sortIt(p1.filter(it=>it.k==='hb'||it.k.startsWith('wg:')));
+ const apps=[];const wgs=[];
+ __free.pages.forEach((items,pg)=>{sortIt(items).forEach(it=>{
+  if(it.k.startsWith('app:'))apps.push({it,pg});
+  else if(pg>0&&(it.k==='hb'||it.k.startsWith('wg:')))wgs.push(it);
+ })});
+ const pages=[[],[],[]];
+ home.forEach(it=>pages[0].push(it));
+ const p1Apps=apps.filter(a=>a.pg===0).slice(0,8).map(a=>a.it);
+ const restApps=apps.filter(a=>!p1Apps.includes(a.it)).map(a=>a.it);
+ p1Apps.forEach((it,i)=>{it.x=i%4;it.y=1+Math.floor(i/4);pages[0].push(it)});
+ p1wg.forEach(it=>pages[0].push(it));
+ restApps.forEach((it,i)=>{it.x=i%4;it.y=Math.floor(i/4);pages[1].push(it)});
+ let pg=2;const occByPg={};
+ wgs.forEach(it=>{
+  let placed=false;
+  for(let q=pg;!placed;q++){
+   while(pages.length<=q)pages.push([]);
+   const occ=occByPg[q]||(occByPg[q]=[]);
+   for(let y=0;y<=deskRows()-it.h&&!placed;y++)for(let x=0;x<=4-it.w;x++){
+    if(!occ.some(o=>x<o.x+o.w&&o.x<x+it.w&&y<o.y+o.h&&o.y<y+it.h)){it.x=x;it.y=y;occ.push(it);pages[q].push(it);pg=q;placed=true;break}
+   }
+  }
+ });
+ while(pages.length>3&&!pages[pages.length-1].length)pages.pop();
+ __free.pages=pages;
+ try{syncAllWidgetCfg()}catch(e){}
+}
 let __free=null;
 function freeLoad(){
  if(__free)return __free;
  const saved=J(FREE_KEY,null);
  if(saved&&Array.isArray(saved.pages)&&saved.pages.length>=3){
-  __free={standee:saved.standee===0?0:1,pages:saved.pages.map(pg=>Array.isArray(pg)?pg.filter(it=>it&&typeof it.k==='string'&&!WG_REMOVED.includes(it.k)).map(it=>{const[w,h]=freeSize(it.k);return{k:it.k,x:Math.max(0,Math.min(4-w,it.x|0)),y:Math.max(0,it.y|0),w,h}}):[])};
+  __free={standee:saved.standee===0?0:1,v12:saved.v12?1:0,pages:saved.pages.map(pg=>Array.isArray(pg)?pg.filter(it=>it&&typeof it.k==='string'&&!WG_REMOVED.includes(it.k)).map(it=>{const[w,h]=freeSize(it.k);return{k:it.k,x:Math.max(0,Math.min(4-w,it.x|0)),y:Math.max(0,it.y|0),w,h}}):[])};
   /* 修舊排版：二/三頁頂部大空白、重疊、或被擠到第 8 列以下被裁掉的，整頁往上收緊 */
   __free.pages.forEach((items,pg)=>{if(pg===0||!items.length)return;
    const minY=Math.min(...items.map(i=>i.y));
@@ -4375,6 +4419,7 @@ function freeLoad(){
   const seen=new Set();__free.pages.forEach(pg=>pg.forEach(it=>seen.add(it.k)));
   Object.keys(APPS).forEach(id=>{if(!seen.has('app:'+id))freeInsert(1,{k:'app:'+id,x:0,y:99,w:1,h:1})});
   ['home:date','home:status'].forEach((k,i)=>{if(!seen.has(k))freeInsert(0,{k,x:i*2,y:0,w:2,h:1})});
+  if(!__free.v12){migrateAppsToPage2();__free.v12=1}
   normalizeOverflow();freePersist();
  }else{__free=freeDefault();normalizeOverflow()}
  return __free;
@@ -4571,7 +4616,7 @@ let __dotsPage=-1;function updateDots(){const p=curPage();if(p===__dotsPage)retu
 try{let __pgRaf=0,__pgSettle=0,__pgLast=-1;const __pgDone=()=>{clearTimeout(__pgSettle);__pgSettle=0;const hs=$('homeScreen');if(hs)hs.classList.remove('paging');updateDots()};const __pgScroll=()=>{const hs=$('homeScreen');if(hs&&!hs.classList.contains('paging'))hs.classList.add('paging');if(!__pgRaf)__pgRaf=requestAnimationFrame(()=>{__pgRaf=0;const p=curPage();if(p!==__pgLast){__pgLast=p;[...$('dots').children].forEach((b,i)=>b.classList.toggle('on',i===p))}});clearTimeout(__pgSettle);__pgSettle=setTimeout(__pgDone,160)};pager.addEventListener('scroll',__pgScroll,{passive:true});pager.addEventListener('scrollend',__pgDone,{passive:true});document.addEventListener('visibilitychange',()=>{if(document.hidden)__pgDone()});
 /* 小组件/立绘区不在 pager 里：在整页任意空白处左右滑都跟手换页，纵向仍交给小组件滚动 */
 let __sw=null;const __hs=$('homeScreen');
-__hs.addEventListener('touchstart',e=>{__sw=null;if((typeof editing!=='undefined'&&editing)||e.touches.length!==1)return;if(e.target.closest('#pager,.dock,#editBar,button,input,textarea,select,a'))return;const t=e.touches[0];__sw={x:t.clientX,y:t.clientY,dx:0,left:pager.scrollLeft,page:curPage(),lock:0,w:Math.max(1,pager.clientWidth)}},{passive:true});
+__hs.addEventListener('touchstart',e=>{__sw=null;if((typeof drag!=='undefined'&&drag)||e.touches.length!==1)return;if(e.target.closest('#pager,.dock,#editBar,button,input,textarea,select,a'))return;const t=e.touches[0];__sw={x:t.clientX,y:t.clientY,dx:0,left:pager.scrollLeft,page:curPage(),lock:0,w:Math.max(1,pager.clientWidth)}},{passive:true});
 __hs.addEventListener('touchmove',e=>{if(!__sw||e.touches.length!==1)return;const t=e.touches[0],dx=t.clientX-__sw.x,dy=t.clientY-__sw.y;__sw.dx=dx;if(!__sw.lock){if(Math.abs(dx)<8&&Math.abs(dy)<8)return;__sw.lock=Math.abs(dx)>Math.abs(dy)*1.2?1:-1;if(__sw.lock===1){pager.classList.add('dragging');__hs.classList.add('paging')}}if(__sw.lock!==1)return;e.preventDefault();pager.scrollLeft=Math.max(0,Math.min(__sw.w*(deskPageCount()-1),__sw.left-dx))},{passive:false});
 const __swEnd=()=>{if(!__sw)return;const sw=__sw;__sw=null;pager.classList.remove('dragging');if(sw.lock===1)goPage(Math.abs(sw.dx)>40?sw.page+(sw.dx<0?1:-1):curPage())};
 __hs.addEventListener('touchend',__swEnd,{passive:true});__hs.addEventListener('touchcancel',__swEnd,{passive:true});
@@ -4613,7 +4658,7 @@ toast('已确认位置');
 
 function resetLayout(){
 const st=freeLoad().standee;LSX.removeItem('l_layout');LSX.removeItem(FREE_KEY);
-try{const c=wgCfg();c.anniv.page=2;c.couple.page=2;c.lovely.page=2;c.polaroid.page=3;c.datewg.page=3;c.quote.page=3;c.gentle.page=3;S('l_wgt',c)}catch(e){}
+try{const c=wgCfg();c.anniv.page=3;c.couple.page=3;c.lovely.page=3;c.polaroid.page=3;c.datewg.page=3;c.quote.page=3;c.gentle.page=3;S('l_wgt',c)}catch(e){}
 __free=null;freeLoad();__free.standee=st;freePersist();
 renderPager();
 goPage(0,false);
@@ -4668,39 +4713,55 @@ function normalizePage1(){
  const apps=__free.pages[0].filter(it=>it.k.startsWith('app:')).sort((a,b)=>a.y-b.y||a.x-b.x);
  apps.forEach((it,i)=>{it.x=i%4;it.y=1+Math.floor(i/4)});
 }
+function edgeHint(edge){
+ const hs=$('homeScreen');if(!hs)return;
+ hs.classList.toggle('edge-l',edge<0&&curPage()>0);
+ hs.classList.toggle('edge-r',edge>0);
+ const r=$('edgeHintR');if(r)r.textContent=curPage()>=deskPageCount()-1?'＋':'›';
+}
+function scheduleEdgeTurn(){
+ clearTimeout(edgeT);
+ edgeT=setTimeout(()=>{
+  if(!drag||!drag.edge)return;
+  const edge=drag.edge;let p=curPage()+edge;
+  if(p<0){drag.edge=0;edgeHint(0);return}
+  if(p>=deskPageCount()){__free.pages.push([]);renderPager();updateDeskPageInfo()}
+  goPage(p,false);updateDots();
+  const f=dragItem();
+  if(f&&f.pg!==p){
+   if(p===0&&standeeOn()&&f.it.k.startsWith('app:')&&__free.pages[0].filter(i=>i.k.startsWith('app:')).length>=8){/* 第一頁滿了不塞 */}
+   else{
+    __free.pages[f.pg]=__free.pages[f.pg].filter(i=>i!==f.it);
+    __free.pages[p].push(f.it);
+    const tx=edge>0?0:4-f.it.w;
+    freePlace(p,f.it,tx,Math.min(f.it.y,deskRows()-f.it.h));
+    if(p===0&&standeeOn())normalizePage1();
+    const grid=pager.children[p]&&pager.children[p].querySelector('.app-grid');
+    if(grid)grid.append(drag.ic);
+    applyFreePos();freePersist();
+   }
+  }
+  edgeHint(edge);
+  scheduleEdgeTurn(); /* 還停在邊緣就繼續翻下一頁 */
+ },400);
+}
 function moveDrag(x,y){
 if(!drag)return;
+drag.x=x;drag.y=y;
 const g=drag.ghost;
 g.style.left=(x-drag.gx)+'px';
 g.style.top=(y-drag.gy)+'px';
 const r=pager.getBoundingClientRect();
 let edge=0;
-if(x<r.left+30)edge=-1;else if(x>r.right-30)edge=1;
-if(edge){
-if(drag.edge!==edge){
-clearTimeout(edgeT);
-drag.edge=edge;
-edgeT=setTimeout(()=>{
-if(!drag)return;
-const p=curPage()+edge;
-if(p<0||p>=deskPageCount())return;
-goPage(p);
-const f=dragItem();
-if(f&&f.pg!==p&&!(p===0&&standeeOn()&&f.it.k.startsWith('app:')&&__free.pages[0].filter(i=>i.k.startsWith('app:')).length>=8)){
- __free.pages[f.pg]=__free.pages[f.pg].filter(i=>i!==f.it);
- __free.pages[p].push(f.it);
- freePlace(p,f.it,f.it.x,f.it.y);
- const grid=pager.children[p].querySelector('.app-grid');
- grid.append(drag.ic);applyFreePos();
-}
-},650);
-}
+if(x<r.left+56)edge=-1;else if(x>r.right-56)edge=1;
+if(edge&&!(edge<0&&curPage()===0)){
+if(drag.edge!==edge){drag.edge=edge;edgeHint(edge);scheduleEdgeTurn()}
 return;
 }
-clearTimeout(edgeT);drag.edge=0;
+clearTimeout(edgeT);drag.edge=0;edgeHint(0);
 const f=dragItem();if(!f)return;
-const pg=curPage();
-if(f.pg!==pg)return;
+const pg=Math.min(curPage(),pager.children.length-1);
+if(f.pg!==pg||pg<0)return;
 const grid=pager.children[pg].querySelector('.app-grid');
 if(!grid)return;
 const gr=grid.getBoundingClientRect();
@@ -4720,7 +4781,7 @@ if(tx!==f.it.x||ty!==f.it.y){freePlace(pg,f.it,tx,ty);applyFreePos()}
 }
 function endDrag(){
 if(!drag)return;
-clearTimeout(edgeT);
+clearTimeout(edgeT);edgeHint(0);
 const f=dragItem();
 drag.ghost.remove();
 drag.ic.classList.remove('dragging');
@@ -18352,12 +18413,12 @@ pola:{on:false,img:'',cap:'our little moment'},
 todo:{on:false,items:[{t:'',d:false},{t:'',d:false},{t:'',d:false}]},
 world:{page:0},
 count:{page:0,title:'我们的约定',date:''},
-anniv:{page:2,title:'Hide in your heart',date:''},
-couple:{page:2,text:'We fall in love'},
+anniv:{page:3,title:'Hide in your heart',date:''},
+couple:{page:3,text:'We fall in love'},
 polaroid:{page:3,img:'',cap:'Xiang & Load'},
 datewg:{page:3,sub:'have a nice day'},
 quote:{page:3,text:'直到确定手的温度来自你的掌心',sub:'- 幸福=你 -',img:'',right:'讨厌爱上了你\n被否定我存在的意义\n事事迁就你'},
-lovely:{page:2,img:'',batt:'95',storage:'198.3/255G'},
+lovely:{page:3,img:'',batt:'95',storage:'198.3/255G'},
 gentle:{page:3,text:'Gentle Wind'},
 loadscript:{page:0,img:'',img2:''},
 xiangload:{page:0,text:'Xiang&Load.'},
@@ -19464,7 +19525,7 @@ var iv=setInterval(function(){
  * v16 病因：版本检查 fetch 被旧 SW 的 ignoreSearch 快取匹配到旧 sw.js，永远读到旧版。
  * 以后每次发版记得一起 bump：sw.js 的 VERSION、下面 L_SW_VER、meta l-version＋L_VERSION、文件尾部 L_MAIN_END 标记。 */
 (function(){
-var L_VERSION='20261221-11',L_SW_VER=28;
+var L_VERSION='20261221-12',L_SW_VER=29;
 var checking=false,pendingVer=null,updTimer=null,regRef=null,lastCheck=0,waitingSW=false,reloading=false,busySince=0,hintShown=false;
 var hadController=false;try{hadController=!!(navigator.serviceWorker&&navigator.serviceWorker.controller)}catch(e){}
 function lockVisible(){try{var l=document.getElementById('lockScreen');return !!(l&&!l.classList.contains('hidden'))}catch(e){return false}}
@@ -23427,7 +23488,7 @@ boot();
 })();
 </script>
 
-<script>/*L_MAIN_END_20261221-11*/</script>
+<script>/*L_MAIN_END_20261221-12*/</script>
 </body>
 
 </html>
