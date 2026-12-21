@@ -2,7 +2,7 @@
 <html lang="zh-Hans">
 <head>
 <meta charset="utf-8">
-<meta name="l-version" content="20261220-10">
+<meta name="l-version" content="20261221-2">
 <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#f6f7f9">
@@ -2450,6 +2450,10 @@ html.hb-doc-hidden .hb-runwin,html.hb-doc-hidden .hb-runin,html.hb-doc-hidden .h
 .dock button{width:53px;height:53px;border-radius:17px}
 /* 滑页性能：paging 只暂停心跳动画，不再切换毛玻璃/阴影/滤镜（切换本身就是全页重绘） */
 .home-screen.paging .hb-runwin,.home-screen.paging .hb-runin,.home-screen.paging .hb-foot em{animation-play-state:paused!important}
+/* 桌面滑動效能（20261221-2）：滑頁中暫停桌面全部無限動畫；widget/dock 後段已有近不透明底色，移除仍在計算的 backdrop blur（外觀幾乎不變）；每頁獨立合成層，圖標陰影/文字陰影不隨捲動重繪 */
+.home-screen.paging *{animation-play-state:paused!important}
+.home-screen .widget,.home-screen .dock{backdrop-filter:none;-webkit-backdrop-filter:none}
+.pager .page{transform:translateZ(0);backface-visibility:hidden;-webkit-backface-visibility:hidden}
 #homeScreen{overflow:hidden;will-change:auto;touch-action:pan-y}
 #homePet{-webkit-user-drag:none}
 .pager.dragging{scroll-snap-type:none}
@@ -4073,11 +4077,11 @@ d.append(b);
 __dotsPage=-1;updateDots();
 }
 let __dotsPage=-1;function updateDots(){const p=curPage();if(p===__dotsPage)return;__dotsPage=p;[...$('dots').children].forEach((b,i)=>b.classList.toggle('on',i===p));const hs=$('homeScreen');if(hs){hs.classList.toggle('p2',p===1);hs.classList.toggle('p3',p===2)}}
-try{let __pgRaf=0,__pgSettle=0,__pgLast=-1;const __pgDone=()=>{clearTimeout(__pgSettle);const hs=$('homeScreen');if(hs)hs.classList.remove('paging');updateDots()};const __pgScroll=()=>{const hs=$('homeScreen');if(hs&&!hs.classList.contains('paging'))hs.classList.add('paging');if(!__pgRaf)__pgRaf=requestAnimationFrame(()=>{__pgRaf=0;const p=curPage();if(p!==__pgLast){__pgLast=p;[...$('dots').children].forEach((b,i)=>b.classList.toggle('on',i===p))}});clearTimeout(__pgSettle);__pgSettle=setTimeout(__pgDone,160)};pager.addEventListener('scroll',__pgScroll,{passive:true});pager.addEventListener('scrollend',__pgDone,{passive:true});document.addEventListener('visibilitychange',()=>{if(document.hidden)__pgDone()});
+try{let __pgRaf=0,__pgSettle=0,__pgLast=-1;const __pgDone=()=>{clearTimeout(__pgSettle);__pgSettle=0;const hs=$('homeScreen');if(hs)hs.classList.remove('paging');updateDots()};const __pgScroll=()=>{const hs=$('homeScreen');if(hs&&!hs.classList.contains('paging'))hs.classList.add('paging');if(!__pgRaf)__pgRaf=requestAnimationFrame(()=>{__pgRaf=0;const p=curPage();if(p!==__pgLast){__pgLast=p;[...$('dots').children].forEach((b,i)=>b.classList.toggle('on',i===p))}});clearTimeout(__pgSettle);__pgSettle=setTimeout(__pgDone,160)};pager.addEventListener('scroll',__pgScroll,{passive:true});pager.addEventListener('scrollend',__pgDone,{passive:true});document.addEventListener('visibilitychange',()=>{if(document.hidden)__pgDone()});
 /* 小组件/立绘区不在 pager 里：在整页任意空白处左右滑都跟手换页，纵向仍交给小组件滚动 */
 let __sw=null;const __hs=$('homeScreen');
 __hs.addEventListener('touchstart',e=>{__sw=null;if((typeof editing!=='undefined'&&editing)||e.touches.length!==1)return;if(e.target.closest('#pager,.dock,#editBar,button,input,textarea,select,a'))return;const t=e.touches[0];__sw={x:t.clientX,y:t.clientY,dx:0,left:pager.scrollLeft,page:curPage(),lock:0,w:Math.max(1,pager.clientWidth)}},{passive:true});
-__hs.addEventListener('touchmove',e=>{if(!__sw||e.touches.length!==1)return;const t=e.touches[0],dx=t.clientX-__sw.x,dy=t.clientY-__sw.y;__sw.dx=dx;if(!__sw.lock){if(Math.abs(dx)<8&&Math.abs(dy)<8)return;__sw.lock=Math.abs(dx)>Math.abs(dy)*1.2?1:-1;if(__sw.lock===1)pager.classList.add('dragging')}if(__sw.lock!==1)return;e.preventDefault();pager.scrollLeft=Math.max(0,Math.min(__sw.w*2,__sw.left-dx))},{passive:false});
+__hs.addEventListener('touchmove',e=>{if(!__sw||e.touches.length!==1)return;const t=e.touches[0],dx=t.clientX-__sw.x,dy=t.clientY-__sw.y;__sw.dx=dx;if(!__sw.lock){if(Math.abs(dx)<8&&Math.abs(dy)<8)return;__sw.lock=Math.abs(dx)>Math.abs(dy)*1.2?1:-1;if(__sw.lock===1){pager.classList.add('dragging');__hs.classList.add('paging')}}if(__sw.lock!==1)return;e.preventDefault();pager.scrollLeft=Math.max(0,Math.min(__sw.w*2,__sw.left-dx))},{passive:false});
 const __swEnd=()=>{if(!__sw)return;const sw=__sw;__sw=null;pager.classList.remove('dragging');if(sw.lock===1)goPage(Math.abs(sw.dx)>40?sw.page+(sw.dx<0?1:-1):curPage())};
 __hs.addEventListener('touchend',__swEnd,{passive:true});__hs.addEventListener('touchcancel',__swEnd,{passive:true});
 }catch(__e){__rep(__e,391)}
@@ -6455,6 +6459,25 @@ if(i<tries-1)await new Promise(r=>setTimeout(r,600));
 }
 throw lastE;
 }
+/* 备用线路：主接口在锁屏/后台取不到播放地址时，用公开接口取（不带登录 cookie，不动她自己的接口设置） */
+const ALT_APIS=['https://zm.wwoyun.cn','https://wyyapi.9ll.uk'];
+async function apiAlt(path){
+const good=ls('l_netease_alt_good');
+const bases=ALT_APIS.slice().sort((a,b)=>(b===good?1:0)-(a===good?1:0));
+let lastE;
+for(const base of bases){
+const ac=new AbortController();const tm=setTimeout(()=>ac.abort(),9000);
+try{
+const r=await fetch(base+path,{cache:'no-store',signal:ac.signal});
+clearTimeout(tm);
+if(!r.ok)throw Error('备用接口返回 '+r.status);
+const d=await r.json();
+try{lsSet('l_netease_alt_good',base)}catch(e){}
+return d;
+}catch(e){clearTimeout(tm);lastE=e&&e.name==='AbortError'?Error('备用接口超时'):e}
+}
+throw lastE||Error('备用接口不可用');
+}
 window.__s=2063;let qrKey='',musicTracks=[],trackIndex=-1;
 async function qrLogin(){
 try{
@@ -6722,7 +6745,13 @@ window.__curSong=s;
 try{lsSet('l_music_last_song',String(s.id))}catch(e){}
 const req=++playReq;
 clearTimeout(stallT);stallN=0;
+/* 切歌过渡：保住「想继续播」状态和静音保活，锁屏切歌失败时才能自动重连、解锁后自己续播 */
+window.__lMusicTransitioning=true;
+window.__lMusicKeepWant=true;
 try{audio.pause()}catch(e){}
+window.__lMusicKeepWant=false;
+if(auto&&window.__lMusicStartGap)window.__lMusicStartGap();
+const transDone=()=>{if(req===playReq)window.__lMusicTransitioning=false};
 macRevoke();
 vinylSpin(false);
 $('songTitle').textContent=s.name;
@@ -6743,12 +6772,23 @@ if(!cached&&navigator.onLine===false){
 /* 离线且这首没缓存：自动切歌/下一首时跳到下一首已缓存的；否则明确提示 */
 if(auto&&musicTracks.length>1){const n=musicTracks.length;for(let st=1;st<n;st++){const j=(i+st)%n;if(await macHas(String(musicTracks[j].id))){return playTrack(j,false)}}}
 if(auto){if(await offlineAutoPlay())return}
-$('musicStatus').textContent='当前离线：这首歌还没有缓存，无法播放（可在「我的歌单」里选「已缓存歌曲」）';toast('离线中，这首歌没有缓存');return;
+$('musicStatus').textContent='当前离线：这首歌还没有缓存，无法播放（可在「我的歌单」里选「已缓存歌曲」）';toast('离线中，这首歌没有缓存');transDone();return;
 }
 const sources=[];
 if(cached)sources.push(async()=>{macTouch(String(s.id));macUrl=URL.createObjectURL(cached.blob);return{u:macUrl,cache:1}});
+/* 上一首播放时预抓好的地址：锁屏切歌不用再等接口 */
+const pf=window.__lNextPrefetch;
+if(pf&&pf.id===String(s.id)&&pf.u&&Date.now()-pf.ts<10*60*1000)sources.push(async()=>({u:pf.u,trial:!!pf.trial,pre:1}));
 sources.push(()=>fromApi(lv));
 if(lv!=='standard')sources.push(()=>fromApi('standard'));
+/* 备用公开线路（不带 cookie）：主接口在后台/锁屏取不到时兜底 */
+sources.push(async()=>{
+const br=lv==='lossless'?999000:lv==='exhigh'?320000:128000;
+const d=await apiAlt('/song/url?id='+s.id+'&br='+br+'&realIP=116.25.146.177&timestamp='+Date.now());
+const it=d.data?.[0];
+if(!it||!it.url)throw Error('备用线路没有播放地址');
+return{u:httpsUrl(it.url),trial:!!it.freeTrialInfo};
+});
 sources.push(async()=>({u:'https://music.163.com/song/media/outer/url?id='+s.id+'.mp3',weak:true}));
 if(cached&&navigator.onLine===false)macCoverOffline(String(s.id));
 let lastErr=null;
@@ -6759,6 +6799,14 @@ if(req!==playReq)return;
 const r=await musicTryUrl(it.u,req);
 if(r==='stale')return;
 if(r==='blocked'){
+transDone();
+if(auto){
+/* 锁屏切歌被系统拦截：不判死刑，保活+定时重试，解锁后自动续播 */
+$('musicStatus').textContent='已载入，解锁后会自动继续播放';
+if(window.__lMusicStartGap)window.__lMusicStartGap();
+if(window.__lMusicScheduleResume)window.__lMusicScheduleResume();
+return;
+}
 $('musicStatus').textContent='已载入，请点一下播放键开始';
 $('playPause').textContent='▶';
 toast('浏览器拦截了自动播放，点播放键即可');
@@ -6766,12 +6814,27 @@ return;
 }
 $('musicStatus').textContent=it.cache?'正在播放（离线缓存）':it.trial?'仅能试听片段：账号不是 VIP，或登录已失效':'正在播放';
 if(it.trial)toast('这首只能试听片段');
-if(!it.cache&&!it.trial)macSave(s,it.u,lv,!!it.weak);
+window.__lMusicFail=null;transDone();
+/* 整首下载缓存延后：别在切歌/起播时跟串流抢带宽 */
+if(!it.cache&&!it.trial)setTimeout(()=>{if(req===playReq)macSave(s,it.u,lv,!!it.weak)},25000);
 return;
 }catch(e){
 if(req!==playReq)return;
 lastErr=e;
 if(k<sources.length-1)$('musicStatus').textContent='线路不稳，正在换线路重试…';
+}
+}
+transDone();
+if(auto){
+/* 锁屏/后台切歌失败先自动重试（拉长间隔），重试用完才报播放失败；用户暂停或换歌会取消 */
+const fk=String(s.id);
+const fc=(window.__lMusicFail&&window.__lMusicFail.id===fk)?window.__lMusicFail.n:0;
+if(fc<4){
+window.__lMusicFail={id:fk,n:fc+1};
+$('musicStatus').textContent='切歌没接上，正在自动重试…';
+if(window.__lMusicStartGap)window.__lMusicStartGap();
+setTimeout(()=>{if(trackIndex===i&&window.__lMusicWant&&window.__lMusicWant())playTrack(i,true)},[3000,8000,20000,45000][fc]);
+return;
 }
 }
 $('musicStatus').textContent='播放失败';
@@ -6797,10 +6860,12 @@ if(audio.paused||audio.readyState>=3||stallN>=2)return;
 stallN++;
 const t=audio.currentTime;
 $('musicStatus').textContent='网络卡顿，正在重新连接…';
+/* 同一地址多半已过期/被掐：重新取新地址并回到原位置，而不是重载旧地址 */
+if(window.__lMusicRecover){window.__lMusicRecover();return}
 audio.load();
 const fix=()=>{audio.removeEventListener('loadedmetadata',fix);try{audio.currentTime=t}catch(e){}const p=audio.play();if(p&&p.catch)p.catch(()=>{})};
 audio.addEventListener('loadedmetadata',fix);
-},12000);
+},8000);
 });
 }catch(__e){__rep(__e,2379)}
 try{audio.addEventListener('error',()=>{vinylSpin(false);$('playPause').textContent='▶'});
@@ -15524,6 +15589,8 @@ function musicAutoNext(){
 const n=musicTracks.length;if(!n)return;
 const m=getMode();
 if(m==='one'){audio.currentTime=0;audio.play().catch(()=>{});return}
+const pf=window.__lNextPrefetch;
+if(m==='shuffle'&&pf&&pf.forId===String((musicTracks[trackIndex]||{}).id)&&pf.idx>=0&&pf.idx<n){playTrack(pf.idx,true);return}
 playTrack(m==='shuffle'?randOther():(trackIndex+1)%n,true);
 }
 try{$('nextSong').onclick=()=>{const n=musicTracks.length;if(!n)return;playTrack(getMode()==='shuffle'?randOther():(trackIndex+1)%n,true)};
@@ -15649,13 +15716,16 @@ if(!audio)return;
 let wantPlay=false,resumeT=[],gap=null,gapPrimed=false,msId='',lastFix=0,fixN=0,fixId='';
 const realPause=audio.pause.bind(audio);
 /* 代码里主动调用的 pause（用户点暂停、L 暂停、换歌）都算「想暂停」；系统打断触发的 pause 不会走这里 */
-audio.pause=function(){wantPlay=false;clearResume();stopGap();return realPause()};
+audio.pause=function(){if(!window.__lMusicKeepWant){wantPlay=false;clearResume();stopGap()}return realPause()};
 function clearResume(){resumeT.forEach(clearTimeout);resumeT=[]}
 function tryPlay(){
-if(!wantPlay||audio.ended||!audio.src||!audio.paused)return;
+if(!wantPlay||window.__lMusicTransitioning||audio.ended||!audio.src||!audio.paused)return;
 const p=audio.play();if(p&&p.catch)p.catch(()=>{});
 }
 function scheduleResume(){clearResume();[300,1500,4000,9000,20000].forEach(ms=>resumeT.push(setTimeout(tryPlay,ms)))}
+window.__lMusicStartGap=function(){startGap()};
+window.__lMusicScheduleResume=function(){scheduleResume()};
+window.__lMusicWant=function(){return wantPlay};
 function mkSilent(){
 const sr=8000,n=sr,buf=new ArrayBuffer(44+n*2),v=new DataView(buf);
 const w=(o,t)=>{for(let i=0;i<t.length;i++)v.setUint8(o+i,t.charCodeAt(i))};
@@ -15688,7 +15758,7 @@ navigator.mediaSession.playbackState=audio.paused?'paused':'playing';
 try{
 if('mediaSession' in navigator){
 const H=(a,f)=>{try{navigator.mediaSession.setActionHandler(a,f)}catch(e){}};
-H('play',()=>{const p=audio.play();if(p&&p.catch)p.catch(()=>{})});
+H('play',()=>{if(audio.error||audio.ended){wantPlay=true;fixN=0;lastFix=0;recover()}else{const p=audio.play();if(p&&p.catch)p.catch(()=>{})}});
 H('pause',()=>audio.pause());
 H('nexttrack',()=>{try{$('nextSong').click()}catch(e){}});
 H('previoustrack',()=>{try{$('prevSong').click()}catch(e){}});
@@ -15702,25 +15772,66 @@ if(!wantPlay||trackIndex<0||!musicTracks.length)return;
 const now=Date.now();if(now-lastFix<4000)return;lastFix=now;
 const id=String((musicTracks[trackIndex]||{}).id||'');if(fixId!==id){fixId=id;fixN=0}
 if(fixN>=4)return;fixN++;
-const t=audio.currentTime||0,ti=trackIndex;
+const t=audio.ended?0:(audio.currentTime||0),ti=trackIndex;
 setTimeout(async()=>{
 try{await playTrack(ti,true)}catch(e){}
-try{if(t>3&&audio.duration&&t<audio.duration-3)audio.currentTime=t}catch(e){}
-},900*fixN);
+const seek=()=>{try{if(t>3&&audio.duration&&isFinite(audio.duration)&&t<audio.duration-3)audio.currentTime=t}catch(e){}};
+if(audio.duration&&isFinite(audio.duration))seek();
+else{const h=()=>{audio.removeEventListener('loadedmetadata',h);seek()};audio.addEventListener('loadedmetadata',h);setTimeout(()=>audio.removeEventListener('loadedmetadata',h),15000)}
+},(document.hidden?15000:900)*fixN);
 }
+window.__lMusicRecover=function(){recover()};
+/* 预抓下一首播放地址：上一首还在播（前台/锁屏都行）时先取好，切歌不用等接口 */
+let pfFor='',pfTry=0;
+async function prefetchNext(){
+try{
+if(!musicTracks.length||trackIndex<0||musicTracks.length<2)return;
+if(typeof getMode==='function'&&getMode()==='one')return;
+const cur=musicTracks[trackIndex];if(!cur)return;
+const key=String(cur.id)+':'+trackIndex;
+if(pfFor===key||Date.now()-pfTry<30000)return;
+pfFor=key;pfTry=Date.now();
+const n=musicTracks.length;
+const idx=(typeof getMode==='function'&&getMode()==='shuffle')?randOther():(trackIndex+1)%n;
+const nx=musicTracks[idx];if(!nx)return;
+const lv=($('qualitySel')||{}).value||'exhigh';
+const d=await api('/song/url/v1?id='+nx.id+'&level='+lv+'&timestamp='+Date.now(),!!LSX.getItem('l_netease_cookie'));
+const it=d.data?.[0];
+if(it&&it.url)window.__lNextPrefetch={forId:String(cur.id),idx:idx,id:String(nx.id),u:httpsUrl(it.url),trial:!!it.freeTrialInfo,ts:Date.now()};
+else pfFor='';
+}catch(e){pfFor=''}
+}
+audio.addEventListener('timeupdate',()=>{
+if(audio.paused||!audio.duration||!isFinite(audio.duration))return;
+if(audio.duration-audio.currentTime<=90)prefetchNext();
+});
+audio.addEventListener('playing',()=>{setTimeout(prefetchNext,15000)});
 audio.addEventListener('play',()=>{wantPlay=true;syncMS()});
 audio.addEventListener('playing',()=>{clearResume();stopGap();fixN=0;syncMS()});
 audio.addEventListener('loadedmetadata',syncMS);
 audio.addEventListener('pause',()=>{
 syncMS();
+if(window.__lMusicTransitioning){if(wantPlay)startGap();return}
 if(wantPlay&&!audio.ended&&audio.src&&!audio.error){startGap();scheduleResume()}
 });
 audio.addEventListener('ended',()=>{if(wantPlay)startGap()});
-audio.addEventListener('error',()=>{if(wantPlay){startGap();recover()}});
-audio.addEventListener('stalled',()=>{if(wantPlay&&audio.paused)scheduleResume()});
-document.addEventListener('visibilitychange',()=>{if(!document.hidden){if(audio.error)recover();else tryPlay()}});
-window.addEventListener('pageshow',()=>{if(audio.error)recover();else tryPlay()});
-window.addEventListener('online',()=>{if(audio.error||audio.networkState===3)recover();else tryPlay()});
+audio.addEventListener('error',()=>{if(wantPlay&&!window.__lMusicTransitioning){startGap();recover()}});
+audio.addEventListener('stalled',()=>{if(wantPlay&&audio.paused&&!window.__lMusicTransitioning)scheduleResume()});
+/* 解锁/回前台：给足新重试次数，自己接上，不用她再点播放 */
+function onVisible(){
+if(!wantPlay||window.__lMusicTransitioning)return;
+if(audio.error){fixN=0;lastFix=0;recover();return}
+if(audio.ended){
+const fc=window.__lMusicFail;
+if(fc&&musicTracks[trackIndex]&&fc.id===String(musicTracks[trackIndex].id)){fixN=0;lastFix=0;recover()}
+else if(typeof musicAutoNext==='function')musicAutoNext();
+return;
+}
+tryPlay();
+}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)onVisible()});
+window.addEventListener('pageshow',onVisible);
+window.addEventListener('online',()=>{if(audio.error||audio.networkState===3){fixN=0;lastFix=0;recover()}else tryPlay()});
 })();
 }catch(__e){try{console.error(__e)}catch(_){}}
 
@@ -18649,7 +18760,7 @@ var iv=setInterval(function(){
  * v16 病因：版本检查 fetch 被旧 SW 的 ignoreSearch 快取匹配到旧 sw.js，永远读到旧版。
  * 以后每次发版记得一起 bump：sw.js 的 VERSION、下面 L_SW_VER、meta l-version＋L_VERSION、文件尾部 L_MAIN_END 标记。 */
 (function(){
-var L_VERSION='20261220-10',L_SW_VER=17;
+var L_VERSION='20261221-2',L_SW_VER=19;
 var checking=false,pendingVer=null,updTimer=null,regRef=null,lastCheck=0,waitingSW=false,reloading=false,busySince=0,hintShown=false;
 var hadController=false;try{hadController=!!(navigator.serviceWorker&&navigator.serviceWorker.controller)}catch(e){}
 function lockVisible(){try{var l=document.getElementById('lockScreen');return !!(l&&!l.classList.contains('hidden'))}catch(e){return false}}
@@ -22612,7 +22723,7 @@ boot();
 })();
 </script>
 
-<script>/*L_MAIN_END_20261220-10*/</script>
+<script>/*L_MAIN_END_20261221-2*/</script>
 </body>
 
 </html>
