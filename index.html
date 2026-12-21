@@ -2,7 +2,7 @@
 <html lang="zh-Hans">
 <head>
 <meta charset="utf-8">
-<meta name="l-version" content="20261221-2">
+<meta name="l-version" content="20261221-9">
 <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#f6f7f9">
@@ -634,6 +634,90 @@ body.locked .phone{visibility:hidden}
 .moru-rec-time{font-variant-numeric:tabular-nums;font-weight:600;flex:none}
 .moru-rec-hint{color:#8a8e99;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .moru-rec-bar.cancel .moru-rec-hint,.moru-rec-bar.cancel .moru-rec-time{color:#e5484d}
+
+/* ===== moru 精致版（ins 清透玻璃）：无紫灰/奶油色，玻璃无色、透出壁纸；中档=定稿尺寸 ===== */
+.moru-screen,.bub-prev{--mink:#161616;--mink2:rgba(22,22,22,.56);--mink3:rgba(22,22,22,.38);--mga:.26;--mga-hi:.40;--mga-lo:.12;--mblur:16px;--medge:rgba(255,255,255,.62);--medge-soft:rgba(255,255,255,.42);--mfs:12.5px;--mav:30px;--mbp:6px 10px;--mradius:14px;--mgname:12px;--mgtime:10px;--mheart:8.5px;--mheart-gap:8.5px;--mrbtn:34px;--mcap-av:25px;--mcap-name:12px;--mcap-status:9px;--mcap-h:34px;--mpill-h:35px;--mc-av:40px;--mc-name:13px;--mc-pv:11.5px;color:var(--mink)}
+.moru-screen.moru-sz-tiny{--mfs:11.5px;--mav:27px;--mbp:5px 9px;--mradius:13px;--mgname:11px;--mgtime:9.5px;--mheart:7.5px;--mheart-gap:7px;--mrbtn:31px;--mcap-av:23px;--mcap-name:11px;--mcap-h:31px;--mpill-h:32px;--mc-av:36px;--mc-name:12px;--mc-pv:10.5px}
+.moru-screen.moru-sz-roomy{--mfs:14px;--mav:34px;--mbp:8px 12px;--mradius:17px;--mgname:13px;--mgtime:11px;--mheart:9.5px;--mheart-gap:9.5px;--mrbtn:37px;--mcap-av:27px;--mcap-name:13px;--mcap-status:10px;--mcap-h:37px;--mpill-h:39px;--mc-av:44px;--mc-name:14px;--mc-pv:12.5px}
+.moru-screen.moru-ink-light{--mink:#fff;--mink2:rgba(255,255,255,.74);--mink3:rgba(255,255,255,.52);--medge:rgba(255,255,255,.5);--medge-soft:rgba(255,255,255,.32)}
+.screen.app-screen.moru-screen{background-color:#eef1f0;background-image:var(--moru-wall,radial-gradient(120% 70% at 18% 0%,rgba(255,255,255,.9),rgba(255,255,255,0) 55%),radial-gradient(90% 60% at 86% 12%,rgba(255,255,255,.65),rgba(255,255,255,0) 60%),linear-gradient(180deg,#f7f9f8,#e4eae7));background-size:cover;background-position:center;padding-bottom:0}
+.moru-screen .moru-contact-card,.moru-screen .moru-capsule,.moru-screen .moru-round-btn,.moru-screen .moru-input-pill,.moru-screen .moru-b,.bub-prev .moru-b,.moru-screen .moru-plus button,.moru-screen .moru-day,.moru-screen .moru-search{background:linear-gradient(118deg,rgb(255 255 255/var(--mga-hi)),rgb(255 255 255/var(--mga)) 46%,rgb(255 255 255/var(--mga-lo)));backdrop-filter:blur(var(--mblur)) saturate(1.65);-webkit-backdrop-filter:blur(var(--mblur)) saturate(1.65);border:1px solid var(--medge-soft);box-shadow:inset 0 1px 0 rgba(255,255,255,.8),inset 0 -1px 0 rgba(255,255,255,.16),0 8px 24px rgba(25,35,30,.10)}
+.moru-screen .moru-menu,.moru-screen .moru-quote-bar,.sticker-panel.moru-sticker-panel{background:linear-gradient(118deg,rgb(255 255 255/.40),rgb(255 255 255/.24) 55%,rgb(255 255 255/.32));backdrop-filter:blur(28px) saturate(1.8);-webkit-backdrop-filter:blur(28px) saturate(1.8);border:1px solid rgba(255,255,255,.7);box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 18px 44px rgba(25,35,30,.18)}
+.moru-screen.moru-ink-light .moru-menu,.moru-screen.moru-ink-light .moru-quote-bar{background:linear-gradient(118deg,rgb(22 24 30/.52),rgb(22 24 30/.38) 55%,rgb(22 24 30/.46));border-color:rgba(255,255,255,.34)}
+.moru-screen .moru-round-btn{width:var(--mrbtn);height:var(--mrbtn);color:var(--mink);font-size:16px}
+.moru-screen .moru-round-btn svg{width:15px;height:15px;stroke:var(--mink);fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;display:block}
+.moru-screen .moru-head{padding:8px 8px 4px}
+.moru-screen .moru-capsule{min-height:var(--mcap-h);gap:6px;padding:3px 10px 3px 3px;max-width:64%}
+.moru-screen .moru-capsule img{width:var(--mcap-av);height:var(--mcap-av);border-radius:50%;border:1px solid rgba(255,255,255,.75)}
+.moru-screen .moru-cap-meta{line-height:1.15}
+.moru-screen .moru-cap-meta b{font-size:var(--mcap-name);font-weight:600;letter-spacing:.02em;color:var(--mink)}
+.moru-screen .moru-cap-meta small{font-size:var(--mcap-status);color:var(--mink2)}
+.moru-screen .moru-menu{top:calc(var(--mrbtn) + 14px);right:8px;border-radius:16px}
+.moru-screen .moru-menu button{color:var(--mink);font-size:12.5px}
+.moru-screen .moru-body{padding:4px 11px 10px;gap:3px}
+.moru-screen .moru-day{align-self:center;width:fit-content;margin:2px auto 6px;padding:2px 9px;border-radius:999px;font-size:9.5px;color:var(--mink2);letter-spacing:.06em;text-shadow:0 1px 10px rgba(255,255,255,.65)}
+.moru-screen.moru-ink-light .moru-day,.moru-screen.moru-ink-light .moru-gmeta,.moru-screen.moru-ink-light .moru-c-head,.moru-screen.moru-ink-light .moru-story{text-shadow:0 1px 10px rgba(0,0,0,.45)}
+.moru-screen .moru-ghead{margin-top:12px}
+.moru-screen .moru-ghead-top{align-items:center;gap:7px}
+.moru-screen .moru-gav{width:var(--mav);height:var(--mav);border-radius:31%;border:1px solid rgba(255,255,255,.75);box-shadow:inset 0 1px 0 rgba(255,255,255,.65),0 3px 10px rgba(25,35,30,.18)}
+.moru-screen .moru-gmeta{line-height:1.3;text-shadow:0 1px 10px rgba(255,255,255,.65)}
+.moru-screen .moru-gname{font-size:var(--mgname);font-weight:600;letter-spacing:.02em;color:var(--mink)}
+.moru-screen .moru-gtime{font-size:var(--mgtime);color:var(--mink2);letter-spacing:.03em;margin-top:0}
+.moru-screen .moru-hearts{display:flex;gap:var(--mheart-gap);margin:5px 2px 6px;font-size:0;letter-spacing:0}
+.moru-screen .moru-hearts svg{width:var(--mheart);height:var(--mheart);fill:var(--mink3);flex:none}
+.moru-screen .moru-ghead.mine .moru-hearts{justify-content:flex-end}
+.moru-screen .moru-row{padding-left:8px}
+.moru-screen .moru-row.mine{padding-left:0;padding-right:8px}
+.moru-screen .moru-b,.bub-prev .moru-b{padding:var(--mbp);border-radius:var(--mradius);font-size:var(--mfs);line-height:1.5;letter-spacing:.01em;color:var(--mink)}
+.moru-screen .moru-row.mine .moru-b,.moru-screen .moru-row .moru-quote-b.moru-q-me{background:linear-gradient(118deg,rgb(255 255 255/calc(var(--mga-hi) + .16)),rgb(255 255 255/calc(var(--mga) + .14)) 55%,rgb(255 255 255/calc(var(--mga-lo) + .1)))}
+.moru-screen .moru-row.mine .moru-quote-b.moru-q-pet{background:linear-gradient(118deg,rgb(255 255 255/var(--mga-hi)),rgb(255 255 255/var(--mga)) 46%,rgb(255 255 255/var(--mga-lo)))}
+.moru-screen .moru-row:not(.mine) .moru-b{border-bottom-left-radius:5px}
+.moru-screen .moru-row.mine .moru-b{border-bottom-right-radius:5px}
+.moru-screen .moru-quote{border-left:2px solid currentColor;padding:1px 4px 1px 8px;font-size:.94em;line-height:1.5;color:inherit;opacity:.62;text-align:center}
+.moru-screen .moru-petcard-tag{color:var(--mink2);background:rgb(255 255 255/.34);border-color:var(--medge-soft)}
+.moru-screen .moru-money-b{width:240px;padding:8px 14px}
+.moru-screen .moru-card-b{padding:8px}
+.moru-screen .moru-plus{padding:6px 8px 2px}
+.moru-screen .moru-plus button{border-radius:16px;padding:9px 0;font-size:13px;color:var(--mink)}
+.moru-screen .moru-compose{gap:2px;padding:6px 8px calc(8px + env(safe-area-inset-bottom))}
+.moru-screen .moru-input-pill{min-height:var(--mpill-h);gap:2px;padding:2px 3px 2px 11px}
+.moru-screen .moru-input-pill input{font-size:14px;color:var(--mink);padding:4px 0}
+.moru-screen .moru-input-pill input::placeholder{color:var(--mink3);font-size:12.5px;letter-spacing:.03em}
+.moru-screen .moru-pill-btn{width:32px;height:32px;color:var(--mink)}
+.moru-screen .moru-pill-btn svg{width:17px;height:17px}
+.moru-screen .moru-pill-btn.moru-send{width:27px;height:27px;background:#161616;color:#fff;font-size:14px}
+.moru-screen.moru-ink-light .moru-pill-btn.moru-send{background:#fff;color:#161616}
+.moru-screen .moru-quote-bar{margin:0 12px 6px;border-radius:12px;font-size:11px;color:var(--mink2)}
+.moru-screen .moru-quote-bar button{color:var(--mink2)}
+.moru-screen .moru-rec-bar{color:var(--mink);font-size:13px}
+.moru-screen .moru-rec-hint{color:var(--mink2)}
+/* 联系人页：无壁纸区，右上角图标换壁纸 */
+.moru-c-head{flex:none;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px 2px;text-shadow:0 1px 10px rgba(255,255,255,.65)}
+.moru-wordmark-wrap{flex:1;min-width:0;text-align:left;padding-left:2px}
+.moru-wordmark{font-family:Georgia,"Times New Roman",serif;font-style:italic;font-size:24px;font-weight:500;letter-spacing:.04em;line-height:1;color:var(--mink)}
+.moru-c-sub{font-size:9.5px;color:var(--mink2);letter-spacing:.14em;margin-top:3px}
+.moru-screen .moru-c-body{padding:10px 12px calc(22px + env(safe-area-inset-bottom))}
+.moru-screen .moru-search{display:flex;align-items:center;gap:6px;border-radius:999px;padding:0 11px;height:34px;margin-bottom:13px}
+.moru-screen .moru-search svg{width:12px;height:12px;stroke:var(--mink2);fill:none;stroke-width:1.8;stroke-linecap:round;flex:none}
+.moru-screen .moru-search input{flex:1;min-width:0;border:0;outline:0;background:none;font-size:11.5px;color:var(--mink)}
+.moru-screen .moru-search input::placeholder{color:var(--mink3)}
+.moru-stories{display:flex;gap:14px;padding:2px 4px 13px}
+.moru-story{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:10px;color:var(--mink2);min-width:49px;background:none;border:0;cursor:pointer;text-shadow:0 1px 10px rgba(255,255,255,.65)}
+.moru-story .ring{width:49px;height:49px;border-radius:50%;padding:2px;background:conic-gradient(from 210deg,#ff8fab,#ffb3c6,#ffd6a5,#a8d8b9,#8ecae6,#ff8fab);display:block}
+.moru-story.plain .ring{background:rgb(255 255 255/.35);border:1px dashed var(--mink3)}
+.moru-story .ring img{width:100%;height:100%;border-radius:50%;object-fit:cover;border:2px solid rgba(255,255,255,.9);display:block;background:#ddd}
+.moru-screen .moru-contact-card{border-radius:21px;padding:0;overflow:hidden}
+.moru-screen .moru-contact-row{gap:10px;padding:10px 12px}
+.moru-screen .moru-contact-row img.av{width:var(--mc-av);height:var(--mc-av);border-radius:31%;border:1px solid rgba(255,255,255,.75);box-shadow:inset 0 1px 0 rgba(255,255,255,.65),0 3px 10px rgba(25,35,30,.18)}
+.moru-screen .wx-contact-name{font-size:var(--mc-name);font-weight:600;color:var(--mink);display:flex;align-items:center;gap:6px}
+.moru-screen .moru-on-dot{width:6px;height:6px;border-radius:50%;background:#57c785;box-shadow:0 0 0 2px rgba(255,255,255,.6);flex:none}
+.moru-screen .wx-contact-sub{font-size:var(--mc-pv);color:var(--mink2);margin-top:2px}
+.moru-screen .moru-c-right{flex:none;text-align:right}
+.moru-screen .wx-contact-time{font-size:9.5px;color:var(--mink2)}
+.moru-screen .wx-unread-badge{min-width:15px;height:15px;line-height:15px;border-radius:50%;background:#ff4d6d;font-size:9.5px;font-weight:700;padding:0 4px;margin:4px 0 0 auto;display:block;width:fit-content;box-shadow:0 3px 8px rgba(255,77,109,.45)}
+.moru-seg{display:flex;gap:3px;padding:3px;border-radius:999px;background:#f1f3f2;border:1px solid #e3e8e5;margin-top:6px}
+.moru-seg button{flex:1;min-height:32px;border:0;border-radius:999px;background:transparent;font-size:12.5px;color:#5f636e;cursor:pointer}
+.moru-seg button.sel{background:#161616;color:#fff;font-weight:600}
 
 .im-quote-bar{display:flex;align-items:center;gap:8px;padding:6px 12px;background:#f2f2f7;border-top:1px solid #e5e5ea;font-size:12px;color:#555;flex:none}
 .im-quote-bar span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -2402,8 +2486,8 @@ body.locked .phone{visibility:hidden}
 .hb-runin{position:absolute;top:0;left:0;height:100%;width:769.24%;display:block;will-change:transform;animation:hbRunIn 2.6s linear infinite}
 @keyframes hbRunWin{from{transform:translate3d(-100%,0,0)}to{transform:translate3d(800%,0,0)}}
 @keyframes hbRunIn{from{transform:translate3d(13%,0,0)}to{transform:translate3d(-104%,0,0)}}
-#widgetPage .hb-runwin,#widgetPage .hb-runin,#widgetPage .hb-foot em,#widgetPage3 .hb-runwin,#widgetPage3 .hb-runin,#widgetPage3 .hb-foot em{animation-play-state:paused}
-.home-screen.p2 #widgetPage .hb-runwin,.home-screen.p2 #widgetPage .hb-runin,.home-screen.p2 #widgetPage .hb-foot em,.home-screen.p3 #widgetPage3 .hb-runwin,.home-screen.p3 #widgetPage3 .hb-runin,.home-screen.p3 #widgetPage3 .hb-foot em{animation-play-state:running}
+.pager .hb-runwin,.pager .hb-runin,.pager .hb-foot em{animation-play-state:paused}
+.home-screen[data-page='0']:not(.paging) .pager .page:nth-child(1) .hb-runwin,.home-screen[data-page='0']:not(.paging) .pager .page:nth-child(1) .hb-runin,.home-screen[data-page='0']:not(.paging) .pager .page:nth-child(1) .hb-foot em,.home-screen[data-page='1']:not(.paging) .pager .page:nth-child(2) .hb-runwin,.home-screen[data-page='1']:not(.paging) .pager .page:nth-child(2) .hb-runin,.home-screen[data-page='1']:not(.paging) .pager .page:nth-child(2) .hb-foot em,.home-screen[data-page='2']:not(.paging) .pager .page:nth-child(3) .hb-runwin,.home-screen[data-page='2']:not(.paging) .pager .page:nth-child(3) .hb-runin,.home-screen[data-page='2']:not(.paging) .pager .page:nth-child(3) .hb-foot em{animation-play-state:running}
 html.hb-doc-hidden .hb-runwin,html.hb-doc-hidden .hb-runin,html.hb-doc-hidden .hb-foot em{animation-play-state:paused!important}
 .screen:not(.active) .hb-runwin,.screen:not(.active) .hb-runin,.screen:not(.active) .hb-foot em{animation-play-state:paused!important}
 .hb-bar{height:3px;border-radius:3px;background:#f0f0f2;margin-top:7px;overflow:hidden}
@@ -2495,19 +2579,6 @@ html.hb-doc-hidden .hb-runwin,html.hb-doc-hidden .hb-runin,html.hb-doc-hidden .h
 .wg-empty{grid-column:1/-1;text-align:center;color:#fff;background:#ffffff25;border:1px dashed #ffffff80;border-radius:22px;padding:28px 16px;font-size:13px;line-height:1.8;white-space:pre-line;cursor:pointer}
 /* ===== 新增小组件 wg2：塔罗 / 字卡 / 心情 / 世界时钟 / 倒数日 ===== */
 .wg2-sel{border:1px solid #e3e4e8;background:#fff;border-radius:10px;padding:6px 8px;font-size:13px;color:#4b4c52;outline:none}
-.wg-tarot{background:linear-gradient(160deg,#f3eefb,#e9e2f6);color:#5b4a78}
-.wg-tarot .moon{font-size:22px;line-height:1}
-.wg-tarot .nm{font-size:21px;font-weight:600;letter-spacing:.06em;margin:auto 0 2px}
-.wg-tarot .ori{font-size:11px;letter-spacing:.18em;opacity:.75}
-.wg-tarot .hint{font-size:10.5px;opacity:.6;margin-top:6px}
-.wg-card{background:linear-gradient(160deg,#fffdfa,#fdf3e7)}
-.wg-card .q{font-size:15px;line-height:1.65;margin:auto 0;color:#5a4a3a;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
-.wg-card .hint{font-size:10.5px;opacity:.55}
-.wg-mood{background:linear-gradient(160deg,#fff,#f6f1ea)}
-.wg-mood .ti{font-size:13px;letter-spacing:.1em;color:#8a7a68;margin-bottom:8px}
-.wg-mood .opts{display:flex;flex-wrap:wrap;gap:6px;margin:auto 0}
-.wg-mood .opt{border:1px solid #e8ddcf;background:#fff;border-radius:999px;padding:5px 10px;font-size:12px;color:#6b5d4f;cursor:pointer}
-.wg-mood .opt.on{background:#c98f86;border-color:#c98f86;color:#fff;font-weight:600}
 .wg-world{background:linear-gradient(160deg,#eef3f6,#e2ebf0);color:#42525e;justify-content:center}
 .wg-world .row2{display:flex;justify-content:space-between;align-items:baseline;padding:5px 0}
 .wg-world .row2+.row2{border-top:1px dashed #c3d2dc}
@@ -2895,6 +2966,178 @@ body{background:#eceef2}
 #chatScreen .chat-message:not(.mine) .chat-col>.chat-money,#chatScreen .chat-message:not(.mine) .chat-col>.chat-cg,#chatScreen .chat-message:not(.mine) .chat-col>.tg-card,#chatScreen .chat-message:not(.mine) .chat-col>.mu-card,#chatScreen .chat-message:not(.mine) .chat-col>.o6-lc,#chatScreen .chat-message:not(.mine) .chat-col>.chat-img,#chatScreen .chat-message:not(.mine) .chat-col>.chat-sticker{margin-left:0!important;margin-right:auto!important;align-self:flex-start!important}
 #chatScreen .chat-message.mine .chat-col>.chat-money,#chatScreen .chat-message.mine .chat-col>.chat-cg,#chatScreen .chat-message.mine .chat-col>.tg-card,#chatScreen .chat-message.mine .chat-col>.mu-card,#chatScreen .chat-message.mine .chat-col>.o6-lc,#chatScreen .chat-message.mine .chat-col>.chat-img,#chatScreen .chat-message.mine .chat-col>.chat-sticker{margin-left:auto!important;margin-right:0!important;align-self:flex-end!important}
 </style>
+<style>
+/* ===== 20261221-5 自由排版＋玻璃小組件（圖標回復原樣；無 backdrop blur，避免滑頁卡頓） ===== */
+/* 小組件半透明玻璃：淺色壁紙上用深字＋較實的白底，保證可讀 */
+.home-screen .widget,.home-screen .wg,.home-screen .hb-in{background:linear-gradient(160deg,rgba(255,255,255,.68),rgba(255,255,255,.42) 55%,rgba(255,255,255,.34));border:1px solid rgba(255,255,255,.85);box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 8px 20px rgba(58,63,84,.14);color:#2b2d33;text-shadow:0 1px 2px rgba(255,255,255,.65);backdrop-filter:none;-webkit-backdrop-filter:none}
+.home-screen .widget small,.home-screen .wg small{color:#7a7e8a}
+.home-screen .wg-clock{background:linear-gradient(160deg,#404144,#242527);color:#f2f2f5;text-shadow:none}
+.home-screen .wg-clock small{color:rgba(255,255,255,.75)}
+.home-screen .hb-text{color:#555659}
+.home-screen .hb-foot,.home-screen .hb-times{color:#8a8d96}
+.home-screen .hb-base{stroke:#d8dade}
+.home-screen .hb-bar{background:rgba(58,63,84,.14)}
+.home-screen .hb-bar i{background:#353639}
+.home-screen .wg-cal .g b{color:#9fa1aa}
+.home-screen .wg-cal .g i.sun{color:#c4585a}
+.home-screen .wg-cal .g i.today{background:#c98f86;color:#fff}
+.home-screen .wg-pola{transform:none}
+.home-screen .wg-todo .it{border-bottom-color:rgba(58,63,84,.14)}
+.home-screen .wg-todo .ck{border-color:#b9bcc6}
+.home-screen .wg-todo .it.d .ck{background:#7b86a3;color:#fff}
+.home-screen .wg-empty{background:rgba(255,255,255,.4);border-color:rgba(255,255,255,.8);color:#6a6e7c}
+/* 桌面版面：pager 高度固定由頁面狀態決定，不被自由格子內容撐爆。
+   第一頁立繪開：pager 只佔底部兩排圖標高，立繪區 flex:1 正常大小；
+   第二/三頁或立繪關：pager 佔滿剩餘高度，自由格子在裡面排。 */
+.home-screen .pager{flex:none;height:196px;min-height:0;transition:height .25s ease}
+.home-screen.p2 .pager,.home-screen.p3 .pager,.home-screen.standee-off .pager{flex:1;height:auto;min-height:0}
+.home-screen .pet-stage{flex:1;min-height:0}
+.home-screen.standee-off .home-widgets,.home-screen.standee-off .pet-stage{display:none}
+.home-screen .widget-page{display:none!important}
+/* 自由格子：touch-action 同時允許橫滑翻頁與縱向捲動，瀏覽器依方向判定，
+   不可只寫 pan-y（會擋住橫滑、滑不到第三頁）；編輯模式才 none 給拖放 */
+.pager .page .app-grid.free{height:100%;min-height:0;grid-auto-rows:82px;gap:10px;align-content:start;overflow-y:auto;overflow-x:hidden;padding:12px 0 10px;scrollbar-width:none;-webkit-overflow-scrolling:touch;touch-action:pan-x pan-y;overscroll-behavior:contain}
+.pager .page .app-grid.free::-webkit-scrollbar{display:none}
+.pager .page .app-grid:not(.free){height:100%;align-content:end}
+.free-item{position:relative;min-width:0;min-height:0;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+.free-item>.wg{height:100%;min-height:0}
+.free-item>.hb-card{height:100%;margin:0}
+.free-item .hb-in{height:100%}
+.free-item>.widget{height:100%;min-height:0}
+.free-item.dragging{opacity:.25}
+.editing .free-item{touch-action:none;animation:jig .28s ease-in-out infinite alternate}
+.editing .free-item:nth-child(2n){animation-delay:-.14s}
+.ghost.free-item{height:auto}
+
+/* ===== 20261221-5 新小組件（照她 iPhone 桌面：紀念日大數字/情侶/拍立得/日期/手帳） ===== */
+.pager .page .app-grid.free{grid-auto-rows:80px;padding:10px 0 18px}
+.home-screen .wg-anniv,.home-screen .wg-couple,.home-screen .wg-datewg{align-items:center;text-align:center;justify-content:center}
+/* 20261221-6 小組件照她桌面截圖 1:1 對齊 */
+.wg-anniv{background:linear-gradient(160deg,rgba(128,130,136,.52),rgba(108,110,116,.44));border-color:rgba(255,255,255,.55);color:#fff;text-shadow:0 1px 6px rgba(70,72,80,.35);justify-content:flex-start;padding:16px 12px 12px}
+.wg-anniv .hrt2{font-size:12px;opacity:.85;letter-spacing:.25em;margin-top:6%}
+.wg-anniv .big{font-size:64px;font-weight:800;line-height:1.08;letter-spacing:.01em;color:#fff;margin-top:4%}
+.wg-anniv .days{align-self:flex-end;margin-right:14%;font-size:15px;font-weight:700;letter-spacing:.14em;color:#fff}
+.wg-anniv .cap{margin-top:auto;font-size:10px;font-style:italic;opacity:.92;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.wg-couple{justify-content:flex-start;padding:12px 14px}
+.wg-couple .avs{position:relative;display:flex;justify-content:center;margin-top:2px}
+.wg-couple .avs:before{content:"";position:absolute;left:6%;right:6%;top:52%;height:44px;border:1.6px solid rgba(90,92,100,.4);border-top:0;border-radius:0 0 60px 60px}
+.wg-couple .avs img{position:relative;width:66px;height:66px;border-radius:50%;object-fit:cover;border:2px solid rgba(255,255,255,.9);box-shadow:0 4px 14px rgba(58,63,84,.22);background:#e8e9ee}
+.wg-couple .avs img+img{margin-left:-7px}
+.wg-couple .love{display:flex;justify-content:space-between;align-items:baseline;width:100%;margin-top:10px;font-size:14px;color:#4a4d55;white-space:nowrap}
+.wg-couple .love b{font-size:17px;font-weight:600;color:#55585f}
+.wg-couple .mini{margin-top:auto;width:100%;display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.94);border:1px solid rgba(255,255,255,.95);border-radius:14px;padding:7px 10px;text-align:left;box-shadow:0 3px 12px rgba(58,63,84,.14)}
+.wg-couple .mini img{width:42px;height:42px;border-radius:6px;object-fit:cover;background:#dfe1e8;flex:none}
+.wg-couple .mini .mt{min-width:0;flex:1}
+.wg-couple .mini .mt b{display:block;font-size:13.5px;font-weight:600;color:#33353c;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wg-couple .mini .mt small{display:block;font-size:10.5px;color:#9a9da6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
+.wg-couple .mini .pl{display:block;font-size:12px;color:#55585f;letter-spacing:.3em;margin-top:3px}
+.wg-polaroid{padding:10px 10px 6px;background:#fff;transform:rotate(-1.2deg);box-shadow:5px 6px 0 rgba(255,255,255,.55),0 10px 22px rgba(58,63,84,.18)}
+.wg-polaroid .ph{flex:1;min-height:0;border-radius:2px;background:linear-gradient(145deg,#eef0f4,#e2e4ea) center/cover no-repeat;display:grid;place-items:center;color:#b9bcc6;font-size:24px}
+.wg-polaroid .cp{font-style:italic;font-size:12.5px;text-align:center;padding:8px 2px 5px;color:#777980;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wg-datewg{justify-content:flex-start;padding-top:18px}
+.wg-datewg .av{width:62px;height:62px;border-radius:50%;object-fit:cover;border:2.5px solid rgba(255,255,255,.95);box-shadow:0 4px 14px rgba(58,63,84,.2);background:#e8e9ee}
+.wg-datewg .dow{font-size:20px;font-weight:500;color:#7d7f88;margin-top:12px;letter-spacing:.03em}
+.wg-datewg .md{font-size:17px;color:#8a8d96;margin-top:3px;letter-spacing:.08em}
+.wg-datewg .sub{margin-top:auto;font-size:10.5px;font-style:italic;opacity:.55;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* 手帳書本：照截圖攤開的活頁本，左照片頁／中大字頁／右小字頁，頁間活頁圈 */
+.home-screen .wg-quote{padding:0;background:transparent;border:0;box-shadow:none;text-shadow:none;overflow:visible}
+.wg-quote .book{position:relative;flex:1;min-height:0;display:flex;background:#fdfdfc;border-radius:10px;box-shadow:0 10px 24px rgba(58,63,84,.2),inset 0 0 0 1px rgba(120,122,130,.14);overflow:hidden}
+.wg-quote .pg{position:relative;min-width:0;display:flex;flex-direction:column}
+.wg-quote .pg-l{flex:0 0 31%;padding:12px 8px 10px 14px;background:linear-gradient(90deg,#f4f4f2,#fdfdfc 78%)}
+.wg-quote .pg-c{flex:0 0 31%;align-items:center;justify-content:center;text-align:center;padding:10px 6px;background:#fff;box-shadow:-6px 0 10px -6px rgba(90,92,100,.25),6px 0 10px -6px rgba(90,92,100,.25)}
+.wg-quote .pg-r{flex:1;padding:12px 12px 10px 10px;background:linear-gradient(270deg,#f4f4f2,#fdfdfc 78%)}
+.wg-quote .bph{flex:1;min-height:0;border:2px dashed rgba(150,152,160,.55);outline:1px solid rgba(150,152,160,.3);outline-offset:3px;background:linear-gradient(145deg,#eceef2,#dde0e7) center/cover no-repeat;display:grid;place-items:center;color:#a9acb6;font-size:20px}
+.wg-quote .plog{margin-top:9px;font-size:11px;color:#3c3e45;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wg-quote .bsub{font-size:11px;color:#3c3e45;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wg-quote .qt{font-size:17px;font-weight:600;line-height:1.65;color:#26272c;letter-spacing:.04em;display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden}
+.wg-quote .bavs{display:flex;justify-content:center;align-items:center;gap:3px}
+.wg-quote .bavs .wing{font-size:13px;color:#c9ccd4}
+.wg-quote .bavs img{width:34px;height:34px;border-radius:50%;object-fit:cover;border:1.6px solid #fff;box-shadow:0 2px 8px rgba(58,63,84,.2);background:#e8e9ee}
+.wg-quote .bavs img+img{margin-left:-8px}
+.wg-quote .brt{margin-top:10px;font-size:11.5px;line-height:1.9;color:#3c3e45;text-align:center;white-space:pre-line;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+.wg-quote .bchibi{margin-top:auto;align-self:flex-end;width:34px;height:34px;border-radius:50%;object-fit:cover;background:#eef0f4}
+.wg-quote .rings{position:absolute;top:0;bottom:0;width:0;z-index:2;pointer-events:none}
+.wg-quote .rings i{position:absolute;left:-11px;width:22px;height:7px;border:1.8px solid #8f929c;border-radius:50%;background:transparent;box-shadow:0 1px 1px rgba(90,92,100,.35)}
+.wg-quote .rings i:nth-child(1){top:13%}.wg-quote .rings i:nth-child(2){top:20%}.wg-quote .rings i:nth-child(3){top:74%}.wg-quote .rings i:nth-child(4){top:81%}
+</style>
+
+<style>
+/* ===== 20261221-7 她桌面全部小組件＋書本加強（無 backdrop blur） ===== */
+.wg-lovely{flex-direction:row;gap:12px;padding:12px;text-align:left}
+.wg-lovely .lph{flex:0 0 36%;border-radius:14px;background:linear-gradient(145deg,#eef0f4,#dde0e7) center/cover no-repeat;display:grid;place-items:center;color:#b9bcc6;font-size:24px;box-shadow:0 4px 14px rgba(58,63,84,.18)}
+.wg-lovely .lrt{flex:1;min-width:0;display:flex;flex-direction:column;position:relative}
+.wg-lovely .lt{font-size:19px;font-style:italic;color:#8a8d96}
+.wg-lovely .bunny{position:absolute;right:2px;top:-4px;font-size:30px;filter:grayscale(.4)}
+.wg-lovely .lpill{margin-top:auto;display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.55);border-radius:999px;padding:7px 12px;color:#7d7f88}
+.wg-lovely .lpill b{font-size:15px}.wg-lovely .lpill i{font-style:normal;width:26px;height:26px;border-radius:50%;background:rgba(255,255,255,.6);display:grid;place-items:center;font-size:13px}
+.wg-lovely .lrow2{display:flex;align-items:center;gap:10px;margin-top:10px}
+.wg-lovely .lheart{width:38px;height:38px;border-radius:50%;background:rgba(255,255,255,.45);display:grid;place-items:center;color:#9a9da6;font-size:17px;flex:none}
+.wg-lovely .lstor{flex:1;display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.55);border-radius:999px;padding:9px 14px;color:#7d7f88}
+.wg-gentle{align-items:center;justify-content:center;text-align:center;background-image:radial-gradient(rgba(255,255,255,.95) 1.6px,transparent 1.7px),linear-gradient(160deg,rgba(255,255,255,.5),rgba(255,255,255,.3));background-size:22px 22px,100% 100%}
+.wg-gentle .halo{width:54px;height:15px;border:2.5px solid rgba(255,255,255,.95);border-radius:50%;box-shadow:0 2px 8px rgba(58,63,84,.18);margin-bottom:8px}
+.wg-gentle .gmid{display:flex;align-items:center;gap:2px}
+.wg-gentle .gav{width:74px;height:74px;border-radius:50%;object-fit:cover;border:3px solid #fff;box-shadow:0 5px 16px rgba(58,63,84,.22);background:#e8e9ee}
+.wg-gentle .gwing{font-size:24px;opacity:.9}.wg-gentle .gwing.l{transform:scaleX(-1)}
+.wg-gentle .gtx{margin-top:12px;font-style:italic;font-size:15px;color:#6a6e7c;letter-spacing:.06em}
+.wg-loadscript{padding:12px 14px}
+.wg-loadscript .lst{flex:1;display:flex;min-height:0}
+.wg-loadscript .lsl{flex:0 0 42%;display:flex;flex-direction:column;align-items:center;justify-content:center;border:1.5px solid rgba(255,255,255,.8);border-radius:16px;background:rgba(255,255,255,.25)}
+.wg-loadscript .lsname{font-size:34px;font-style:italic;color:#55585f}
+.wg-loadscript .lsstar{font-size:14px;margin-top:6px}
+.wg-loadscript .lspols{flex:1;position:relative}
+.wg-loadscript .lspol{position:absolute;width:44%;aspect-ratio:.82;background:#fff center/cover no-repeat;border:6px solid #fff;border-bottom-width:18px;box-shadow:0 6px 16px rgba(58,63,84,.22);display:grid;place-items:center;color:#b9bcc6}
+.wg-loadscript .lspol.p1{left:8%;bottom:4%;transform:rotate(-4deg);z-index:2}
+.wg-loadscript .lspol.p2{right:2%;top:0;transform:rotate(2deg)}
+.wg-loadscript .lsbar{display:flex;justify-content:center;gap:44px;font-size:17px;color:#fff;text-shadow:0 1px 5px rgba(90,92,100,.5);margin-top:8px}
+.wg-loadscript .lsbar .play{font-size:21px}
+.wg-loadscript .lsprog{height:3px;border-radius:2px;background:rgba(255,255,255,.75);margin:9px 6px 2px;position:relative}
+.wg-loadscript .lsprog i{position:absolute;left:62%;top:50%;width:9px;height:9px;border-radius:50%;background:#fff;transform:translate(-50%,-50%);box-shadow:0 1px 4px rgba(58,63,84,.3)}
+.wg-xiangload{align-items:center;justify-content:center;text-align:center}
+.wg-xiangload .xlt{font-size:27px;font-style:italic;color:#6a6e7c}
+.wg-xiangload .xlh{margin-top:8px;font-size:15px;color:#8a8d96}
+.wg-heartavs{padding:12px 16px}
+.wg-heartavs .harow{display:flex;gap:26px}
+.wg-heartavs .hacol{display:flex;flex-direction:column;align-items:center}
+.wg-heartavs .habub{background:#fff;color:#26272c;border-radius:12px;padding:5px 20px;font-size:14px;box-shadow:0 4px 12px rgba(58,63,84,.16);position:relative;z-index:2}
+.wg-heartavs .habub:after{content:"";position:absolute;left:50%;bottom:-6px;transform:translateX(-50%);border:6px solid transparent;border-top-color:#fff;border-bottom:0}
+.wg-heartavs .haav{width:64px;height:64px;border-radius:50%;object-fit:cover;border:2.5px solid #fff;margin-top:8px;background:#e8e9ee;box-shadow:0 5px 14px rgba(58,63,84,.2)}
+.wg-heartavs .hanm{margin-top:7px;font-size:14px;color:#55585f}
+.wg-heartavs .hatx{margin-top:auto;align-self:flex-end;font-size:16px;letter-spacing:.14em;color:#6a6e7c}
+.wg-pixelcat{align-items:center;justify-content:center;background:linear-gradient(160deg,rgba(150,152,160,.4),rgba(120,122,130,.32))}
+.wg-pixelcat .pxcat{display:grid;grid-template-columns:repeat(14,9px);grid-auto-rows:9px;filter:drop-shadow(0 0 7px rgba(255,255,255,.85))}
+.wg-pixelcat .pxcat i.on{background:#fff}.wg-pixelcat .pxcat i.eye{background:#c9ccd4}
+.wg-pixelcat .pxcap{margin-top:10px;font-style:italic;color:#fff;font-size:13px}
+.wg-profile{padding:0;overflow:hidden;align-items:center}
+.wg-profile .pfav{width:64px;height:64px;border-radius:50%;object-fit:cover;border:3px solid #fff;box-shadow:0 5px 16px rgba(58,63,84,.25);background:#e8e9ee;margin-top:16px;position:relative;z-index:2}
+.wg-profile .pfcard{margin-top:-30px;flex:1;width:100%;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding:38px 10px 14px;background:repeating-radial-gradient(circle at 12px 0,rgba(190,192,200,.35) 0 7px,rgba(255,255,255,.92) 8px 15px);border-radius:22px 22px 0 0}
+.wg-profile .pfnm{font-size:17px;font-weight:700;color:#33353c}
+.wg-profile .pfloc{font-size:12px;color:#8a8d96;margin-top:4px}
+.wg-profile .pfpill{margin-top:9px;background:rgba(255,255,255,.85);border-radius:999px;padding:5px 16px;font-size:11.5px;font-style:italic;color:#7d7f88;box-shadow:0 2px 8px rgba(58,63,84,.12)}
+.wg-belong{align-items:center;justify-content:center;padding:14px}
+.wg-belong .blav{width:78px;height:78px;border-radius:50%;object-fit:cover;border:3px solid #fff;box-shadow:0 5px 16px rgba(58,63,84,.22);background:#e8e9ee}
+.wg-belong .blpill{margin-top:12px;width:100%;text-align:center;background:rgba(255,255,255,.5);border-radius:999px;padding:9px 10px;font-size:15px;color:#8a8d96;letter-spacing:.08em}
+.wg-belong .blpill.sub{display:flex;align-items:center;justify-content:space-between;padding:6px 8px 6px 18px;font-size:13px}
+.wg-belong .blsmall{width:34px;height:34px;border-radius:50%;object-fit:cover;border:2px solid #fff;background:#e8e9ee}
+.wg-vinyl{align-items:center;justify-content:center;overflow:hidden}
+.wg-vinyl .disc{width:78%;aspect-ratio:1;border-radius:50%;background:repeating-radial-gradient(circle,#f4f4f6 0 2px,#d9dade 3px 4px);box-shadow:0 10px 26px rgba(58,63,84,.28),inset 0 0 0 2px rgba(255,255,255,.9);display:grid;place-items:center;animation:vinylspin 9s linear infinite}
+@keyframes vinylspin{to{transform:rotate(360deg)}}
+.home-screen.paging .wg-vinyl .disc{animation-play-state:paused}
+.wg-vinyl .dctr{width:52%;aspect-ratio:1;border-radius:50%;background:linear-gradient(145deg,#e6e2f2,#cbbfe8) center/cover no-repeat;border:3px solid #fff;display:grid;place-items:center;color:#fff;font-size:20px}
+.wg-vinyl .tonearm{position:absolute;right:13%;top:9%;width:3px;height:46%;background:linear-gradient(#c9ccd4,#8f929c);border-radius:2px;transform:rotate(24deg);transform-origin:top center;box-shadow:0 2px 6px rgba(58,63,84,.3)}
+.wg-vinyl .vdot{position:absolute;right:10.5%;top:6%;width:17px;height:17px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff,#55585f 70%);box-shadow:0 2px 7px rgba(58,63,84,.35)}
+.wg-house{padding:12px;align-items:center}
+.wg-house .hsfr{flex:1;width:88%;display:flex;flex-direction:column;background:#fff;padding:26px 12px 8px;clip-path:polygon(50% 0,100% 20%,100% 100%,0 100%,0 20%);box-shadow:0 8px 20px rgba(58,63,84,.18)}
+.wg-house .hsph{flex:1;min-height:0;background:linear-gradient(145deg,#eef0f4,#dde0e7) center/cover no-repeat;display:grid;place-items:center;color:#b9bcc6;font-size:22px}
+.wg-house .hscap{text-align:right;font-style:italic;font-size:11.5px;color:#8a8d96;padding-top:6px}
+/* 書本更像書：書脊陰影、紙紋、頁緣、活頁圈穿孔、頁角微捲 */
+.wg-quote .book{background:linear-gradient(90deg,#e9e9e6,#fdfdfc 8%,#fff 31%,#e3e3df 33%,#fff 38%,#fff 60%,#e3e3df 63%,#fdfdfc 68%,#ececea);border-radius:6px 12px 12px 6px;box-shadow:0 14px 30px rgba(58,63,84,.28),inset 0 0 0 1px rgba(120,122,130,.2),inset 4px 0 8px rgba(90,92,100,.14)}
+.wg-quote .book:before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(150,152,160,.045) 0 1px,transparent 1px 4px);pointer-events:none;z-index:1}
+.wg-quote .book:after{content:"";position:absolute;right:0;bottom:0;width:34px;height:34px;background:linear-gradient(315deg,transparent 49%,rgba(190,192,200,.55) 50%,#fff 78%);border-radius:0 0 12px 0;box-shadow:-3px -3px 7px rgba(90,92,100,.16);z-index:3;pointer-events:none}
+.wg-quote .pg-l{background:linear-gradient(90deg,rgba(90,92,100,.13),transparent 22%)}
+.wg-quote .pg-c{background:linear-gradient(90deg,rgba(90,92,100,.16),transparent 14%,transparent 86%,rgba(90,92,100,.16))}
+.wg-quote .pg-r{background:linear-gradient(270deg,rgba(90,92,100,.13),transparent 22%)}
+.wg-quote .rings i{left:-13px;width:26px;height:9px;border-width:2.4px;border-color:#7d7f88;background:radial-gradient(ellipse at center,transparent 55%,rgba(255,255,255,.35));box-shadow:0 2px 3px rgba(90,92,100,.4),inset 0 1px 1px #fff}
+</style>
 </head>
 <body class="locked">
 <main class="phone" id="phone">
@@ -3098,9 +3341,10 @@ body{background:#eceef2}
 
 <!-- moru：联系人 -->
 <section class="screen app-screen moru-screen" id="moruContactsScreen">
-<header class="moru-appbar"><button data-home>‹ 主屏幕</button><strong>moru</strong><span></span></header>
-<div class="app-body">
-<div class="subnote moru-subnote" style="margin-top:0;margin-bottom:8px">选择联系人开始 moru</div>
+<div class="moru-c-head"><button class="moru-round-btn" data-home title="主屏幕" aria-label="主屏幕">‹</button><div class="moru-wordmark-wrap"><div class="moru-wordmark">moru</div><div class="moru-c-sub">MESSAGES</div></div><button class="moru-round-btn" id="moruContactsWallBtn" title="换壁纸" aria-label="换壁纸"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="9" cy="10" r="1.6"/><path d="M3 16l5-4 4 3 3-2 6 4"/></svg></button></div>
+<div class="app-body moru-c-body">
+<label class="moru-search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="moruSearch" type="search" placeholder="搜索" autocomplete="off"></label>
+<div class="moru-stories"><button class="moru-story" id="moruStoryPet"><span class="ring"><img id="moruStoryPetAv" alt=""></span><span id="moruStoryPetName">L</span></button><button class="moru-story plain" id="moruStoryMe"><span class="ring"><img id="moruStoryMeAv" alt=""></span><span id="moruStoryMeName">我</span></button></div>
 <div class="moru-list-wrap" id="moruContactList"></div>
 </div>
 </section>
@@ -3115,8 +3359,9 @@ body{background:#eceef2}
 </div>
 <button class="moru-round-btn more" id="moruMore" title="更多">•••</button>
 <div class="moru-menu hidden" id="moruMenu">
-<button id="moruMenuWall">更换背景</button>
+<button id="moruMenuWall">换壁纸</button>
 <button id="moruMenuBub">气泡样式</button>
+<button id="moruMenuSize">界面大小</button>
 <button id="moruMenuClear" class="danger">清空聊天记录</button>
 </div>
 </div>
@@ -3186,8 +3431,9 @@ body{background:#eceef2}
 </div>
 <div class="settings-card">
 <h3>桌面布局</h3>
+<label style="display:flex;gap:8px;align-items:center;font-size:13px;margin:6px 0"><input type="checkbox" id="standeeToggle" style="width:auto;margin:0"> 第一页显示立绘（关掉后第一页和第二、三页一样，图标与小组件可自由拖放）</label>
 <button id="resetLayout2">恢复默认桌面布局</button>
-<p>在主屏幕长按任意图标进入编辑模式，可拖动排序、跨页移动；点击空白处或「完成」即可停止摇晃。</p>
+<p>在主屏幕长按任意图标或小组件进入编辑模式，可自由拖到任意位置、跨页移动；点击空白处或「完成」即可停止摇晃。</p>
 </div>
 </div>
 
@@ -3224,7 +3470,7 @@ body{background:#eceef2}
 <div class="settings-card">
 <h3>心跳线纪念日</h3>
 <div id="hbPrev" class="hb-card hb-prev"></div>
-<div class="pin-row" style="margin-top:12px"><span>放在主屏幕</span><select class="wg2-sel" id="hbPage"><option value="0">不放</option><option value="2">第二页</option><option value="3">第三页</option></select></div>
+<div class="pin-row" style="margin-top:12px"><span>放在主屏幕</span><select class="wg2-sel" id="hbPage"><option value="0">不放</option><option value="1">第一页</option><option value="2">第二页</option><option value="3">第三页</option></select></div>
 <div class="pickrow"><div class="pv round" id="hbPvL"></div><div class="name">左边头像</div><div class="btns"><button id="hbPickL">更换</button><button id="hbClrL">默认</button></div></div>
 <div class="pickrow"><div class="pv round" id="hbPvR"></div><div class="name">右边头像</div><div class="btns"><button id="hbPickR">更换</button><button id="hbClrR">默认</button></div></div>
 <h3 style="margin-top:12px">一句话</h3>
@@ -3237,7 +3483,7 @@ body{background:#eceef2}
 </div>
 <div id="wgtMoreBox"></div>
 </div>
-<div class="set-sec hidden" id="sec-data"><div class="settings-card"><h3>数据管理与备份</h3><p>将所有 APP 数据、设置、图片素材及立绘一起备份为 JSON。备份可能包含个人聊天、账号设置等资料，请妥善保管。导入会替换当前 APP 数据，请先确认。</p><div class="backup-actions"><button class="pri" id="exportFullBackup">⬇ 导出完整备份</button><button id="chooseFullBackup">⬆ 导入备份</button><button id="mergeChatBackup">🔀 合并旧备份（补缺不覆盖）</button></div><input id="fullBackupInput" type="file" accept=".json,application/json" style="display:none"><input id="mergeChatInput" type="file" accept=".json,application/json" style="display:none"><p class="subnote" style="margin-top:8px">「合并旧备份」：把旧备份里缺少的聊天、商城订单（物流卡片）、转账/红包/亲属卡明细，以及聊天用到的图片、视频一起补回来；已有的记录和当前余额、设置都不会被覆盖。</p><div id="backupStatus" class="subnote" style="margin-top:10px">尚未执行备份操作</div></div><div class="settings-card" style="margin-top:12px"><h3>网络与本地数据状态</h3><div id="offStatus" class="subnote" style="white-space:pre-line">检测中…</div><div class="backup-actions"><button id="offPersist">申请持久化存储</button><button id="offCheck">检查本地数据</button></div></div><div class="settings-card" style="margin-top:12px"><h3>网站更新</h3><div class="subnote" id="lVerInfo">当前版本：20261220-10</div><div class="backup-actions"><button id="lCheckUpdate">检查更新</button></div><div class="subnote">打开网站、切回前台、点按屏幕时会自动检查，停留时每分钟也会检查；有新版会自动刷新一次，不用自己反复刷新。不要清浏览器网站数据，会删掉聊天记录和语音库。</div></div></div>
+<div class="set-sec hidden" id="sec-data"><div class="settings-card"><h3>数据管理与备份</h3><p>将所有 APP 数据、设置、图片素材及立绘一起备份为 JSON。备份可能包含个人聊天、账号设置等资料，请妥善保管。导入会替换当前 APP 数据，请先确认。</p><div class="backup-actions"><button class="pri" id="exportFullBackup">⬇ 导出完整备份</button><button id="chooseFullBackup">⬆ 导入备份</button><button id="mergeChatBackup">🔀 合并旧备份（补缺不覆盖）</button></div><input id="fullBackupInput" type="file" accept=".json,application/json" style="display:none"><input id="mergeChatInput" type="file" accept=".json,application/json" style="display:none"><p class="subnote" style="margin-top:8px">「合并旧备份」：把旧备份里缺少的聊天、商城订单（物流卡片）、转账/红包/亲属卡明细，以及聊天用到的图片、视频一起补回来；已有的记录和当前余额、设置都不会被覆盖。</p><div id="backupStatus" class="subnote" style="margin-top:10px">尚未执行备份操作</div></div><div class="settings-card" style="margin-top:12px"><h3>网络与本地数据状态</h3><div id="offStatus" class="subnote" style="white-space:pre-line">检测中…</div><div class="backup-actions"><button id="offPersist">申请持久化存储</button><button id="offCheck">检查本地数据</button></div></div><div class="settings-card" style="margin-top:12px"><h3>网站更新</h3><div class="subnote" id="lVerInfo">当前版本：20261221-9</div><div class="backup-actions"><button id="lCheckUpdate">检查更新</button></div><div class="subnote">打开网站、切回前台、点按屏幕时会自动检查，停留时每分钟也会检查；有新版会自动刷新一次，不用自己反复刷新。不要清浏览器网站数据，会删掉聊天记录和语音库。</div></div></div>
 <!-- 机率 -->
 <div class="set-sec hidden" id="sec-voicelib">
 <div class="settings-card">
@@ -4037,29 +4283,168 @@ return pages;
 }
 let pager;try{pager=$('pager')
 }catch(__e){__rep(__e,350)}
+
+/* ===== 20261221-3 玻璃圖標＋自由排版 ===== */
+const FREE_KEY='l_free_layout_v1';
+const freeSize=k=>k==='hb'||['wg:couple','wg:quote','wg:lovely','wg:loadscript','wg:heartavs'].includes(k)?[4,2]:k.startsWith('wg:')?[2,2]:k.startsWith('home:')?[2,1]:[1,1];
+const WG_REMOVED=['wg:tarot','wg:card','wg:mood'];
+function freeDefault(){
+ const pages=[[],[],[]];const legacy=loadLayout();
+ const put=(pg,k,x,y)=>{const[w,h]=freeSize(k);pages[pg].push({k,x,y,w,h})};
+ put(0,'home:date',0,0);put(0,'home:status',2,0);
+ legacy[0].forEach((id,i)=>put(0,'app:'+id,i%4,1+Math.floor(i/4)));
+ /* 第二/三頁：新小組件打頭、圖標緊接著從上方排滿，不留大片空白、不被 dock 裁掉。
+    預設：二頁 情侶(4x2)+紀念日(2x2)；三頁 拍立得+日期。其餘已啟用小組件（含心跳線）接著排。 */
+ const wgPage=k=>{try{const c=wgCfg();return c[k]?c[k].page:0}catch(e){return 0}};
+ const placed=new Set();
+ const pack=(pg,keys,ids)=>{
+  const occ=[];const taken=(x,y,w,h)=>occ.some(o=>x<o.x+o.w&&o.x<x+w&&y<o.y+o.h&&o.y<y+h);
+  const spot=(w,h)=>{for(let y=0;y<40;y++)for(let x=0;x<=4-w;x++)if(!taken(x,y,w,h))return{x,y};return{x:0,y:40}};
+  keys.forEach(k=>{if(placed.has(k))return;const[w,h]=freeSize(k);const{x,y}=spot(w,h);occ.push({x,y,w,h});put(pg,k,x,y);placed.add(k)});
+  ids.forEach(id=>{const{x,y}=spot(1,1);occ.push({x,y,w:1,h:1});put(pg,'app:'+id,x,y)});
+ };
+ const extra=pg=>{
+  const ks=[];
+  try{if(typeof hbCfg==='function'&&hbCfg().on&&hbCfg().page===pg+1)ks.push('hb')}catch(e){}
+  try{const c=wgCfg();Object.keys(WG_DEF).forEach(k=>{if(c[k].page===pg+1&&!['anniv','couple','polaroid','datewg','quote','lovely','gentle'].includes(k))ks.push('wg:'+k)})}catch(e){}
+  return ks;
+ };
+ pack(1,['wg:lovely','wg:couple','wg:anniv'].filter(k=>wgPage(k.slice(3))===2).concat(extra(1)),legacy[1]);
+ pack(2,['wg:polaroid','wg:datewg','wg:quote','wg:gentle'].filter(k=>wgPage(k.slice(3))===3).concat(extra(2)),legacy[2]);
+ /* 第一頁若設定了小組件（立繪關時用），接在圖標後面 */
+ try{const c=wgCfg();let y=pages[0].reduce((m,it)=>Math.max(m,it.y+it.h),0),x=0;
+  Object.keys(WG_DEF).forEach(k=>{if(c[k].page!==1)return;const[w,h]=freeSize('wg:'+k);if(x+w>4){x=0;y+=2}put(0,'wg:'+k,x,y);x+=w;if(x>=4){x=0;y+=2}});
+  if(typeof hbCfg==='function'&&hbCfg().on&&hbCfg().page===1){const y2=pages[0].reduce((m,it)=>Math.max(m,it.y+it.h),0);put(0,'hb',0,y2)}
+ }catch(e){}
+ return {standee:1,pages};
+}
+function freeCompact(pg){
+ /* 舊排版遷移/被擠到底部時：整頁依序往上收緊，消掉頂部大空白與底部裁切；順序不變 */
+ const items=[...__free.pages[pg]].sort((a,b)=>a.y-b.y||a.x-b.x);
+ const occ=[];const taken=(x,y,w,h)=>occ.some(o=>x<o.x+o.w&&o.x<x+w&&y<o.y+o.h&&o.y<y+h);
+ items.forEach(it=>{let done=false;for(let y=0;y<40&&!done;y++)for(let x=0;x<=4-it.w;x++)if(!taken(x,y,it.w,it.h)){it.x=x;it.y=y;occ.push(it);done=true;break}});
+ __free.pages[pg]=items;
+}
+let __free=null;
+function freeLoad(){
+ if(__free)return __free;
+ const saved=J(FREE_KEY,null);
+ if(saved&&Array.isArray(saved.pages)&&saved.pages.length===3){
+  __free={standee:saved.standee===0?0:1,pages:saved.pages.map(pg=>Array.isArray(pg)?pg.filter(it=>it&&typeof it.k==='string'&&!WG_REMOVED.includes(it.k)).map(it=>{const[w,h]=freeSize(it.k);return{k:it.k,x:Math.max(0,Math.min(4-w,it.x|0)),y:Math.max(0,it.y|0),w,h}}):[])};
+  /* 修舊排版：二/三頁頂部大空白、重疊、或被擠到第 8 列以下被裁掉的，整頁往上收緊 */
+  [1,2].forEach(pg=>{const items=__free.pages[pg];if(!items.length)return;
+   const minY=Math.min(...items.map(i=>i.y)),maxY=Math.max(...items.map(i=>i.y+i.h));
+   const ovl=items.some((a,i)=>items.some((b,j)=>j>i&&freeOverlap(a,b)));
+   if(minY>0||ovl||maxY>8)freeCompact(pg)});
+  // ensure all apps present
+  const seen=new Set();__free.pages.forEach(pg=>pg.forEach(it=>seen.add(it.k)));
+  Object.keys(APPS).forEach(id=>{if(!seen.has('app:'+id)){const pg=__free.pages.findIndex(p=>p.length<14);freeInsert(pg<0?2:pg,{k:'app:'+id,x:0,y:99,w:1,h:1})}});
+  ['home:date','home:status'].forEach((k,i)=>{if(!seen.has(k))freeInsert(0,{k,x:i*2,y:0,w:2,h:1})});
+ }else __free=freeDefault();
+ return __free;
+}
+function freeOverlap(a,b){return a.x<b.x+b.w&&b.x<a.x+a.w&&a.y<b.y+b.h&&b.y<a.y+a.h}
+function freeSpot(pg,it,avoid){
+ for(let y=0;y<40;y++)for(let x=0;x<=4-it.w;x++){
+  const cand={...it,x,y};
+  if(avoid&&freeOverlap(cand,avoid))continue;
+  if(!__free.pages[pg].some(o=>o!==it&&freeOverlap(cand,o)))return{x,y};
+ }
+ return{x:0,y:40};
+}
+function freeInsert(pg,it){
+ __free.pages[pg].push(it);
+ const s=freeSpot(pg,it,null);it.x=s.x;it.y=s.y;return it;
+}
+function freeFind(k){for(let pg=0;pg<3;pg++){const it=__free.pages[pg].find(i=>i.k===k);if(it)return{pg,it}}return null}
+function freePlace(pg,it,x,y){
+ x=Math.max(0,Math.min(4-it.w,x));y=Math.max(0,y);
+ it.x=x;it.y=y;
+ // neighbors shift to nearest free cells
+ __free.pages[pg].filter(o=>o!==it&&freeOverlap(it,o)).forEach(o=>{const s=freeSpot(pg,o,it);o.x=s.x;o.y=s.y});
+}
+function freePersist(){
+ lsSet(FREE_KEY,JSON.stringify(__free));
+ const l=__free.pages.map(pg=>pg.filter(it=>it.k.startsWith('app:')).sort((a,b)=>a.y-b.y||a.x-b.x).map(it=>it.k.slice(4)));
+ lsSet('l_layout',JSON.stringify(l));
+}
+function freeSyncWidget(k,page){ // settings chose a page (1-3) or 0=off
+ freeLoad();
+ if(!page)return;
+ const f=freeFind(k);
+ if(!f){const[w,h]=freeSize(k);freeInsert(page-1,{k,x:0,y:99,w,h})}
+ else if(f.pg!==page-1){__free.pages[f.pg]=__free.pages[f.pg].filter(i=>i!==f.it);freeInsert(page-1,f.it)}
+ freePersist();
+}
+function freeCfgFromDrag(k,pg){
+ try{
+  if(k==='hb'){const c=hbCfg();c.page=pg+1;c.on=true;S('l_hb',c)}
+  else if(k.startsWith('wg:')){const key=k.slice(3),c=wgCfg();c[key].page=pg+1;c[key].on=true;S('l_wgt',c)}
+ }catch(e){}
+}
+function standeeOn(){return freeLoad().standee!==0}
+function applyStandeeClass(){$('homeScreen').classList.toggle('standee-off',!standeeOn());const t=$('standeeToggle');if(t)t.checked=standeeOn()}
 function renderPager(){
-const pages=loadLayout();
+freeLoad();applyStandeeClass();
+// rescue persistent nodes before destroying pager DOM
+const hw=document.querySelector('.home-widgets');
+if(hw){const dn=document.getElementById('homeDate')?document.getElementById('homeDate').closest('.widget'):null;
+const sn=[...document.querySelectorAll('[data-free^="home:"]>.widget')].find(n=>n!==dn);
+[dn,sn].forEach(n=>{if(n&&n.parentNode!==hw)hw.append(n)})}
+const hb=$('hbWidget');if(hb&&hb.parentNode&&hb.parentNode.classList.contains('free-item')){const host=$('widgetPage');if(host)host.append(hb)}
 pager.replaceChildren();
-pages.forEach(ids=>{
-const pg=document.createElement('div');pg.className='page';
-const grid=document.createElement('div');grid.className='app-grid';
-ids.forEach(id=>{
-const b=document.createElement('button');
-b.className='app-icon';b.dataset.app=id;
-const g=document.createElement('span');g.className='glyph';g.textContent=APPS[id].g;
-const cu=iconGet(id);if(cu){g.textContent='';g.classList.add('custom');g.style.background='url("'+cu+'") center/cover no-repeat';try{const im=new Image();im.src=cu;if(im.decode)im.decode().catch(()=>{})}catch(e){}}
-b.append(g,APPS[id].n);
-grid.append(b);
+__free.pages.forEach((items,pg)=>{
+const page=document.createElement('div');page.className='page';
+const grid=document.createElement('div');
+const free=pg>0||!standeeOn();
+grid.className='app-grid'+(free?' free':'');
+const sorted=[...items].sort((a,b)=>a.y-b.y||a.x-b.x);
+sorted.forEach(it=>{
+ if(it.k.startsWith('app:')){
+  const id=it.k.slice(4);if(!APPS[id])return;
+  const b=document.createElement('button');
+  b.className='app-icon';b.dataset.app=id;b.dataset.free=it.k;
+  const g=document.createElement('span');g.className='glyph';g.textContent=APPS[id].g;
+  const cu=iconGet(id);
+  if(cu){g.textContent='';g.classList.add('custom');g.style.background='url("'+cu+'") center/cover no-repeat';try{const im=new Image();im.src=cu;if(im.decode)im.decode().catch(()=>{})}catch(e){}}
+  b.append(g,APPS[id].n);
+  if(free){b.style.gridColumn=(it.x+1)+' / span 1';b.style.gridRow=(it.y+1)+' / span 1'}
+  grid.append(b);
+ }else if(free){
+  const w=document.createElement('div');w.className='free-item';w.dataset.free=it.k;
+  w.style.gridColumn=(it.x+1)+' / span '+it.w;w.style.gridRow=(it.y+1)+' / span '+it.h;
+  grid.append(w);
+ }
 });
-pg.append(grid);pager.append(pg);
+if(free&&pg>0&&!items.some(it=>it.k==='hb'||it.k.startsWith('wg:'))){
+ const e=document.createElement('div');e.className='wg-empty free-item';e.dataset.free='empty:'+pg;
+ e.textContent='还没有小组件 ♡\n点这里去挑几个放上来';
+ e.style.gridColumn='1 / span 4';
+ const y=items.reduce((m,it)=>Math.max(m,it.y+it.h),0);
+ e.style.gridRow=(y+1)+' / span 1';
+ e.onclick=()=>{if(editing)return;openSettings('widgets')};
+ grid.append(e);
+}
+page.append(grid);pager.append(page);
 });
 renderDots();
 badges();
+if(typeof renderWgt==='function')renderWgt();
+if(typeof renderHbWidget==='function')renderHbWidget();
+fillHomeWidgets();
 }
-function saveLayout(){
-const l=[...pager.querySelectorAll('.page')].map(p=>[...p.querySelectorAll('.app-icon')].map(i=>i.dataset.app));
-lsSet('l_layout',JSON.stringify(l));
+function fillHomeWidgets(){
+ const hw=document.querySelector('.home-widgets');if(!hw)return;
+ const dateNode=document.getElementById('homeDate')?document.getElementById('homeDate').closest('.widget'):null;
+ const statusNode=[...document.querySelectorAll('.home-widgets>.widget,[data-free^="home:"]>.widget')].find(n=>n!==dateNode);
+ const nodes=[dateNode,statusNode];
+ ['home:date','home:status'].forEach((k,i)=>{
+  const slot=pager.querySelector('[data-free="'+k+'"]');
+  if(slot&&nodes[i]&&nodes[i].parentNode!==slot)slot.replaceChildren(nodes[i]);
+  else if(!slot&&nodes[i]&&nodes[i].parentNode!==hw)hw.append(nodes[i]);
+ });
 }
+function saveLayout(){freeLoad();freePersist()}
 function curPage(){return Math.max(0,Math.min(2,Math.round(pager.scrollLeft/Math.max(1,pager.clientWidth))))}
 function goPage(i,smooth=true){
 i=Math.max(0,Math.min(2,i));
@@ -4076,7 +4461,7 @@ d.append(b);
 }
 __dotsPage=-1;updateDots();
 }
-let __dotsPage=-1;function updateDots(){const p=curPage();if(p===__dotsPage)return;__dotsPage=p;[...$('dots').children].forEach((b,i)=>b.classList.toggle('on',i===p));const hs=$('homeScreen');if(hs){hs.classList.toggle('p2',p===1);hs.classList.toggle('p3',p===2)}}
+let __dotsPage=-1;function updateDots(){const p=curPage();if(p===__dotsPage)return;__dotsPage=p;[...$('dots').children].forEach((b,i)=>b.classList.toggle('on',i===p));const hs=$('homeScreen');if(hs){hs.classList.toggle('p2',p===1);hs.classList.toggle('p3',p===2);hs.dataset.page=p}}
 try{let __pgRaf=0,__pgSettle=0,__pgLast=-1;const __pgDone=()=>{clearTimeout(__pgSettle);__pgSettle=0;const hs=$('homeScreen');if(hs)hs.classList.remove('paging');updateDots()};const __pgScroll=()=>{const hs=$('homeScreen');if(hs&&!hs.classList.contains('paging'))hs.classList.add('paging');if(!__pgRaf)__pgRaf=requestAnimationFrame(()=>{__pgRaf=0;const p=curPage();if(p!==__pgLast){__pgLast=p;[...$('dots').children].forEach((b,i)=>b.classList.toggle('on',i===p))}});clearTimeout(__pgSettle);__pgSettle=setTimeout(__pgDone,160)};pager.addEventListener('scroll',__pgScroll,{passive:true});pager.addEventListener('scrollend',__pgDone,{passive:true});document.addEventListener('visibilitychange',()=>{if(document.hidden)__pgDone()});
 /* 小组件/立绘区不在 pager 里：在整页任意空白处左右滑都跟手换页，纵向仍交给小组件滚动 */
 let __sw=null;const __hs=$('homeScreen');
@@ -4114,20 +4499,24 @@ try{$('doneEdit').onclick=exitEdit;
 try{$('homeScreen').addEventListener('click',e=>{
 if(!editing)return;
 if(Date.now()-dragJustEndedAt<260)return;
-if(e.target.closest('.app-icon,#editBar,.ghost'))return;
+if(e.target.closest('.app-icon,.free-item,#editBar,.ghost'))return;
 exitEdit();
 toast('已确认位置');
 });
 }catch(__e){__rep(__e,416)}
 
 function resetLayout(){
-LSX.removeItem('l_layout');
+const st=freeLoad().standee;LSX.removeItem('l_layout');LSX.removeItem(FREE_KEY);
+try{const c=wgCfg();c.anniv.page=2;c.couple.page=2;c.lovely.page=2;c.polaroid.page=3;c.datewg.page=3;c.quote.page=3;c.gentle.page=3;S('l_wgt',c)}catch(e){}
+__free=null;freeLoad();__free.standee=st;freePersist();
 renderPager();
 goPage(0,false);
 toast('已恢复默认桌面布局');
 }
 try{$('resetLayout').onclick=resetLayout;
 }catch(__e){__rep(__e,430)}
+try{$('standeeToggle').onchange=e=>{freeLoad();__free.standee=e.target.checked?1:0;freePersist();renderPager();goPage(0,false);toast(e.target.checked?'第一页立绘已打开':'立绘已关掉，第一页可自由排版')};
+}catch(__e){__rep(__e,432)}
 try{$('resetLayout2').onclick=resetLayout;
 }catch(__e){__rep(__e,431)}
 
@@ -4137,19 +4526,43 @@ if(editing){beginDrag(ic,x,y);return}
 press={ic,x,y,timer:setTimeout(()=>{const p=press;press=null;if(!p)return;enterEdit();beginDrag(p.ic,p.x,p.y)},480)};
 }
 function beginDrag(ic,x,y){
+const r0=ic.getBoundingClientRect();
 const g=ic.cloneNode(true);
 g.classList.add('ghost');
-g.style.width=ic.offsetWidth+'px';
+g.style.width=r0.width+'px';g.style.height=r0.height+'px';
 document.body.append(g);
 ic.classList.add('dragging');
-drag={ic,ghost:g,edge:0};
+drag={ic,ghost:g,edge:0,gx:x-r0.left,gy:y-r0.top};
 moveDrag(x,y);
+}
+function dragItem(){return drag&&drag.ic.dataset.free?freeFind(drag.ic.dataset.free):null}
+function applyFreePos(){
+ __free.pages.forEach((items,pg)=>{
+  const grid=pager.children[pg]&&pager.children[pg].querySelector('.app-grid');
+  if(!grid)return;
+  if(pg===0&&standeeOn()){
+   [...items].filter(it=>it.k.startsWith('app:')).sort((a,b)=>a.y-b.y||a.x-b.x).forEach(it=>{
+    const el=grid.querySelector('[data-free="'+it.k+'"]');
+    if(el){el.style.gridColumn='';el.style.gridRow='';grid.append(el)}
+   });
+   return;
+  }
+  items.forEach(it=>{
+   const el=grid.querySelector('[data-free="'+it.k+'"]');
+   if(el){el.style.gridColumn=(it.x+1)+' / span '+it.w;el.style.gridRow=(it.y+1)+' / span '+it.h}
+  });
+ });
+}
+/* 第一頁立繪開時圖標只佔底部兩排：拖動後把圖標依序收回 y=1..2，避免擠出畫面 */
+function normalizePage1(){
+ const apps=__free.pages[0].filter(it=>it.k.startsWith('app:')).sort((a,b)=>a.y-b.y||a.x-b.x);
+ apps.forEach((it,i)=>{it.x=i%4;it.y=1+Math.floor(i/4)});
 }
 function moveDrag(x,y){
 if(!drag)return;
 const g=drag.ghost;
-g.style.left=(x-g.offsetWidth/2)+'px';
-g.style.top=(y-g.offsetHeight/2)+'px';
+g.style.left=(x-drag.gx)+'px';
+g.style.top=(y-drag.gy)+'px';
 const r=pager.getBoundingClientRect();
 let edge=0;
 if(x<r.left+30)edge=-1;else if(x>r.right-30)edge=1;
@@ -4162,40 +4575,53 @@ if(!drag)return;
 const p=curPage()+edge;
 if(p<0||p>2)return;
 goPage(p);
-pager.children[p].querySelector('.app-grid').append(drag.ic);
+const f=dragItem();
+if(f&&f.pg!==p&&!(p===0&&standeeOn()&&f.it.k.startsWith('app:')&&__free.pages[0].filter(i=>i.k.startsWith('app:')).length>=8)){
+ __free.pages[f.pg]=__free.pages[f.pg].filter(i=>i!==f.it);
+ __free.pages[p].push(f.it);
+ freePlace(p,f.it,f.it.x,f.it.y);
+ const grid=pager.children[p].querySelector('.app-grid');
+ grid.append(drag.ic);applyFreePos();
+}
 },650);
 }
 return;
 }
 clearTimeout(edgeT);drag.edge=0;
-const el=document.elementFromPoint(x,y);
-if(!el)return;
-const ic=drag.ic;
-const t=el.closest('.app-icon');
-if(t&&t!==ic&&pager.contains(t)){
-const sibs=[...t.parentNode.children];
-if(t.parentNode===ic.parentNode&&sibs.indexOf(ic)<sibs.indexOf(t))t.after(ic);else t.before(ic);
-}else if(!t){
-const pg=el.closest('.page');
-if(pg){
-const grid=pg.querySelector('.app-grid');
-const last=grid.lastElementChild;
-if(!grid.contains(ic)||(last&&last!==ic&&y>last.getBoundingClientRect().bottom))grid.append(ic);
+const f=dragItem();if(!f)return;
+const pg=curPage();
+if(f.pg!==pg)return;
+const grid=pager.children[pg].querySelector('.app-grid');
+if(!grid)return;
+const gr=grid.getBoundingClientRect();
+const cellW=gr.width/4;
+if(pg===0&&standeeOn()){
+ if(!f.it.k.startsWith('app:'))return;
+ const tx=Math.max(0,Math.min(3,Math.round((x-drag.gx-gr.left)/cellW)));
+ const ty=Math.max(1,Math.min(2,Math.round((y-drag.gy-gr.top-12)/94)+1));
+ if(tx!==f.it.x||ty!==f.it.y){freePlace(pg,f.it,tx,ty);normalizePage1();applyFreePos()}
+ return;
 }
-}
+if(!grid.classList.contains('free'))return;
+const cellH=92;
+const tx=Math.round((x-drag.gx-gr.left)/cellW);
+const ty=Math.round((y-drag.gy-gr.top+grid.scrollTop-12)/cellH);
+if(tx!==f.it.x||ty!==f.it.y){freePlace(pg,f.it,tx,ty);applyFreePos()}
 }
 function endDrag(){
 if(!drag)return;
 clearTimeout(edgeT);
+const f=dragItem();
 drag.ghost.remove();
 drag.ic.classList.remove('dragging');
 drag=null;
 dragJustEndedAt=Date.now();
+if(f)freeCfgFromDrag(f.it.k,f.pg);
 saveLayout();
 }
 try{pager.addEventListener('touchstart',e=>{
 lastTouch=Date.now();
-const ic=e.target.closest('.app-icon');
+const ic=e.target.closest('.app-icon,.free-item:not(.wg-empty)');
 if(!ic)return;
 const t=e.touches[0];
 startPress(ic,t.clientX,t.clientY);
@@ -4214,7 +4640,7 @@ try{pager.addEventListener('touchcancel',touchEnd);
 }catch(__e){__rep(__e,509)}
 try{pager.addEventListener('mousedown',e=>{
 if(Date.now()-lastTouch<800||e.button!==0)return;
-const ic=e.target.closest('.app-icon');
+const ic=e.target.closest('.app-icon,.free-item:not(.wg-empty)');
 if(!ic)return;
 e.preventDefault();
 startPress(ic,e.clientX,e.clientY);
@@ -6742,7 +7168,7 @@ trackIndex=i;
 const s=musicTracks[i];
 if(!s)return;
 window.__curSong=s;
-try{lsSet('l_music_last_song',String(s.id))}catch(e){}
+try{lsSet('l_music_last_song',String(s.id));lsSet('l_music_last_song_name',s.name||'');lsSet('l_music_last_song_artist',(s.ar||[]).map(a=>a.name).join(' / '));lsSet('l_music_last_song_cover',(s.al&&s.al.picUrl)||'')}catch(e){}
 const req=++playReq;
 clearTimeout(stallT);stallN=0;
 /* 切歌过渡：保住「想继续播」状态和静音保活，锁屏切歌失败时才能自动重连、解锁后自己续播 */
@@ -14348,8 +14774,19 @@ let MORU;try{MORU=J('l_moru',[])}catch(__e){MORU=[]}
 if(!Array.isArray(MORU))MORU=[];
 const saveMoru=()=>S('l_moru',MORU);
 function fmtMoruTime(ts){const d=new Date(ts),p=n=>String(n).padStart(2,'0');return p(d.getMonth()+1)+'/'+p(d.getDate())+' '+(d.getHours()>=12?'PM':'AM')+' '+p(d.getHours())+':'+p(d.getMinutes())}
+const MORU_HEART='<svg viewBox="0 0 24 24"><path d="M12 20.5C6 16.5 3 13.2 3 9.6 3 6.9 5 5 7.4 5c1.8 0 3.5 1 4.6 2.6C13.1 6 14.8 5 16.6 5 19 5 21 6.9 21 9.6c0 3.6-3 6.9-9 10.9z"/></svg>';
+function moruHearts(){const h=mel('div','moru-hearts');h.setAttribute('aria-hidden','true');h.innerHTML=MORU_HEART.repeat(9);return h}
+function moruUiSize(){const v=ls('l_moru_ui_size');return ['tiny','mid','roomy'].includes(v)?v:'mid'}
+function applyMoruUi(){const sz=moruUiSize(),light=ls('l_moru_ink')==='light';['moruContactsScreen','moruChatScreen'].forEach(id=>{const el=$(id);if(!el)return;el.classList.toggle('moru-sz-tiny',sz==='tiny');el.classList.toggle('moru-sz-roomy',sz==='roomy');el.classList.toggle('moru-ink-light',light)})}
+function openMoruWall(which){const key=which==='contacts'?'l_moru_contacts_wall':'l_moru_wall';showModal(c=>{c.append(mel('h3','','换壁纸'),mel('p','subnote','传你自己的图，moru 的清透玻璃会透出这张壁纸。'));const r=mel('div','row');r.append(btn('上传自己的图',()=>{closeModal();pickImg(1200,v=>{lsSet(key,v);applyWalls();toast('moru 壁纸已更新')})},'pri'),btn('恢复默认',()=>{lsSet(key,'');applyWalls();closeModal();toast('已恢复默认壁纸')}),btn('取消',closeModal));c.append(r)})}
+function openMoruUiModal(){showModal(c=>{c.append(mel('h3','','界面大小'));const seg=(items,cur,fn)=>{const d=mel('div','moru-seg');items.forEach(([k,t])=>{const b=mel('button',k===cur?'sel':'',t);b.onclick=()=>{fn(k);openMoruUiModal()};d.append(b)});return d};c.append(seg([['tiny','更小'],['mid','精致小'],['roomy','标准']],moruUiSize(),k=>{lsSet('l_moru_ui_size',k);applyMoruUi()}),mel('div','subnote','字色（深色壁纸选白字）'),seg([['dark','黑字'],['light','白字']],ls('l_moru_ink')==='light'?'light':'dark',k=>{lsSet('l_moru_ink',k);applyMoruUi()}));const r=mel('div','row');r.append(btn('完成',closeModal,'pri'));c.append(r)})}
 
 function renderMoruContacts(){
+applyMoruUi();
+const spa=$('moruStoryPetAv');if(spa)setImg(spa,moruPetAv());
+const sma=$('moruStoryMeAv');if(sma)setImg(sma,moruMeAv());
+const spn=$('moruStoryPetName');if(spn)spn.textContent=petName();
+const smn=$('moruStoryMeName');if(smn)smn.textContent=userName();
 const box=$('moruContactList');if(!box)return;
 box.replaceChildren();
 const last=MORU.length?MORU[MORU.length-1]:null;
@@ -14359,18 +14796,20 @@ const card=mel('div','moru-contact-card');
 const row=mel('button','moru-contact-row');
 const im=mel('img','av');im.alt=petName();setImg(im,moruPetAv());
 const main=mel('div','wx-contact-main');
-const top=mel('div','wx-contact-top');
-top.append(mel('span','wx-contact-name',petName()),mel('span','wx-contact-time',last&&last.ts?fmtClockOnly(last.ts):''));
-main.append(top,mel('div','wx-contact-sub',sub));
-row.append(im,main);
-if(unread>0)row.append(mel('span','wx-unread-badge',bdgTxt(unread)));
-row.append(mel('span','wx-find-arr','›'));
+const nm=mel('span','wx-contact-name');nm.append(document.createTextNode(petName()),mel('span','moru-on-dot'));
+main.append(nm,mel('div','wx-contact-sub',sub));
+const right=mel('div','moru-c-right');
+right.append(mel('div','wx-contact-time',last&&last.ts?fmtClockOnly(last.ts):''));
+if(unread>0)right.append(mel('span','wx-unread-badge',bdgTxt(unread)));
+row.append(im,main,right);
 row.onclick=()=>{lsSet('l_moru_unread','0');badges();setScreen('moruChatScreen')};
 card.append(row);box.append(card);
+const q=($('moruSearch')&&$('moruSearch').value||'').trim().toLowerCase();card.style.display=(!q||petName().toLowerCase().includes(q))?'':'none';
 }
 try{RENDER.moruContactsScreen=renderMoruContacts}catch(__e){__rep(__e,12100)}
 
 function renderMoru(){
+applyMoruUi();
 const b=$('moruBody');if(!b)return;
 const nm=$('moruName');if(nm)nm.textContent=petName();
 const av=$('moruAvatar');if(av)setImg(av,moruPetAv());
@@ -14394,11 +14833,11 @@ const gtop=mel('div','moru-ghead-top');
 if(x.m){
 gm.append(mel('div','moru-gname',userName()),mel('div','moru-gtime',fmtMoruTime(x.ts)));
 gtop.append(gm,gav);
-gh.append(gtop,mel('div','moru-hearts','♥ ♥ ♥ ♥ ♥ ♥ ♥ ♥ ♥'));
+gh.append(gtop,moruHearts());
 }else{
 gm.append(mel('div','moru-gname',petName()),mel('div','moru-gtime',fmtMoruTime(x.ts)));
 gtop.append(gav,gm);
-gh.append(gtop,mel('div','moru-hearts','♥ ♥ ♥ ♥ ♥ ♥ ♥ ♥ ♥'));
+gh.append(gtop,moruHearts());
 }
 b.append(gh);
 }
@@ -14626,7 +15065,12 @@ mb.addEventListener('contextmenu',e=>{const el=e.target.closest('.moru-b,.moru-s
 try{$('moruBack').onclick=()=>setScreen('moruContactsScreen')}catch(__e){__rep(__e,12102)}
 try{$('moruMore').onclick=e=>{e.stopPropagation();$('moruMenu').classList.toggle('hidden')}}catch(__e){__rep(__e,12103)}
 try{document.addEventListener('click',e=>{if(!e.target.closest('#moruMenu,#moruMore'))$('moruMenu').classList.add('hidden');if(!e.target.closest('#moruMsgMenu'))hideMoruMsgMenu()})}catch(__e){__rep(__e,12104)}
-try{$('moruMenuWall').onclick=()=>{$('moruMenu').classList.add('hidden');pickImg(1200,v=>{lsSet('l_moru_wall',v);applyWalls();toast('moru 背景已更新')})}}catch(__e){__rep(__e,12105)}
+try{$('moruMenuWall').onclick=()=>{$('moruMenu').classList.add('hidden');openMoruWall('chat')}}catch(__e){__rep(__e,12105)}
+try{$('moruMenuSize').onclick=()=>{$('moruMenu').classList.add('hidden');openMoruUiModal()}}catch(__e){__rep(__e,12122)}
+try{$('moruContactsWallBtn').onclick=()=>openMoruWall('contacts')}catch(__e){__rep(__e,12123)}
+try{$('moruStoryPet').onclick=()=>{lsSet('l_moru_unread','0');badges();setScreen('moruChatScreen')}}catch(__e){__rep(__e,12124)}
+try{$('moruStoryMe').onclick=()=>openMoruWall('contacts')}catch(__e){__rep(__e,12125)}
+try{$('moruSearch').addEventListener('input',renderMoruContacts)}catch(__e){__rep(__e,12126)}
 try{$('moruMenuBub').onclick=()=>{$('moruMenu').classList.add('hidden');openSettings('bubbles');bubFromMoru=true;bubOpenApp('moru')}}catch(__e){__rep(__e,12106)}
 try{$('moruMenuClear').onclick=()=>{$('moruMenu').classList.add('hidden');if(!confirm('确定清空 moru 聊天记录？'))return;MORU=[];saveMoru();renderMoru();toast('moru 记录已清空')}}catch(__e){__rep(__e,12107)}
 try{$('moruPokeBtn').onclick=()=>moruScheduleReply()}catch(__e){__rep(__e,12107)}
@@ -17704,7 +18148,7 @@ function hbToday(){const d=new Date(),p=n=>String(n).padStart(2,'0');return d.ge
 function hbCfg(){
 const rawHb=J('l_hb',{})||{};
 const c=Object.assign({on:false,page:0,left:'',right:'',text:'慢慢来，我们有很长的以后',label:'相恋',start:'',color:HB_COLORS[0]},rawHb);
-c.page=[0,2,3].includes(rawHb.page)?rawHb.page:(rawHb.on?2:0);
+c.page=[0,1,2,3].includes(rawHb.page)?rawHb.page:(rawHb.on?2:0);
 c.on=c.page>0;
 if(!c.start)c.start=hbToday();
 return c;
@@ -17733,8 +18177,11 @@ els.forEach(e=>{const t1=e.querySelector('.hb-t1');if(t1)t1.textContent=hbMmss(t
 function renderHbWidget(){
 const box=$('hbWidget');if(!box)return;
 const c=hbCfg();
-const host=$(c.page===3?'widgetPage3':'widgetPage');
-if(host&&box.parentNode!==host)host.append(box);
+freeLoad();
+if(c.on){const f=freeFind('hb');if(!f)freeInsert(c.page-1,{k:'hb',x:0,y:99,w:4,h:2})}
+const slot=c.on?pager.querySelector('[data-free="hb"]'):null;
+if(slot){if(box.parentNode!==slot)slot.replaceChildren(box)}
+else if(box.parentNode&&box.parentNode.classList.contains('free-item')){const host=$('widgetPage');if(host)host.append(box)}
 box.classList.toggle('hidden',!c.on);
 box.replaceChildren();
 if(c.on){box.append(hbBuild(c));hbTick()}
@@ -17749,6 +18196,7 @@ function hbSave(p){
 if(p.page!==undefined)p.on=p.page>0;
 const c=Object.assign(hbCfg(),p);
 S('l_hb',c);
+if(p.page!==undefined){freeSyncWidget('hb',p.page);renderPager();return}
 renderHbWidget();
 if(curSec==='widgets')renderWidgetSet();
 }
@@ -17765,7 +18213,7 @@ if(typeof renderWgtSet==='function')renderWgtSet();
 const sw=$('hbSw');sw.replaceChildren();
 HB_COLORS.forEach(col=>{const b=mel('button',col===c.color?'on':'');b.style.background=col;b.onclick=()=>hbSave({color:col});sw.append(b)});
 }
-try{$('hbPage').onchange=()=>{const pg=Number($('hbPage').value);hbSave({page:pg});toast(pg?'已放到主屏幕第'+(pg===3?'三':'二')+'页':'已从主屏幕移除')};
+try{$('hbPage').onchange=()=>{const pg=Number($('hbPage').value);hbSave({page:pg});toast(pg?'已放到主屏幕第'+['','一','二','三'][pg]+'页':'已从主屏幕移除')};
 }catch(__e){__rep(__e,10872)}
 try{$('hbPickL').onclick=$('hbPvL').onclick=()=>pickSquare(160,v=>hbSave({left:v}));
 }catch(__e){__rep(__e,10873)}
@@ -17789,24 +18237,36 @@ dday:{on:false,title:'our day',date:''},
 cal:{on:false},
 pola:{on:false,img:'',cap:'our little moment'},
 todo:{on:false,items:[{t:'',d:false},{t:'',d:false},{t:'',d:false}]},
-tarot:{page:3},
-card:{page:3},
-mood:{page:3},
 world:{page:0},
-count:{page:0,title:'我们的约定',date:''}
+count:{page:0,title:'我们的约定',date:''},
+anniv:{page:2,title:'Hide in your heart',date:''},
+couple:{page:2,text:'We fall in love'},
+polaroid:{page:3,img:'',cap:'Xiang & Load'},
+datewg:{page:3,sub:'have a nice day'},
+quote:{page:3,text:'直到确定手的温度来自你的掌心',sub:'- 幸福=你 -',img:'',right:'讨厌爱上了你\n被否定我存在的意义\n事事迁就你'},
+lovely:{page:2,img:'',batt:'95',storage:'198.3/255G'},
+gentle:{page:3,text:'Gentle Wind'},
+loadscript:{page:0,img:'',img2:''},
+xiangload:{page:0,text:'Xiang&Load.'},
+heartavs:{page:0,text:'永遠に一緒にいよう'},
+pixelcat:{page:0,text:''},
+profile:{page:0,img:'',name:'Xiang...♡9',loc:'台南市'},
+belong:{page:0,text:'私に属する。',sub:'days in the life.'},
+vinyl:{page:0,img:''},
+house:{page:0,img:'',cap:'>with my lover'}
 };
-window.__s=10889;const WG_NAMES={clock:'时钟 · 深色奶茶',dday:'D-Day 倒数 · 玫瑰粉',cal:'月历 · 奶油白',pola:'拍立得 · 照片',todo:'待办清单 · 小事',tarot:'塔罗每日一抽 · 月亮',card:'字卡一句 · 他说',mood:'心情打卡 · 今天',world:'世界时钟 · 首尔',count:'倒数日 · 约定'};
+window.__s=10889;const WG_NAMES={anniv:'纪念日 · 大数字天数',couple:'情侣 · 头像与音乐',polaroid:'拍立得 · 照片',datewg:'日期 · 星期',quote:'手帐 · 书本',clock:'时钟 · 深色奶茶',dday:'D-Day 倒数 · 玫瑰粉',cal:'月历 · 奶油白',pola:'拍立得 · 小照片',todo:'待办清单 · 小事',world:'世界时钟 · 首尔',count:'倒数日 · 约定',lovely:'lovely · 电量卡',gentle:'Gentle Wind · 天使卡',loadscript:'Load · 拍立得播放器',xiangload:'Xiang&Load · 花体卡',heartavs:'双头像 · 爱心气泡',pixelcat:'像素猫',profile:'个人卡 · 针织',belong:'私に属する · 胶囊卡',vinyl:'黑胶唱片机',house:'小房子 · 拍立得'};
 window.__s=10890;const wgPad=n=>String(n).padStart(2,'0');
 function wgCfg(){
 const c=J('l_wgt',{})||{},o={};
 Object.keys(WG_DEF).forEach(k=>{o[k]=JSON.parse(JSON.stringify(Object.assign({},WG_DEF[k],c[k]||{})));
 const rawW=(c[k]||{});
-o[k].page=[0,2,3].includes(rawW.page)?rawW.page:(rawW.on!==undefined?(rawW.on?2:0):(WG_DEF[k].page||0));
+o[k].page=[0,1,2,3].includes(rawW.page)?rawW.page:(rawW.on!==undefined?(rawW.on?2:0):(WG_DEF[k].page||0));
 o[k].on=o[k].page>0;});
 if(!Array.isArray(o.todo.items)||o.todo.items.length!==3)o.todo.items=JSON.parse(JSON.stringify(WG_DEF.todo.items));
 return o;
 }
-function wgSave(k,p,full){if(p.page!==undefined)p.on=p.page>0;const c=wgCfg();Object.assign(c[k],p);S('l_wgt',c);renderWgt();if(full&&curSec==='widgets')renderWgtSet()}
+function wgSave(k,p,full){if(p.page!==undefined)p.on=p.page>0;const c=wgCfg();Object.assign(c[k],p);S('l_wgt',c);if(p.page!==undefined){freeSyncWidget('wg:'+k,p.page);renderPager()}else renderWgt();if(full&&curSec==='widgets')renderWgtSet()}
 function wgDay(c){
 if(!c.date)return null;
 const a=new Date(c.date+'T00:00:00'),b=new Date();b.setHours(0,0,0,0);
@@ -17879,31 +18339,117 @@ const items=c.items.map(x=>Object.assign({},x));items[i].d=!items[i].d;wgSave('t
 };
 d.append(r);
 });
-}else if(k==='tarot'){
-const daily=J('l_tarot_daily',null);
-const today=hbToday();
-d.append(mel('div','moon','☾'));
-if(daily&&daily.date===today&&daily.cardId){
-d.append(mel('div','nm',wg2TarotName(daily.cardId)),mel('div','ori',daily.rev?'逆 位':'正 位'),mel('div','hint','点开看今天的牌义'));
-}else{
-d.append(mel('div','nm','每日一抽'),mel('div','ori','今 天 还 没 抽'),mel('div','hint','点这里去抽今天的牌'));
-}
-d.onclick=()=>{if(typeof editing!=='undefined'&&editing)return;setScreen('tarotScreen')};
-}else if(k==='card'){
-const q=mel('div','q',wg2CardText());
-d.append(mel('small','','♡ 他说'),q,mel('div','hint','点一下换一句'));
-d.onclick=e=>{e.stopPropagation();if(typeof editing!=='undefined'&&editing)return;q.textContent=wg2CardText()};
-}else if(k==='mood'){
-const saved=J('wg2-mood',null);
-const cur=saved&&saved.date===hbToday()?saved.mood:'';
-d.append(mel('div','ti','今天的心情'));
-const opts=mel('div','opts');
-['开心','平静','累了','难过','想他'].forEach(m=>{
-const b=mel('button','opt'+(m===cur?' on':''),m);
-b.onclick=e=>{e.stopPropagation();if(typeof editing!=='undefined'&&editing)return;S('wg2-mood',{date:hbToday(),mood:m});renderWgt();toast('记下了，今天是「'+m+'」')};
-opts.append(b);
-});
-d.append(opts);
+}else if(k==='anniv'){
+const c2=c.date?Object.assign({},hbCfg(),{start:c.date}):hbCfg();
+d.append(mel('div','hrt2','" ♡ "'),mel('div','big',hbDays(c2)),mel('div','days','days'),mel('div','cap wg-serif',c.title||' '));
+}else if(k==='couple'){
+const avs=mel('div','avs');
+const i1=mel('img');i1.alt='';setImg(i1,meAv());
+const i2=mel('img');i2.alt='';setImg(i2,petAv());
+avs.append(i1,i2);
+const love=mel('div','love');love.append(mel('span','',c.text||'We fall in love'),mel('b','',hbDays(hbCfg())+' 天'));
+const mini=mel('div','mini');
+const cv=mel('img');cv.alt='';
+const cs=(typeof window!=='undefined'&&window.__curSong)||null;
+const nm=cs?cs.name:(ls('l_music_last_song_name')||'Memories');
+const ar=cs?(cs.ar||[]).map(a=>a.name).join(' / '):(ls('l_music_last_song_artist')||'点开听歌');
+const pic=cs?((cs.al&&cs.al.picUrl)||''):(ls('l_music_last_song_cover')||'');
+if(pic)cv.src=pic;else cv.style.visibility='hidden';
+const mt=mel('div','mt');mt.append(mel('b','',nm),mel('small','',ar||' '),mel('span','pl','⏮  ⏸  ⏭'));
+mini.append(cv,mt);
+d.append(avs,love,mini);
+d.onclick=()=>{if(typeof editing!=='undefined'&&editing)return;setScreen('musicScreen')};
+}else if(k==='polaroid'){
+const ph=mel('div','ph',c.img?'':'♡');
+if(c.img)ph.style.backgroundImage='url("'+c.img+'")';
+d.append(ph,mel('div','cp wg-serif',c.cap||' '));
+if(!c.img)d.onclick=e=>{e.stopPropagation();if(typeof editing!=='undefined'&&editing)return;pickSquare(420,v=>wgSave('polaroid',{img:v},true))};
+}else if(k==='datewg'){
+const n=new Date();
+const av=mel('img','av');av.alt='';setImg(av,petAv());
+d.append(av,mel('div','dow',n.toLocaleDateString('en-US',{weekday:'short'})+'.'),mel('div','md',(n.getMonth()+1)+'月'+n.getDate()+'日'),mel('div','sub wg-serif',c.sub||' '));
+}else if(k==='quote'){
+const book=mel('div','book');
+const pl=mel('div','pg pg-l');
+const bimg=c.img||((wgCfg().polaroid||{}).img||'');
+const bph=mel('div','bph',bimg?'':'♡');
+if(bimg)bph.style.backgroundImage='url("'+bimg+'")';
+bph.onclick=e=>{e.stopPropagation();if(typeof editing!=='undefined'&&editing)return;pickSquare(420,v=>wgSave('quote',{img:v},true))};
+pl.append(bph,mel('div','plog','☆Plog ♥ ⁺'),mel('div','bsub',c.sub||' '));
+const pc=mel('div','pg pg-c');pc.append(mel('div','qt',c.text||' '));
+const pr=mel('div','pg pg-r');
+const bavs=mel('div','bavs');
+const ba1=mel('img');ba1.alt='';setImg(ba1,petAv());
+const ba2=mel('img');ba2.alt='';setImg(ba2,meAv());
+bavs.append(mel('span','wing','🪽'),ba1,ba2,mel('span','wing','🪽'));
+const chibi=mel('img','bchibi');chibi.alt='';setImg(chibi,petAv());
+pr.append(bavs,mel('div','brt',c.right||' '),chibi);
+const r1=mel('div','rings');r1.style.left='31%';for(let i=0;i<4;i++)r1.append(mel('i'));
+const r2=mel('div','rings');r2.style.left='62%';for(let i=0;i<4;i++)r2.append(mel('i'));
+book.append(pl,pc,pr,r1,r2);
+d.append(book);
+
+}else if(k==='lovely'){
+const ph=mel('div','lph',c.img?'':'♡');if(c.img)ph.style.backgroundImage='url("'+c.img+'")';
+ph.onclick=e=>{e.stopPropagation();if(typeof editing!=='undefined'&&editing)return;pickSquare(420,v=>wgSave('lovely',{img:v},true))};
+const rt=mel('div','lrt');
+rt.append(mel('div','lt wg-serif','♡lovely .˚₊·'),mel('div','bunny','🐰'));
+const pill=mel('div','lpill');pill.append(mel('span','bico','▭'),mel('b','batt-num',(c.batt||'95')+'%'),mel('i','','⊘'),mel('i','','ᛒ'),mel('i','','☀'));
+const row2=mel('div','lrow2');const stor=mel('div','lstor');stor.append(mel('span','','▤'),mel('b','',c.storage||'198.3/255G'));
+row2.append(mel('span','lheart','♥'),stor);
+rt.append(pill,row2);d.append(ph,rt);
+try{if(navigator.getBattery)navigator.getBattery().then(bt=>{const u=()=>{const el=d.querySelector('.batt-num');if(el)el.textContent=Math.round(bt.level*100)+'%'};u();bt.onlevelchange=u}).catch(()=>{})}catch(e){}
+}else if(k==='gentle'){
+const av=mel('img','gav');av.alt='';setImg(av,petAv());
+const mid=mel('div','gmid');mid.append(mel('span','gwing l','🪽'),av,mel('span','gwing r','🪽'));
+d.append(mel('div','halo'),mid,mel('div','gtx wg-serif','˚₊· '+(c.text||'Gentle Wind')+' ·₊˚'));
+}else if(k==='loadscript'){
+const top=mel('div','lst');
+const lf=mel('div','lsl');lf.append(mel('div','lsname wg-serif','Load'),mel('div','lsstar','☆ 🐶 💍 ☆'));
+const pols=mel('div','lspols');
+[['img','p1'],['img2','p2']].forEach(([f,cl])=>{const pp=mel('div','lspol '+cl,c[f]?'':'♡');if(c[f])pp.style.backgroundImage='url("'+c[f]+'")';
+pp.onclick=e=>{e.stopPropagation();if(typeof editing!=='undefined'&&editing)return;pickSquare(420,v=>wgSave('loadscript',{[f]:v},true))};pols.append(pp)});
+top.append(lf,pols);
+const bar=mel('div','lsbar');bar.append(mel('span','','⏮'),mel('span','play','▶'),mel('span','','⏭'));
+const prog=mel('div','lsprog');prog.append(mel('i'));
+d.append(top,bar,prog);
+d.onclick=()=>{if(typeof editing!=='undefined'&&editing)return;setScreen('musicScreen')};
+}else if(k==='xiangload'){
+d.append(mel('div','xlt wg-serif',c.text||'Xiang&Load.'),mel('div','xlh','-ˋˏ 𓆩 💜 𓆪 ˎˊ-'));
+}else if(k==='heartavs'){
+const row=mel('div','harow');
+[['Xiang',meAv()],['Load',petAv()]].forEach(([nm,src])=>{const col=mel('div','hacol');
+const bub=mel('div','habub','♥');const av=mel('img','haav');av.alt='';setImg(av,src);
+col.append(bub,av,mel('div','hanm',nm));row.append(col)});
+d.append(row,mel('div','hatx',c.text||'永遠に一緒にいよう'));
+}else if(k==='pixelcat'){
+const map=['..XX......XX..','.XXXX....XXXX.','.XXXXXXXXXXXX.','XXXXXXXXXXXXXX','XXWWXXXXXXWWXX','XXXXXXXXXXXXXX','.XXXXXXXXXXXX.','..XXXXXXXXXX..','...XX....XX...'];
+const grid=mel('div','pxcat');
+map.forEach(r=>[...r].forEach(ch=>grid.append(mel('i',ch==='X'?'on':ch==='W'?'eye':''))));
+d.append(grid);if(c.text)d.append(mel('div','pxcap wg-serif',c.text));
+}else if(k==='profile'){
+const av=mel('img','pfav');av.alt='';if(c.img)av.src=c.img;else setImg(av,meAv());
+av.onclick=e=>{e.stopPropagation();if(typeof editing!=='undefined'&&editing)return;pickSquare(360,v=>wgSave('profile',{img:v},true))};
+const card2=mel('div','pfcard');
+card2.append(mel('div','pfnm',c.name||'Xiang...♡9'),mel('div','pfloc','♥ | '+(c.loc||'台南市')),mel('div','pfpill wg-serif','have a nice day ˚₊·'));
+d.append(av,card2);
+}else if(k==='belong'){
+const av=mel('img','blav');av.alt='';setImg(av,petAv());
+const small=mel('img','blsmall');small.alt='';setImg(small,meAv());
+const p2=mel('div','blpill sub');p2.append(mel('span','',(c.sub||'days in the life.')+' ♥'),small);
+d.append(av,mel('div','blpill',c.text||'私に属する。'),p2);
+}else if(k==='vinyl'){
+const disc=mel('div','disc');
+const ctr=mel('div','dctr',c.img?'':'♡');if(c.img)ctr.style.backgroundImage='url("'+c.img+'")';
+ctr.onclick=e=>{e.stopPropagation();if(typeof editing!=='undefined'&&editing)return;pickSquare(420,v=>wgSave('vinyl',{img:v},true))};
+disc.append(ctr);
+d.append(disc,mel('div','tonearm'),mel('div','vdot'));
+}else if(k==='house'){
+const fr=mel('div','hsfr');
+const ph=mel('div','hsph',c.img?'':'♡');if(c.img)ph.style.backgroundImage='url("'+c.img+'")';
+ph.onclick=e=>{e.stopPropagation();if(typeof editing!=='undefined'&&editing)return;pickSquare(420,v=>wgSave('house',{img:v},true))};
+fr.append(ph,mel('div','hscap wg-serif',c.cap||'>with my lover'));
+d.append(fr);
 }else if(k==='world'){
 d.append(mel('div','row2'),mel('div','row2'));
 wg2WorldFill(d);
@@ -17913,22 +18459,18 @@ d.append(mel('span','leaf','❧'),mel('small','',c.title||'倒数日'),mel('div'
 return d;
 }
 function renderWgt(){
-const boxes={2:$('widgetPage'),3:$('widgetPage3')};
-if(!boxes[2]&&!boxes[3])return;
-Object.values(boxes).forEach(b=>{if(b)b.querySelectorAll('.wg,.wg-empty').forEach(e=>e.remove())});
+freeLoad();
 const c=wgCfg();
-const counts={2:0,3:0};
-const hb=hbCfg();
-if(hb.on)counts[hb.page===3?3:2]++;
+let needRender=false;
 Object.keys(WG_DEF).forEach(k=>{
-const pg=c[k].page;
-if((pg===2||pg===3)&&boxes[pg]){boxes[pg].append(wgBuild(k,c[k]));counts[pg]++}
+ if(c[k].page&&!freeFind('wg:'+k)){freeInsert(c[k].page-1,{k:'wg:'+k,x:0,y:99,w:2,h:2});needRender=true}
 });
-[2,3].forEach(pg=>{
-if(!boxes[pg]||counts[pg])return;
-const e=mel('div','wg-empty','还没有小组件 ♡\n点这里去挑几个放上来');
-e.onclick=()=>{if(typeof editing!=='undefined'&&editing)return;openSettings('widgets')};
-boxes[pg].append(e);
+if(needRender){freePersist();renderPager();return}
+Object.keys(WG_DEF).forEach(k=>{
+ const slot=pager.querySelector('[data-free="wg:'+k+'"]');
+ if(!slot)return;
+ if(c[k].page)slot.replaceChildren(wgBuild(k,c[k]));
+ else slot.replaceChildren();
 });
 }
 function renderWgtSet(){
@@ -17943,13 +18485,38 @@ const card=(k,extra)=>{
 const s=mel('div','settings-card');s.append(mel('h3','',WG_NAMES[k]));
 const pr=mel('div','pin-row');pr.style.marginTop='10px';pr.append(mel('span','','放在主屏幕'));
 const sel=mel('select','wg2-sel');
-[['0','不放'],['2','第二页'],['3','第三页']].forEach(([v,t])=>{const o=document.createElement('option');o.value=v;o.textContent=t;sel.append(o)});
+[['0','不放'],['1','第一页'],['2','第二页'],['3','第三页']].forEach(([v,t])=>{const o=document.createElement('option');o.value=v;o.textContent=t;sel.append(o)});
 sel.value=String(c[k].page||0);
-sel.onchange=()=>{const pg=Number(sel.value);wgSave(k,{page:pg});toast(pg?'已放到主屏幕第'+(pg===3?'三':'二')+'页':'已从主屏幕移除')};
+sel.onchange=()=>{const pg=Number(sel.value);wgSave(k,{page:pg});toast(pg?'已放到主屏幕第'+['','一','二','三'][pg]+'页':'已从主屏幕移除')};
 pr.append(sel);s.append(pr);
 if(extra)extra(s);
 box.append(s);
 };
+card('anniv',s=>{
+txt(s,'下方小字',c.anniv.title,'Hide in your heart',30,v=>wgSave('anniv',{title:v}));
+const h=mel('h3','','起始日期（不填就用心跳线纪念日的日期）');h.style.marginTop='8px';
+const i=mel('input');i.type='date';i.value=c.anniv.date||'';i.onchange=()=>wgSave('anniv',{date:i.value});
+s.append(h,i);
+});
+card('couple',s=>txt(s,'中间那句话',c.couple.text,'We fall in love',26,v=>wgSave('couple',{text:v})));
+card('polaroid',s=>{
+const r=mel('div','row');r.style.marginTop='8px';
+r.append(btn('更换照片',()=>pickSquare(420,v=>wgSave('polaroid',{img:v},true))),btn('清除照片',()=>wgSave('polaroid',{img:''},true)));
+s.append(r);
+txt(s,'照片下方的字',c.polaroid.cap,'Xiang & Load',22,v=>wgSave('polaroid',{cap:v}));
+});
+card('datewg',s=>txt(s,'下方小字',c.datewg.sub,'have a nice day',26,v=>wgSave('datewg',{sub:v})));
+card('quote',s=>{
+const r=mel('div','row');r.style.marginTop='8px';
+r.append(btn('更换左页照片',()=>pickSquare(420,v=>wgSave('quote',{img:v},true))),btn('清除照片',()=>wgSave('quote',{img:''},true)));
+s.append(r);
+txt(s,'中间大字',c.quote.text,'直到确定手的温度来自你的掌心',60,v=>wgSave('quote',{text:v}));
+txt(s,'左页下方小字',c.quote.sub,'- 幸福=你 -',26,v=>wgSave('quote',{sub:v}));
+const h=mel('h3','','右页小字（一行一句）');h.style.marginTop='8px';
+const ta=mel('textarea');ta.rows=3;ta.value=c.quote.right||'';ta.maxLength=90;ta.style.width='100%';
+ta.oninput=()=>wgSave('quote',{right:ta.value});
+s.append(h,ta);
+});
 card('clock',s=>txt(s,'小字','' + c.clock.sub,'have a lovely day',24,v=>wgSave('clock',{sub:v})));
 card('dday',s=>{
 txt(s,'标题',c.dday.title,'our day',14,v=>wgSave('dday',{title:v}));
@@ -17969,9 +18536,6 @@ c.todo.items.forEach((it,i)=>txt(s,'第 '+(i+1)+' 件小事（主屏幕上点一
 const cc=wgCfg();cc.todo.items[i].t=v;S('l_wgt',cc);renderWgt();
 }));
 });
-card('tarot');
-card('card');
-card('mood');
 card('world');
 card('count',s=>{
 txt(s,'名称',c.count.title,'我们的约定',14,v=>wgSave('count',{title:v}));
@@ -17979,12 +18543,30 @@ const h=mel('h3','','日期');h.style.marginTop='8px';
 const i=mel('input');i.type='date';i.value=c.count.date||'';i.onchange=()=>wgSave('count',{date:i.value});
 s.append(h,i);
 });
+const photo=(s,k,label,field)=>{field=field||'img';const r=mel('div','row');r.style.marginTop='8px';
+r.append(btn(label,()=>pickSquare(420,v=>wgSave(k,{[field]:v},true))),btn('清除照片',()=>wgSave(k,{[field]:''},true)));s.append(r)};
+card('lovely',s=>{photo(s,'lovely','更换左侧照片');
+txt(s,'电量 %（浏览器读不到时显示这个）',c.lovely.batt,'95',3,v=>wgSave('lovely',{batt:v.replace(/[^0-9]/g,'')}));
+txt(s,'存储胶囊',c.lovely.storage,'198.3/255G',16,v=>wgSave('lovely',{storage:v}));});
+card('gentle',s=>txt(s,'花体字',c.gentle.text,'Gentle Wind',24,v=>wgSave('gentle',{text:v})));
+card('loadscript',s=>{photo(s,'loadscript','更换左拍立得');photo(s,'loadscript','更换右拍立得','img2')});
+card('xiangload',s=>txt(s,'花体字',c.xiangload.text,'Xiang&Load.',24,v=>wgSave('xiangload',{text:v})));
+card('heartavs',s=>txt(s,'下方那句话',c.heartavs.text,'永遠に一緒にいよう',24,v=>wgSave('heartavs',{text:v})));
+card('pixelcat',s=>txt(s,'下方小字（可留空）',c.pixelcat.text,'',20,v=>wgSave('pixelcat',{text:v})));
+card('profile',s=>{photo(s,'profile','更换头像照片');
+txt(s,'名字',c.profile.name,'Xiang...♡9',20,v=>wgSave('profile',{name:v}));
+txt(s,'地点',c.profile.loc,'台南市',12,v=>wgSave('profile',{loc:v}));});
+card('belong',s=>{txt(s,'第一行胶囊',c.belong.text,'私に属する。',20,v=>wgSave('belong',{text:v}));
+txt(s,'第二行胶囊',c.belong.sub,'days in the life.',24,v=>wgSave('belong',{sub:v}));});
+card('vinyl',s=>photo(s,'vinyl','更换唱片中心照片'));
+card('house',s=>{photo(s,'house','更换房子里照片');
+txt(s,'下方小字',c.house.cap,'>with my lover',22,v=>wgSave('house',{cap:v}));});
 }
 try{setInterval(()=>{
 if(document.hidden||activeScreen!=='homeScreen'||$('homeScreen').classList.contains('paging'))return;
-document.querySelectorAll('.widget-page .wg-clock').forEach(r=>wgClockFill(r));
-document.querySelectorAll('.widget-page .wg-world').forEach(r=>wg2WorldFill(r));
-const cl=document.querySelector('.widget-page .wg-cal'),n=new Date();
+document.querySelectorAll('.pager .wg-clock').forEach(r=>wgClockFill(r));
+document.querySelectorAll('.pager .wg-world').forEach(r=>wg2WorldFill(r));
+const cl=document.querySelector('.pager .wg-cal'),n=new Date();
 if(cl&&cl.dataset.d!==n.getFullYear()+'-'+n.getMonth()+'-'+n.getDate())renderWgt();
 },1000);
 }catch(__e){__rep(__e,10993)}
@@ -18287,6 +18869,7 @@ if(!pseudoOnly){
 /* gallery 的百分比/vw 寬度多半是寫給訊息列的，映射到氣泡會把短氣泡拉寬；版面屬性一律不讓自訂 CSS 改 */
 if(/^(min-)?width\s*:[^;]*(%|vw|vh)\s*(!\s*important)?$/i.test(x))return 'width:fit-content !important';
 if(/^(margin|margin-left|margin-right|align-self|justify-self|justify-content|align-items|flex|flex-grow|flex-shrink|flex-basis|float|clear|order)\s*:/i.test(x))return '';
+if(/^(height|min-height|max-height|aspect-ratio)\s*:/i.test(x))return '';/* 高度不讓自訂 CSS 改，否則語音/卡片氣泡被撐成大方塊 */
 if(/^position\s*:\s*(absolute|fixed)\b/i.test(x))return '';
 if(/^(left|right|top|bottom|inset)\s*:/i.test(x))return '';
 if(/^transform\s*:[^;]*translate/i.test(x))return '';
@@ -18304,7 +18887,15 @@ if(a==='wx'){/* 微信小尾巴：重置會殺掉 ::before，這裡在用戶 CSS
 css+='.chat-message .chat-bubble{position:relative}\n';
 css+='.chat-message:not(.mine) .chat-bubble::before{content:""!important;position:absolute!important;top:12px!important;left:-5px!important;right:auto!important;width:6px!important;height:10px!important;margin:0!important;padding:0!important;border:0!important;background:inherit!important;clip-path:polygon(100% 0,0 50%,100% 100%)!important;transform:none!important;opacity:1!important;box-shadow:none!important;filter:none!important}\n';
 css+='.chat-message.mine .chat-bubble::before{content:""!important;position:absolute!important;top:12px!important;right:-5px!important;left:auto!important;width:6px!important;height:10px!important;margin:0!important;padding:0!important;border:0!important;background:inherit!important;clip-path:polygon(0 0,100% 50%,0 100%)!important;transform:none!important;opacity:1!important;box-shadow:none!important;filter:none!important}\n'}
-css+=bubWalk(bubStrip(e.css),A)}}catch(er){}});
+css+=bubWalk(bubStrip(e.css),A);
+/* 特殊氣泡守衛（在用戶 CSS 之後）：語音列/轉帳紅包/問卷卡/引用不被自訂 display/padding/高度拆成直排大方塊，border-image 照常顯示 */
+const sp=':is('+A.me+','+A.him+')';
+css+=sp+'.voice-b{display:flex!important;flex-direction:row!important;flex-wrap:wrap!important;align-items:center!important;height:auto!important;min-height:0!important;max-height:none!important;aspect-ratio:auto!important;width:fit-content!important;max-width:min(74vw,320px)!important;padding:10px 14px!important;box-sizing:border-box!important;text-align:left!important}\n';
+css+=sp+'.voice-b>.v-play,'+sp+'.voice-b>.v-bars,'+sp+'.voice-b>.v-dur{flex:none!important;height:auto!important;min-height:0!important}\n';
+css+=sp+'.voice-b>.vl-tr{flex:1 1 100%!important;width:auto!important;height:auto!important;min-height:0!important;max-height:none!important}\n';
+css+=sp+'.moru-money-b,'+sp+'.moru-card-b,'+sp+'.ig-scard{height:auto!important;min-height:0!important;max-height:none!important;aspect-ratio:auto!important;width:fit-content!important;max-width:min(82vw,350px)!important;padding:8px!important;box-sizing:border-box!important}\n';
+css+=sp+'.moru-quote-b,'+sp+'.ig-qb{height:auto!important;min-height:0!important;max-height:none!important;aspect-ratio:auto!important}\n';
+}}catch(er){}});
 return css;
 }
 function bubApplyAll(){
@@ -18317,7 +18908,7 @@ try{igApplyTheme()}catch(e){}
 try{wbApplyTheme()}catch(e){}
 }
 function bubPresetName(a){
-if(a==='moru')return '玻璃拟态';
+if(a==='moru')return '清透玻璃';
 try{
 if(a==='im'){const id=imBubbleStyle();return (IM_BUBBLE_STYLES.find(s=>s.id===id)||{}).name||id}
 if(a==='ig')return (IG_THEMES.find(t=>t.id===igThemeId())||{}).name||'默认';
@@ -18414,8 +19005,8 @@ if(a==='wx'){
 card.append(mel('h3','','微信经典气泡'),mel('p','','微信聊天气泡现在是经典样式：他是白色气泡、我是绿色气泡（带小尖角）。想换成别的样子，切到「自定义 CSS」，里面有现成模板可以一键套用。'));
 const b=btn('使用微信经典样式',()=>{bubSet('wx',{on:false});bubApplyAll();bubDrawEditor('wx');toast('已切回微信经典气泡')});b.style.marginTop='10px';card.append(b);
 }else if(a==='moru'){
-card.append(mel('h3','','moru 玻璃气泡'),mel('p','','moru 聊天气泡默认是微透灰色玻璃拟态：半透明磨砂底、细高光边、柔和阴影。想换成别的样子，切到「自定义 CSS」，里面有现成模板可以一键套用。'));
-const b=btn('使用 moru 玻璃气泡',()=>{bubSet('moru',{on:false});bubApplyAll();bubDrawEditor('moru');toast('已切回 moru 玻璃气泡')});b.style.marginTop='10px';card.append(b);
+card.append(mel('h3','','moru 清透玻璃气泡'),mel('p','','moru 聊天气泡默认是 ins 清透玻璃：玻璃本身没有颜色，透出来的是壁纸。想换成别的样子，切到「自定义 CSS」，里面有现成模板可以一键套用。'));
+const b=btn('使用 moru 清透玻璃气泡',()=>{bubSet('moru',{on:false});bubApplyAll();bubDrawEditor('moru');toast('已切回 moru 清透玻璃气泡')});b.style.marginTop='10px';card.append(b);
 }else{
 const list=a==='im'?IM_BUBBLE_STYLES:a==='ig'?IG_THEMES:WB_THEMES;
 const cur=a==='im'?imBubbleStyle():a==='ig'?igThemeId():wbThemeId();
@@ -18760,7 +19351,7 @@ var iv=setInterval(function(){
  * v16 病因：版本检查 fetch 被旧 SW 的 ignoreSearch 快取匹配到旧 sw.js，永远读到旧版。
  * 以后每次发版记得一起 bump：sw.js 的 VERSION、下面 L_SW_VER、meta l-version＋L_VERSION、文件尾部 L_MAIN_END 标记。 */
 (function(){
-var L_VERSION='20261221-2',L_SW_VER=19;
+var L_VERSION='20261221-9',L_SW_VER=26;
 var checking=false,pendingVer=null,updTimer=null,regRef=null,lastCheck=0,waitingSW=false,reloading=false,busySince=0,hintShown=false;
 var hadController=false;try{hadController=!!(navigator.serviceWorker&&navigator.serviceWorker.controller)}catch(e){}
 function lockVisible(){try{var l=document.getElementById('lockScreen');return !!(l&&!l.classList.contains('hidden'))}catch(e){return false}}
@@ -22723,7 +23314,7 @@ boot();
 })();
 </script>
 
-<script>/*L_MAIN_END_20261221-2*/</script>
+<script>/*L_MAIN_END_20261221-9*/</script>
 </body>
 
 </html>
