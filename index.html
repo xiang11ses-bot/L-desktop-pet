@@ -2,7 +2,7 @@
 <html lang="zh-Hans">
 <head>
 <meta charset="utf-8">
-<meta name="l-version" content="20261223-4">
+<meta name="l-version" content="20261223-5">
 <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#f6f7f9">
@@ -21040,7 +21040,7 @@ var iv=setInterval(function(){
  * v16 病因：版本检查 fetch 被旧 SW 的 ignoreSearch 快取匹配到旧 sw.js，永远读到旧版。
  * 以后每次发版记得一起 bump：sw.js 的 VERSION、下面 L_SW_VER、meta l-version＋L_VERSION、文件尾部 L_MAIN_END 标记。 */
 (function(){
-var L_VERSION='20261223-4',L_SW_VER=50;
+var L_VERSION='20261223-5',L_SW_VER=51;
 var checking=false,pendingVer=null,updTimer=null,regRef=null,lastCheck=0,waitingSW=false,reloading=false,busySince=0,hintShown=false;
 var hadController=false;try{hadController=!!(navigator.serviceWorker&&navigator.serviceWorker.controller)}catch(e){}
 function lockVisible(){try{var l=document.getElementById('lockScreen');return !!(l&&!l.classList.contains('hidden'))}catch(e){return false}}
@@ -25116,7 +25116,72 @@ boot();
 </script>
 
 <script>try{document.addEventListener('contextmenu',e=>{if(!e.target.closest('input,textarea,select,[contenteditable]'))e.preventDefault()})}catch(e){}
-/*L_MAIN_END_20261223-4*/</script>
+/*L_MAIN_END_20261223-5*/</script>
+
+<style id="tap-reliability-css">
+/* 点击可靠性：提示/已退场通知不拦点击；行内子元素不抢点击；去掉双击缩放等待 */
+.toast{pointer-events:none!important}
+.inn.out,.sy-splash.sy-fade{pointer-events:none!important}
+button,a,[role="button"],.wx-contact-row,.wx-find-row,.wx-me-row,.moru-contact-row,.th-contact-row,.wb-conv-item,.app-icon{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button img,button svg,a img,a svg{-webkit-user-drag:none;pointer-events:none}
+.wx-contact-row>*,.wx-find-row>*,.wx-me-row>*,.moru-contact-row>*,.th-contact-row>*,.wb-conv-item>*{pointer-events:none}
+</style>
+<script id="tap-reliability-js">
+/* 点击可靠性层：iOS/安卓 WebView 里 click 偶发丢失（触摸中列表重渲染换掉节点、
+   透明浮层残留、滚动惯性吞 click）时，短按后若原生 click 没来，补发一次；
+   迟到的原生 click 用 capture 挡掉，保证只触发一次。长按/拖动/滚动不补发。 */
+(function(){
+ if(window.__tapFix)return; window.__tapFix=1;
+ var SEL='button,a[href],[role="button"],[data-open],[data-wxtab],.wx-contact-row,.wx-find-row,.wx-me-row,.moru-contact-row,.moru-contact-card,.th-contact-row,.wb-conv-item,.app-icon';
+ var rec=null, suppress=new WeakMap();
+ function cand(t){
+  if(!t||t.nodeType!==1||!t.closest)return null;
+  if(t.closest('input,textarea,select,label,[contenteditable]'))return null;
+  var el=t.closest(SEL); if(!el)return null;
+  if(el.disabled||el.getAttribute('aria-disabled')==='true')return null;
+  if(el.closest('.editing')&&el.classList.contains('app-icon'))return null;
+  if(el.classList.contains('wx-hold-btn')||el.closest('.chat-compose.recording'))return null;
+  return el;
+ }
+ function staleCleanup(t){
+  try{
+   document.querySelectorAll('.inn.out,.sy-splash.sy-fade').forEach(function(e){e.remove()});
+   if(t&&t.classList&&t.classList.contains('mm-more-veil')&&!document.querySelector('.mm-more-menu'))t.remove();
+  }catch(e){}
+ }
+ document.addEventListener('pointerdown',function(e){
+  if(e.pointerType==='mouse'&&e.button!==0)return;
+  var veil=(e.target&&e.target.classList&&e.target.classList.contains('mm-more-veil')&&!document.querySelector('.mm-more-menu'))?e.target:null;
+  staleCleanup(null);
+  var el;
+  if(veil){veil.style.pointerEvents='none';el=cand(document.elementFromPoint(e.clientX,e.clientY));}
+  else el=cand(e.target);
+  rec=el?{el:el,veil:veil,x:e.clientX,y:e.clientY,t:Date.now(),id:e.pointerId,clicked:false}:null;
+ },true);
+ document.addEventListener('click',function(e){
+  var el=cand(e.target);
+  if(el&&e.isTrusted){
+   var until=suppress.get(el)||0;
+   if(Date.now()<until){e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();return}
+  }
+  if(rec&&el&&(el===rec.el||rec.el.contains(e.target)))rec.clicked=true;
+ },true);
+ document.addEventListener('pointerup',function(e){
+  if(!rec||e.pointerId!==rec.id)return;
+  var r=rec; if(r.veil)r.veil.remove();
+  var dt=Date.now()-r.t;
+  if(r.clicked||dt>400)return;
+  if(Math.hypot(e.clientX-r.x,e.clientY-r.y)>12)return;
+  setTimeout(function(){
+   if(rec===r)rec=null;
+   if(r.clicked||r.el.disabled)return;
+   suppress.set(r.el,Date.now()+800);
+   try{r.el.click()}catch(err){}
+  },140);
+ },true);
+ document.addEventListener('pointercancel',function(){rec=null},true);
+})();
+</script>
 </body>
 
 </html>
