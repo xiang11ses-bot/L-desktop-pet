@@ -2,7 +2,7 @@
 <html lang="zh-Hans">
 <head>
 <meta charset="utf-8">
-<meta name="l-version" content="20261222-12">
+<meta name="l-version" content="20261223-1">
 <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#f6f7f9">
@@ -21035,7 +21035,7 @@ var iv=setInterval(function(){
  * v16 病因：版本检查 fetch 被旧 SW 的 ignoreSearch 快取匹配到旧 sw.js，永远读到旧版。
  * 以后每次发版记得一起 bump：sw.js 的 VERSION、下面 L_SW_VER、meta l-version＋L_VERSION、文件尾部 L_MAIN_END 标记。 */
 (function(){
-var L_VERSION='20261222-12',L_SW_VER=46;
+var L_VERSION='20261223-1',L_SW_VER=47;
 var checking=false,pendingVer=null,updTimer=null,regRef=null,lastCheck=0,waitingSW=false,reloading=false,busySince=0,hintShown=false;
 var hadController=false;try{hadController=!!(navigator.serviceWorker&&navigator.serviceWorker.controller)}catch(e){}
 function lockVisible(){try{var l=document.getElementById('lockScreen');return !!(l&&!l.classList.contains('hidden'))}catch(e){return false}}
@@ -24059,17 +24059,13 @@ function expireSleep(){
   stopBySleep();
 }
 function startSleep(min){
-  min=Math.round(Number(min));if(!isFinite(min)||min<1||min>600)return toast('请输入 1 到 600 分钟');
+  min=Math.round(Number(min));if(!isFinite(min)||min<1)return toast('请输入分钟数');
   sleepCfg.last=min;saveSleepCfg();
-  let eff=min;const h=new Date().getHours();
-  if(sleepCfg.smart&&(h>=23||h<5)&&eff>30){eff=30;toast('智能关闭：深夜了，定时缩短到 30 分钟')}
+  let eff=min;
   sleepMin=min;sleepWaitFinish=false;sleepSmartCut=false;
   sleepEndAt=Date.now()+eff*60000;lastInteractAt=Date.now();
   clearInterval(sleepTick);
   sleepTick=setInterval(()=>{
-    if(sleepCfg.smart&&!sleepSmartCut&&Date.now()-lastInteractAt>15*60000&&sleepRemainSec()>300){
-      sleepSmartCut=true;sleepEndAt=Date.now()+300000;toast('智能关闭：好久没操作了，5 分钟后停止播放');
-    }
     if(sleepEndAt&&Date.now()>=sleepEndAt)expireSleep();else updateTimerUI();
   },1000);
   updateTimerUI();toast(eff+' 分钟后停止播放');
@@ -24142,7 +24138,7 @@ function openTimerSheet(){
   const custom=el('div','mh-timer-custom');
   const cBtn=el('button','','自定义');custom.append(cBtn);
   const cRow=el('div','mh-timer-crow');cRow.id='mhTimerCustomRow';
-  const cInp=el('input');cInp.id='mhTimerCustomInput';cInp.type='number';cInp.min='1';cInp.max='600';cInp.placeholder='输入分钟';
+  const cInp=el('input');cInp.id='mhTimerCustomInput';cInp.type='number';cInp.min='1';cInp.placeholder='输入分钟';
   const cGo=el('button','','开始');
   cGo.onclick=()=>{const v=Number(cInp.value);if(v>=1){startSleep(v);lastEl.textContent='⏰'+fmtClock(sleepCfg.last*60);updateTimerUI()}};
   cRow.append(cInp,cGo);custom.append(cRow);
@@ -24151,19 +24147,6 @@ function openTimerSheet(){
   const cancelBtn=el('button','mh-timer-cancel','取消定时');cancelBtn.id='mhTimerCancel';
   cancelBtn.onclick=()=>{cancelSleep();updateTimerUI()};
   timerSheet.append(cancelBtn);
-  const card2=el('div','mh-timer-card');
-  const row2=el('div','mh-timer-row');const tx2=el('div','tx');
-  tx2.append(el('div','t1','智能关闭'),el('div','t2','根据睡眠状况动态调整定时'));
-  const sw2=el('button','mh-timer-switch'+(sleepCfg.smart?' on':''));sw2.id='mhTimerSmartSwitch';
-  sw2.onclick=()=>{
-    sleepCfg.smart=!sleepCfg.smart;saveSleepCfg();sw2.classList.toggle('on',sleepCfg.smart);
-    if(sleepCfg.smart){const h=new Date().getHours();
-      if((h>=23||h<5)&&sleepRemainSec()>1800){sleepEndAt=Date.now()+1800000;toast('智能关闭：深夜了，定时缩短到 30 分钟')}
-      else toast('智能关闭已开：深夜或久无操作会自动缩短')}
-    else toast('智能关闭已关');
-    updateTimerUI();
-  };
-  row2.append(tx2,sw2);card2.append(row2);timerSheet.append(card2);
   const fin=el('button','mh-timer-finish'+(sleepCfg.finish?' on':''));fin.id='mhTimerFinish';
   fin.append(el('span','ck','✓'),document.createTextNode('播完整首歌再停止播放'));
   fin.onclick=()=>{sleepCfg.finish=!sleepCfg.finish;saveSleepCfg();fin.classList.toggle('on',sleepCfg.finish)};
@@ -25127,7 +25110,7 @@ boot();
 })();
 </script>
 
-<script>/*L_MAIN_END_20261222-12*/</script>
+<script>/*L_MAIN_END_20261223-1*/</script>
 </body>
 
 </html>
