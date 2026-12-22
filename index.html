@@ -2,7 +2,7 @@
 <html lang="zh-Hans">
 <head>
 <meta charset="utf-8">
-<meta name="l-version" content="20261222-11">
+<meta name="l-version" content="20261222-12">
 <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#f6f7f9">
@@ -2602,6 +2602,26 @@ html.hb-doc-hidden .hb-runwin,html.hb-doc-hidden .hb-runin,html.hb-doc-hidden .h
 .wg-todo .it.d .wtx{text-decoration:line-through;opacity:.5}
 .wg-todo .wtx{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .wg-todo .wtx.ph{opacity:.35}
+.wgwall{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0}
+.wgwall-tile{background:#f4f4f6;border-radius:22px;padding:10px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.wgwall-prev{position:relative;height:158px;background:#ececef;border-radius:16px;overflow:hidden;pointer-events:none}
+.wgwall-prev .wg,.wgwall-prev .hb-card{position:absolute;left:50%;top:50%;width:296px;min-height:158px;margin:0;transform:translate(-50%,-50%) scale(.5);transform-origin:center}
+.wgwall-prev .wg-quote{width:560px;min-height:200px;transform:translate(-50%,-50%) scale(.265)}
+.wgwall-tag{position:absolute;left:8px;top:8px;z-index:3;background:#8a8a8f;color:#fff;font-size:11px;padding:3px 9px;border-radius:99px;pointer-events:none}
+.wgwall-row{display:flex;justify-content:space-between;align-items:center;gap:6px;padding:9px 2px 2px}
+.wgwall-name{font-size:14px;font-weight:600;color:#222;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wgwall-st{font-size:12px;color:#9a9aa0;white-space:nowrap}
+.wgwall-st.on{color:#2fae5f}
+.wgdetail-back{border:0;background:none;color:#7b86a3;font-size:15px;padding:6px 2px;cursor:pointer}
+.wgdetail-prev{position:relative;height:210px;background:#ececef;border-radius:20px;overflow:hidden;pointer-events:none;margin:8px 0 12px}
+.wgdetail-prev .wg,.wgdetail-prev .hb-card{position:absolute;left:50%;top:50%;width:320px;min-height:170px;margin:0;transform:translate(-50%,-50%) scale(.62);transform-origin:center}
+.wgdetail-prev .wg-quote{width:560px;min-height:200px;transform:translate(-50%,-50%) scale(.33)}
+.wgdetail-actions{display:flex;gap:10px;margin:14px 0 6px}
+.wgdetail-actions button{flex:1;border:0;border-radius:16px;padding:14px 10px;font-size:15px;font-weight:650;cursor:pointer}
+.wgdetail-confirm{background:#4c5258;color:#fff}
+.wgdetail-remove{background:#f0f0f3;color:#c4373f}
+#homeScreen.standee-off .pager .app-grid.free{align-content:space-evenly}
+#periodScreen .wrap{height:auto;flex:1;min-height:0;padding-bottom:calc(10px + env(safe-area-inset-bottom,0px))}
 .wg-empty{grid-column:1/-1;text-align:center;color:#fff;background:#ffffff25;border:1px dashed #ffffff80;border-radius:22px;padding:28px 16px;font-size:13px;line-height:1.8;white-space:pre-line;cursor:pointer}
 /* ===== 新增小组件 wg2：塔罗 / 字卡 / 心情 / 世界时钟 / 倒数日 ===== */
 .wg2-sel{border:1px solid #e3e4e8;background:#fff;border-radius:10px;padding:6px 8px;font-size:13px;color:#4b4c52;outline:none}
@@ -3888,20 +3908,6 @@ body.app-active[data-screen="periodScreen"] .phone,body.app-active[data-screen="
 </div>
 </div>
 <div class="set-sec hidden" id="sec-widgets">
-<div class="settings-card">
-<h3>心跳线纪念日</h3>
-<div id="hbPrev" class="hb-card hb-prev"></div>
-<div class="pin-row" style="margin-top:12px"><span>放在主屏幕</span><select class="wg2-sel" id="hbPage"><option value="0">不放</option><option value="1">第一页</option><option value="2">第二页</option><option value="3">第三页</option></select></div>
-<div class="pickrow"><div class="pv round" id="hbPvL"></div><div class="name">左边头像</div><div class="btns"><button id="hbPickL">更换</button><button id="hbClrL">默认</button></div></div>
-<div class="pickrow"><div class="pv round" id="hbPvR"></div><div class="name">右边头像</div><div class="btns"><button id="hbPickR">更换</button><button id="hbClrR">默认</button></div></div>
-<h3 style="margin-top:12px">一句话</h3>
-<input type="text" id="hbText" maxlength="26" placeholder="写一句想对彼此说的话">
-<h3 style="margin-top:8px">在一起的日子</h3>
-<div class="row"><input type="text" id="hbLabel" maxlength="6" placeholder="相恋" style="flex:.6"><input type="date" id="hbStart"></div>
-<h3 style="margin-top:8px">跑马灯颜色</h3>
-<div class="hb-sw" id="hbSw"></div>
-<p>设置后点主屏幕上的小组件，会直接回到这一页。心跳线上的红色光点会一直从左跑到右。每个小组件都可以选放在主屏幕第二页或第三页（向左滑动），也可以同时放很多个。</p>
-</div>
 <div id="wgtMoreBox"></div>
 </div>
 <div class="set-sec hidden" id="sec-data"><div class="settings-card"><h3>数据管理与备份</h3><p>将所有 APP 数据、设置、图片素材及立绘一起备份为 JSON。备份可能包含个人聊天、账号设置等资料，请妥善保管。导入会替换当前 APP 数据，请先确认。</p><div class="backup-actions"><button class="pri" id="exportFullBackup">⬇ 导出完整备份</button><button id="chooseFullBackup">⬆ 导入备份</button><button id="mergeChatBackup">🔀 合并旧备份（补缺不覆盖）</button></div><input id="fullBackupInput" type="file" accept=".json,application/json" style="display:none"><input id="mergeChatInput" type="file" accept=".json,application/json" style="display:none"><p class="subnote" style="margin-top:8px">「合并旧备份」：把旧备份里缺少的聊天、商城订单（物流卡片）、转账/红包/亲属卡明细，以及聊天用到的图片、视频一起补回来；已有的记录和当前余额、设置都不会被覆盖。</p><div id="backupStatus" class="subnote" style="margin-top:10px">尚未执行备份操作</div></div><div class="settings-card" style="margin-top:12px"><h3>网络与本地数据状态</h3><div id="offStatus" class="subnote" style="white-space:pre-line">检测中…</div><div class="backup-actions"><button id="offPersist">申请持久化存储</button><button id="offCheck">检查本地数据</button></div></div><div class="settings-card" style="margin-top:12px"><h3>网站更新</h3><div class="subnote" id="lVerInfo">当前版本：20261221-10</div><div class="backup-actions"><button id="lCheckUpdate">检查更新</button></div><div class="subnote">打开网站、切回前台、点按屏幕时会自动检查，停留时每分钟也会检查；有新版会自动刷新一次，不用自己反复刷新。不要清浏览器网站数据，会删掉聊天记录和语音库。</div></div></div>
@@ -19154,22 +19160,7 @@ if(p.page!==undefined){freeSyncWidget('hb',p.page);renderPager();return}
 renderHbWidget();
 if(curSec==='widgets')renderWidgetSet();
 }
-function renderWidgetSet(){
-const c=hbCfg();
-const pv=$('hbPrev');pv.replaceChildren();pv.append(hbBuild(c));hbTick();
-(()=>{const sel=$('hbPage'),n=Math.max(deskPageCount(),c.page);sel.replaceChildren();
-const o0=document.createElement('option');o0.value='0';o0.textContent='不放';sel.append(o0);
-for(let i=1;i<=n;i++){const o=document.createElement('option');o.value=String(i);o.textContent='第'+deskPageName(i)+'页';sel.append(o)}
-sel.value=String(c.page)})();
-$('hbPvL').style.backgroundImage='url("'+(c.left||ls('l_chat_me')||DEF_AV)+'")';
-$('hbPvR').style.backgroundImage='url("'+(c.right||ls('l_chat_pet')||DEF_AV)+'")';
-if(document.activeElement!==$('hbText'))$('hbText').value=c.text;
-if(document.activeElement!==$('hbLabel'))$('hbLabel').value=c.label;
-$('hbStart').value=c.start;
-if(typeof renderWgtSet==='function')renderWgtSet();
-const sw=$('hbSw');sw.replaceChildren();
-HB_COLORS.forEach(col=>{const b=mel('button',col===c.color?'on':'');b.style.background=col;b.onclick=()=>hbSave({color:col});sw.append(b)});
-}
+function renderWidgetSet(){if(typeof renderWgtSet==='function')renderWgtSet()}
 try{$('hbPage').onchange=()=>{const pg=Number($('hbPage').value);hbSave({page:pg});toast(pg?'已放到主屏幕第'+deskPageName(pg)+'页（放不下会自动往后排）':'已从主屏幕移除')};
 }catch(__e){__rep(__e,10872)}
 try{$('hbPickL').onclick=$('hbPvL').onclick=()=>pickSquare(160,v=>hbSave({left:v}));
@@ -19443,27 +19434,86 @@ Object.keys(WG_DEF).forEach(k=>{
 });
 if(typeof addWidgetDelButtons==='function')addWidgetDelButtons();
 }
+function applyTopWidgets(){const el=document.querySelector('.home-widgets');if(el)el.classList.toggle('hidden',ls('l_home_top_widgets')==='0'||!standeeOn())}
+let wgDetailKey=null;
+function wgPrevEl(k){
+if(k==='__standee'){const w=mel('div','wg');w.style.cssText='display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:6px;background:transparent;box-shadow:none';const im=mel('img');const hp=$('homePet');im.src=(hp&&hp.src)||'';im.alt='立绘';im.style.cssText='max-height:118px;max-width:80%;object-fit:contain';const cap=mel('div','','L 立绘');cap.style.cssText='background:#ffffffd9;border-radius:99px;padding:3px 12px;font-size:12px;color:#393a3c';w.append(im,cap);return w}
+if(k==='__top'){const w=mel('div','wg');w.style.cssText='display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px';const n=new Date();w.append(mel('div','',n.getMonth()+1+'月'+n.getDate()+'日'),mel('div','','桌面顶部 · 日期 / 陪伴状态'));return w}
+if(k==='__hb'){const w=mel('div','hb-card');w.append(hbBuild(hbCfg()));return w}
+return wgBuild(k,wgCfg()[k]);
+}
+function wgTileMeta(k){
+if(k==='__standee')return{name:'立绘',tag:'第一页',added:standeeOn()};
+if(k==='__top')return{name:'桌面顶部小组件',tag:'第一页',added:ls('l_home_top_widgets')!=='0'};
+if(k==='__hb')return{name:'心跳线纪念日',tag:'宽 · 整行',added:!!hbCfg().on};
+return{name:WG_NAMES[k],tag:k==='quote'?'宽 · 整行（高）':'小 · 半行',added:wgCfg()[k].page>0};
+}
 function renderWgtSet(){
+applyTopWidgets();
 const box=$('wgtMoreBox');if(!box)return;
-const c=wgCfg();box.replaceChildren();
+box.replaceChildren();
+const scrollTop=()=>{const sc=box.closest('.screen');if(sc)sc.scrollTop=0};
+if(!wgDetailKey){
+const wall=mel('div','wgwall');wall.id='wgWall';
+['__standee','__top','__hb',...Object.keys(WG_DEF)].forEach(k=>{
+const m=wgTileMeta(k);
+const t=mel('div','wgwall-tile');t.dataset.wgTile=k;
+const pv=mel('div','wgwall-prev');pv.append(mel('span','wgwall-tag',m.tag));
+try{pv.append(wgPrevEl(k))}catch(e){}
+const row=mel('div','wgwall-row');
+row.append(mel('span','wgwall-name',m.name),mel('span','wgwall-st'+(m.added?' on':''),m.added?'已添加 1':'点击添加'));
+t.append(pv,row);
+t.onclick=()=>{wgDetailKey=k;renderWgtSet();scrollTop()};
+wall.append(t);
+});
+box.append(wall);
+const tip=mel('div','subnote','点卡片进详情，设置好文字、头像和放在第几页，再按「确定添加到桌面」。');tip.style.margin='2px 2px 10px';box.append(tip);
+return;
+}
+const k=wgDetailKey,m=wgTileMeta(k),c=wgCfg();
+const back=mel('button','wgdetail-back','‹ 返回小组件列表');
+back.onclick=()=>{wgDetailKey=null;renderWgtSet();scrollTop()};
+box.append(back);
+const pv=mel('div','wgdetail-prev');pv.id='wgDetailPrev';pv.append(mel('span','wgwall-tag',m.tag));
+try{pv.append(wgPrevEl(k))}catch(e){}
+box.append(pv);
+const s=mel('div','settings-card');s.id='wgDetailCard';s.append(mel('h3','',m.name));
 const txt=(s,label,val,ph,max,fn)=>{
 const h=mel('h3','',label);h.style.marginTop='8px';
 const i=mel('input');i.type='text';i.value=val||'';i.placeholder=ph;i.maxLength=max;
 i.oninput=()=>fn(i.value);s.append(h,i);
 };
-const card=(k,extra)=>{
-const s=mel('div','settings-card');s.append(mel('h3','',WG_NAMES[k]));
+const photo=(s,k,label,field,clearLabel)=>{field=field||'img';const r=mel('div','row');r.style.marginTop='8px';r.append(btn(label,()=>pickSquare(420,v=>wgSave(k,{[field]:v},true))),btn(clearLabel||'清除照片',()=>wgSave(k,{[field]:''},true)));s.append(r)};
+const pageRow=(def)=>{
 const pr=mel('div','pin-row');pr.style.marginTop='10px';pr.append(mel('span','','放在主屏幕'));
-const sel=mel('select','wg2-sel');
-[['0','不放']].concat(Array.from({length:Math.max(deskPageCount(),c[k].page||0)},(_,i)=>[String(i+1),'第'+deskPageName(i+1)+'页'])).forEach(([v,t])=>{const o=document.createElement('option');o.value=v;o.textContent=t;sel.append(o)});
-sel.value=String(c[k].page||0);
-sel.onchange=()=>{const pg=Number(sel.value);wgSave(k,{page:pg});toast(pg?'已放到主屏幕第'+deskPageName(pg)+'页（放不下会自动往后排）':'已从主屏幕移除')};
-pr.append(sel);s.append(pr);
-if(extra)extra(s);
-box.append(s);
+const sel=mel('select','wg2-sel');sel.id='wgDetailPage';
+const n=Math.max(deskPageCount(),def||0);
+for(let i=1;i<=n;i++){const o=document.createElement('option');o.value=String(i);o.textContent='第'+deskPageName(i)+'页';sel.append(o)}
+sel.value=String(def>0?def:2);pr.append(sel);s.append(pr);return sel;
 };
-const photo=(s,k,label,field,clearLabel)=>{field=field||'img';const r=mel('div','row');r.style.marginTop='8px';
-r.append(btn(label,()=>pickSquare(420,v=>wgSave(k,{[field]:v},true))),btn(clearLabel||'清除照片',()=>wgSave(k,{[field]:''},true)));s.append(r)};
+const onOffRow=(label,on)=>{
+const pr=mel('div','pin-row');pr.style.marginTop='10px';pr.append(mel('span','',label));
+const sel=mel('select','wg2-sel');sel.id='wgDetailPage';
+[['1','显示'],['0','隐藏']].forEach(([v,t])=>{const o=document.createElement('option');o.value=v;o.textContent=t;sel.append(o)});
+sel.value=on?'1':'0';pr.append(sel);s.append(pr);return sel;
+};
+let sel=null;
+if(k==='__standee'){sel=onOffRow('第一页立绘',m.added)}
+else if(k==='__top'){sel=onOffRow('日期 / 陪伴状态（最上面两个）',m.added)}
+else if(k==='__hb'){
+const hb=hbCfg();sel=pageRow(hb.page||2);
+const pick=(label,field)=>{const r=mel('div','row');r.style.marginTop='8px';r.append(btn(label,()=>pickSquare(160,v=>hbSave({[field]:v}))),btn('恢复默认头像',()=>hbSave({[field]:''})));s.append(r)};
+pick('更换左边头像','left');pick('更换右边头像','right');
+txt(s,'一句话',hb.text,'写一句想对彼此说的话',26,v=>{const cc=Object.assign(hbCfg(),{text:v});S('l_hb',cc);renderHbWidget();const p=$('wgDetailPrev');if(p){p.querySelectorAll('.hb-card').forEach(e=>e.remove());p.append(wgPrevEl('__hb'))}});
+txt(s,'在一起的日子的叫法',hb.label,'相恋',6,v=>{const cc=Object.assign(hbCfg(),{label:v});S('l_hb',cc);renderHbWidget()});
+const h=mel('h3','','在一起的日子');h.style.marginTop='8px';s.append(h);
+const di=mel('input');di.type='date';di.value=hb.start||'';di.onchange=()=>{if(di.value)hbSave({start:di.value})};s.append(di);
+const ch=mel('h3','','跑马灯颜色');ch.style.marginTop='8px';s.append(ch);
+const sw=mel('div','hb-sw');HB_COLORS.forEach(col=>{const b=mel('button',col===hb.color?'on':'');b.style.background=col;b.onclick=()=>hbSave({color:col});sw.append(b)});s.append(sw);
+}else{
+sel=pageRow(c[k].page||2);
+const fields={};
+const card=(k,extra)=>{if(extra)fields[k]=extra};
 card('anniv',s=>{
 txt(s,'下方小字',c.anniv.title,'Hide in your heart',30,v=>wgSave('anniv',{title:v}));
 const h=mel('h3','','起始日期（不填就用心跳线纪念日的日期）');h.style.marginTop='8px';
@@ -19540,7 +19590,29 @@ txt(s,'第二行胶囊',c.belong.sub,'days in the life.',24,v=>wgSave('belong',{
 card('vinyl',s=>photo(s,'vinyl','自己导入唱片中心照片（可选）','img','恢复歌曲封面'));
 card('house',s=>{photo(s,'house','更换房子里照片');
 txt(s,'下方小字',c.house.cap,'>with my lover',22,v=>wgSave('house',{cap:v}));});
+if(fields[k])fields[k](s);
 }
+box.append(s);
+const acts=mel('div','wgdetail-actions');
+const confirm=mel('button','wgdetail-confirm',m.added?'保存设置':'确定添加到桌面');
+confirm.id='wgDetailConfirm';
+confirm.onclick=()=>{
+const v=sel?sel.value:'1';wgDetailKey=null;
+if(k==='__standee'){freeLoad();__free.standee=v==='1'?1:0;freePersist();renderPager();applyTopWidgets();renderWgtSet();toast(v==='1'?'已显示第一页立绘':'已隐藏第一页立绘')}
+else if(k==='__top'){lsSet('l_home_top_widgets',v);applyTopWidgets();renderWgtSet();toast(v==='1'?'已显示顶部小组件':'已隐藏顶部小组件')}
+else if(k==='__hb'){hbSave({page:Number(v)});renderWgtSet();toast('已添加到主屏幕第'+deskPageName(Number(v))+'页')}
+else{wgSave(k,{page:Number(v)},true);toast('已添加到主屏幕第'+deskPageName(Number(v))+'页')}
+scrollTop();
+};
+acts.append(confirm);
+if(m.added&&k!=='__standee'&&k!=='__top'){
+const rm=mel('button','wgdetail-remove','从桌面移除');rm.id='wgDetailRemove';
+rm.onclick=()=>{wgDetailKey=null;if(k==='__hb'){hbSave({page:0});renderWgtSet()}else wgSave(k,{page:0},true);toast('已从主屏幕移除');scrollTop()};
+acts.append(rm);
+}
+box.append(acts);
+}
+
 try{setInterval(()=>{
 if(document.hidden||activeScreen!=='homeScreen'||$('homeScreen').classList.contains('paging'))return;
 document.querySelectorAll('.pager .wg-clock').forEach(r=>wgClockFill(r));
@@ -20963,7 +21035,7 @@ var iv=setInterval(function(){
  * v16 病因：版本检查 fetch 被旧 SW 的 ignoreSearch 快取匹配到旧 sw.js，永远读到旧版。
  * 以后每次发版记得一起 bump：sw.js 的 VERSION、下面 L_SW_VER、meta l-version＋L_VERSION、文件尾部 L_MAIN_END 标记。 */
 (function(){
-var L_VERSION='20261222-11',L_SW_VER=45;
+var L_VERSION='20261222-12',L_SW_VER=46;
 var checking=false,pendingVer=null,updTimer=null,regRef=null,lastCheck=0,waitingSW=false,reloading=false,busySince=0,hintShown=false;
 var hadController=false;try{hadController=!!(navigator.serviceWorker&&navigator.serviceWorker.controller)}catch(e){}
 function lockVisible(){try{var l=document.getElementById('lockScreen');return !!(l&&!l.classList.contains('hidden'))}catch(e){return false}}
@@ -25055,7 +25127,7 @@ boot();
 })();
 </script>
 
-<script>/*L_MAIN_END_20261222-11*/</script>
+<script>/*L_MAIN_END_20261222-12*/</script>
 </body>
 
 </html>
