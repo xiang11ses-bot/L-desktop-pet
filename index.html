@@ -2,7 +2,7 @@
 <html lang="zh-Hans">
 <head>
 <meta charset="utf-8">
-<meta name="l-version" content="20261222-2">
+<meta name="l-version" content="20261222-3">
 <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#f6f7f9">
@@ -21,6 +21,11 @@ button{cursor:pointer}
 .phone{position:relative;width:min(100%,520px);height:100svh;min-height:620px;margin:auto;overflow:hidden;background:var(--wallpaper) center/cover no-repeat;display:flex;flex-direction:column;isolation:isolate}
 .phone:before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#221d2412,#211b2530 58%,#211b253f);z-index:-1}
 .statusbar{height:calc(env(safe-area-inset-top) + 35px);padding:env(safe-area-inset-top) 22px 0;display:flex;justify-content:space-between;align-items:center;color:white;text-shadow:0 1px 5px #0005;font-size:12px;flex:none}
+/* 微信頁：狀態欄上微信底色，桌面壁紙不漏進頂部 */
+body.wx-active .phone{background:#ededed}
+body.wx-active .statusbar{background:#ededed;color:#111;text-shadow:none}
+body.wx-active.wx-dark-active .phone{background:#1a1a1a}
+body.wx-active.wx-dark-active .statusbar{background:#1a1a1a;color:#ededed;text-shadow:none}
 .screen{position:absolute;inset:calc(env(safe-area-inset-top) + 35px) 0 0;display:none;flex-direction:column;overflow:auto;will-change:transform;padding-bottom:env(safe-area-inset-bottom)}
 .screen.active{display:flex}
 .home-screen{padding:10px 21px calc(env(safe-area-inset-bottom) + 14px);color:white}
@@ -4115,6 +4120,7 @@ const ws=$('wechatScreen');
 if(ws)ws.classList.toggle('wx-dark',dark);
 const cs=$('chatScreen');
 if(cs)cs.classList.toggle('wx-dark',dark);
+document.body.classList.toggle('wx-dark-active',dark);
 document.querySelectorAll('[data-wx-theme]').forEach(b=>b.classList.toggle('on',b.dataset.wxTheme===p.themeMode));
 }
 try{document.querySelectorAll('[data-wx-theme]').forEach(b=>{b.onclick=()=>{const p=getWxPrefs();p.themeMode=b.dataset.wxTheme;saveWxPrefs(p);if(activeScreen==='wechatScreen')renderWechatSuite()}})}catch(e){}
@@ -4155,6 +4161,8 @@ s.classList.toggle('active',s.id===id);
 s.style.transform='';
 });
 activeScreen=id;
+document.body.classList.toggle('wx-active',id==='wechatScreen'||id==='chatScreen');
+try{applyWxVisualPrefs()}catch(e){}
 markUnreadSeen(id);
 if(id!=='homeScreen')exitEdit();
 if(id==='homeScreen')requestAnimationFrame(()=>{try{updateDots()}catch(e){}});
@@ -19704,7 +19712,7 @@ var iv=setInterval(function(){
  * v16 病因：版本检查 fetch 被旧 SW 的 ignoreSearch 快取匹配到旧 sw.js，永远读到旧版。
  * 以后每次发版记得一起 bump：sw.js 的 VERSION、下面 L_SW_VER、meta l-version＋L_VERSION、文件尾部 L_MAIN_END 标记。 */
 (function(){
-var L_VERSION='20261222-2',L_SW_VER=36;
+var L_VERSION='20261222-3',L_SW_VER=37;
 var checking=false,pendingVer=null,updTimer=null,regRef=null,lastCheck=0,waitingSW=false,reloading=false,busySince=0,hintShown=false;
 var hadController=false;try{hadController=!!(navigator.serviceWorker&&navigator.serviceWorker.controller)}catch(e){}
 function lockVisible(){try{var l=document.getElementById('lockScreen');return !!(l&&!l.classList.contains('hidden'))}catch(e){return false}}
@@ -23672,7 +23680,7 @@ boot();
 })();
 </script>
 
-<script>/*L_MAIN_END_20261222-2*/</script>
+<script>/*L_MAIN_END_20261222-3*/</script>
 </body>
 
 </html>
