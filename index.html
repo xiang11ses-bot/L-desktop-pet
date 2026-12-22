@@ -2,7 +2,7 @@
 <html lang="zh-Hans">
 <head>
 <meta charset="utf-8">
-<meta name="l-version" content="20261221-17">
+<meta name="l-version" content="20261222-1">
 <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#f6f7f9">
@@ -2604,6 +2604,21 @@ html.hb-doc-hidden .hb-runwin,html.hb-doc-hidden .hb-runin,html.hb-doc-hidden .h
 .plus-menu .pi svg .f{fill:currentColor;stroke:none}
 #chatScreen .chat-compose button.plus{width:34px;height:34px;border-color:#333;color:#333}
 #chatScreen .chat-compose #messageSend{border-radius:8px;width:auto;height:36px;padding:0 15px;font-size:15px}
+/* 微信输入栏仿微信（细版，与私屿一致） */
+#chatScreen .chat-compose{background:#f6f6f6;border-top:1px solid #e5e5e5;gap:8px;padding:5px 9px calc(5px + env(safe-area-inset-bottom))}
+#chatScreen .wx-voice-btn{width:27px;height:27px;border:1.6px solid #111;color:#111;background:transparent;box-sizing:border-box;padding:0;border-radius:50%;flex:none;display:grid;place-items:center}
+#chatScreen .wx-voice-btn svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;display:block}
+#chatScreen .chat-compose input{height:36px;border-radius:8px;background:#fff;padding:0 10px;font-size:15px;color:#111;box-sizing:border-box;text-align:center;font-weight:600}
+#chatScreen .chat-compose input::placeholder{color:#a8a8a8;font-weight:600;text-align:center}
+#chatScreen .chat-compose button.emo{width:27px;height:27px;color:#111}
+#chatScreen .chat-compose button.emo svg{width:25px;height:25px;stroke-width:1.6}
+#chatScreen .chat-compose button.plus{width:27px;height:27px;border:0;color:#111;background:transparent;padding:0;display:grid;place-items:center}
+#chatScreen .chat-compose button.plus svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;display:block}
+#chatScreen .chat-compose button.wx-hold-btn{height:36px;border-radius:8px;background:#fff;color:#a8a8a8;font-size:15px;font-weight:600;text-align:center}
+#chatScreen .chat-compose.recording .wx-hold-btn{background:#e8e8e8;color:#555}
+#chatScreen .chat-compose #messageSend{height:32px;border-radius:7px;font-size:14px;padding:0 12px}
+#chatScreen .chat-compose.voice-mode input{text-align:center;font-weight:600}
+#chatScreen .chat-compose.voice-mode input::placeholder{color:#a8a8a8;font-weight:600}
 #chatScreen .plus-menu{position:static;display:grid;grid-template-columns:repeat(4,1fr);gap:18px 0;background:#f7f7f7;border-radius:0;box-shadow:none;border-top:1px solid #e3e3e3;min-width:0;overflow:visible;padding:20px 10px calc(16px + env(safe-area-inset-bottom));flex:none}
 #chatScreen .plus-menu button{display:flex;flex-direction:column;align-items:center;gap:8px;width:auto;background:none;border:0;color:#8a8a8a;padding:0;text-align:center;font-size:12px}
 #chatScreen .plus-menu .pi{width:58px;height:58px;border-radius:18px;background:#fff;color:#333;display:grid;place-items:center;box-shadow:0 1px 4px #0000000f}
@@ -3232,7 +3247,7 @@ body{background:#eceef2}
 <div class="wx-chat-menu hidden" id="wxChatMenu"><button id="wxMenuPoke" type="button">让他主动说话</button><button id="wxMenuSettings" type="button">聊天设置</button></div>
 <div class="app-body chat-body" id="chatBody"><div class="chat-date" id="chatDate"></div><div id="messages"></div></div>
 <div class="quote-bar hidden" id="quoteBar"><span id="quoteText"></span><button id="quoteCancel">✕</button></div>
-<div class="chat-compose" id="wxCompose"><button class="wx-voice-btn" id="wxVoiceBtn" title="语音输入" aria-label="语音输入"><svg viewBox="0 0 24 24"><path d="M5 10v4M8.5 7.5v9M12 5v14M15.5 7.5v9M19 10v4"/></svg></button><input id="messageInput" placeholder="发送消息..."><button class="wx-hold-btn hidden" id="wxHoldBtn" type="button">按住 说话</button><button class="emo" id="emojiBtn" title="表情包"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.2"/><path d="M8 13.5c1 1.9 2.4 2.7 4 2.7s3-.8 4-2.7"/><circle class="f" cx="9" cy="9.7" r="1.1"/><circle class="f" cx="15" cy="9.7" r="1.1"/></svg></button><button class="plus" id="plusBtn">+</button><button id="messageSend" class="hidden">发送</button></div>
+<div class="chat-compose" id="wxCompose"><button class="wx-voice-btn" id="wxVoiceBtn" title="语音输入" aria-label="语音输入"><svg viewBox="0 0 24 24"><circle class="f" cx="7" cy="12" r="1.6"/><path d="M11 8.5a5 5 0 0 1 0 7M14.5 6a8.5 8.5 0 0 1 0 12"/></svg></button><input id="messageInput" placeholder="发送消息..."><button class="wx-hold-btn hidden" id="wxHoldBtn" type="button">可按住 转文字</button><button class="emo" id="emojiBtn" title="表情包"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.9"/><path d="M7.5 13.2c.8 2.6 2.4 3.9 4.5 3.9s3.7-1.3 4.5-3.9z"/><circle class="f" cx="9" cy="9.7" r="1.1"/><circle class="f" cx="15" cy="9.7" r="1.1"/></svg></button><button class="plus" id="plusBtn" aria-label="更多功能"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.9"/><path d="M12 7.6v8.8M7.6 12h8.8"/></svg></button><button id="messageSend" class="hidden">发送</button></div>
 <div class="plus-menu hidden" id="plusMenu">
 <button data-act="photo"><span class="pi"><svg viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><circle cx="9" cy="10" r="1.6"/><path d="M4 17l5-4.5 3.5 3 3-2.5 4.5 4"/></svg></span>图片 / 视频</button>
 <button data-act="camera"><span class="pi"><svg viewBox="0 0 24 24"><path d="M4 8h3.2l1.5-2.2h6.6L16.8 8H20a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.6"/></svg></span>拍摄</button>
@@ -3719,7 +3734,8 @@ body{background:#eceef2}
 <div class="settings-card">
 <h3>通知与后台说明</h3>
 <button id="notifyEnable">请求通知权限</button>
-<p>网页保持打开时可触发定时事件与桌面通知。</p>
+<div class="pin-row"><span>后台消息弹窗</span><label class="pin-sw"><input type="checkbox" id="bgNotifySwitch"><i></i></label></div>
+<p>切到其他软件时，他主动发消息会弹窗提醒（需先允许通知；iPhone 请先「添加到主屏幕」再打开）。iOS 可能会冻结后台网页，弹窗不保证即时；回到页面时会自动补发错过的主动消息，不会重复。</p>
 </div>
 <div class="settings-card">
 <h3>后台保活</h3>
@@ -5890,9 +5906,7 @@ badges();
 if(!(x.k==='mu'&&activeScreen==='musicScreen'&&!document.hidden))inNotice({app:'微信',ic:'💬',name:wechatName(),av:petAv(),text:preview(x),go:()=>setScreen('chatScreen')});
 }
 if(x.k==='t')speech(x.t);
-if(opts.notify&&document.hidden&&'Notification'in window&&Notification.permission==='granted'){
-new Notification(wechatName()+' 发来一条消息',{body:preview(x),icon:'./avatar.png'});
-}
+if(opts.notify&&document.hidden&&window.lNotify)lNotify(wechatName()+' 发来一条消息',preview(x));
 }
 return x;
 }
@@ -5969,7 +5983,7 @@ menuOpenAt=Date.now();
 try{document.addEventListener('click',e=>{
 if(e.target.closest('#msgMenu'))return;
 if(Date.now()-menuOpenAt>350)hideMenu();
-if(!e.target.closest('#plusMenu')&&e.target.id!=='plusBtn')$('plusMenu').classList.add('hidden');
+if(!e.target.closest('#plusMenu')&&!e.target.closest('#plusBtn'))$('plusMenu').classList.add('hidden');
 },true);
 }catch(__e){__rep(__e,1272)}
 window.__s=1277;let lp=null;
@@ -6239,8 +6253,8 @@ setTyping(false);
 }
 }
 function chatImgView(src){if(Date.now()-menuOpenAt<700)return;const v=document.createElement('div');v.className='img-view';const im=document.createElement('img');im.src=src;v.append(im);v.onclick=()=>v.remove();document.body.append(v)}
-function syncCompose(){const voiceMode=$('wxCompose')&&$('wxCompose').classList.contains('voice-mode');const has=!voiceMode&&!!$('messageInput').value.trim();$('plusBtn').classList.toggle('hidden',has);$('messageSend').classList.toggle('hidden',!has)}
-function setWxVoiceMode(on){const c=$('wxCompose');if(!c)return;c.classList.toggle('voice-mode',!!on);$('messageInput').classList.toggle('hidden',!!on);$('wxHoldBtn').classList.toggle('hidden',!on);$('wxVoiceBtn').innerHTML=on?'<svg viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="11" rx="2"/><path d="M6.5 10.5h.01M10 10.5h.01M13.5 10.5h.01M17 10.5h.01M7 14.5h10"/></svg>':'<svg viewBox="0 0 24 24"><path d="M5 10v4M8.5 7.5v9M12 5v14M15.5 7.5v9M19 10v4"/></svg>';$('wxVoiceBtn').title=on?'键盘输入':'语音输入';$('wxVoiceBtn').setAttribute('aria-label',$('wxVoiceBtn').title);if(on){$('plusMenu').classList.add('hidden');$('stickerPanel').classList.add('hidden')}else{$('messageInput').focus()}syncCompose()}
+function syncCompose(){const has=!!$('messageInput').value.trim();$('plusBtn').classList.toggle('hidden',has);$('messageSend').classList.toggle('hidden',!has)}
+function setWxVoiceMode(on){const c=$('wxCompose');if(!c)return;c.classList.toggle('voice-mode',!!on);$('messageInput').placeholder=on?'可按住 转文字':'发送消息...';$('wxVoiceBtn').title=on?'键盘输入':'语音输入';$('wxVoiceBtn').setAttribute('aria-label',$('wxVoiceBtn').title);$('messageInput').focus();syncCompose()}
 try{$('wxVoiceBtn').onclick=()=>setWxVoiceMode(!$('wxCompose').classList.contains('voice-mode'))}catch(__e){__rep(__e,14125)}
 try{$('wxMenuPoke').onclick=()=>{$('wxChatMenu').classList.add('hidden');scheduleReply()};}catch(__e){__rep(__e,1413)}
 try{$('wxMenuSettings').onclick=()=>{$('wxChatMenu').classList.add('hidden');openSettings('chat');setFromChat=true;$('setBack').textContent='‹ WeChat'};}catch(__e){__rep(__e,14131)}
@@ -6320,20 +6334,25 @@ try{$('patL').onchange=()=>{lsSet('l_pat_l',$('patL').value)};
 }catch(__e){__rep(__e,1467)}
 
 function touchActive(){lsSet('l_last_active',String(Date.now()))}
-function maybeProactive(awayMs){
-if(responding)return;
-if(awayMs>=cfg('proactiveMin')*60000&&chance(cfg('proactive')))lRespond({proactive:true});
+/* 后台主动消息：到期时间持久化，iOS 冻结定时器后回前台补发；handled 标记防重复 */
+function proactiveSchedule(){const due=Number(ls('l_proactive_due'))||0;if(!due||due<=Date.now())lsSet('l_proactive_due',String(Date.now()+Math.max(0,cfg('proactiveMin'))*60000))}
+function proactiveCatchUp(){
+const due=Number(ls('l_proactive_due'))||0;if(!due||Date.now()<due)return;
+if(ls('l_proactive_handled')===String(due))return;
+if(responding)return; /* 正在回复时不标记，下次回前台/定时再补 */
+lsSet('l_proactive_handled',String(due));lsSet('l_proactive_due','');
+if(chance(cfg('proactive')))lRespond({proactive:true});
 }
+window.__proactive={schedule:proactiveSchedule,catchUp:proactiveCatchUp};
 try{document.addEventListener('visibilitychange',()=>{
-if(document.hidden){touchActive();return}
-const away=Date.now()-(Number(ls('l_last_active'))||Date.now());
-touchActive();
-setTimeout(()=>maybeProactive(away),1500);
+if(document.hidden){touchActive();proactiveSchedule();return}
+touchActive();setTimeout(proactiveCatchUp,800);
 });
 }catch(__e){__rep(__e,1474)}
-try{setInterval(()=>{if(!document.hidden)touchActive()},15000);
+try{window.addEventListener('focus',()=>setTimeout(proactiveCatchUp,500));window.addEventListener('pageshow',()=>setTimeout(proactiveCatchUp,500));}catch(__e){}
+try{setInterval(()=>{if(!document.hidden)touchActive();proactiveCatchUp()},30000);
 }catch(__e){__rep(__e,1480)}
-try{window.addEventListener('pagehide',touchActive);
+try{window.addEventListener('pagehide',()=>{touchActive();proactiveSchedule()});
 }catch(__e){__rep(__e,1481)}
 
 /* ================= 锁屏 ================= */
@@ -7583,6 +7602,8 @@ $('duration').textContent=fmtSec(Math.max(0,Math.ceil(audio.duration-audio.curre
 }catch(__e){__rep(__e,2400)}
 
 /* ================= 通知 ================= */
+window.lNotify=async function(title,body){try{if(ls('l_bg_notify')==='0')return;if(!('Notification'in window)||Notification.permission!=='granted')return;const opts={body:body||'',icon:'./avatar.png',tag:'l-proactive'};if(navigator.serviceWorker&&navigator.serviceWorker.ready){const reg=await navigator.serviceWorker.ready;if(reg&&reg.showNotification){await reg.showNotification(title,opts);return}}new Notification(title,opts)}catch(e){}};
+try{const bns=$('bgNotifySwitch');if(bns){bns.checked=ls('l_bg_notify')!=='0';bns.onchange=async()=>{lsSet('l_bg_notify',bns.checked?'1':'0');if(bns.checked&&'Notification'in window&&Notification.permission==='default'){const p=await Notification.requestPermission();toast(p==='granted'?'后台弹窗已开启':'通知未允许，弹窗不会出现')}else toast(bns.checked?'后台弹窗已开启':'后台弹窗已关闭')}}}catch(__e){__rep(__e,24091)}
 try{$('notifyEnable').onclick=async()=>{
 if(!('Notification'in window))return toast('此浏览器不支持通知');
 const p=await Notification.requestPermission();
@@ -19640,7 +19661,7 @@ var iv=setInterval(function(){
  * v16 病因：版本检查 fetch 被旧 SW 的 ignoreSearch 快取匹配到旧 sw.js，永远读到旧版。
  * 以后每次发版记得一起 bump：sw.js 的 VERSION、下面 L_SW_VER、meta l-version＋L_VERSION、文件尾部 L_MAIN_END 标记。 */
 (function(){
-var L_VERSION='20261221-17',L_SW_VER=34;
+var L_VERSION='20261222-1',L_SW_VER=35;
 var checking=false,pendingVer=null,updTimer=null,regRef=null,lastCheck=0,waitingSW=false,reloading=false,busySince=0,hintShown=false;
 var hadController=false;try{hadController=!!(navigator.serviceWorker&&navigator.serviceWorker.controller)}catch(e){}
 function lockVisible(){try{var l=document.getElementById('lockScreen');return !!(l&&!l.classList.contains('hidden'))}catch(e){return false}}
@@ -23608,7 +23629,7 @@ boot();
 })();
 </script>
 
-<script>/*L_MAIN_END_20261221-17*/</script>
+<script>/*L_MAIN_END_20261222-1*/</script>
 </body>
 
 </html>
