@@ -2,7 +2,7 @@
 <html lang="zh-Hans">
 <head>
 <meta charset="utf-8">
-<meta name="l-version" content="20261222-3">
+<meta name="l-version" content="20261222-4">
 <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#f6f7f9">
@@ -3755,8 +3755,8 @@ body{background:#eceef2}
 <textarea id="patL" placeholder="拍了拍你"></textarea>
 </div>
 <div class="settings-card">
-<h3>统一回复等待时间（秒）</h3>
-<div class="row" style="margin-top:4px"><input id="replyMin" type="number" min="0" max="3600" placeholder="最短 10"><span style="flex:none">～</span><input id="replyMax" type="number" min="0" max="3600" placeholder="最长 30"></div>
+<h3>回复延迟（秒，可自由填最短～最长）</h3>
+<div class="row" style="margin-top:4px"><input id="replyMin" type="number" min="0" max="3600" step="0.1" placeholder="最短 10"><span style="flex:none">～</span><input id="replyMax" type="number" min="0" max="3600" step="0.1" placeholder="最长 30"></div>
 </div>
 <div class="settings-card">
 <h3>聊天记录</h3>
@@ -6015,7 +6015,7 @@ function showMsgMenu(id,el){
 hideMenu();
 const x=LOG.find(v=>v.id===id);
 if(!x)return;
-const sysLike=x.k==='sys'||x.k==='cg';if(sysLike)window.__lpMenuAt=Date.now();
+const sysLike=x.k==='sys'||x.k==='cg'||x.k==='logi'||x.k==='tg'||x.k==='mu';if(sysLike)window.__lpMenuAt=Date.now();
 const m=document.createElement('div');m.id='msgMenu';m.className='msg-menu';
 const add=(l,fn)=>{const b=document.createElement('button');b.textContent=l;b.onclick=ev=>{ev.stopPropagation();hideMenu();fn()};m.append(b)};
 if(x.k==='t'||sysLike)add('复制',()=>{try{navigator.clipboard.writeText(x.t||x.ph||'')}catch{};toast('已复制')});
@@ -6038,9 +6038,9 @@ if(!e.target.closest('#plusMenu')&&!e.target.closest('#plusBtn'))$('plusMenu').c
 },true);
 }catch(__e){__rep(__e,1272)}
 window.__s=1277;let lp=null;
-document.addEventListener('click',e=>{if(Date.now()-(window.__lpMenuAt||0)<700&&e.target.closest&&e.target.closest('.chat-sys,.chat-cg')){e.stopPropagation();e.preventDefault()}},true);
+document.addEventListener('click',e=>{if(Date.now()-(window.__lpMenuAt||0)<700&&e.target.closest&&e.target.closest('.chat-sys,.chat-cg,.o6-lc,.tg-card,.mu-card,.chat-money')){e.stopPropagation();e.preventDefault()}},true);
 function lpStart(e){
-const el=e.target.closest('.chat-bubble,.chat-sticker,.chat-money,.chat-img,.chat-cg,.chat-sys');
+const el=e.target.closest('.chat-bubble,.chat-sticker,.chat-money,.chat-img,.chat-vid,.chat-cg,.chat-sys,.o6-lc,.tg-card,.mu-card');
 if(!el)return;
 const row=el.closest('.chat-message')||el;
 const pt=e.touches?e.touches[0]:e;
@@ -6069,7 +6069,7 @@ try{msgBox.addEventListener('mousemove',lpMove);
 try{msgBox.addEventListener('mouseup',lpEnd);
 }catch(__e){__rep(__e,1298)}
 try{msgBox.addEventListener('contextmenu',e=>{
-const el=e.target.closest('.chat-bubble,.chat-sticker,.chat-money,.chat-img,.chat-cg,.chat-sys');
+const el=e.target.closest('.chat-bubble,.chat-sticker,.chat-money,.chat-img,.chat-vid,.chat-cg,.chat-sys,.o6-lc,.tg-card,.mu-card');
 if(!el)return;
 e.preventDefault();
 showMsgMenu((el.closest('.chat-message')||el).dataset.id,el);
@@ -19712,7 +19712,7 @@ var iv=setInterval(function(){
  * v16 病因：版本检查 fetch 被旧 SW 的 ignoreSearch 快取匹配到旧 sw.js，永远读到旧版。
  * 以后每次发版记得一起 bump：sw.js 的 VERSION、下面 L_SW_VER、meta l-version＋L_VERSION、文件尾部 L_MAIN_END 标记。 */
 (function(){
-var L_VERSION='20261222-3',L_SW_VER=37;
+var L_VERSION='20261222-4',L_SW_VER=38;
 var checking=false,pendingVer=null,updTimer=null,regRef=null,lastCheck=0,waitingSW=false,reloading=false,busySince=0,hintShown=false;
 var hadController=false;try{hadController=!!(navigator.serviceWorker&&navigator.serviceWorker.controller)}catch(e){}
 function lockVisible(){try{var l=document.getElementById('lockScreen');return !!(l&&!l.classList.contains('hidden'))}catch(e){return false}}
@@ -23680,7 +23680,7 @@ boot();
 })();
 </script>
 
-<script>/*L_MAIN_END_20261222-3*/</script>
+<script>/*L_MAIN_END_20261222-4*/</script>
 </body>
 
 </html>
