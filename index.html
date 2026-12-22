@@ -2,7 +2,7 @@
 <html lang="zh-Hans">
 <head>
 <meta charset="utf-8">
-<meta name="l-version" content="20261222-1">
+<meta name="l-version" content="20261222-2">
 <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#f6f7f9">
@@ -2986,6 +2986,49 @@ body{background:#eceef2}
 #chatScreen .chat-col>.chat-money,#chatScreen .chat-col>.chat-cg,#chatScreen .chat-col>.tg-card,#chatScreen .chat-col>.mu-card,#chatScreen .chat-col>.o6-lc,#chatScreen .chat-col>.chat-img,#chatScreen .chat-col>.chat-sticker{flex:none!important;max-width:100%!important;box-sizing:border-box!important}
 #chatScreen .chat-message:not(.mine) .chat-col>.chat-money,#chatScreen .chat-message:not(.mine) .chat-col>.chat-cg,#chatScreen .chat-message:not(.mine) .chat-col>.tg-card,#chatScreen .chat-message:not(.mine) .chat-col>.mu-card,#chatScreen .chat-message:not(.mine) .chat-col>.o6-lc,#chatScreen .chat-message:not(.mine) .chat-col>.chat-img,#chatScreen .chat-message:not(.mine) .chat-col>.chat-sticker{margin-left:0!important;margin-right:auto!important;align-self:flex-start!important}
 #chatScreen .chat-message.mine .chat-col>.chat-money,#chatScreen .chat-message.mine .chat-col>.chat-cg,#chatScreen .chat-message.mine .chat-col>.tg-card,#chatScreen .chat-message.mine .chat-col>.mu-card,#chatScreen .chat-message.mine .chat-col>.o6-lc,#chatScreen .chat-message.mine .chat-col>.chat-img,#chatScreen .chat-message.mine .chat-col>.chat-sticker{margin-left:auto!important;margin-right:0!important;align-self:flex-end!important}
+/* ===== 微信深色全頁（列表/通訊錄/發現/我/設定/聊天/輸入欄）＋細輸入欄尺寸 ===== */
+.wx-suite.wx-dark{background:#111;color:#ededed}
+.wx-suite.wx-dark .wx-top{background:#1a1a1a;color:#ededed;border-color:#262626}
+.wx-suite.wx-dark .wx-top-btn,.wx-suite.wx-dark .wx-top-title{color:#ededed}
+.wx-suite.wx-dark .wx-scroll{background:#111}
+.wx-suite.wx-dark .wx-search-box{background:#111}
+.wx-suite.wx-dark .wx-search-input{background:#2c2c2c;color:#ededed}
+.wx-suite.wx-dark .wx-search-input::placeholder{color:#8f8f8f}
+.wx-suite.wx-dark .wx-list-card,.wx-suite.wx-dark .wx-contact-row,.wx-suite.wx-dark .wx-find-row,.wx-suite.wx-dark .wx-me-head,.wx-suite.wx-dark .wx-me-row,.wx-suite.wx-dark .wx-set-group,.wx-suite.wx-dark .wx-set-row{background:#1a1a1a;color:#ededed;border-color:#262626}
+.wx-suite.wx-dark .wx-contact-name,.wx-suite.wx-dark .wx-me-name,.wx-suite.wx-dark .wx-set-row-title{color:#ededed}
+.wx-suite.wx-dark .wx-contact-time,.wx-suite.wx-dark .wx-contact-sub,.wx-suite.wx-dark .wx-me-id,.wx-suite.wx-dark .wx-set-row-sub,.wx-suite.wx-dark .wx-set-sec,.wx-suite.wx-dark .wx-count-foot,.wx-suite.wx-dark .wx-find-arr{color:#8f8f8f}
+.wx-suite.wx-dark .wx-sub-sec{background:#1f1f1f;color:#8f8f8f}
+.wx-suite.wx-dark .wx-find-gap{background:#111}
+.wx-suite.wx-dark .wx-pill-btn{background:#2c2c2c;color:#ededed}
+.wx-suite.wx-dark .wx-pill-btn.on{background:#07c160;color:#fff}
+.wx-suite.wx-dark .wx-set-preview{background:#1a1a1a;border-color:#262626}
+.wx-suite.wx-dark .wx-set-preview b{color:#ededed}
+.wx-suite.wx-dark .wx-set-preview small,.wx-suite.wx-dark .wx-set-note{color:#8f8f8f}
+.wx-suite.wx-dark .wx-font-bar{background:#1a1a1a;color:#ededed}
+.wx-suite.wx-dark .wx-pinbar{background:#1a1a1a;color:#ededed;box-shadow:0 0 0 1px #262626}
+.wx-suite.wx-dark .wx-pin-edit{background:#111}
+.wx-suite.wx-dark .wx-bottom-nav{background:#1a1a1a;border-color:#262626}
+.wx-suite.wx-dark .wx-bottom-nav button{color:#8f8f8f}
+.wx-suite.wx-dark .wx-bottom-nav button.on{color:#07c160}
+/* 細輸入欄尺寸優先於聊天美化（淺/深都一樣） */
+#chatScreen .chat-compose{gap:8px;padding:5px 9px calc(5px + env(safe-area-inset-bottom))}
+#chatScreen .wx-voice-btn{width:27px;height:27px;min-width:27px;min-height:27px;border-width:1.6px}
+#chatScreen .wx-voice-btn svg{width:17px;height:17px;stroke-width:1.9}
+#chatScreen .chat-compose input{height:36px;border-radius:8px;padding:0 10px;font-size:15px;text-align:center;font-weight:600}
+#chatScreen .chat-compose input::placeholder{text-align:center;font-weight:600}
+#chatScreen .chat-compose button.emo{width:27px;height:27px}
+#chatScreen .chat-compose button.emo svg{width:25px;height:25px;stroke-width:1.6}
+#chatScreen .chat-compose button.plus{width:27px;height:27px;border:0;background:transparent;padding:0;display:grid;place-items:center}
+#chatScreen .chat-compose button.plus svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;display:block}
+#chatScreen .chat-compose button.wx-hold-btn{height:36px;border-radius:8px}
+#chatScreen .chat-compose #messageSend{height:32px;border-radius:7px;font-size:14px;padding:0 12px}
+#chatScreen.wx-dark .chat-compose{background:#1a1a1a;border-color:#262626;color:#ededed}
+#chatScreen.wx-dark .chat-compose input{background:#2c2c2c;color:#ededed}
+#chatScreen.wx-dark .chat-compose input::placeholder{color:#8f8f8f}
+#chatScreen.wx-dark .wx-voice-btn{border-color:#ededed;color:#ededed}
+#chatScreen.wx-dark .chat-compose button.emo,#chatScreen.wx-dark .chat-compose button.plus{color:#ededed}
+#chatScreen.wx-dark .plus-menu,#chatScreen.wx-dark .sticker-panel{background:#1a1a1a;border-color:#262626}
+#chatScreen.wx-dark .plus-menu .pi{background:#2c2c2c;color:#ededed;border-color:#333}
 </style>
 <style>
 /* ===== 20261221-5 自由排版＋玻璃小組件（圖標回復原樣；無 backdrop blur，避免滑頁卡頓） ===== */
@@ -19661,7 +19704,7 @@ var iv=setInterval(function(){
  * v16 病因：版本检查 fetch 被旧 SW 的 ignoreSearch 快取匹配到旧 sw.js，永远读到旧版。
  * 以后每次发版记得一起 bump：sw.js 的 VERSION、下面 L_SW_VER、meta l-version＋L_VERSION、文件尾部 L_MAIN_END 标记。 */
 (function(){
-var L_VERSION='20261222-1',L_SW_VER=35;
+var L_VERSION='20261222-2',L_SW_VER=36;
 var checking=false,pendingVer=null,updTimer=null,regRef=null,lastCheck=0,waitingSW=false,reloading=false,busySince=0,hintShown=false;
 var hadController=false;try{hadController=!!(navigator.serviceWorker&&navigator.serviceWorker.controller)}catch(e){}
 function lockVisible(){try{var l=document.getElementById('lockScreen');return !!(l&&!l.classList.contains('hidden'))}catch(e){return false}}
@@ -23629,7 +23672,7 @@ boot();
 })();
 </script>
 
-<script>/*L_MAIN_END_20261222-1*/</script>
+<script>/*L_MAIN_END_20261222-2*/</script>
 </body>
 
 </html>
