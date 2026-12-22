@@ -2,7 +2,7 @@
 <html lang="zh-Hans">
 <head>
 <meta charset="utf-8">
-<meta name="l-version" content="20261222-9">
+<meta name="l-version" content="20261222-10">
 <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#f6f7f9">
@@ -2624,7 +2624,7 @@ html.hb-doc-hidden .hb-runwin,html.hb-doc-hidden .hb-runin,html.hb-doc-hidden .h
 .plus-menu .pi svg .f{fill:currentColor;stroke:none}
 #chatScreen .chat-compose button.plus{width:34px;height:34px;border-color:#333;color:#333}
 #chatScreen .chat-compose #messageSend{border-radius:8px;width:auto;height:36px;padding:0 15px;font-size:15px}
-/* 微信输入栏仿微信（细版，与私屿一致） */
+/* 微信输入栏仿微信（细版，与另一版一致） */
 #chatScreen .chat-compose{background:#f6f6f6;border-top:1px solid #e5e5e5;gap:8px;padding:5px 9px calc(5px + env(safe-area-inset-bottom))}
 #chatScreen .wx-voice-btn{width:27px;height:27px;border:1.6px solid #111;color:#111;background:transparent;box-sizing:border-box;padding:0;border-radius:50%;flex:none;display:grid;place-items:center}
 #chatScreen .wx-voice-btn svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;display:block}
@@ -3083,6 +3083,8 @@ body{background:#eceef2}
 .pager .page .app-grid.free{height:100%;min-height:0;grid-auto-rows:82px;gap:10px;align-content:start;overflow-y:auto;overflow-x:hidden;padding:12px 0 10px;scrollbar-width:none;-webkit-overflow-scrolling:touch;touch-action:pan-x pan-y;overscroll-behavior:contain}
 .pager .page .app-grid.free::-webkit-scrollbar{display:none}
 .pager .page .app-grid:not(.free){height:100%;align-content:end}
+#homeScreen,#homeScreen *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#homeScreen input,#homeScreen textarea,#homeScreen [contenteditable]{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
 .free-item{position:relative;min-width:0;min-height:0;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
 .free-item>.wg{height:100%;min-height:0}
 .free-item>.hb-card{height:100%;margin:0}
@@ -5115,6 +5117,23 @@ document.addEventListener('pointercancel',__ptrEnd(true));
 }catch(__e){__rep(__e,508)}
 try{pager.addEventListener('contextmenu',e=>e.preventDefault());
 }catch(__e){__rep(__e,526)}
+/* 长按桌面空白处进入编辑模式（不要触发 iOS 选字菜单） */
+let blankPress=null;
+try{$('homeScreen').addEventListener('pointerdown',e=>{
+ if(editing||drag)return;
+ if(e.button!=null&&e.button!==0&&e.pointerType==='mouse')return;
+ if(e.target.closest('.app-icon,.free-item,#editBar,.dock,button,input,textarea,select,a,.ghost'))return;
+ blankPress={x:e.clientX,y:e.clientY,pid:e.pointerId,timer:setTimeout(()=>{blankPress=null;enterEdit()},480)};
+});
+document.addEventListener('pointermove',e=>{
+ if(blankPress&&Math.hypot(e.clientX-blankPress.x,e.clientY-blankPress.y)>10){clearTimeout(blankPress.timer);blankPress=null}
+});
+const __blankEnd=()=>{if(blankPress){clearTimeout(blankPress.timer);blankPress=null}};
+document.addEventListener('pointerup',__blankEnd);
+document.addEventListener('pointercancel',__blankEnd);
+$('homeScreen').addEventListener('contextmenu',e=>{if(!e.target.closest('input,textarea,[contenteditable]'))e.preventDefault()});
+$('homeScreen').addEventListener('selectstart',e=>{if(!e.target.closest('input,textarea,[contenteditable]'))e.preventDefault()});
+}catch(__e){__rep(__e,5261)}
 try{pager.addEventListener('click',e=>{
 const ic=e.target.closest('.app-icon');
 if(!ic||editing)return;
@@ -20059,7 +20078,7 @@ var iv=setInterval(function(){
  * v16 病因：版本检查 fetch 被旧 SW 的 ignoreSearch 快取匹配到旧 sw.js，永远读到旧版。
  * 以后每次发版记得一起 bump：sw.js 的 VERSION、下面 L_SW_VER、meta l-version＋L_VERSION、文件尾部 L_MAIN_END 标记。 */
 (function(){
-var L_VERSION='20261222-9',L_SW_VER=43;
+var L_VERSION='20261222-10',L_SW_VER=44;
 var checking=false,pendingVer=null,updTimer=null,regRef=null,lastCheck=0,waitingSW=false,reloading=false,busySince=0,hintShown=false;
 var hadController=false;try{hadController=!!(navigator.serviceWorker&&navigator.serviceWorker.controller)}catch(e){}
 function lockVisible(){try{var l=document.getElementById('lockScreen');return !!(l&&!l.classList.contains('hidden'))}catch(e){return false}}
@@ -24151,7 +24170,7 @@ boot();
 })();
 </script>
 
-<script>/*L_MAIN_END_20261222-9*/</script>
+<script>/*L_MAIN_END_20261222-10*/</script>
 </body>
 
 </html>
