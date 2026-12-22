@@ -2,7 +2,7 @@
 <html lang="zh-Hans">
 <head>
 <meta charset="utf-8">
-<meta name="l-version" content="20261223-1">
+<meta name="l-version" content="20261223-2">
 <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#f6f7f9">
@@ -2543,7 +2543,7 @@ html.hb-doc-hidden .hb-runwin,html.hb-doc-hidden .hb-runin,html.hb-doc-hidden .h
 .chat-money{max-width:100%}
 .modal-big,.pl-conf-amt{word-break:break-all;overflow-wrap:anywhere}
 /* ===== 主屏幕第二页：小组件页 ===== */
-.widget-page{display:none;flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;grid-template-columns:1fr 1fr;grid-auto-rows:max-content;gap:12px;align-content:start;padding:12px 0 8px;scrollbar-width:none;-webkit-overflow-scrolling:touch;touch-action:pan-y;overscroll-behavior-y:contain}
+.widget-page{display:none;flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;touch-action:pan-x pan-y;grid-template-columns:1fr 1fr;grid-auto-rows:max-content;gap:12px;align-content:start;padding:12px 0 8px;scrollbar-width:none;-webkit-overflow-scrolling:touch;touch-action:pan-y;overscroll-behavior-y:contain}
 .widget-page>*{min-height:max-content}
 .pager{touch-action:pan-x}
 .pager .page .app-grid{gap:16px 10px;padding:12px 0 8px}
@@ -2561,7 +2561,6 @@ html.hb-doc-hidden .hb-runwin,html.hb-doc-hidden .hb-runin,html.hb-doc-hidden .h
 /* 滑页性能：paging 只暂停心跳动画，不再切换毛玻璃/阴影/滤镜（切换本身就是全页重绘） */
 .home-screen.paging .hb-runwin,.home-screen.paging .hb-runin,.home-screen.paging .hb-foot em{animation-play-state:paused!important}
 /* 桌面滑動效能（20261221-2）：滑頁中暫停桌面全部無限動畫；widget/dock 後段已有近不透明底色，移除仍在計算的 backdrop blur（外觀幾乎不變）；每頁獨立合成層，圖標陰影/文字陰影不隨捲動重繪 */
-.home-screen.paging *{animation-play-state:paused!important}
 .home-screen .widget,.home-screen .dock{backdrop-filter:none;-webkit-backdrop-filter:none}
 .pager .page{transform:translateZ(0);backface-visibility:hidden;-webkit-backface-visibility:hidden}
 #homeScreen{overflow:hidden;will-change:auto;touch-action:pan-y}
@@ -5319,12 +5318,14 @@ d.append(b);
 }
 __dotsPage=-1;updateDots();
 }
-let __dotsPage=-1;function updateDots(){const p=curPage();if(p===__dotsPage)return;__dotsPage=p;[...$('dots').children].forEach((b,i)=>b.classList.toggle('on',i===p));const hs=$('homeScreen');if(hs){hs.classList.toggle('p2',p===1);hs.classList.toggle('p3',p>=2);hs.classList.toggle('desk-full',p>0||!standeeOn());hs.dataset.page=p}}
-try{let __pgRaf=0,__pgSettle=0,__pgLast=-1;const __pgDone=()=>{clearTimeout(__pgSettle);__pgSettle=0;const hs=$('homeScreen');if(hs)hs.classList.remove('paging');updateDots()};const __pgScroll=()=>{const hs=$('homeScreen');if(hs&&!hs.classList.contains('paging'))hs.classList.add('paging');if(!__pgRaf)__pgRaf=requestAnimationFrame(()=>{__pgRaf=0;const p=curPage();if(p!==__pgLast){__pgLast=p;[...$('dots').children].forEach((b,i)=>b.classList.toggle('on',i===p))}});clearTimeout(__pgSettle);__pgSettle=setTimeout(__pgDone,160)};pager.addEventListener('scroll',__pgScroll,{passive:true});pager.addEventListener('scrollend',__pgDone,{passive:true});document.addEventListener('visibilitychange',()=>{if(document.hidden)__pgDone()});
+let __dotsPage=-1;function paintDots(p){if(p===__dotsPage)return;__dotsPage=p;[...$('dots').children].forEach((b,i)=>b.classList.toggle('on',i===p))}
+function applyDeskPageClass(){const p=curPage(),hs=$('homeScreen');paintDots(p);if(hs){hs.classList.toggle('p2',p===1);hs.classList.toggle('p3',p>=2);hs.classList.toggle('desk-full',p>0||!standeeOn());hs.dataset.page=p}}
+function updateDots(){applyDeskPageClass()}
+try{let __pgRaf=0,__pgSettle=0;const __pgDone=()=>{clearTimeout(__pgSettle);__pgSettle=0;const w=Math.max(1,pager.clientWidth),target=curPage()*w;if(Math.abs(pager.scrollLeft-target)>2){goPage(curPage());__pgSettle=setTimeout(__pgDone,380);return}applyDeskPageClass()};const __pgScroll=()=>{if(!__pgRaf)__pgRaf=requestAnimationFrame(()=>{__pgRaf=0;paintDots(curPage())});clearTimeout(__pgSettle);__pgSettle=setTimeout(__pgDone,220)};pager.addEventListener('scroll',__pgScroll,{passive:true});pager.addEventListener('scrollend',()=>{clearTimeout(__pgSettle);__pgSettle=setTimeout(__pgDone,60)},{passive:true});document.addEventListener('visibilitychange',()=>{if(document.hidden)__pgDone()});
 /* 小组件/立绘区不在 pager 里：在整页任意空白处左右滑都跟手换页，纵向仍交给小组件滚动 */
 let __sw=null;const __hs=$('homeScreen');
 __hs.addEventListener('touchstart',e=>{__sw=null;if((typeof drag!=='undefined'&&drag)||e.touches.length!==1)return;if(e.target.closest('#pager,.dock,#editBar,button,input,textarea,select,a'))return;const t=e.touches[0];__sw={x:t.clientX,y:t.clientY,dx:0,left:pager.scrollLeft,page:curPage(),lock:0,w:Math.max(1,pager.clientWidth)}},{passive:true});
-__hs.addEventListener('touchmove',e=>{if(!__sw||e.touches.length!==1)return;const t=e.touches[0],dx=t.clientX-__sw.x,dy=t.clientY-__sw.y;__sw.dx=dx;if(!__sw.lock){if(Math.abs(dx)<8&&Math.abs(dy)<8)return;__sw.lock=Math.abs(dx)>Math.abs(dy)*1.2?1:-1;if(__sw.lock===1){pager.classList.add('dragging');__hs.classList.add('paging')}}if(__sw.lock!==1)return;e.preventDefault();pager.scrollLeft=Math.max(0,Math.min(__sw.w*(deskPageCount()-1),__sw.left-dx))},{passive:false});
+__hs.addEventListener('touchmove',e=>{if(!__sw||e.touches.length!==1)return;const t=e.touches[0],dx=t.clientX-__sw.x,dy=t.clientY-__sw.y;__sw.dx=dx;if(!__sw.lock){if(Math.abs(dx)<8&&Math.abs(dy)<8)return;__sw.lock=Math.abs(dx)>Math.abs(dy)*1.2?1:-1;if(__sw.lock===1){pager.classList.add('dragging')}}if(__sw.lock!==1)return;e.preventDefault();pager.scrollLeft=Math.max(0,Math.min(__sw.w*(deskPageCount()-1),__sw.left-dx))},{passive:false});
 const __swEnd=()=>{if(!__sw)return;const sw=__sw;__sw=null;pager.classList.remove('dragging');if(sw.lock===1)goPage(Math.abs(sw.dx)>40?sw.page+(sw.dx<0?1:-1):curPage())};
 __hs.addEventListener('touchend',__swEnd,{passive:true});__hs.addEventListener('touchcancel',__swEnd,{passive:true});
 }catch(__e){__rep(__e,391)}
@@ -21035,7 +21036,7 @@ var iv=setInterval(function(){
  * v16 病因：版本检查 fetch 被旧 SW 的 ignoreSearch 快取匹配到旧 sw.js，永远读到旧版。
  * 以后每次发版记得一起 bump：sw.js 的 VERSION、下面 L_SW_VER、meta l-version＋L_VERSION、文件尾部 L_MAIN_END 标记。 */
 (function(){
-var L_VERSION='20261223-1',L_SW_VER=47;
+var L_VERSION='20261223-2',L_SW_VER=48;
 var checking=false,pendingVer=null,updTimer=null,regRef=null,lastCheck=0,waitingSW=false,reloading=false,busySince=0,hintShown=false;
 var hadController=false;try{hadController=!!(navigator.serviceWorker&&navigator.serviceWorker.controller)}catch(e){}
 function lockVisible(){try{var l=document.getElementById('lockScreen');return !!(l&&!l.classList.contains('hidden'))}catch(e){return false}}
@@ -25110,7 +25111,7 @@ boot();
 })();
 </script>
 
-<script>/*L_MAIN_END_20261223-1*/</script>
+<script>/*L_MAIN_END_20261223-2*/</script>
 </body>
 
 </html>
