@@ -2,7 +2,7 @@
 <html lang="zh-Hans">
 <head>
 <meta charset="utf-8">
-<meta name="l-version" content="20261223-2">
+<meta name="l-version" content="20261223-3">
 <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#f6f7f9">
@@ -2647,8 +2647,8 @@ html.hb-doc-hidden .hb-runwin,html.hb-doc-hidden .hb-runin,html.hb-doc-hidden .h
 #chatScreen .chat-compose{background:#f6f6f6;border-top:1px solid #e5e5e5;gap:8px;padding:5px 9px calc(5px + env(safe-area-inset-bottom))}
 #chatScreen .wx-voice-btn{width:27px;height:27px;border:1.6px solid #111;color:#111;background:transparent;box-sizing:border-box;padding:0;border-radius:50%;flex:none;display:grid;place-items:center}
 #chatScreen .wx-voice-btn svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;display:block}
-#chatScreen .chat-compose input{height:36px;border-radius:8px;background:#fff;padding:0 10px;font-size:15px;color:#111;box-sizing:border-box;text-align:center;font-weight:600}
-#chatScreen .chat-compose input::placeholder{color:#a8a8a8;font-weight:600;text-align:center}
+#chatScreen .chat-compose input{height:36px;border-radius:8px;background:#fff;padding:0 10px;font-size:15px;color:#111;box-sizing:border-box;text-align:left;font-weight:400}
+#chatScreen .chat-compose input::placeholder{color:#a8a8a8;font-weight:400;text-align:left}
 #chatScreen .chat-compose button.emo{width:27px;height:27px;color:#111}
 #chatScreen .chat-compose button.emo svg{width:25px;height:25px;stroke-width:1.6}
 #chatScreen .chat-compose button.plus{width:27px;height:27px;border:0;color:#111;background:transparent;padding:0;display:grid;place-items:center}
@@ -3053,8 +3053,8 @@ body{background:#eceef2}
 #chatScreen .chat-compose{gap:8px;padding:5px 9px calc(5px + env(safe-area-inset-bottom))}
 #chatScreen .wx-voice-btn{width:27px;height:27px;min-width:27px;min-height:27px;border-width:1.6px}
 #chatScreen .wx-voice-btn svg{width:17px;height:17px;stroke-width:1.9}
-#chatScreen .chat-compose input{height:36px;border-radius:8px;padding:0 10px;font-size:15px;text-align:center;font-weight:600}
-#chatScreen .chat-compose input::placeholder{text-align:center;font-weight:600}
+#chatScreen .chat-compose input{height:36px;border-radius:8px;padding:0 10px;font-size:15px;text-align:left;font-weight:400}
+#chatScreen .chat-compose input::placeholder{text-align:left;font-weight:400}
 #chatScreen .chat-compose button.emo{width:27px;height:27px}
 #chatScreen .chat-compose button.emo svg{width:25px;height:25px;stroke-width:1.6}
 #chatScreen .chat-compose button.plus{width:27px;height:27px;border:0;background:transparent;padding:0;display:grid;place-items:center}
@@ -21036,7 +21036,7 @@ var iv=setInterval(function(){
  * v16 病因：版本检查 fetch 被旧 SW 的 ignoreSearch 快取匹配到旧 sw.js，永远读到旧版。
  * 以后每次发版记得一起 bump：sw.js 的 VERSION、下面 L_SW_VER、meta l-version＋L_VERSION、文件尾部 L_MAIN_END 标记。 */
 (function(){
-var L_VERSION='20261223-2',L_SW_VER=48;
+var L_VERSION='20261223-3',L_SW_VER=49;
 var checking=false,pendingVer=null,updTimer=null,regRef=null,lastCheck=0,waitingSW=false,reloading=false,busySince=0,hintShown=false;
 var hadController=false;try{hadController=!!(navigator.serviceWorker&&navigator.serviceWorker.controller)}catch(e){}
 function lockVisible(){try{var l=document.getElementById('lockScreen');return !!(l&&!l.classList.contains('hidden'))}catch(e){return false}}
@@ -25111,7 +25111,7 @@ boot();
 })();
 </script>
 
-<script>/*L_MAIN_END_20261223-2*/</script>
+<script>/*L_MAIN_END_20261223-3*/</script>
 </body>
 
 </html>
