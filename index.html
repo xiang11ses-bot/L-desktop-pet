@@ -2,7 +2,7 @@
 <html lang="zh-Hans">
 <head>
 <meta charset="utf-8">
-<meta name="l-version" content="20261223-5">
+<meta name="l-version" content="20261223-6">
 <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#f6f7f9">
@@ -18897,25 +18897,20 @@ bd.append(tp);
 if(scroll!==false)scrollElToBottom(bd);
 }
 function thMenu(id){
-const x=TH.find(v=>v.id===id);
-if(!x)return;
-showModal(c=>{
-c.append(mel('h3','','串文'));
-const add=(l,f)=>c.append(btn(l,()=>{closeModal();f()},'lnk'));
-add('↩ 引用回复',()=>thSetQuote(x));
-if(x.k==='t')add('⧉ 复制',()=>{try{navigator.clipboard.writeText(x.t)}catch(e){}toast('已复制')});
-if(x.k==='v'&&x.vl)add('文 转文字',()=>vlToggleTr(document.querySelector('#thBody .th-post[data-id="'+id+'"]'),x));
-add(x.lk&&x.lk.me?'♥ 取消按赞':'♡ 按赞',()=>{
-x.lk=x.lk||{};
-if(x.lk.me)delete x.lk.me;else x.lk.me=1;
-saveTh();renderThreads(false);
-});
-add('🗑 删除这条串文',()=>{
-if(!confirm('确定删除这条串文？'))return;
-TH=TH.filter(v=>v.id!==id);saveTh();renderThreads(false);
-});
-c.append(btn('取消',closeModal));
-});
+hideMenu();const x=TH.find(v=>v.id===id);if(!x)return;
+const el=document.querySelector('#thBody .th-post[data-id="'+id+'"]');
+const m=document.createElement('div');m.id='msgMenu';m.className='msg-menu';
+const add=(l,f)=>{const b=document.createElement('button');b.textContent=l;b.onclick=ev=>{ev.stopPropagation();hideMenu();f()};m.append(b)};
+add('引用',()=>thSetQuote(x));
+if(x.k==='t')add('复制',()=>{try{navigator.clipboard.writeText(x.t)}catch(e){}toast('已复制')});
+if(x.k==='v'&&x.vl)add('转文字',()=>vlToggleTr(el,x));
+add(x.lk&&x.lk.me?'取消按赞':'按赞',()=>{x.lk=x.lk||{};if(x.lk.me)delete x.lk.me;else x.lk.me=1;saveTh();renderThreads(false)});
+add('删除',()=>{if(!confirm('确定删除这条串文？'))return;TH=TH.filter(v=>v.id!==id);saveTh();renderThreads(false)});
+document.body.append(m);
+const r=el?el.getBoundingClientRect():{top:120,left:8,bottom:160};
+m.style.top=(r.top-46>=60?r.top-46:r.bottom+6)+'px';
+m.style.left=Math.min(Math.max(8,r.left),Math.max(8,innerWidth-m.offsetWidth-8))+'px';
+menuOpenAt=Date.now();
 }
 function thMaybeLike(id){
 if(!chance(cfg('thLike')))return;
@@ -20522,12 +20517,18 @@ $('cxBody').addEventListener('pointerdown',e=>{
 const row=e.target.closest('.cx-row,.chat-sys');if(!row)return;
 cxPressT=setTimeout(()=>{
 const id=row.dataset.id,item=CX.find(v=>v.id===id);if(!item)return;
-showModal(c=>{c.append(mel('h3','','消息'));
-const mk=(t,fn)=>{const b=mel('button','cx-apply',t);b.onclick=()=>{closeModal();fn()};c.append(b)};
+hideMenu();
+const m=document.createElement('div');m.id='msgMenu';m.className='msg-menu';
+const mk=(t,fn)=>{const b=document.createElement('button');b.textContent=t;b.onclick=ev=>{ev.stopPropagation();hideMenu();fn()};m.append(b)};
 if(item.t)mk('复制',()=>{try{navigator.clipboard.writeText(item.t)}catch(e){}toast('已复制')});
 if(item.k!=='sys')mk('引用',()=>{cxQuoteRef={w:item.m?'me':'pet',t:cxPreview(item).slice(0,40),id:item.id};$('cxQuoteText').textContent='引用：'+cxQuoteRef.t;$('cxQuoteBar').classList.remove('hidden')});
 mk('删除',()=>{CX=CX.filter(v=>v.id!==id);saveCx();renderCx()});
-const r=mel('div','row');r.append(btn('取消',closeModal));c.append(r)});
+document.body.append(m);
+const r=row.getBoundingClientRect();
+m.style.top=(r.top-46>=60?r.top-46:r.bottom+6)+'px';
+m.style.left=Math.min(Math.max(8,r.left),Math.max(8,innerWidth-m.offsetWidth-8))+'px';
+menuOpenAt=Date.now();
+try{getSelection().removeAllRanges()}catch(_){}
 },520);
 });
 ['pointerup','pointercancel','pointermove'].forEach(ev=>$('cxBody').addEventListener(ev,()=>clearTimeout(cxPressT)));
@@ -21040,7 +21041,7 @@ var iv=setInterval(function(){
  * v16 病因：版本检查 fetch 被旧 SW 的 ignoreSearch 快取匹配到旧 sw.js，永远读到旧版。
  * 以后每次发版记得一起 bump：sw.js 的 VERSION、下面 L_SW_VER、meta l-version＋L_VERSION、文件尾部 L_MAIN_END 标记。 */
 (function(){
-var L_VERSION='20261223-5',L_SW_VER=51;
+var L_VERSION='20261223-6',L_SW_VER=52;
 var checking=false,pendingVer=null,updTimer=null,regRef=null,lastCheck=0,waitingSW=false,reloading=false,busySince=0,hintShown=false;
 var hadController=false;try{hadController=!!(navigator.serviceWorker&&navigator.serviceWorker.controller)}catch(e){}
 function lockVisible(){try{var l=document.getElementById('lockScreen');return !!(l&&!l.classList.contains('hidden'))}catch(e){return false}}
@@ -25116,7 +25117,7 @@ boot();
 </script>
 
 <script>try{document.addEventListener('contextmenu',e=>{if(!e.target.closest('input,textarea,select,[contenteditable]'))e.preventDefault()})}catch(e){}
-/*L_MAIN_END_20261223-5*/</script>
+/*L_MAIN_END_20261223-6*/</script>
 
 <style id="tap-reliability-css">
 /* 点击可靠性：提示/已退场通知不拦点击；行内子元素不抢点击；去掉双击缩放等待 */
@@ -25182,6 +25183,20 @@ button img,button svg,a img,a svg{-webkit-user-drag:none;pointer-events:none}
  document.addEventListener('pointercancel',function(){rec=null},true);
 })();
 </script>
+<style id="glass-menu-css">
+/* 微透明玻璃菜單：所有彈出菜單/動作表/長按小橫條（Instagram 長按不動） */
+.msg-menu,.mm-more-menu{background:linear-gradient(118deg,rgba(255,255,255,.78),rgba(255,255,255,.58) 55%,rgba(255,255,255,.72));backdrop-filter:blur(20px) saturate(1.8);-webkit-backdrop-filter:blur(20px) saturate(1.8);border:1px solid rgba(255,255,255,.75);border-radius:14px;box-shadow:0 8px 28px rgba(30,32,40,.18);max-width:calc(100vw - 16px);overflow-x:auto;overflow-y:hidden;scrollbar-width:none}
+.msg-menu::-webkit-scrollbar,.mm-more-menu::-webkit-scrollbar{display:none}
+.msg-menu button,.mm-more-menu button{color:#23252b;padding:9px 12px;font-size:13px;flex:none;background:transparent}
+.msg-menu button+button,.mm-more-menu button+button{border-left:1px solid rgba(35,37,43,.10)}
+.msg-menu button:active,.mm-more-menu button:active{background:rgba(255,255,255,.65)}
+.msg-menu button:last-child{color:#e5484d}
+.modal-card,.mom-sheet,.mom-sheet-cancel,.wb2-sheet,.cx-sheet,.nt-pop,.nt-sheet,.cb-sheet,.mh-sheet,.mh-pld-sheet,.sy-clear-modal,.wx-chat-menu,.ig-chat-menu,.moru-menu{background:linear-gradient(118deg,rgba(255,255,255,.82),rgba(255,255,255,.64) 55%,rgba(255,255,255,.78));backdrop-filter:blur(22px) saturate(1.8);-webkit-backdrop-filter:blur(22px) saturate(1.8);border:1px solid rgba(255,255,255,.75);box-shadow:0 12px 36px rgba(30,32,40,.18)}
+.mom-sheet button,.wb2-sheet-btn{background:transparent}
+#chatScreen.wx-dark .wx-chat-menu{background:linear-gradient(118deg,rgba(52,52,52,.82),rgba(40,40,40,.68) 55%,rgba(52,52,52,.78));border-color:rgba(255,255,255,.22)}
+#chatScreen .plus-menu,#chatScreen .sticker-panel,.cx-plus-panel{background:rgba(250,250,250,.72);backdrop-filter:blur(20px) saturate(1.7);-webkit-backdrop-filter:blur(20px) saturate(1.7)}
+#chatScreen.wx-dark .plus-menu,#chatScreen.wx-dark .sticker-panel{background:rgba(26,26,26,.78)}
+</style>
 </body>
 
 </html>
