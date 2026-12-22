@@ -2,7 +2,7 @@
 <html lang="zh-Hans">
 <head>
 <meta charset="utf-8">
-<meta name="l-version" content="20261222-4">
+<meta name="l-version" content="20261222-6">
 <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#f6f7f9">
@@ -22,6 +22,19 @@ button{cursor:pointer}
 .phone:before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#221d2412,#211b2530 58%,#211b253f);z-index:-1}
 .statusbar{height:calc(env(safe-area-inset-top) + 35px);padding:env(safe-area-inset-top) 22px 0;display:flex;justify-content:space-between;align-items:center;color:white;text-shadow:0 1px 5px #0005;font-size:12px;flex:none}
 /* 微信頁：狀態欄上微信底色，桌面壁紙不漏進頂部 */
+body.wx-active .phone{background:#ededed}
+body.wx-active .statusbar{background:#ededed;color:#111;text-shadow:none}
+body.wx-active.wx-dark-active .phone{background:#1a1a1a}
+body.wx-active.wx-dark-active .statusbar{background:#1a1a1a;color:#ededed;text-shadow:none}
+/* 進任何非主屏幕軟體：狀態欄不透明，桌面美化圖不漏進頂部（微信規則在上、優先級由後寫的 wx 覆蓋見下） */
+body.app-active .phone{background:#fafafa}
+body.app-active .statusbar{background:#fafafa;color:#222;text-shadow:none}
+body.app-active[data-screen="imsgScreen"] .phone,body.app-active[data-screen="imsgScreen"] .statusbar,body.app-active[data-screen="imsgContactsScreen"] .phone,body.app-active[data-screen="imsgContactsScreen"] .statusbar,body.app-active[data-screen="imsgInfoScreen"] .phone,body.app-active[data-screen="imsgInfoScreen"] .statusbar{background:#f6f6f6}
+body.app-active[data-screen="moruChatScreen"] .phone,body.app-active[data-screen="moruChatScreen"] .statusbar,body.app-active[data-screen="moruContactsScreen"] .phone,body.app-active[data-screen="moruContactsScreen"] .statusbar{background:#f2f2f5}
+body.app-active[data-screen="settingsScreen"] .phone,body.app-active[data-screen="settingsScreen"] .statusbar,body.app-active[data-screen="notesScreen"] .phone,body.app-active[data-screen="notesScreen"] .statusbar{background:#f2f2f7}
+body.app-active[data-screen="tarotScreen"] .phone,body.app-active[data-screen="tarotScreen"] .statusbar{background:#fbf7f1}
+body.app-active[data-screen="surveyScreen"] .phone,body.app-active[data-screen="surveyScreen"] .statusbar{background:#fbf6f2}
+body.app-active[data-screen="lettersScreen"] .phone,body.app-active[data-screen="lettersScreen"] .statusbar{background:#f6f1ea}
 body.wx-active .phone{background:#ededed}
 body.wx-active .statusbar{background:#ededed;color:#111;text-shadow:none}
 body.wx-active.wx-dark-active .phone{background:#1a1a1a}
@@ -651,7 +664,7 @@ body.locked .phone{visibility:hidden}
 .moru-screen.moru-ink-light{--mink:#fff;--mink2:rgba(255,255,255,.74);--mink3:rgba(255,255,255,.52);--medge:rgba(255,255,255,.5);--medge-soft:rgba(255,255,255,.32)}
 .screen.app-screen.moru-screen{background-color:#eef1f0;background-image:var(--moru-wall,radial-gradient(120% 70% at 18% 0%,rgba(255,255,255,.9),rgba(255,255,255,0) 55%),radial-gradient(90% 60% at 86% 12%,rgba(255,255,255,.65),rgba(255,255,255,0) 60%),linear-gradient(180deg,#f7f9f8,#e4eae7));background-size:cover;background-position:center;padding-bottom:0}
 .moru-screen .moru-contact-card,.moru-screen .moru-capsule,.moru-screen .moru-round-btn,.moru-screen .moru-input-pill,.moru-screen .moru-b,.bub-prev .moru-b,.moru-screen .moru-plus button,.moru-screen .moru-day,.moru-screen .moru-search{background:linear-gradient(118deg,rgb(255 255 255/var(--mga-hi)),rgb(255 255 255/var(--mga)) 46%,rgb(255 255 255/var(--mga-lo)));backdrop-filter:blur(var(--mblur)) saturate(1.65);-webkit-backdrop-filter:blur(var(--mblur)) saturate(1.65);border:1px solid var(--medge-soft);box-shadow:inset 0 1px 0 rgba(255,255,255,.8),inset 0 -1px 0 rgba(255,255,255,.16),0 8px 24px rgba(25,35,30,.10)}
-.moru-screen .moru-menu,.moru-screen .moru-quote-bar,.sticker-panel.moru-sticker-panel{background:linear-gradient(118deg,rgb(255 255 255/.40),rgb(255 255 255/.24) 55%,rgb(255 255 255/.32));backdrop-filter:blur(28px) saturate(1.8);-webkit-backdrop-filter:blur(28px) saturate(1.8);border:1px solid rgba(255,255,255,.7);box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 18px 44px rgba(25,35,30,.18)}
+.moru-screen .moru-menu,.moru-screen .moru-quote-bar,.sticker-panel.moru-sticker-panel{background:linear-gradient(118deg,rgb(255 255 255/var(--mga-hi,.40)),rgb(255 255 255/var(--mga,.26)) 55%,rgb(255 255 255/var(--mga-lo,.12)));backdrop-filter:blur(var(--mblur,16px)) saturate(1.8);-webkit-backdrop-filter:blur(var(--mblur,16px)) saturate(1.8);border:1px solid rgba(255,255,255,.7);box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 18px 44px rgba(25,35,30,.18)}
 .moru-screen.moru-ink-light .moru-menu,.moru-screen.moru-ink-light .moru-quote-bar{background:linear-gradient(118deg,rgb(22 24 30/.52),rgb(22 24 30/.38) 55%,rgb(22 24 30/.46));border-color:rgba(255,255,255,.34)}
 .moru-screen .moru-round-btn{width:var(--mrbtn);height:var(--mrbtn);color:var(--mink);font-size:16px}
 .moru-screen .moru-round-btn svg{width:15px;height:15px;stroke:var(--mink);fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;display:block}
@@ -4162,6 +4175,8 @@ s.style.transform='';
 });
 activeScreen=id;
 document.body.classList.toggle('wx-active',id==='wechatScreen'||id==='chatScreen');
+document.body.classList.toggle('app-active',id!=='homeScreen'&&id!=='lockScreen');
+document.body.dataset.screen=id;
 try{applyWxVisualPrefs()}catch(e){}
 markUnreadSeen(id);
 if(id!=='homeScreen')exitEdit();
@@ -12280,8 +12295,19 @@ let SUR;try{SUR=J('l_sur',[])
 }catch(__e){__rep(__e,6493)}
 window.__s=6494;if(!Array.isArray(SUR))SUR=[];
 window.__s=6495;const saveSur=()=>S('l_sur',SUR);
+function surveyDelayRange(){try{const v=JSON.parse(ls('l_survey_delay')||'null');if(v&&isFinite(v.min)&&isFinite(v.max)){let a=Math.max(0,Math.min(3600,+v.min)),b=Math.max(0,Math.min(3600,+v.max));if(a>b)[a,b]=[b,a];return{min:a,max:b}}}catch(e){}return{min:4.5,max:11}}
 try{buildSub('surveyScreen','问卷',b=>{
  const pad=mel('div','feature-panel');
+ const dc=mel('div','feature-card');dc.append(mel('b','','回复时长'));
+ const dr=mel('div','');dr.style.cssText='display:flex;align-items:center;gap:8px;margin-top:8px;font-size:13px';
+ const cur=surveyDelayRange();
+ const mkIn=v=>{const i=mel('input');i.type='number';i.min='0';i.max='3600';i.step='0.5';i.value=v;i.style.cssText='width:76px;padding:7px 9px;border:1px solid #e3d5d5;border-radius:10px;font-size:14px;text-align:center;background:#fff';return i};
+ const inMin=mkIn(cur.min),inMax=mkIn(cur.max);
+ const saveD=()=>{let a=parseFloat(inMin.value),b2=parseFloat(inMax.value);if(!isFinite(a))a=4.5;if(!isFinite(b2))b2=11;a=Math.max(0,Math.min(3600,a));b2=Math.max(0,Math.min(3600,b2));if(a>b2)[a,b2]=[b2,a];lsSet('l_survey_delay',JSON.stringify({min:a,max:b2}))};
+ inMin.onchange=saveD;inMax.onchange=saveD;inMin.oninput=saveD;inMax.oninput=saveD;
+ dr.append(document.createTextNode('最短'),inMin,document.createTextNode('秒 ～ 最长'),inMax,document.createTextNode('秒'));
+ dc.append(dr,mel('div','feature-meta','他会在这个范围内随机回复，改完自动保存'));
+ pad.append(dc);
  pad.append(btn('+ 新建问卷',()=>openSurveyForm(),'pri'));
  if(!SUR.length)pad.append(mel('div','empty-tip','还没有问卷，点上方「+ 新建问卷」创建'));
  SUR.slice().sort((a,z)=>(z.ts||0)-(a.ts||0)).forEach(s=>{
@@ -12352,7 +12378,7 @@ function sendSurvey(id,channel){
  const msg='我给你发了一份问卷「'+s.title+'」，有空帮我填写一下吧。';
  if(channel==='imessage')addImMsg(1,msg,{go:'survey:'+id});else if(channel==='moru')addMoruMsg(1,msg,{go:'survey:'+id});else addMsg({m:1,k:'t',t:msg,go:'survey:'+id});
  if(activeScreen==='surveyScreen')RENDER.surveyScreen();
- const delay=4500+randInt(0,6500);
+ const _dr=surveyDelayRange();const delay=Math.round((_dr.min+Math.random()*Math.max(0,_dr.max-_dr.min))*1000);
  setTimeout(()=>{
   const target=SUR.find(v=>v.id===id);if(!target||target.status!=='sent')return;
   const answers=(target.qs||[]).map(q=>{
@@ -15114,9 +15140,11 @@ function fmtMoruTime(ts){const d=new Date(ts),p=n=>String(n).padStart(2,'0');ret
 const MORU_HEART='<svg viewBox="0 0 24 24"><path d="M12 20.5C6 16.5 3 13.2 3 9.6 3 6.9 5 5 7.4 5c1.8 0 3.5 1 4.6 2.6C13.1 6 14.8 5 16.6 5 19 5 21 6.9 21 9.6c0 3.6-3 6.9-9 10.9z"/></svg>';
 function moruHearts(){const h=mel('div','moru-hearts');h.setAttribute('aria-hidden','true');h.innerHTML=MORU_HEART.repeat(9);return h}
 function moruUiSize(){try{if(ls('l_moru_ui_size_v17')!=='1'){lsSet('l_moru_ui_size','roomy');lsSet('l_moru_ui_size_v17','1')}}catch(e){}const v=ls('l_moru_ui_size');return ['tiny','mid','roomy'].includes(v)?v:'roomy'}
-function applyMoruUi(){const sz=moruUiSize(),light=ls('l_moru_ink')==='light';['moruContactsScreen','moruChatScreen'].forEach(id=>{const el=$(id);if(!el)return;el.classList.toggle('moru-sz-tiny',sz==='tiny');el.classList.toggle('moru-sz-roomy',sz==='roomy');el.classList.toggle('moru-ink-light',light)})}
+function moruGlass(){let t=parseFloat(ls('l_moru_glass_trans'));if(!isFinite(t))t=74;t=Math.min(95,Math.max(0,t));let b=parseFloat(ls('l_moru_glass_blur'));if(!isFinite(b))b=16;b=Math.min(40,Math.max(0,b));return{trans:t,blur:b}}
+function applyMoruUi(){const sz=moruUiSize(),light=ls('l_moru_ink')==='light',g=moruGlass(),a=(100-g.trans)/100,vars={'--mga':a.toFixed(3),'--mga-hi':Math.min(.98,a+.14).toFixed(3),'--mga-lo':Math.max(0,a-.14).toFixed(3),'--mblur':g.blur+'px'};Object.keys(vars).forEach(k=>document.documentElement.style.setProperty(k,vars[k]));['moruContactsScreen','moruChatScreen'].forEach(id=>{const el=$(id);if(!el)return;el.classList.toggle('moru-sz-tiny',sz==='tiny');el.classList.toggle('moru-sz-roomy',sz==='roomy');el.classList.toggle('moru-ink-light',light);Object.keys(vars).forEach(k=>el.style.setProperty(k,vars[k]))})}
+try{applyMoruUi()}catch(e){}
 function openMoruWall(which){const contacts=which==='contacts',key=contacts?'l_moru_contacts_wall':'l_moru_wall',label=contacts?'联系人页':'聊天页';showModal(c=>{c.append(mel('h3','','换'+label+'壁纸'),mel('p','subnote','只换 moru '+label+'的壁纸，不影响'+(contacts?'聊天页':'联系人页')+'。传你自己的图，清透玻璃会透出这张壁纸。'));const r=mel('div','row');r.append(btn('上传自己的图',()=>{closeModal();pickImg(1200,v=>{lsSet(key,v);applyWalls();toast('moru '+label+'壁纸已更新')})},'pri'),btn('恢复默认',()=>{lsSet(key,'');applyWalls();closeModal();toast('已恢复'+label+'默认壁纸')}),btn('取消',closeModal));c.append(r)})}
-function openMoruUiModal(){showModal(c=>{c.append(mel('h3','','界面大小'));const seg=(items,cur,fn)=>{const d=mel('div','moru-seg');items.forEach(([k,t])=>{const b=mel('button',k===cur?'sel':'',t);b.onclick=()=>{fn(k);openMoruUiModal()};d.append(b)});return d};c.append(seg([['tiny','更小'],['mid','精致小'],['roomy','标准']],moruUiSize(),k=>{lsSet('l_moru_ui_size',k);applyMoruUi()}),mel('div','subnote','字色（深色壁纸选白字）'),seg([['dark','黑字'],['light','白字']],ls('l_moru_ink')==='light'?'light':'dark',k=>{lsSet('l_moru_ink',k);applyMoruUi()}));const r=mel('div','row');r.append(btn('完成',closeModal,'pri'));c.append(r)})}
+function openMoruUiModal(){showModal(c=>{c.append(mel('h3','','界面大小'));const seg=(items,cur,fn)=>{const d=mel('div','moru-seg');items.forEach(([k,t])=>{const b=mel('button',k===cur?'sel':'',t);b.onclick=()=>{fn(k);openMoruUiModal()};d.append(b)});return d};c.append(seg([['tiny','更小'],['mid','精致小'],['roomy','标准']],moruUiSize(),k=>{lsSet('l_moru_ui_size',k);applyMoruUi()}),mel('div','subnote','字色（深色壁纸选白字）'),seg([['dark','黑字'],['light','白字']],ls('l_moru_ink')==='light'?'light':'dark',k=>{lsSet('l_moru_ink',k);applyMoruUi()}));const g=moruGlass();const slider=(label,key,min,max,val,unit)=>{const wrap=mel('div','');const head=mel('div','subnote',label+' ');const num=mel('span','',val+unit);head.append(num);const inp=document.createElement('input');inp.type='range';inp.min=min;inp.max=max;inp.step=1;inp.value=val;inp.style.cssText='width:100%;accent-color:#111';inp.oninput=()=>{num.textContent=inp.value+unit;lsSet(key,inp.value);applyMoruUi()};wrap.append(head,inp);return wrap};c.append(slider('玻璃透明度','l_moru_glass_trans',0,95,g.trans,'%'),slider('毛玻璃程度','l_moru_glass_blur',0,40,g.blur,'px'),mel('div','subnote','透明度越大玻璃越透，毛玻璃越大背景越糊，拖动立刻生效。'));const r=mel('div','row');r.append(btn('完成',closeModal,'pri'));c.append(r)})}
 
 function renderMoruContacts(){
 applyMoruUi();
@@ -19712,7 +19740,7 @@ var iv=setInterval(function(){
  * v16 病因：版本检查 fetch 被旧 SW 的 ignoreSearch 快取匹配到旧 sw.js，永远读到旧版。
  * 以后每次发版记得一起 bump：sw.js 的 VERSION、下面 L_SW_VER、meta l-version＋L_VERSION、文件尾部 L_MAIN_END 标记。 */
 (function(){
-var L_VERSION='20261222-4',L_SW_VER=38;
+var L_VERSION='20261222-6',L_SW_VER=40;
 var checking=false,pendingVer=null,updTimer=null,regRef=null,lastCheck=0,waitingSW=false,reloading=false,busySince=0,hintShown=false;
 var hadController=false;try{hadController=!!(navigator.serviceWorker&&navigator.serviceWorker.controller)}catch(e){}
 function lockVisible(){try{var l=document.getElementById('lockScreen');return !!(l&&!l.classList.contains('hidden'))}catch(e){return false}}
@@ -23680,7 +23708,7 @@ boot();
 })();
 </script>
 
-<script>/*L_MAIN_END_20261222-4*/</script>
+<script>/*L_MAIN_END_20261222-6*/</script>
 </body>
 
 </html>
