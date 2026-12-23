@@ -2,7 +2,7 @@
 <html lang="zh-Hans">
 <head>
 <meta charset="utf-8">
-<meta name="l-version" content="20261223-19">
+<meta name="l-version" content="20261223-21">
 <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#7d8087">
@@ -4153,11 +4153,12 @@ if(__dt)__dt.textContent=__d.toLocaleDateString('zh-CN',{month:'long',day:'numer
 <input id="cardSearch" placeholder="搜索字卡关键词">
 <select id="cardFilter"></select>
 <div class="subnote" id="cardCount"></div>
-<div class="row" style="margin:6px 0"><button id="cardBatchToggle" style="flex:none;padding:7px 14px;font-size:13px">多选</button><span class="subnote">点「多选」后勾选很多张，一键移到分类，不用一张张选</span></div>
+<div class="row" style="margin:6px 0"><button id="cardBatchToggle" style="flex:none;padding:7px 14px;font-size:13px">多选</button><button id="cardDedupe" style="flex:none;padding:7px 14px;font-size:13px">查重</button><span class="subnote">点「多选」后勾选很多张，一键移到分类；点「查重」找完全相同的重复字卡</span></div>
+<div id="cardDedupePanel" class="hidden" style="background:#f4f6fb;border-radius:14px;padding:10px;margin:8px 0"><b id="cardDedupeTitle" style="font-size:13px">查重结果</b><div class="subnote" id="cardDedupeSummary" style="margin:4px 0"></div><div id="cardDedupeList" style="max-height:260px;overflow:auto;font-size:13px"></div><div class="row" style="margin-top:8px"><button id="cardDedupeDel" style="color:#c0614b">删除重复（每组保留 1 张）</button><button id="cardDedupeClose">取消</button></div></div>
 <div id="cardBatchBar" class="hidden">
 <div class="row"><b id="cardSelCount" style="font-size:13px">已选 0 张</b><button id="cardSelAll">全选当前列表</button><button id="cardSelNone">取消全选</button></div>
 <div class="row" style="margin-top:8px"><select id="cardBatchCat"></select><button id="cardBatchMove">移到这个分类</button></div>
-<div class="row" style="margin-top:8px"><button id="cardBatchDel" style="color:#c0614b">批量删除</button><button id="cardBatchExit">退出多选</button></div>
+<div class="row" style="margin-top:8px"><button id="cardBatchDel" style="color:#c0614b">批量删除</button><button id="cardDedupe2">查重</button><button id="cardBatchExit">退出多选</button></div>
 </div>
 <div id="cardList"></div>
 <button id="cardMore" class="hidden" style="margin-top:8px">显示更多</button>
@@ -4985,6 +4986,12 @@ renderWeibo();
 return;
 }
 }
+if(activeScreen==='musicScreen'&&window.__musicHome&&window.__musicHome.back&&window.__musicHome.back())return;
+if(activeScreen==='cinemaScreen'){
+if(window.__cinema&&window.__cinema.back&&window.__cinema.back())return;
+if(window.__cinemaBili&&window.__cinemaBili.back&&window.__cinemaBili.back())return;
+}
+if(activeScreen==='notesScreen'&&window.__notesBack&&window.__notesBack())return;
 setScreen('homeScreen');
 }
 
@@ -6079,6 +6086,24 @@ if(!confirm('删除选中的 '+cardSel.size+' 张字卡？'))return;
 CL.cards=CL.cards.filter(c=>!cardSel.has(c.id));const n=cardSel.size;cardSel.clear();
 saveLib();refreshCatSelects();renderCards();toast('已删除 '+n+' 张');
 };
+let cardDupGroups=[];
+function cardFindDupes(){const m=new Map();CL.cards.forEach(c=>{if(!m.has(c.t))m.set(c.t,[]);m.get(c.t).push(c)});return [...m.entries()].filter(([,a])=>a.length>1).map(([t,a])=>({t,cards:a}))}
+function cardDedupeShow(){cardDupGroups=cardFindDupes();const panel=$('cardDedupePanel');panel.classList.remove('hidden');
+const extra=cardDupGroups.reduce((n,g)=>n+g.cards.length-1,0);
+$('cardDedupeSummary').textContent=cardDupGroups.length?('主字卡库共 '+CL.cards.length+' 张，找到 '+cardDupGroups.length+' 组重复、多出 '+extra+' 张。删除时每组保留第一张，不会自动删除，确认后才删。'):'主字卡库共 '+CL.cards.length+' 张，没有完全相同的重复字卡。';
+const box=$('cardDedupeList');box.replaceChildren();
+cardDupGroups.forEach(g=>{const r=document.createElement('div');r.className='cardrow';const t=document.createElement('div');t.className='t';t.textContent=g.t;const n=document.createElement('span');n.className='subnote';n.style.flex='none';n.textContent='× '+g.cards.length+'（'+g.cards.map(c=>c.c||'未分组').join('、')+'）';r.append(t,n);box.append(r)});
+$('cardDedupeDel').classList.toggle('hidden',!cardDupGroups.length);
+panel.scrollIntoView({block:'nearest'});}
+$('cardDedupe').onclick=cardDedupeShow;
+$('cardDedupe2').onclick=cardDedupeShow;
+$('cardDedupeClose').onclick=()=>{$('cardDedupePanel').classList.add('hidden');cardDupGroups=[]};
+$('cardDedupeDel').onclick=()=>{const groups=cardFindDupes();const extra=groups.reduce((n,g)=>n+g.cards.length-1,0);
+if(!extra){cardDedupeShow();return toast('没有重复字卡了')}
+if(!confirm('删除 '+extra+' 张重复字卡？共 '+groups.length+' 组，每组保留 1 张。'))return;
+const del=new Set();groups.forEach(g=>g.cards.slice(1).forEach(c=>del.add(c.id)));
+CL.cards=CL.cards.filter(c=>!del.has(c.id));del.forEach(id=>cardSel.delete(id));
+saveLib();refreshCatSelects();renderCards();cardDedupeShow();toast('已删除 '+extra+' 张重复字卡');};
 }catch(__e){__rep(__e,7451)}
 try{$('addCard').onclick=()=>{
 const t=$('newCardText').value.trim();
@@ -21265,7 +21290,7 @@ var iv=setInterval(function(){
  * v16 病因：版本检查 fetch 被旧 SW 的 ignoreSearch 快取匹配到旧 sw.js，永远读到旧版。
  * 以后每次发版记得一起 bump：sw.js 的 VERSION、下面 L_SW_VER、meta l-version＋L_VERSION、文件尾部 L_MAIN_END 标记。 */
 (function(){
-var L_VERSION='20261223-19',L_SW_VER=65;
+var L_VERSION='20261223-21',L_SW_VER=67;
 var checking=false,pendingVer=null,updTimer=null,regRef=null,lastCheck=0,waitingSW=false,reloading=false,busySince=0,hintShown=false;
 var hadController=false;try{hadController=!!(navigator.serviceWorker&&navigator.serviceWorker.controller)}catch(e){}
 function lockVisible(){try{var l=document.getElementById('lockScreen');return !!(l&&!l.classList.contains('hidden'))}catch(e){return false}}
@@ -21600,6 +21625,7 @@ const t=el('div','nt-tools');t.append(B('格式',format),I('check',list),I('tabl
 [['<b>B</b>','bold'],['<i>I</i>','italic'],['<u>U</u>','underline'],['<s>S</s>','strikeThrough']].forEach(([h,c])=>{const b=B('',()=>ex(c));b.innerHTML=h;t.append(b)});
 t.append(I('pencil',()=>ex('hiliteColor','#ffe58a')),I('link',()=>{const u=prompt('連結網址','https://');if(u)ex('createLink',u)}),I('out',()=>ex('outdent')),I('inn',()=>ex('indent')),I('up',()=>move(-1)),I('down',()=>move(1)),I('quote',()=>ex('formatBlock','blockquote')),I('list',()=>ex('insertUnorderedList')));
 const idle=el('div','nt-idle');idle.append(grp(I('check',()=>{ed.focus();list()}),I('clip',()=>{ed.focus();photo()}),I('mark',draw)),I('pen',()=>{if(ed.textContent||cur.ink||ed.querySelector('img,table')){sync();create()}},'nt-pill'));S.append(t,idle)}
+window.__notesBack=()=>{if(view==='edit'){leave();return true}if(view==='list'){view='home';q='';render();return true}return false};
 RENDER.notesScreen=()=>{view='home';editing=false;q='';allow=false;cur=null;loadWrites();render();setTimeout(()=>{if(activeScreen==='notesScreen'&&view!=='edit')loadAsks()},2500)};
 const vv=window.visualViewport;if(vv)vv.addEventListener('resize',()=>{S.style.bottom=Math.max(0,$('phone').getBoundingClientRect().bottom-vv.height-vv.offsetTop)+'px'});
 renderPager();
@@ -23928,7 +23954,7 @@ return true;
 }
 try{setInterval(()=>{hisInviteTick(false)},30000)}catch(e){}
 syncTogetherUI();
-window.__cinema={parse:parseCinemaInput,embedUrl,biliUrl,openVideo,leave,enter,sendText,lib,chats,cur:()=>cur,ambientRunning:()=>!!ambientTimer,tickAmbient,renameVideo,removeVideo,danmaku:()=>danmaku,setDanmaku,setReplyMs:v=>{replyMs=v},frame:()=>frame,loadFeed,renderFeed,favs,spawnDanmaku,setHisDm,hisDm:()=>hisDm,showView,view:()=>view,md5hex,normItem,ensureCid,setJsonpMs:v=>{jsonpMs=v},together:()=>together,setTogether,inviteHim,exitTogether,hisInvite:()=>hisInvite,acceptHisInvite,declineHisInvite,tickHisInvite:()=>hisInviteTick(true),setInviteMs:v=>{inviteMs=v}};
+window.__cinema={back:()=>{if(view==='player'){leave();showView('home');return true}return false},parse:parseCinemaInput,embedUrl,biliUrl,openVideo,leave,enter,sendText,lib,chats,cur:()=>cur,ambientRunning:()=>!!ambientTimer,tickAmbient,renameVideo,removeVideo,danmaku:()=>danmaku,setDanmaku,setReplyMs:v=>{replyMs=v},frame:()=>frame,loadFeed,renderFeed,favs,spawnDanmaku,setHisDm,hisDm:()=>hisDm,showView,view:()=>view,md5hex,normItem,ensureCid,setJsonpMs:v=>{jsonpMs=v},together:()=>together,setTogether,inviteHim,exitTogether,hisInvite:()=>hisInvite,acceptHisInvite,declineHisInvite,tickHisInvite:()=>hisInviteTick(true),setInviteMs:v=>{inviteMs=v}};
 renderPager();
 }
 boot();
@@ -24172,7 +24198,7 @@ const fmtN=n=>{n=Number(n)||0;return n>=1e8?(n/1e8).toFixed(1)+'亿':n>=1e4?(n/1
 const artistOf=s=>(s.ar||s.artists||[]).map(a=>a.name).join(' / ');
 const coverOf=s=>escU((s.al&&s.al.picUrl)||(s.album&&s.album.picUrl)||'');
 let view='home',tab='me',subTab='recent',profTab='music',modeLabel='',busy=false;
-let plDetail=null,plFilter='',plFilterOn=false,plReversed=false;
+let plDetail=null,plFilter='',plFilterOn=false,plReversed=false,plFromTab='me';
 let sleepCfg=Object.assign({last:45,smart:false,finish:true},J('l_music_sleep',{}));
 let sleepMin=0,sleepEndAt=0,sleepTick=null,sleepWaitFinish=false,sleepSmartCut=false,lastInteractAt=Date.now();
 let profile=J('l_music_profile',null),lists=null,discoverPls=null,hotWords=null,searchRes=[];
@@ -24402,6 +24428,13 @@ function showView(v){
   scr.classList.toggle('mh-home',v!=='player');
   updateMini();updateModeLabel();
 }
+/* 右滑/返回逐層退：播放頁→歌單詳情→來時的頁（個人主頁）→發現主頁→（false=回桌面） */
+function musicBack(){
+  if(view==='player'){showView(plDetail?'playlist':'home');renderHome();return true}
+  if(view==='playlist'){tab=plFromTab||'me';showView('home');renderHome();scroll.scrollTop=0;return true}
+  if(tab!=='discover'){tab='discover';renderHome();scroll.scrollTop=0;return true}
+  return false;
+}
 function updateModeLabel(){
   modeEl.textContent=modeLabel||'';
 }
@@ -24484,6 +24517,7 @@ async function playSongs(songs,label){
   renderTracks(songs);showView('player');updateModeLabel();playTrack(0,true);
 }
 function openSongDetail(d){
+  if(view!=='playlist')plFromTab=tab;
   plDetail=d;plFilter='';plFilterOn=false;plReversed=false;
   curListName=d.name||curListName;modeLabel='';
   showView('playlist');renderHome();scroll.scrollTop=0;updateModeLabel();
@@ -24504,7 +24538,7 @@ function renderPlaylistDetail(){
   const head=el('div','mh-pld-head');
   if(d.cover)head.style.backgroundImage='url("'+d.cover+'?param=600y600")';
   const top=el('div','mh-pld-top');
-  const back=el('button','','‹');back.title='返回';back.onclick=()=>{showView('home');renderHome();scroll.scrollTop=0};
+  const back=el('button','','‹');back.title='返回';back.onclick=()=>musicBack();
   const srch=el('button','','⌕');srch.title='搜索';srch.onclick=()=>{tab='search';showView('home');renderHome();scroll.scrollTop=0};
   const dots=el('button','','⋮');dots.title='更多';dots.onclick=()=>toast(d.name+' · '+(d.songs?d.songs.length:0)+' 首');
   top.append(back,el('span','sp'),srch,dots);head.append(top);
@@ -24708,7 +24742,7 @@ function renderMe(){
   if(bg)hero.style.backgroundImage='url("'+bg+'")';
   hero.onclick=e=>{if(!e.target.closest('button')&&!e.target.closest('.mh-av'))pickProfImg('bg')};
   const top=el('div','mh-top');
-  const back=el('button','','‹');back.title='主屏幕';back.onclick=()=>setScreen('homeScreen');
+  const back=el('button','','‹');back.title='返回';back.onclick=()=>{if(!musicBack())setScreen('homeScreen')};
   const plus=el('button','','＋');plus.title='导入歌单';plus.onclick=()=>setScreen('musicSetScreen');
   const srch=el('button','','⌕');srch.onclick=()=>{tab='search';renderHome()};
   const dots=el('button','','⋮');dots.onclick=()=>openEditSheet();
@@ -25061,7 +25095,7 @@ RENDER.musicScreen=function(){
   fetchLists().then(()=>{if(view==='home'&&tab==='me')renderHome()}).catch(()=>{if(view==='home'&&tab==='me')renderHome()});
 };
 showView('home');renderHome();
-window.__musicHome={showView,view:()=>view,tab:()=>tab,setTab:t=>{tab=t;renderHome()},
+window.__musicHome={showView,back:musicBack,view:()=>view,tab:()=>tab,setTab:t=>{tab=t;renderHome()},
   renderHome,startHeart,startRoam,petSearchNow,openInviteSheet,closeInviteSheet,invitePet,
   modeLabel:()=>modeLabel,petLikedSongs,openTimerSheet,closeTimerSheet,startSleep,cancelSleep,expireSleep,
   openEditSheet,pickProfImg,clearProfImg,openPlaylist,openSongDetail,plDetail:()=>plDetail,sleepState:()=>({min:sleepMin,endAt:sleepEndAt,waitFinish:sleepWaitFinish,remain:sleepRemainSec(),cfg:Object.assign({},sleepCfg)}),likedPlaylist:()=>likedPlaylist(),
@@ -25334,14 +25368,14 @@ feed.addEventListener('click',e=>{
   toast('已加入稍后再看');
 },true);
 showPage('home');
-window.__cinemaBili={showPage,page:()=>page,openLinkSheet,closeLinkSheet,renderMe,later};
+window.__cinemaBili={showPage,back:()=>{if(page!=='home'){showPage('home');return true}return false},page:()=>page,openLinkSheet,closeLinkSheet,renderMe,later};
 }
 boot();
 })();
 </script>
 
 <script>try{document.addEventListener('contextmenu',e=>{if(!e.target.closest('input,textarea,select,[contenteditable]'))e.preventDefault()})}catch(e){}
-/*L_MAIN_END_20261223-19*/</script>
+/*L_MAIN_END_20261223-21*/</script>
 
 <style id="tap-reliability-css">
 /* 点击可靠性：提示/已退场通知不拦点击；行内子元素不抢点击；去掉双击缩放等待 */
