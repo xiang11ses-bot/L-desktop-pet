@@ -2,7 +2,7 @@
 <html lang="zh-Hans">
 <head>
 <meta charset="utf-8">
-<meta name="l-version" content="20261223-15">
+<meta name="l-version" content="20261223-16">
 <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#7d8087">
@@ -43,7 +43,8 @@ body.wx-active.wx-dark-active .statusbar{background:#1a1a1a;color:#ededed;text-s
 body.app-active .phone{background:#fafafa}
 body.app-active .statusbar{background:#fafafa;color:#222;text-shadow:none}
 body.app-active[data-screen="imsgScreen"] .phone,body.app-active[data-screen="imsgScreen"] .statusbar,body.app-active[data-screen="imsgContactsScreen"] .phone,body.app-active[data-screen="imsgContactsScreen"] .statusbar,body.app-active[data-screen="imsgInfoScreen"] .phone,body.app-active[data-screen="imsgInfoScreen"] .statusbar{background:#f6f6f6}
-body.app-active[data-screen="moruChatScreen"] .phone,body.app-active[data-screen="moruChatScreen"] .statusbar,body.app-active[data-screen="moruContactsScreen"] .phone,body.app-active[data-screen="moruContactsScreen"] .statusbar{background:#f2f2f5}
+body.app-active[data-screen="moruChatScreen"] .phone,body.app-active[data-screen="moruContactsScreen"] .phone{background:transparent}
+body.app-active[data-screen="moruChatScreen"] .statusbar,body.app-active[data-screen="moruContactsScreen"] .statusbar{background:transparent;position:relative;z-index:6;pointer-events:none}
 body.app-active[data-screen="settingsScreen"] .phone,body.app-active[data-screen="settingsScreen"] .statusbar,body.app-active[data-screen="notesScreen"] .phone,body.app-active[data-screen="notesScreen"] .statusbar{background:#f2f2f7}
 body.app-active[data-screen="tarotScreen"] .phone,body.app-active[data-screen="tarotScreen"] .statusbar{background:#fbf7f1}
 body.app-active[data-screen="surveyScreen"] .phone,body.app-active[data-screen="surveyScreen"] .statusbar{background:#fbf6f2}
@@ -757,6 +758,15 @@ body.locked .phone{visibility:hidden}
 .moru-seg{display:flex;gap:3px;padding:3px;border-radius:999px;background:#f1f3f2;border:1px solid #e3e8e5;margin-top:6px}
 .moru-seg button{flex:1;min-height:32px;border:0;border-radius:999px;background:transparent;font-size:12.5px;color:#5f636e;cursor:pointer}
 .moru-seg button.sel{background:#161616;color:#fff;font-weight:600}
+/* moru 纯玻璃：上下无导航底，壁纸全透，只悬浮细白边玻璃胶囊/圆钮 */
+#moruChatScreen,#moruContactsScreen{inset:0;padding-top:calc(env(safe-area-inset-top) + 35px);padding-bottom:0}
+#moruContactsScreen .moru-c-head{background:none;border:0;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none}
+#moruChatScreen .moru-head{position:absolute;top:calc(env(safe-area-inset-top) + 35px);left:0;right:0;z-index:4;background:none;border:0;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;pointer-events:none}
+#moruChatScreen .moru-head>*{pointer-events:auto}
+#moruChatScreen .moru-compose{position:absolute;left:0;right:0;bottom:0;z-index:4;background:none;border:0;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;pointer-events:none}
+#moruChatScreen .moru-compose>*{pointer-events:auto}
+#moruChatScreen .moru-body{padding-top:54px;padding-bottom:66px;padding-bottom:calc(66px + env(safe-area-inset-bottom))}
+#moruChatScreen .moru-quote-bar,#moruChatScreen .moru-plus,#moruChatScreen .moru-sticker-panel{position:relative;z-index:3;margin-bottom:calc(58px + env(safe-area-inset-bottom))}
 
 .im-quote-bar{display:flex;align-items:center;gap:8px;padding:6px 12px;background:#f2f2f7;border-top:1px solid #e5e5ea;font-size:12px;color:#555;flex:none}
 .im-quote-bar span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -21247,7 +21257,7 @@ var iv=setInterval(function(){
  * v16 病因：版本检查 fetch 被旧 SW 的 ignoreSearch 快取匹配到旧 sw.js，永远读到旧版。
  * 以后每次发版记得一起 bump：sw.js 的 VERSION、下面 L_SW_VER、meta l-version＋L_VERSION、文件尾部 L_MAIN_END 标记。 */
 (function(){
-var L_VERSION='20261223-15',L_SW_VER=61;
+var L_VERSION='20261223-16',L_SW_VER=62;
 var checking=false,pendingVer=null,updTimer=null,regRef=null,lastCheck=0,waitingSW=false,reloading=false,busySince=0,hintShown=false;
 var hadController=false;try{hadController=!!(navigator.serviceWorker&&navigator.serviceWorker.controller)}catch(e){}
 function lockVisible(){try{var l=document.getElementById('lockScreen');return !!(l&&!l.classList.contains('hidden'))}catch(e){return false}}
@@ -25323,7 +25333,7 @@ boot();
 </script>
 
 <script>try{document.addEventListener('contextmenu',e=>{if(!e.target.closest('input,textarea,select,[contenteditable]'))e.preventDefault()})}catch(e){}
-/*L_MAIN_END_20261223-15*/</script>
+/*L_MAIN_END_20261223-16*/</script>
 
 <style id="tap-reliability-css">
 /* 点击可靠性：提示/已退场通知不拦点击；行内子元素不抢点击；去掉双击缩放等待 */
