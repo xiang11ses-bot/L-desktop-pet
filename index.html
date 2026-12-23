@@ -2,7 +2,7 @@
 <html lang="zh-Hans">
 <head>
 <meta charset="utf-8">
-<meta name="l-version" content="20261223-11">
+<meta name="l-version" content="20261223-12">
 <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#f6f7f9">
@@ -6851,7 +6851,6 @@ function sendSticker(sid){
 const sq=quoteRef;
 addMsg({m:1,k:'s',sid,q:sq});try{window.petMaybeFav&&window.petMaybeFav({k:'s',sid})}catch(e){}
 clearQuote();
-$('stickerPanel').classList.add('hidden');
 scheduleReply();
 }
 function sendDice(){
@@ -13792,7 +13791,7 @@ const l=getStickers();
 if(!l.length)gr.append(mel('div','empty-tip','还没有表情包，去「设置 → 表情包」导入吧'));
 l.forEach(x=>{const d=mel('div','st');const im=mel('img');im.src=x.src;d.append(im);d.onclick=()=>{
 thread.push({id:uid(),from:'me',k:'s',sid:x.id,t:'',q:wbDmQuote,rd:0,ts:Date.now()});
-wbDmQuote=null;wbDmStkOn=false;saveWbDms();renderWeibo();wbDmReply(thread,isCo);
+wbDmQuote=null;saveWbDms();renderWeibo();wbDmReply(thread,isCo);
 };gr.append(d)});
 sp.append(sh,gr);dmWrap.append(sp);
 }
@@ -15707,7 +15706,6 @@ function sendImSticker(sid){
 const q=imQuoteRef;
 clearImQuote();
 addImMsg(1,'',{k:'s',sid,q});
-$('imStickerPanel').classList.add('hidden');
 imScheduleReply();
 }
 try{$('imPokeBtn').onclick=()=>imScheduleReply();}catch(__e){__rep(__e,8875)}
@@ -15943,7 +15941,6 @@ const q=moruQuoteRef;addMoruMsg(1,t,{q});inp.value='';clearMoruQuote();moruSyncS
 }
 function sendMoruSticker(sid){
 const q=moruQuoteRef;addMoruMsg(1,'',{k:'s',sid,q});clearMoruQuote();
-$('moruStickerPanel').classList.add('hidden');
 moruScheduleReply();
 }
 let moruTimer=null,moruBusy=false;
@@ -18533,7 +18530,7 @@ function renderIgStk(){
 const g=$('igStkGrid');g.replaceChildren();
 const l=getStickers();
 if(!l.length){g.append(mel('div','empty-tip','还没有表情包，去「设置 → 表情包」导入吧'));return}
-l.forEach(x=>{const d=mel('div','st');const im=mel('img');im.src=x.src;d.append(im);d.onclick=()=>{igSend(x.id);$('igStk').classList.add('hidden')};g.append(d)});
+l.forEach(x=>{const d=mel('div','st');const im=mel('img');im.src=x.src;d.append(im);d.onclick=()=>{igSend(x.id)};g.append(d)});
 }
 window.__s=10531;const IG_RX_DEF=['💖','🤍','🫶','💕','🥹','😋'];
 function closeIgMenu(){const o=$('igMo');if(o)o.remove()}
@@ -18871,7 +18868,7 @@ e.preventDefault();thMenu(post.dataset.id);
 });
 }
 function renderThStk(){
-renderStickerGridInto($('thStkGrid'),sid=>{thSend(sid);$('thStk').classList.add('hidden')});
+renderStickerGridInto($('thStkGrid'),sid=>{thSend(sid)});
 }
 function thQuoteText(x){
 return x.k==='s'?'[表情包]':x.k==='v'?'[语音]':String(x.t||'').slice(0,60);
@@ -20589,7 +20586,7 @@ $('cxPhotoFile').onchange=e=>{const f=e.target.files[0];if(!f)return;readImage(f
 $('cxPlusSticker').onclick=()=>{
 const st=getStickers();if(!st.length)return toast('还没有表情包，先去设置导入');
 showModal(c=>{c.append(mel('h3','','选择表情包'));const g=mel('div','sticker-grid');
-st.forEach(x=>{const im=mel('img');im.src=x.src;im.onclick=()=>{closeModal();addCxMsg(1,'',{k:'s',sid:x.id});$('cxPlusPanel').classList.remove('show');cxScheduleReply()};g.append(im)});
+st.forEach(x=>{const im=mel('img');im.src=x.src;im.onclick=()=>{addCxMsg(1,'',{k:'s',sid:x.id});cxScheduleReply()};g.append(im)});
 c.append(g);const r=mel('div','row');r.append(btn('取消',closeModal));c.append(r)});
 };
 $('cxPlusHeart').onclick=()=>{addCxMsg(1,'♡');$('cxPlusPanel').classList.remove('show');cxScheduleReply()};
@@ -21122,7 +21119,7 @@ var iv=setInterval(function(){
  * v16 病因：版本检查 fetch 被旧 SW 的 ignoreSearch 快取匹配到旧 sw.js，永远读到旧版。
  * 以后每次发版记得一起 bump：sw.js 的 VERSION、下面 L_SW_VER、meta l-version＋L_VERSION、文件尾部 L_MAIN_END 标记。 */
 (function(){
-var L_VERSION='20261223-11',L_SW_VER=57;
+var L_VERSION='20261223-12',L_SW_VER=58;
 var checking=false,pendingVer=null,updTimer=null,regRef=null,lastCheck=0,waitingSW=false,reloading=false,busySince=0,hintShown=false;
 var hadController=false;try{hadController=!!(navigator.serviceWorker&&navigator.serviceWorker.controller)}catch(e){}
 function lockVisible(){try{var l=document.getElementById('lockScreen');return !!(l&&!l.classList.contains('hidden'))}catch(e){return false}}
@@ -25198,7 +25195,7 @@ boot();
 </script>
 
 <script>try{document.addEventListener('contextmenu',e=>{if(!e.target.closest('input,textarea,select,[contenteditable]'))e.preventDefault()})}catch(e){}
-/*L_MAIN_END_20261223-11*/</script>
+/*L_MAIN_END_20261223-12*/</script>
 
 <style id="tap-reliability-css">
 /* 点击可靠性：提示/已退场通知不拦点击；行内子元素不抢点击；去掉双击缩放等待 */
