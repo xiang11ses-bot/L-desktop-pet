@@ -2,7 +2,7 @@
 <html lang="zh-Hans">
 <head>
 <meta charset="utf-8">
-<meta name="l-version" content="20261223-8">
+<meta name="l-version" content="20261223-9">
 <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#f6f7f9">
@@ -1140,6 +1140,41 @@ body.locked .phone{visibility:hidden}
 .icity-nav button .ico{font-size:19px;line-height:1}
 .icity-nav button.center-write{margin-top:-14px;background:#fff;border:1px solid #e6e8ec;border-radius:20px;width:54px;height:40px;justify-content:center;color:#3c8ce7;box-shadow:0 3px 10px #0001}
 
+
+/* iCity 深色模式 */
+#icityScreen.ic-dark{background:#111;color:#ededed}
+#icityScreen.ic-dark .icity-top{background:#1a1a1a;border-bottom-color:#2c2c2c}
+#icityScreen.ic-dark .icity-brand{color:#ededed}
+#icityScreen.ic-dark .icity-brand small{color:#8a8a8a}
+#icityScreen.ic-dark .icity-top-acts button{color:#ededed}
+#icityScreen.ic-dark .icity-quick-write{background:#191919;border-bottom-color:#2c2c2c}
+#icityScreen.ic-dark .icity-quick-write span{color:#8a8a8a}
+#icityScreen.ic-dark .icity-quick-write img,#icityScreen.ic-dark .icity-feed-user img,#icityScreen.ic-dark .ic-me-av{background:#2c2c2c}
+#icityScreen.ic-dark .icity-banner-card,#icityScreen.ic-dark .icity-feed-card,#icityScreen.ic-dark .ic-me-card,#icityScreen.ic-dark .ic-me-menu{background:#191919;border-color:#2c2c2c;color:#ededed}
+#icityScreen.ic-dark .icity-bday-strip{background:linear-gradient(90deg,#1d2b3a,#1a2430);color:#ededed}
+#icityScreen.ic-dark .icity-month-bar{color:#8a8a8a}
+#icityScreen.ic-dark .icity-month-tag{background:#3a2c17;color:#e8a84c}
+#icityScreen.ic-dark .icity-feed-user b{color:#ededed}
+#icityScreen.ic-dark .icity-feed-user small,#icityScreen.ic-dark .icity-feed-date{color:#8a8a8a}
+#icityScreen.ic-dark .icity-feed-body{color:#e6e6e6}
+#icityScreen.ic-dark .icity-feed-foot{border-top-color:#2c2c2c;color:#8a8a8a}
+#icityScreen.ic-dark .icity-feed-foot button{color:#8a8a8a}
+#icityScreen.ic-dark .icity-feed-foot button.on{color:#ff7aa2}
+#icityScreen.ic-dark .ic-me-av{border-color:#191919}
+#icityScreen.ic-dark .ic-me-name,#icityScreen.ic-dark .ic-me-stats b{color:#ededed}
+#icityScreen.ic-dark .ic-me-id,#icityScreen.ic-dark .ic-me-loc,#icityScreen.ic-dark .ic-me-stats small{color:#8a8a8a}
+#icityScreen.ic-dark .ic-me-pill{background:#232323;border-color:#333;color:#bdbdbd}
+#icityScreen.ic-dark .ic-me-btn{background:#232323;border-color:#333;color:#ededed}
+#icityScreen.ic-dark .ic-me-btn.gold{background:#33270f;border-color:#6b5518;color:#e8c15c}
+#icityScreen.ic-dark .ic-me-stats{border-top-color:#2c2c2c}
+#icityScreen.ic-dark .ic-me-row{background:#191919;border-bottom-color:#2c2c2c;color:#ededed}
+#icityScreen.ic-dark .ic-me-row .arr{color:#666}
+#icityScreen.ic-dark .icity-nav{background:#1a1a1a;border-top-color:#2c2c2c}
+#icityScreen.ic-dark .icity-nav button{color:#8a8a8a}
+#icityScreen.ic-dark .icity-nav button.on{color:#5aa9f5}
+#icityScreen.ic-dark .icity-nav button.center-write{background:#232323;border-color:#333;color:#5aa9f5;box-shadow:none}
+#icityScreen.ic-dark .empty-tip{color:#8a8a8a}
+body.app-active[data-screen="icityScreen"]:has(#icityScreen.ic-dark) .statusbar{background:#1a1a1a;color:#ededed;text-shadow:none}
 .qcard{border:1px solid #edeef0;border-radius:12px;padding:10px;margin:8px 0;background:#fcfcfd}
 .pill-row{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
 .pill{border:1px solid #e9e9eb;background:#fff;color:#5f6987;border-radius:999px;padding:5px 11px;font-size:12px}
@@ -15131,9 +15166,9 @@ box.append(qw);
 const bCard=mel('div','icity-banner-card');
 const strip=mel('div','icity-bday-strip');
 const sLeft=mel('div');
-const sTitle=mel('div');sTitle.style.cssText='font-size:12px;font-weight:700;color:#1f2329';
+const sTitle=mel('div');sTitle.style.cssText='font-size:12px;font-weight:700';
 sTitle.append(mel('span','icity-bday-badge','纪念日'),document.createTextNode(' '+(IC_PROF.bdayTitle||'与 L 的纪念日')));
-const sSub=mel('div');sSub.style.cssText='font-size:11px;color:#5a6577;margin-top:2px';sSub.textContent=IC_PROF.bdayDesc||'今天也是值得纪念的一天～';
+const sSub=mel('div');sSub.style.cssText='font-size:11px;opacity:.65;margin-top:2px';sSub.textContent=IC_PROF.bdayDesc||'今天也是值得纪念的一天～';
 sLeft.append(sTitle,sSub);
 const cta=mel('button','icity-bday-cta','留念一下');
 cta.onclick=()=>openIcCompose();
@@ -15218,6 +15253,10 @@ addMenuRow('✎','去写信','打开写信',()=>setScreen('lettersScreen'));
 box.append(menu);
 }
 
+function icTheme(){return ls('l_icity_theme')||'system'}
+function icIsDark(){const t=icTheme();return t==='dark'||(t==='system'&&window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches)}
+function icApplyTheme(){const scr=$('icityScreen');if(scr)scr.classList.toggle('ic-dark',icIsDark());const b=$('icThemeBtn');if(b)b.textContent=icIsDark()?'☀️':'🌙'}
+try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{if(icTheme()==='system')icApplyTheme()})}catch(e){}
 function renderIcity(){
 ensureIcSeed();
 let scr=$('icityScreen');
@@ -15226,8 +15265,10 @@ scr=mel('section','screen app-screen icity-screen');scr.id='icityScreen';
 const top=mel('div','icity-top');
 const brand=mel('div','icity-brand','iCity');brand.append(mel('small','','城市日常'));
 const acts=mel('div','icity-top-acts');
+const themeBtn=btn('🌙',()=>{lsSet('l_icity_theme',icIsDark()?'light':'dark');icApplyTheme();toast(icIsDark()?'iCity 深色模式':'iCity 普通模式')});themeBtn.id='icThemeBtn';themeBtn.title='深色模式';
 acts.append(
 btn('🔍',()=>toast('在 iCity 里随便逛逛吧～')),
+themeBtn,
 btn('✦',openIcCompose)
 );
 top.append(brand,acts);
@@ -15258,6 +15299,7 @@ $('phone').append(scr);
 }
 
 const bd=$('icBody');
+icApplyTheme();
 bd.replaceChildren();
 document.querySelectorAll('#icityScreen .icity-nav button[data-ictab]').forEach(b=>{
 b.classList.toggle('on',b.dataset.ictab===IC_TAB);
@@ -21053,7 +21095,7 @@ var iv=setInterval(function(){
  * v16 病因：版本检查 fetch 被旧 SW 的 ignoreSearch 快取匹配到旧 sw.js，永远读到旧版。
  * 以后每次发版记得一起 bump：sw.js 的 VERSION、下面 L_SW_VER、meta l-version＋L_VERSION、文件尾部 L_MAIN_END 标记。 */
 (function(){
-var L_VERSION='20261223-8',L_SW_VER=54;
+var L_VERSION='20261223-9',L_SW_VER=55;
 var checking=false,pendingVer=null,updTimer=null,regRef=null,lastCheck=0,waitingSW=false,reloading=false,busySince=0,hintShown=false;
 var hadController=false;try{hadController=!!(navigator.serviceWorker&&navigator.serviceWorker.controller)}catch(e){}
 function lockVisible(){try{var l=document.getElementById('lockScreen');return !!(l&&!l.classList.contains('hidden'))}catch(e){return false}}
@@ -25129,7 +25171,7 @@ boot();
 </script>
 
 <script>try{document.addEventListener('contextmenu',e=>{if(!e.target.closest('input,textarea,select,[contenteditable]'))e.preventDefault()})}catch(e){}
-/*L_MAIN_END_20261223-8*/</script>
+/*L_MAIN_END_20261223-9*/</script>
 
 <style id="tap-reliability-css">
 /* 点击可靠性：提示/已退场通知不拦点击；行内子元素不抢点击；去掉双击缩放等待 */
