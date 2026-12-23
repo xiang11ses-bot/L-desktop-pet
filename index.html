@@ -2,7 +2,7 @@
 <html lang="zh-Hans">
 <head>
 <meta charset="utf-8">
-<meta name="l-version" content="20261223-21">
+<meta name="l-version" content="20261223-22">
 <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#7d8087">
@@ -3374,7 +3374,7 @@ body{background:#eceef2}
 .cx-nav-imessage .cx-back,.cx-nav-imessage .cx-dots,.cx-nav-imessage .cx-poke{background:#ececef;width:34px;height:34px}
 .cx-nav-imessage .cx-head-center{flex-direction:column;gap:3px;text-align:center;justify-self:center}
 .cx-nav-imessage .cx-head-center .cx-av{width:42px!important;height:42px!important}
-.cx-nav-imessage .cx-head-name{font-size:12px;font-weight:500}.cx-nav-imessage .cx-head-sub{display:none}
+.cx-nav-imessage .cx-head-name{font-size:12px;font-weight:500}.cx-nav-imessage .cx-head-sub{display:none}.cx-nav-imessage .cx-actions{justify-self:end}.cx-nav-imessage .cx-back{justify-self:start}
 .cx-nav-instagram .cx-head-name{font-weight:700}
 .cx-body{flex:1;overflow-y:auto;padding:18px 16px 14px;background-size:cover;background-position:center}
 
@@ -3387,6 +3387,10 @@ html,body,.phone,.phone *{-webkit-user-select:none!important;user-select:none!im
 .cx-bubble{font-size:14.5px;line-height:1.55;padding:9px 13px;border-radius:20px;word-break:break-word;background:#f1f1ef;color:#111;border-bottom-left-radius:6px}
 .cx-row.mine .cx-bubble{background:#111;color:#fff;border-bottom-left-radius:20px;border-bottom-right-radius:6px}
 .cx-time{font-size:10px;color:#c2c2bd;margin-top:4px;padding:0 3px}
+.cx-typing-bubble{display:flex;align-items:center;gap:5px;background:#fff;border:1px solid rgba(0,0,0,.04);box-shadow:0 1px 4px rgba(0,0,0,.08);border-radius:20px;border-bottom-left-radius:6px;padding:13px 16px}
+.cx-typing-bubble i{width:7px;height:7px;border-radius:50%;background:#b9b9b4;animation:cxTypingDot 1.2s ease-in-out infinite}
+.cx-typing-bubble i:nth-child(2){animation-delay:.15s}.cx-typing-bubble i:nth-child(3){animation-delay:.3s}
+@keyframes cxTypingDot{0%,60%,100%{transform:translateY(0);opacity:.35}30%{transform:translateY(-3px);opacity:.95}}
 .cx-quote{font-size:12px;color:#8e8e89;background:rgba(0,0,0,.045);border-radius:12px;padding:6px 10px;margin-bottom:4px}
 .cx-sticker{max-width:130px;border-radius:14px}.cx-photo{max-width:200px;border-radius:16px}
 .cx-frame-ring{box-shadow:0 0 0 2px #fff,0 0 0 4px #f0a6c0,0 0 14px rgba(240,166,192,.55)}
@@ -20633,7 +20637,7 @@ scr.style.setProperty('--cx-glass-a3',String(Math.max(0,(1-(cfg.glassT??45)/100)
 scr.style.setProperty('--cx-glass-blur',(cfg.glassBlur??18)+'px');
 const head=$('cxHead');head.className='cx-head cx-nav-'+cfg.nav;
 $('cxName').textContent=petName();
-if(!cxTimer&&!cxBusy)$('cxSub').textContent='在线';
+$('cxSub').textContent='在线';
 const hav=$('cxHeadAv');setImg(hav,cxPetAv());hav.className='cx-av'+cxFrameCls(cfg.frame);hav.style.cssText='width:40px;height:40px';
 b.style.background=cfg.bgImage?'url("'+cfg.bgImage+'") center/cover no-repeat':(cfg.bg||'#fff');
 b.className='cx-body'+(cfg.font&&cfg.font!=='default'?' cx-font-'+cfg.font:'');
@@ -20656,6 +20660,7 @@ else col.append(mel('div','cx-bubble',x.t||''));
 col.append(mel('div','cx-time',fmtClockOnly(x.ts||Date.now())));
 r.append(av,col);b.append(r);
 });
+if(cxTimer||cxBusy){const tr=mel('div','cx-row cx-typing-row');tr.id='cxTyping';const tav=mel('img','cx-av'+cxFrameCls(cfg.frame));tav.style.cssText='width:36px;height:36px';setImg(tav,cxPetAv());const tb=mel('div','cx-typing-bubble');tb.append(mel('i'),mel('i'),mel('i'));tr.append(tav,tb);b.append(tr)}
 scrollElToBottom(b);
 }
 try{RENDER.chuanxunChatScreen=renderCx}catch(__e){__rep(__e,12111)}
@@ -20680,14 +20685,13 @@ cxScheduleReply();
 }
 function cxScheduleReply(){
 if(cxTimer||cxBusy)return;
-if(activeScreen==='chuanxunChatScreen')$('cxSub').textContent='正在输入…';
 cxTimer=setTimeout(async()=>{
 cxTimer=null;cxBusy=true;
 try{
 if(chance(cfg('cxPat')))addCxMsg(0,'',{k:'sys',t:petName()+' '+pick(patLList())});
 const n=randInt(cfg('msgMin'),cfg('msgMax'));
 for(let i=0;i<n;i++){
-if(i>0){if(activeScreen==='chuanxunChatScreen')$('cxSub').textContent='正在输入…';await sleep(randInt(cfg('gapMin')*1000,cfg('gapMax')*1000))}
+if(i>0){renderCx();await sleep(randInt(cfg('gapMin')*1000,cfg('gapMax')*1000))}
 const st=getStickers();
 const lm=(i===0&&chance(cfg('cxQuote')))?lPickQuoteAny(CX,v=>v.k!=='sys'&&(v.k==='s'||!!v.t),v=>!!v.m):null;
 const lq=lm?{w:lm.m?'me':'pet',t:lm.k==='s'?'[表情包]':String(lm.t||'').slice(0,40),id:lm.id}:null;
@@ -20699,8 +20703,9 @@ if(chance(cfg('cxRecall'))){const id=x.id;await sleep(2500+Math.random()*2000);
 const y=CX.find(v=>v.id===id);
 if(y){y.k='sys';y.t=petName()+' 撤回了一条消息';y.q=null;saveCx();renderCx()}}}
 }
-}finally{cxBusy=false;const s=$('cxSub');if(s)s.textContent='在线'}
+}finally{cxBusy=false;const s=$('cxSub');if(s)s.textContent='在线';renderCx()}
 },randomReplyDelayMs());
+renderCx();
 }
 function cxOpenSheet(){
 const cfg=cxCfg();
@@ -21290,7 +21295,7 @@ var iv=setInterval(function(){
  * v16 病因：版本检查 fetch 被旧 SW 的 ignoreSearch 快取匹配到旧 sw.js，永远读到旧版。
  * 以后每次发版记得一起 bump：sw.js 的 VERSION、下面 L_SW_VER、meta l-version＋L_VERSION、文件尾部 L_MAIN_END 标记。 */
 (function(){
-var L_VERSION='20261223-21',L_SW_VER=67;
+var L_VERSION='20261223-22',L_SW_VER=68;
 var checking=false,pendingVer=null,updTimer=null,regRef=null,lastCheck=0,waitingSW=false,reloading=false,busySince=0,hintShown=false;
 var hadController=false;try{hadController=!!(navigator.serviceWorker&&navigator.serviceWorker.controller)}catch(e){}
 function lockVisible(){try{var l=document.getElementById('lockScreen');return !!(l&&!l.classList.contains('hidden'))}catch(e){return false}}
@@ -25375,7 +25380,7 @@ boot();
 </script>
 
 <script>try{document.addEventListener('contextmenu',e=>{if(!e.target.closest('input,textarea,select,[contenteditable]'))e.preventDefault()})}catch(e){}
-/*L_MAIN_END_20261223-21*/</script>
+/*L_MAIN_END_20261223-22*/</script>
 
 <style id="tap-reliability-css">
 /* 点击可靠性：提示/已退场通知不拦点击；行内子元素不抢点击；去掉双击缩放等待 */
