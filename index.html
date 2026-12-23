@@ -2,7 +2,7 @@
 <html lang="zh-Hans">
 <head>
 <meta charset="utf-8">
-<meta name="l-version" content="20261223-6">
+<meta name="l-version" content="20261223-7">
 <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#f6f7f9">
@@ -3580,6 +3580,10 @@ body.app-active[data-screen="chuanxunContactsScreen"] .phone,body.app-active[dat
 .phone:has(#periodScreen.active) .statusbar{background:#f6f6f7;color:#111}
 body.app-active[data-screen="periodScreen"] .phone,body.app-active[data-screen="periodScreen"] .statusbar{background:#f6f6f7;color:#111}
 @media (prefers-color-scheme: dark){#periodScreen{background:#17181a;color:#f4f4f5}#periodScreen .pd-back{background:#232528;border-color:#34373c;color:#f4f4f5}}
+
+#periodScreen .pages>.page{overflow-y:auto!important;overflow-x:hidden;-webkit-overflow-scrolling:touch;touch-action:pan-y;padding-bottom:28px}
+#periodScreen .pages>.page.hero>*{flex-shrink:0}
+#periodScreen .wrap{min-height:0}
 </style>
 </head>
 <body class="locked">
@@ -21041,7 +21045,7 @@ var iv=setInterval(function(){
  * v16 病因：版本检查 fetch 被旧 SW 的 ignoreSearch 快取匹配到旧 sw.js，永远读到旧版。
  * 以后每次发版记得一起 bump：sw.js 的 VERSION、下面 L_SW_VER、meta l-version＋L_VERSION、文件尾部 L_MAIN_END 标记。 */
 (function(){
-var L_VERSION='20261223-6',L_SW_VER=52;
+var L_VERSION='20261223-7',L_SW_VER=53;
 var checking=false,pendingVer=null,updTimer=null,regRef=null,lastCheck=0,waitingSW=false,reloading=false,busySince=0,hintShown=false;
 var hadController=false;try{hadController=!!(navigator.serviceWorker&&navigator.serviceWorker.controller)}catch(e){}
 function lockVisible(){try{var l=document.getElementById('lockScreen');return !!(l&&!l.classList.contains('hidden'))}catch(e){return false}}
@@ -25117,7 +25121,7 @@ boot();
 </script>
 
 <script>try{document.addEventListener('contextmenu',e=>{if(!e.target.closest('input,textarea,select,[contenteditable]'))e.preventDefault()})}catch(e){}
-/*L_MAIN_END_20261223-6*/</script>
+/*L_MAIN_END_20261223-7*/</script>
 
 <style id="tap-reliability-css">
 /* 点击可靠性：提示/已退场通知不拦点击；行内子元素不抢点击；去掉双击缩放等待 */
