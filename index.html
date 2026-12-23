@@ -2,7 +2,7 @@
 <html lang="zh-Hans">
 <head>
 <meta charset="utf-8">
-<meta name="l-version" content="20261223-10">
+<meta name="l-version" content="20261223-11">
 <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#f6f7f9">
@@ -10,12 +10,13 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="manifest" href="manifest.json">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;1,500&display=swap" rel="stylesheet">
+<script>/* 开屏第一帧：先套锁屏壁纸，消白屏闪 */try{var __lw=localStorage.getItem("l_lock_wall");if(__lw)document.documentElement.style.setProperty("--lockwall",'url("'+__lw+'")');var __hw=localStorage.getItem("l_home_wall");if(__hw)document.documentElement.style.setProperty("--wallpaper",'url("'+__hw+'")')}catch(e){}</script>
 <title>L · Pocket Companion</title>
 <style>
 :root{--ink:#2b2d33;--muted:#8a8d96;--accent:#7b86a3;--glass:#ffffffd9;--line:#ffffff75;--wallpaper:linear-gradient(150deg,#f5f6f8,#c8cacf 55%,#919299);--wx-font:14px}
 *{box-sizing:border-box}
 html,body{margin:0;min-height:100%;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Noto Sans SC",sans-serif;color:var(--ink)}
-body{min-height:100svh;background:#eef0f4}
+html{background:linear-gradient(150deg,#f5f6f8,#c8cacf 55%,#919299)}body{min-height:100svh;background:linear-gradient(150deg,#f5f6f8,#c8cacf 55%,#919299)}
 button,input,textarea,select{font:inherit;color:inherit}
 button{cursor:pointer}
 .phone{position:relative;width:min(100%,520px);height:100svh;min-height:620px;margin:auto;overflow:hidden;background:var(--wallpaper) center/cover no-repeat;display:flex;flex-direction:column;isolation:isolate}
@@ -1832,8 +1833,8 @@ body.app-active[data-screen="icityScreen"]:has(#icityScreen.ic-dark) .statusbar{
 .wbn-txt{font-size:14px;margin-top:5px;line-height:1.45;overflow-wrap:anywhere}
 .wbn-th{width:58px;max-height:58px;overflow:hidden;background:#f7f7f8;border-radius:6px;padding:4px 5px;font-size:10px;line-height:1.3;color:#777;flex:none;word-break:break-all}
 /* ===== 开屏稳定 ===== */
-.lock-screen.booting{background:#eef0f4 !important}
-.lock-screen.booting .lock-content{visibility:hidden}
+/* 开屏：锁屏第一帧直接显示（壁纸+内容），不再白屏藏内容 */
+.lock-screen.booting .lock-time,.lock-screen.booting .lock-date{visibility:hidden}
 /* ===== 多图 / 灯箱 / 轮播 ===== */
 .mi-wrap{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:8px 0}
 .mi-th,.modal-card button.mi-add{position:relative;aspect-ratio:1;border-radius:8px;overflow:hidden;background:#eff1f6;padding:0}
@@ -2789,7 +2790,6 @@ body{background:#eceef2}
 .lock-screen:before{background:none!important;display:none!important}
 .lock-screen .lock-time,.lock-screen .lock-date{text-shadow:0 1px 8px #ffffffaa}
 .lock-hint{background:#ffffffb8;color:#5f6987}
-.lock-screen.booting{background:#f4f5f8!important}
 .pin-panel{background:#f7f8fbf2}
 .pin-title{color:#3a3d46}
 .pin-panel button{background:#e9ecf3;color:#3a3d46}
@@ -4130,6 +4130,11 @@ textarea.cx-input{height:auto;min-height:42px;padding-top:10px;padding-bottom:10
 
 <!-- 聊天与回复设置 -->
 <div class="set-sec hidden" id="sec-chat">
+<div class="settings-card">
+<h3>字卡回复时长（秒）</h3>
+<div class="row" style="margin-top:4px"><input id="replyMin" type="number" min="0" max="3600" step="0.1" placeholder="最短 10"><span style="flex:none">～</span><input id="replyMax" type="number" min="0" max="3600" step="0.1" placeholder="最长 30"></div>
+<p>自己填最短～最长秒数，他每次回复会在这个范围内随机等。微信、iMessage、moru、Instagram、Threads、传讯、微博私信的字卡回复都按这个时长，填完自动保存。默认 10～30 秒。</p>
+</div>
 <div class="settings-card"><h3>回车键</h3><div class="pin-row"><span>回车发送消息</span><label class="pin-sw"><input type="checkbox" id="enterSendSwitch" checked><i></i></label></div><p>开启时，在所有聊天软件里按回车直接发送；关闭时，按回车换行，再点发送按钮发送。默认开启。</p></div>
 
 <div class="settings-card"><h3>微信外观</h3><div style="font-size:13px">聊天室浅色 / 深色</div><div class="wx-theme-pills"><button type="button" data-wx-theme="system">跟随系统</button><button type="button" data-wx-theme="light">浅色</button><button type="button" data-wx-theme="dark">深色</button></div><p>只改变微信聊天室的默认外观；你设置的聊天背景和自定义气泡 CSS 会保留。</p></div>
@@ -4149,10 +4154,6 @@ textarea.cx-input{height:auto;min-height:42px;padding-top:10px;padding-bottom:10
 <textarea id="patUser" placeholder="拍了拍 L"></textarea>
 <div style="font-size:13px;margin-top:6px">L 拍我（每行一条，随机选）</div>
 <textarea id="patL" placeholder="拍了拍你"></textarea>
-</div>
-<div class="settings-card">
-<h3>回复延迟（秒，可自由填最短～最长）</h3>
-<div class="row" style="margin-top:4px"><input id="replyMin" type="number" min="0" max="3600" step="0.1" placeholder="最短 10"><span style="flex:none">～</span><input id="replyMax" type="number" min="0" max="3600" step="0.1" placeholder="最长 30"></div>
 </div>
 <div class="settings-card">
 <h3>聊天记录</h3>
@@ -4457,7 +4458,7 @@ textarea.cx-input{height:auto;min-height:42px;padding-top:10px;padding-bottom:10
 <div id="edgeBackIndicator" class="edge-back-indicator">‹</div>
 
 <!-- 锁屏 -->
-<section id="lockScreen" class="lock-screen booting" style="background-color:#eef0f4">
+<section id="lockScreen" class="lock-screen booting">
 <div class="lock-content">
 <div class="lock-status"><span class="ls-left"><span>遠傳電信</span><span>🔕</span></span><span class="ls-right"><svg width="17" height="11" viewBox="0 0 17 11"><rect x="0" y="7" width="3" height="4" rx="1" fill="#fff"/><rect x="4.5" y="5" width="3" height="6" rx="1" fill="#fff"/><rect x="9" y="2.5" width="3" height="8.5" rx="1" fill="#fff"/><rect x="13.5" y="0" width="3" height="11" rx="1" fill="#fff" opacity=".45"/></svg><svg width="16" height="11" viewBox="0 0 16 12"><path d="M8 10.6 5.4 8a3.7 3.7 0 0 1 5.2 0L8 10.6zM3.2 5.8a6.8 6.8 0 0 1 9.6 0L11.4 7a4.9 4.9 0 0 0-6.8 0L3.2 5.8zM.6 3.4a10 10 0 0 1 14.8 0L14 4.6a8.1 8.1 0 0 0-12 0L.6 3.4z" fill="#fff"/></svg><svg width="25" height="12" viewBox="0 0 25 12"><rect x="0.5" y="0.5" width="21" height="11" rx="3.5" fill="none" stroke="#fff" stroke-opacity=".5"/><rect x="2" y="2" width="12" height="8" rx="2" fill="#7ee787"/><path d="M23 4v4a2.2 2.2 0 0 0 0-4z" fill="#fff" fill-opacity=".5"/></svg></span></div>
 <div class="lock-date" id="lockDate">今天</div>
@@ -7793,6 +7794,7 @@ $('apiSetting').value=ls('l_netease_api')||DEFAULT_API;
 const[a,b]=replyRange();
 $('replyMin').value=a;
 $('replyMax').value=b;
+if(!$('replyMin').dataset.rdBound){$('replyMin').dataset.rdBound='1';const rdSave=()=>{let x=parseFloat($('replyMin').value),y=parseFloat($('replyMax').value);if(!isFinite(x))x=10;if(!isFinite(y))y=30;x=Math.max(0,Math.min(3600,x));y=Math.max(0,Math.min(3600,y));if(x>y)[x,y]=[y,x];lsSet('l_reply_min',String(x));lsSet('l_reply_max',String(y))};$('replyMin').addEventListener('input',rdSave);$('replyMax').addEventListener('input',rdSave);$('replyMin').addEventListener('change',rdSave);$('replyMax').addEventListener('change',rdSave)}
 $('callProb').value=callProb();
 $('callProbVal').textContent=callProb()+'%';
 $('callInterval').value=String(callInterval()/60);
@@ -21120,7 +21122,7 @@ var iv=setInterval(function(){
  * v16 病因：版本检查 fetch 被旧 SW 的 ignoreSearch 快取匹配到旧 sw.js，永远读到旧版。
  * 以后每次发版记得一起 bump：sw.js 的 VERSION、下面 L_SW_VER、meta l-version＋L_VERSION、文件尾部 L_MAIN_END 标记。 */
 (function(){
-var L_VERSION='20261223-10',L_SW_VER=56;
+var L_VERSION='20261223-11',L_SW_VER=57;
 var checking=false,pendingVer=null,updTimer=null,regRef=null,lastCheck=0,waitingSW=false,reloading=false,busySince=0,hintShown=false;
 var hadController=false;try{hadController=!!(navigator.serviceWorker&&navigator.serviceWorker.controller)}catch(e){}
 function lockVisible(){try{var l=document.getElementById('lockScreen');return !!(l&&!l.classList.contains('hidden'))}catch(e){return false}}
@@ -25196,7 +25198,7 @@ boot();
 </script>
 
 <script>try{document.addEventListener('contextmenu',e=>{if(!e.target.closest('input,textarea,select,[contenteditable]'))e.preventDefault()})}catch(e){}
-/*L_MAIN_END_20261223-10*/</script>
+/*L_MAIN_END_20261223-11*/</script>
 
 <style id="tap-reliability-css">
 /* 点击可靠性：提示/已退场通知不拦点击；行内子元素不抢点击；去掉双击缩放等待 */
