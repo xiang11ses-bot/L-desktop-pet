@@ -2,21 +2,33 @@
 <html lang="zh-Hans">
 <head>
 <meta charset="utf-8">
-<meta name="l-version" content="20261223-13">
+<meta name="l-version" content="20261223-14">
 <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
-<meta name="theme-color" content="#f6f7f9">
+<meta name="theme-color" content="#7d8087">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="manifest" href="manifest.json">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;1,500&display=swap" rel="stylesheet">
-<script>/* 开屏第一帧：先套锁屏壁纸，消白屏闪 */try{var __lw=localStorage.getItem("l_lock_wall");if(__lw)document.documentElement.style.setProperty("--lockwall",'url("'+__lw+'")');var __hw=localStorage.getItem("l_home_wall");if(__hw)document.documentElement.style.setProperty("--wallpaper",'url("'+__hw+'")')}catch(e){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;1,500&display=swap" onload="this.onload=null;this.rel='stylesheet'"><noscript><link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;1,500&display=swap" rel="stylesheet"></noscript>
+<script>/* 开屏第一帧：壁纸本体在 IndexedDB 读不到同步值，改读 applyWalls 鏡像到 localStorage 的縮圖，第一幀就套上 */
+try{var __ok=function(v){return v&&(v.indexOf("data:image")===0||v.indexOf("http")===0)&&v.indexOf('"')<0};
+var __lw=localStorage.getItem("l_lock_wall_first")||localStorage.getItem("l_lock_wall");
+var __hw=localStorage.getItem("l_home_wall_first")||localStorage.getItem("l_home_wall");
+if(__ok(__hw))document.documentElement.style.setProperty("--wallpaper",'url("'+__hw+'")');
+if(__ok(__lw)){document.documentElement.style.setProperty("--lockwall",'url("'+__lw+'")');
+document.documentElement.style.background='#7d8087 url("'+__lw+'") center/cover no-repeat';
+var __im=new Image();__im.src=__lw;if(__im.decode)__im.decode().catch(function(){})}
+}catch(e){}</script>
+<style>/* 開屏關鍵 CSS：不等主樣式表，第一幀就是鎖屏壁紙/同色底 */
+html{background:#7d8087}body{margin:0;background:#7d8087}
+#lockScreen{position:fixed;inset:0;z-index:50;background:#7d8087 var(--lockwall,var(--wallpaper,linear-gradient(150deg,#f5f6f8,#c8cacf 55%,#919299))) center/cover no-repeat}
+body.locked .phone{visibility:hidden}</style>
 <title>L · Pocket Companion</title>
 <style>
 :root{--ink:#2b2d33;--muted:#8a8d96;--accent:#7b86a3;--glass:#ffffffd9;--line:#ffffff75;--wallpaper:linear-gradient(150deg,#f5f6f8,#c8cacf 55%,#919299);--wx-font:14px}
 *{box-sizing:border-box}
 html,body{margin:0;min-height:100%;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Noto Sans SC",sans-serif;color:var(--ink)}
-html{background:linear-gradient(150deg,#f5f6f8,#c8cacf 55%,#919299)}body{min-height:100svh;background:linear-gradient(150deg,#f5f6f8,#c8cacf 55%,#919299)}
+html{background:#7d8087 var(--lockwall,var(--wallpaper)) center/cover no-repeat}body{min-height:100svh;background:#7d8087 var(--lockwall,var(--wallpaper)) center/cover no-repeat}
 button,input,textarea,select{font:inherit;color:inherit}
 button{cursor:pointer}
 .phone{position:relative;width:min(100%,520px);height:100svh;min-height:620px;margin:auto;overflow:hidden;background:var(--wallpaper) center/cover no-repeat;display:flex;flex-direction:column;isolation:isolate}
@@ -444,7 +456,7 @@ html,body,#phone,#homeScreen{overscroll-behavior:none}
 
 /* ===== 锁屏 ===== */
 /* ---- iOS 风格锁屏（v9，只改锁屏） ---- */
-#lockScreen{position:fixed;inset:0;z-index:50;background:#eef0f4 var(--lockwall,var(--wallpaper)) center/cover no-repeat;display:flex;flex-direction:column;color:#fff;text-align:center;padding:0;cursor:pointer}
+#lockScreen{position:fixed;inset:0;z-index:50;background:#7d8087 var(--lockwall,var(--wallpaper)) center/cover no-repeat;display:flex;flex-direction:column;color:#fff;text-align:center;padding:0;cursor:pointer}
 body.locked .phone{visibility:hidden}
 #lockScreen:before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.52) 0%,rgba(0,0,0,.3) 22%,rgba(0,0,0,.1) 40%,rgba(0,0,0,0) 55%,rgba(0,0,0,0) 70%,rgba(0,0,0,.45) 100%)!important;display:block!important;pointer-events:none}
 .lock-content{position:relative;z-index:1;pointer-events:none;width:100%;height:100%;display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top,0px) + 12px) 18px calc(env(safe-area-inset-bottom,0px) + 10px)}
@@ -1834,7 +1846,7 @@ body.app-active[data-screen="icityScreen"]:has(#icityScreen.ic-dark) .statusbar{
 .wbn-th{width:58px;max-height:58px;overflow:hidden;background:#f7f7f8;border-radius:6px;padding:4px 5px;font-size:10px;line-height:1.3;color:#777;flex:none;word-break:break-all}
 /* ===== 开屏稳定 ===== */
 /* 开屏：锁屏第一帧直接显示（壁纸+内容），不再白屏藏内容 */
-.lock-screen.booting .lock-time,.lock-screen.booting .lock-date{visibility:hidden}
+/* booting 不藏時間日期：鎖屏後 inline script 已同步寫入真時間 */
 /* ===== 多图 / 灯箱 / 轮播 ===== */
 .mi-wrap{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:8px 0}
 .mi-th,.modal-card button.mi-add{position:relative;aspect-ratio:1;border-radius:8px;overflow:hidden;background:#eff1f6;padding:0}
@@ -3673,21 +3685,22 @@ textarea.cx-input{height:auto;min-height:42px;padding-top:10px;padding-bottom:10
 .vc-top b{font-size:17px;font-weight:500;color:#2b2f36;letter-spacing:.02em}
 .vc-clock{font-size:12.5px;color:#9aa1ab;opacity:1;margin-top:3px;font-weight:300}
 .vc-min-btn{background:#fff!important;color:#6b7280!important;border:1px solid #e7eaef!important;border-radius:999px!important;padding:6px 13px!important;font-size:12px;box-shadow:0 2px 10px rgba(60,70,90,.05)}
-.vc-stage{inset:0;padding:calc(env(safe-area-inset-top) + 74px) 0 calc(env(safe-area-inset-bottom) + 196px)}
+.vc-stage{inset:0;padding:calc(env(safe-area-inset-top) + 64px) 0 calc(env(safe-area-inset-bottom) + 76px);align-items:flex-end}
 .vc-stage img{max-height:100%;max-width:96%;filter:drop-shadow(0 14px 28px rgba(80,90,110,.16))}
-.vc-box{height:74px;margin-top:8px;border:1px solid #e9edf2;border-radius:18px;background:rgba(255,255,255,.86);padding:9px 14px 9px 46px;box-shadow:0 4px 18px rgba(60,70,90,.05)}
-.vc-box.me{background:rgba(244,247,251,.92)}
+.vc-box{height:60px;margin-top:8px;border:1px solid rgba(233,237,242,.7);border-radius:18px;background:rgba(255,255,255,.62);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);padding:8px 14px 8px 46px;box-shadow:0 4px 18px rgba(60,70,90,.05)}
+#vcPet{margin-top:auto}
+.vc-box.me{background:rgba(244,247,251,.55)}
 .vc-tag{left:14px;top:10px;font-size:11px;color:#a3abb6;opacity:1;font-weight:300}
 .vc-msgs{font-size:13.5px;line-height:1.5;color:#3a4048;font-weight:300}
-.vc-input{gap:9px;padding-top:10px}
+.vc-input{gap:9px;padding-top:10px;margin-top:8px}
 .vc-input textarea.chat-enter-input{border:1px solid #e7eaef!important;border-radius:999px!important;padding:10px 16px!important;background:#fff!important;color:#2b2f36!important;min-height:44px;box-shadow:0 4px 18px rgba(60,70,90,.05)}
 .vc-input button{width:44px;height:44px;border-radius:50%;background:#2f333a;color:#fff;box-shadow:0 4px 14px rgba(60,70,90,.14)}
 .vc-input button.red{background:#f2604d}
 .ios-call{background:linear-gradient(180deg,#fdfdfe,#f0f2f6)!important;color:#2b2f36!important}
-.ios-call .ic-bg{opacity:.5}
-.ios-call .ic-bg::after{background:linear-gradient(rgba(255,255,255,.72),rgba(255,255,255,.88) 45%,rgba(247,248,250,.97))}
-.ios-call .ic-status{color:#9aa1ab;font-weight:300}
-.ios-call .ic-name{color:#2b2f36;font-weight:500;font-size:22px}
+.ios-call .ic-bg{opacity:1}
+.ios-call .ic-bg::after{background:linear-gradient(rgba(255,255,255,.22),rgba(255,255,255,0) 30%,rgba(255,255,255,0) 72%,rgba(255,255,255,.28))}
+.ios-call .ic-status{color:#6f7784;font-weight:300;text-shadow:0 1px 8px rgba(255,255,255,.85)}
+.ios-call .ic-name{color:#2b2f36;font-weight:500;font-size:22px;text-shadow:0 1px 10px rgba(255,255,255,.85)}
 .ios-call .ic-av{width:128px;height:128px;margin-top:26px;box-shadow:0 14px 34px rgba(80,90,110,.18);border:4px solid #fff}
 .ios-call .ic-b{color:#8a919c;font-weight:300}
 .ios-call .ic-b button{background:#fff;color:#4a5058;border:1px solid #e7eaef;box-shadow:0 6px 18px rgba(60,70,90,.08);backdrop-filter:none}
@@ -3698,6 +3711,37 @@ textarea.cx-input{height:auto;min-height:42px;padding-top:10px;padding-bottom:10
 </style>
 </head>
 <body class="locked">
+<!-- 锁屏 -->
+<section id="lockScreen" class="lock-screen booting">
+<div class="lock-content">
+<div class="lock-status"><span class="ls-left"><span>遠傳電信</span><span>🔕</span></span><span class="ls-right"><svg width="17" height="11" viewBox="0 0 17 11"><rect x="0" y="7" width="3" height="4" rx="1" fill="#fff"/><rect x="4.5" y="5" width="3" height="6" rx="1" fill="#fff"/><rect x="9" y="2.5" width="3" height="8.5" rx="1" fill="#fff"/><rect x="13.5" y="0" width="3" height="11" rx="1" fill="#fff" opacity=".45"/></svg><svg width="16" height="11" viewBox="0 0 16 12"><path d="M8 10.6 5.4 8a3.7 3.7 0 0 1 5.2 0L8 10.6zM3.2 5.8a6.8 6.8 0 0 1 9.6 0L11.4 7a4.9 4.9 0 0 0-6.8 0L3.2 5.8zM.6 3.4a10 10 0 0 1 14.8 0L14 4.6a8.1 8.1 0 0 0-12 0L.6 3.4z" fill="#fff"/></svg><svg width="25" height="12" viewBox="0 0 25 12"><rect x="0.5" y="0.5" width="21" height="11" rx="3.5" fill="none" stroke="#fff" stroke-opacity=".5"/><rect x="2" y="2" width="12" height="8" rx="2" fill="#7ee787"/><path d="M23 4v4a2.2 2.2 0 0 0 0-4z" fill="#fff" fill-opacity=".5"/></svg></span></div>
+<div class="lock-date" id="lockDate">今天</div>
+<div class="lock-time" id="lockTime">9:41</div>
+<div class="lock-bottom">
+<button id="lockTorch" class="lock-round" aria-label="手电筒"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 2h6v3H9z"/><path d="M10 5h4l1 4H9l1-4z"/><path d="M9.5 9h5l-.8 11a1.5 1.5 0 0 1-1.5 1.3h-.4A1.5 1.5 0 0 1 10.3 20L9.5 9z"/></svg></button>
+<div class="lock-name" id="lockPetName">♥ Load ♥</div>
+<button id="lockCamera" class="lock-round" aria-label="相机"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-2.5h6L17 8h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.5"/></svg></button>
+</div>
+<div class="lock-home" id="lockHome"><div class="lock-swipe-hint">点击进入</div><div class="lock-bar"></div></div>
+<div id="lockTorchOv" class="lock-torch hidden"></div>
+<div id="pinEntry" class="pin-panel hidden">
+<div class="pin-title">输入密码</div>
+<div class="pin-dots" id="pinDots"></div>
+<div class="keypad" id="keypad">
+<button data-k="1">1</button><button data-k="2">2</button><button data-k="3">3</button>
+<button data-k="4">4</button><button data-k="5">5</button><button data-k="6">6</button>
+<button data-k="7">7</button><button data-k="8">8</button><button data-k="9">9</button>
+<button class="blank" tabindex="-1"></button><button data-k="0">0</button><button data-k="del" class="del">⌫</button>
+</div>
+<button id="cancelPin" class="pin-cancel">取消</button>
+</div>
+</div>
+</section>
+<script>/* 鎖屏第一幀真時間，不閃 9:41 佔位 */
+try{var __d=new Date(),__t=document.getElementById('lockTime'),__dt=document.getElementById('lockDate');
+if(__t)__t.textContent=__d.toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-digit'});
+if(__dt)__dt.textContent=__d.toLocaleDateString('zh-CN',{month:'long',day:'numeric',weekday:'long'})}catch(e){}</script>
+
 <main class="phone" id="phone">
 <div class="statusbar"><span id="clock">9:41</span><span>●●●　Wi-Fi　▰</span></div>
 
@@ -4510,32 +4554,6 @@ textarea.cx-input{height:auto;min-height:42px;padding-top:10px;padding-bottom:10
 
 <div id="edgeBackIndicator" class="edge-back-indicator">‹</div>
 
-<!-- 锁屏 -->
-<section id="lockScreen" class="lock-screen booting">
-<div class="lock-content">
-<div class="lock-status"><span class="ls-left"><span>遠傳電信</span><span>🔕</span></span><span class="ls-right"><svg width="17" height="11" viewBox="0 0 17 11"><rect x="0" y="7" width="3" height="4" rx="1" fill="#fff"/><rect x="4.5" y="5" width="3" height="6" rx="1" fill="#fff"/><rect x="9" y="2.5" width="3" height="8.5" rx="1" fill="#fff"/><rect x="13.5" y="0" width="3" height="11" rx="1" fill="#fff" opacity=".45"/></svg><svg width="16" height="11" viewBox="0 0 16 12"><path d="M8 10.6 5.4 8a3.7 3.7 0 0 1 5.2 0L8 10.6zM3.2 5.8a6.8 6.8 0 0 1 9.6 0L11.4 7a4.9 4.9 0 0 0-6.8 0L3.2 5.8zM.6 3.4a10 10 0 0 1 14.8 0L14 4.6a8.1 8.1 0 0 0-12 0L.6 3.4z" fill="#fff"/></svg><svg width="25" height="12" viewBox="0 0 25 12"><rect x="0.5" y="0.5" width="21" height="11" rx="3.5" fill="none" stroke="#fff" stroke-opacity=".5"/><rect x="2" y="2" width="12" height="8" rx="2" fill="#7ee787"/><path d="M23 4v4a2.2 2.2 0 0 0 0-4z" fill="#fff" fill-opacity=".5"/></svg></span></div>
-<div class="lock-date" id="lockDate">今天</div>
-<div class="lock-time" id="lockTime">9:41</div>
-<div class="lock-bottom">
-<button id="lockTorch" class="lock-round" aria-label="手电筒"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 2h6v3H9z"/><path d="M10 5h4l1 4H9l1-4z"/><path d="M9.5 9h5l-.8 11a1.5 1.5 0 0 1-1.5 1.3h-.4A1.5 1.5 0 0 1 10.3 20L9.5 9z"/></svg></button>
-<div class="lock-name" id="lockPetName">♥ Load ♥</div>
-<button id="lockCamera" class="lock-round" aria-label="相机"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-2.5h6L17 8h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.5"/></svg></button>
-</div>
-<div class="lock-home" id="lockHome"><div class="lock-swipe-hint">点击进入</div><div class="lock-bar"></div></div>
-<div id="lockTorchOv" class="lock-torch hidden"></div>
-<div id="pinEntry" class="pin-panel hidden">
-<div class="pin-title">输入密码</div>
-<div class="pin-dots" id="pinDots"></div>
-<div class="keypad" id="keypad">
-<button data-k="1">1</button><button data-k="2">2</button><button data-k="3">3</button>
-<button data-k="4">4</button><button data-k="5">5</button><button data-k="6">6</button>
-<button data-k="7">7</button><button data-k="8">8</button><button data-k="9">9</button>
-<button class="blank" tabindex="-1"></button><button data-k="0">0</button><button data-k="del" class="del">⌫</button>
-</div>
-<button id="cancelPin" class="pin-cancel">取消</button>
-</div>
-</div>
-</section>
 
 <!-- 来电中 -->
 <div class="inc-banner hidden" id="incBanner"><div class="ib-main" id="ibTap"><img id="ibAv" src="./cute.png?v=9" alt=""><div class="ib-t"><b id="ibName">L</b><small id="ibKind">语音通话</small></div></div><button class="red" id="ibDecline">✆</button><button class="green" id="ibAccept">✆</button></div>
@@ -5831,11 +5849,13 @@ try{$('chatWallTone').onchange=()=>{lsSet('l_chat_wall_tone',$('chatWallTone').v
 try{$('swapAvatars').onchange=markDirty;
 }catch(__e){__rep(__e,627)}
 
+function mirrorFirstFrame(key,mkey){try{var v=ls(key);if(!v){try{localStorage.removeItem(mkey)}catch(e){}return}var img=new Image(),done=false;var go=function(){if(done)return;done=true;try{var nw=img.naturalWidth||480,nh=img.naturalHeight||854,sc=Math.min(1,480/nw),c=document.createElement('canvas');c.width=Math.max(1,Math.round(nw*sc));c.height=Math.max(1,Math.round(nh*sc));c.getContext('2d').drawImage(img,0,0,c.width,c.height);localStorage.setItem(mkey,c.toDataURL('image/jpeg',0.72))}catch(e){try{if(v.length<900000)localStorage.setItem(mkey,v)}catch(_){}}};img.onload=go;img.src=v;if(img.decode)img.decode().then(go).catch(function(){})}catch(e){}}
 function applyWalls(){
 if(!ls('l_moru_contacts_wall_init')){if(!ls('l_moru_contacts_wall')&&ls('l_moru_wall'))lsSet('l_moru_contacts_wall',ls('l_moru_wall'));lsSet('l_moru_contacts_wall_init','1')}
 const set=(el,prop,key)=>{const v=ls(key);v?el.style.setProperty(prop,`url("${v}")`):el.style.removeProperty(prop)};
 set($('phone'),'--wallpaper','l_home_wall');
 set($('lockScreen'),'--lockwall','l_lock_wall');
+mirrorFirstFrame('l_lock_wall','l_lock_wall_first');mirrorFirstFrame('l_home_wall','l_home_wall_first');
 set($('chatScreen'),'--chatwall','l_chat_wall');
 set($('imsgScreen'),'--imwall','l_im_wall');
 set($('moruContactsScreen'),'--moru-wall','l_moru_contacts_wall');
@@ -21227,7 +21247,7 @@ var iv=setInterval(function(){
  * v16 病因：版本检查 fetch 被旧 SW 的 ignoreSearch 快取匹配到旧 sw.js，永远读到旧版。
  * 以后每次发版记得一起 bump：sw.js 的 VERSION、下面 L_SW_VER、meta l-version＋L_VERSION、文件尾部 L_MAIN_END 标记。 */
 (function(){
-var L_VERSION='20261223-13',L_SW_VER=59;
+var L_VERSION='20261223-14',L_SW_VER=60;
 var checking=false,pendingVer=null,updTimer=null,regRef=null,lastCheck=0,waitingSW=false,reloading=false,busySince=0,hintShown=false;
 var hadController=false;try{hadController=!!(navigator.serviceWorker&&navigator.serviceWorker.controller)}catch(e){}
 function lockVisible(){try{var l=document.getElementById('lockScreen');return !!(l&&!l.classList.contains('hidden'))}catch(e){return false}}
@@ -25303,7 +25323,7 @@ boot();
 </script>
 
 <script>try{document.addEventListener('contextmenu',e=>{if(!e.target.closest('input,textarea,select,[contenteditable]'))e.preventDefault()})}catch(e){}
-/*L_MAIN_END_20261223-13*/</script>
+/*L_MAIN_END_20261223-14*/</script>
 
 <style id="tap-reliability-css">
 /* 点击可靠性：提示/已退场通知不拦点击；行内子元素不抢点击；去掉双击缩放等待 */
