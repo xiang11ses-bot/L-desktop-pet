@@ -2,7 +2,7 @@
 <html lang="zh-Hans">
 <head>
 <meta charset="utf-8">
-<meta name="l-version" content="20261223-12">
+<meta name="l-version" content="20261223-13">
 <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#f6f7f9">
@@ -3642,6 +3642,59 @@ textarea.cx-input{height:auto;min-height:42px;padding-top:10px;padding-bottom:10
 .vc-input textarea.chat-enter-input:disabled{opacity:.5}
 .cnm-compose textarea.chat-enter-input{flex:1;min-width:0;border:1px solid #e3ddf0;border-radius:999px;padding:10px 15px;font-size:16px;background:#fff;color:#3d3a4a;outline:none;min-height:42px}
 .bubble,.chat-bubble,.cnm-bubble,.cx-bubble,.msg-bubble,.dm-row .t,.wb-dm-thread .t{white-space:pre-wrap;overflow-wrap:anywhere}
+</style>
+
+<style>
+/* 20261223-13 红包收款页（照参考图搬到自用一对一） */
+.rp-page{position:absolute;inset:0;background:#fff;overflow-y:auto;-webkit-overflow-scrolling:touch;font-family:-apple-system,'PingFang SC',sans-serif;color:#222}
+.rp-top{position:relative;background:linear-gradient(180deg,#f2604d,#ee4a38);height:118px;border-radius:0 0 50% 50%/0 0 42px 42px;box-shadow:0 2px 0 #f3d9a4}
+.rp-top .bk{position:absolute;left:10px;top:10px;border:0;background:none;color:#fff;font-size:34px;font-weight:300;line-height:1;cursor:pointer;padding:2px 10px}
+.rp-top .dots{position:absolute;right:14px;top:18px;border:0;background:none;color:#fff;font-size:20px;letter-spacing:2px;cursor:pointer;padding:4px}
+.rp-head{text-align:center;padding:30px 20px 0}
+.rp-title{display:flex;align-items:center;justify-content:center;gap:8px;font-size:19px;font-weight:700;color:#222}
+.rp-title img{width:27px;height:27px;border-radius:6px;object-fit:cover;background:#e9ebf0}
+.rp-pin{border:1px solid #d8c9a3;color:#b39b5e;border-radius:3px;font-size:12px;font-weight:400;padding:1px 4px}
+.rp-note{color:#b5b5b5;font-size:14.5px;margin-top:11px;word-break:break-word}
+.rp-amt{color:#c9a35c;font-size:66px;font-weight:500;line-height:1.15;margin-top:24px;font-variant-numeric:tabular-nums}
+.rp-amt small{font-size:17px;margin-left:5px}
+.rp-saved{border:0;background:none;color:#c9a35c;font-size:14.5px;cursor:pointer;padding:6px}
+.rp-none{color:#999;font-size:15px;margin-top:36px}
+.rp-emoji{display:flex;align-items:center;gap:9px;margin:36px auto 0;border:0;background:#fafafa;color:#c9a35c;font-size:16.5px;border-radius:8px;padding:13px 26px;cursor:pointer}
+.rp-emoji .face{width:25px;height:25px;border:1.6px solid #c9a35c;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:13px}
+.rp-count{color:#b5b5b5;font-size:14px;padding:46px 18px 10px;border-bottom:1px solid #f0f0f0}
+.rp-row{display:flex;align-items:center;gap:13px;padding:14px 18px;border-bottom:1px solid #f5f5f5}
+.rp-row img{width:47px;height:47px;border-radius:8px;object-fit:cover;background:#e9ebf0;flex:none}
+.rp-row .nm{flex:1;min-width:0;font-size:16px;color:#222}
+.rp-row .nm small{display:block;color:#b5b5b5;font-size:13px;margin-top:4px}
+.rp-row .am{font-size:16px;color:#222;white-space:nowrap;font-variant-numeric:tabular-nums}
+/* 20261223-13 视讯韩系：干净白/浅色、圆角、细字、立绘放大 */
+.vcall{background:linear-gradient(180deg,#fdfdfe,#f2f4f7)!important;color:#2b2f36!important;padding:calc(env(safe-area-inset-top) + 10px) 16px calc(env(safe-area-inset-bottom) + 14px)!important}
+.vc-top{padding:8px 2px}
+.vc-top b{font-size:17px;font-weight:500;color:#2b2f36;letter-spacing:.02em}
+.vc-clock{font-size:12.5px;color:#9aa1ab;opacity:1;margin-top:3px;font-weight:300}
+.vc-min-btn{background:#fff!important;color:#6b7280!important;border:1px solid #e7eaef!important;border-radius:999px!important;padding:6px 13px!important;font-size:12px;box-shadow:0 2px 10px rgba(60,70,90,.05)}
+.vc-stage{inset:0;padding:calc(env(safe-area-inset-top) + 74px) 0 calc(env(safe-area-inset-bottom) + 196px)}
+.vc-stage img{max-height:100%;max-width:96%;filter:drop-shadow(0 14px 28px rgba(80,90,110,.16))}
+.vc-box{height:74px;margin-top:8px;border:1px solid #e9edf2;border-radius:18px;background:rgba(255,255,255,.86);padding:9px 14px 9px 46px;box-shadow:0 4px 18px rgba(60,70,90,.05)}
+.vc-box.me{background:rgba(244,247,251,.92)}
+.vc-tag{left:14px;top:10px;font-size:11px;color:#a3abb6;opacity:1;font-weight:300}
+.vc-msgs{font-size:13.5px;line-height:1.5;color:#3a4048;font-weight:300}
+.vc-input{gap:9px;padding-top:10px}
+.vc-input textarea.chat-enter-input{border:1px solid #e7eaef!important;border-radius:999px!important;padding:10px 16px!important;background:#fff!important;color:#2b2f36!important;min-height:44px;box-shadow:0 4px 18px rgba(60,70,90,.05)}
+.vc-input button{width:44px;height:44px;border-radius:50%;background:#2f333a;color:#fff;box-shadow:0 4px 14px rgba(60,70,90,.14)}
+.vc-input button.red{background:#f2604d}
+.ios-call{background:linear-gradient(180deg,#fdfdfe,#f0f2f6)!important;color:#2b2f36!important}
+.ios-call .ic-bg{opacity:.5}
+.ios-call .ic-bg::after{background:linear-gradient(rgba(255,255,255,.72),rgba(255,255,255,.88) 45%,rgba(247,248,250,.97))}
+.ios-call .ic-status{color:#9aa1ab;font-weight:300}
+.ios-call .ic-name{color:#2b2f36;font-weight:500;font-size:22px}
+.ios-call .ic-av{width:128px;height:128px;margin-top:26px;box-shadow:0 14px 34px rgba(80,90,110,.18);border:4px solid #fff}
+.ios-call .ic-b{color:#8a919c;font-weight:300}
+.ios-call .ic-b button{background:#fff;color:#4a5058;border:1px solid #e7eaef;box-shadow:0 6px 18px rgba(60,70,90,.08);backdrop-filter:none}
+.ios-call .ic-b button.on{background:#2f333a;color:#fff}
+.ios-call .ic-b button.red{background:#f2604d;color:#fff;border-color:#f2604d}
+.ios-call .ic-b button.green{background:#3fbf72;color:#fff;border-color:#3fbf72}
+.ios-call .ic-min button{background:#fff;color:#6b7280;border:1px solid #e7eaef;border-radius:999px;box-shadow:0 2px 10px rgba(60,70,90,.05)}
 </style>
 </head>
 <body class="locked">
@@ -8947,6 +9000,61 @@ const nm=isRp?'红包':'转账';
 const page=root=>{
 const t=W.tx.find(x=>x.id===id)||tx;
 const toMe=t.to==='me';
+if(isRp){
+const rpNameOf=w=>w==='me'?userName():(t.ch==='moru'?petName():wechatName());
+const rpAvOf=w=>w==='me'?meAv():petAv();
+const rpClock=ts=>{const d=new Date(ts),q=n=>String(n).padStart(2,'0');return q(d.getHours())+':'+q(d.getMinutes())};
+const wrap=mel('div','rp-page');
+const top=mel('div','rp-top');
+const bk=btn('‹',()=>plBack(),'bk');bk.setAttribute('aria-label','返回');
+const dots=btn('···',()=>toast('发红包 '+rpClock(t.ts)+(t.st==='received'&&t.at?' · 领取 '+rpClock(t.at):'')),'dots');
+top.append(bk,dots);
+const head=mel('div','rp-head');
+const title=mel('div','rp-title');
+const sav=mel('img');setImg(sav,rpAvOf(t.from));
+title.append(sav,mel('span','',rpNameOf(t.from)+'的红包'),mel('span','rp-pin','拼'));
+head.append(title,mel('div','rp-note',t.note||'恭喜发财，大吉大利'));
+if(t.st==='received'){
+const amt=mel('div','rp-amt',yuan(t.amt));amt.append(mel('small','','元'));
+head.append(amt);
+if(toMe){const saved=btn('已存入零钱，可直接转账 ›',()=>{PL.stack=[];plRender();plWallet()},'rp-saved');head.append(saved)}
+else head.append(mel('div','rp-saved',rpNameOf(t.to)+'已领取'));
+}else if(t.st==='pending'){
+head.append(mel('div','rp-none',toMe?'待你领取':'等待'+rpNameOf(t.to)+'领取'));
+}else{
+head.append(mel('div','rp-none',t.returned?'你已退还，资金已退还给对方':(t.refused?'对方已拒收，资金已退还':'已过期，资金已退还')));
+}
+if(t.st==='received'&&toMe){
+const emo=mel('button','rp-emoji');
+emo.append(mel('span','face','☺'),mel('span','','回复表情到聊天'));
+emo.onclick=()=>{
+showModal(c=>{
+c.append(mel('h3','','回复表情到聊天'));
+const grid=mel('div','');grid.style.cssText='display:flex;flex-wrap:wrap;gap:10px;justify-content:center;padding:8px 0';
+['🧧','🙏','😍','🥳','👍','❤️','😂','🎉'].forEach(e=>{
+const b=btn(e,()=>{closeModal();plBack();if(t.ch==='moru')addMoruMsg(1,e);else addMsg({m:1,t:e})});
+b.style.cssText='font-size:30px;border:0;background:#fafafa;border-radius:14px;width:58px;height:58px;cursor:pointer';
+grid.append(b);
+});
+c.append(grid);
+const r=mel('div','row');r.append(btn('取消',closeModal));c.append(r);
+});
+};
+head.append(emo);
+}
+wrap.append(top,head);
+wrap.append(mel('div','rp-count','领取'+(t.st==='received'?1:0)+'/1个'));
+if(t.st==='received'){
+const row=mel('div','rp-row');
+const im=mel('img');setImg(im,rpAvOf(t.to));
+const nm=mel('div','nm',rpNameOf(t.to));
+nm.append(mel('small','',rpClock(t.at||t.ts)));
+row.append(im,nm,mel('div','am',yuan(t.amt)+'元'));
+wrap.append(row);
+}
+root.append(wrap);
+return;
+}
 const wrap=mel('div','txp');
 const back=btn('‹',()=>plBack(),'txp-back');
 wrap.append(back);
@@ -21119,7 +21227,7 @@ var iv=setInterval(function(){
  * v16 病因：版本检查 fetch 被旧 SW 的 ignoreSearch 快取匹配到旧 sw.js，永远读到旧版。
  * 以后每次发版记得一起 bump：sw.js 的 VERSION、下面 L_SW_VER、meta l-version＋L_VERSION、文件尾部 L_MAIN_END 标记。 */
 (function(){
-var L_VERSION='20261223-12',L_SW_VER=58;
+var L_VERSION='20261223-13',L_SW_VER=59;
 var checking=false,pendingVer=null,updTimer=null,regRef=null,lastCheck=0,waitingSW=false,reloading=false,busySince=0,hintShown=false;
 var hadController=false;try{hadController=!!(navigator.serviceWorker&&navigator.serviceWorker.controller)}catch(e){}
 function lockVisible(){try{var l=document.getElementById('lockScreen');return !!(l&&!l.classList.contains('hidden'))}catch(e){return false}}
@@ -25195,7 +25303,7 @@ boot();
 </script>
 
 <script>try{document.addEventListener('contextmenu',e=>{if(!e.target.closest('input,textarea,select,[contenteditable]'))e.preventDefault()})}catch(e){}
-/*L_MAIN_END_20261223-12*/</script>
+/*L_MAIN_END_20261223-13*/</script>
 
 <style id="tap-reliability-css">
 /* 点击可靠性：提示/已退场通知不拦点击；行内子元素不抢点击；去掉双击缩放等待 */
