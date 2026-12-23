@@ -2,7 +2,7 @@
 <html lang="zh-Hans">
 <head>
 <meta charset="utf-8">
-<meta name="l-version" content="20261223-7">
+<meta name="l-version" content="20261223-8">
 <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#f6f7f9">
@@ -6012,7 +6012,7 @@ cardMix:30,mixMin:2,mixMax:3,sticker:5,pat:5,quote:5,imQuote:5,wbQuote:5,igQuote
 cg:5,cgTick:60,cgRefuse:30,rp:3,tf:3,tfRefuse:10,rpRefuse:10,tfMin:1,rpMin:1,meaningfulProb:10,vid:5,kinMin:100,kinMax:500,kinSpecial:20,kinGift:8,kinReq:20,kinPetUse:70,kinAgree:70,kinTick:30,
 momPost:20,momGapMin:30,momGapMax:180,momNMin:2,momNMax:4,momLike:60,momCm:30,
 letter:15,letGapMin:6,letGapMax:24,letNMin:1,letterReply:70,letReadMin:2,letReadMax:8,letWriteMin:5,letWriteMax:25,
-petCollect:12,petFav:15,musicInvite:15,musicAccept:80,musicPetSearch:30,musicPetSearchTick:720,musicPetLike:40,musicPetSwitch:10,musicPetPause:8,musicPetPlay:10,musicInviteTick:1,musicSwitchTick:1,musicPauseTick:1,musicPlayTick:1,shopBuy:10,shopTick:30,shopSelf:50,shopGift:50,rfAgree:70,rfAgreeRet:70,rfCs:50,wbPost:25,wbGapMin:30,wbGapMax:180,wbNMin:2,wbNMax:4,wbLike:65,wbCm:35,wbCmLike:55,wbCmReply:40,igReact:40,igStory:20,igStGapMin:30,igStGapMax:240,igStNMin:1,igStNMax:3,igNoteReply:60,igNote:25,igNoteGapMin:30,igNoteGapMax:360,wbRepost:15,wbFan:25,wbFanGapMin:60,wbFanGapMax:720,cinemaProb:35,cinemaGapMin:2,cinemaGapMax:5,cinemaAccept:70,cinemaInvite:20,cinemaInviteTick:240,vlWx:8,vlIm:8,vlMoru:8,vlIg:8,vlTh:8,vlCx:8,cxQuote:5,cxPat:5,cxSticker:5,cxRecall:3,thSticker:10,thQuote:15,thLike:60,punctTail:25,punctSolo:6
+petCollect:12,petFav:15,musicInvite:15,musicAccept:80,musicPetSearch:30,musicPetSearchTick:720,musicPetLike:40,musicPetSwitch:10,musicPetPause:8,musicPetPlay:10,musicInviteTick:1,musicSwitchTick:1,musicPauseTick:1,musicPlayTick:1,shopBuy:10,shopTick:30,shopSelf:50,shopGift:50,rfAgree:70,rfAgreeRet:70,rfCs:50,wbPost:25,icPost:20,icGapMin:30,icGapMax:180,icNMin:2,icNMax:4,wbGapMin:30,wbGapMax:180,wbNMin:2,wbNMax:4,wbLike:65,wbCm:35,wbCmLike:55,wbCmReply:40,igReact:40,igStory:20,igStGapMin:30,igStGapMax:240,igStNMin:1,igStNMax:3,igNoteReply:60,igNote:25,igNoteGapMin:30,igNoteGapMax:360,wbRepost:15,wbFan:25,wbFanGapMin:60,wbFanGapMax:720,cinemaProb:35,cinemaGapMin:2,cinemaGapMax:5,cinemaAccept:70,cinemaInvite:20,cinemaInviteTick:240,vlWx:8,vlIm:8,vlMoru:8,vlIg:8,vlTh:8,vlCx:8,cxQuote:5,cxPat:5,cxSticker:5,cxRecall:3,thSticker:10,thQuote:15,thLike:60,punctTail:25,punctSolo:6
 };
 window.__s=826;const cfgAll=()=>J('l_cfg',{});
 window.__s=827;const cfg=k=>{const v=cfgAll()[k];return typeof v==='number'?v:CFG_DEF[k]};
@@ -6105,6 +6105,9 @@ window.__s=850;const PROB_UI=[
 {t:'range',k:['momNMin','momNMax'],l:'【朋友圈】每条使用字卡数量',min:1,max:10},
 {t:'prob',k:'momLike',l:'【朋友圈】L 点赞你的朋友圈概率'},
 {t:'prob',k:'momCm',l:'【朋友圈】L 评论你的朋友圈概率'},
+{t:'prob',k:'icPost',l:'【iCity】L发布动态概率（每个间隔判定一次）'},
+{t:'range',k:['icGapMin','icGapMax'],l:'【iCity】两次判定的随机间隔（分钟）',min:1,max:10080},
+{t:'range',k:['icNMin','icNMax'],l:'【iCity】每条使用字卡数量',min:1,max:10},
 {t:'prob',k:'letter',l:'【写信】L 主动写信概率（每个间隔判定一次）'},
 {t:'range',k:['letGapMin','letGapMax'],l:'【写信】两次判定的随机间隔（小时）',min:1,max:720},
 {t:'range',k:['letNMin','letNMax'],l:'【写信】L 每封信使用字卡数量（最大值留空 = 不限）',min:1,max:9999,optMax:true},
@@ -14980,6 +14983,9 @@ function openIcCompose(){
 let img='';
 showModal(c=>{
 c.append(mel('h3','','发布 iCity 动态'));
+const authorSel=mel('select');
+[['me','以「'+icMyName()+'」发布'],['pet','以「'+petName()+'」发布']].forEach(([v,l])=>{const o=document.createElement('option');o.value=v;o.textContent=l;authorSel.append(o)});
+c.append(mel('div','subnote','发布身份'),authorSel);
 const ta=mel('textarea');ta.placeholder='写下此刻的想法、日常或心情…';
 const pv=mel('img');pv.style.cssText='max-width:100%;max-height:150px;border-radius:10px;display:none;margin:6px 0';
 const rImg=mel('div','row');
@@ -14994,7 +15000,7 @@ const txt=ta.value.trim();
 if(!txt&&!img)return toast('请写点内容或选张图片');
 IC_POSTS.unshift({
 id:uid(),
-w:'me',
+w:authorSel.value,
 t:txt,
 img,
 ts:Date.now(),
@@ -15009,6 +15015,7 @@ c.append(r);
 });
 }
 
+function lPostIc(w){const _w=w||'pet';IC_POSTS.unshift({id:uid(),w:_w,t:joinCards(randInt(cfg('icNMin'),cfg('icNMax'))),img:'',ts:Date.now(),lk:0,liked:false,cm:0,fav:false});saveIcPosts();if(activeScreen==='icityScreen')renderIcity();}
 function openIcEditProfile(){
 showModal(c=>{
 c.append(mel('h3','','编辑 iCity 个人资料'));
@@ -15099,7 +15106,7 @@ saveIcPosts();renderIcity();
 },p.liked?'on':'');
 
 foot.append(bFav,bCm,bLike);
-if(isMe){
+{
 foot.append(btn('删除',()=>{
 if(!confirm('删除这条动态？'))return;
 IC_POSTS=IC_POSTS.filter(v=>v.id!==p.id);
@@ -17252,6 +17259,7 @@ const now=Date.now();
 [
 ['mom',cfg('momGapMin'),cfg('momGapMax'),1,()=>{if(chance(cfg('momPost')))lPostMom()}],
 ['wb',cfg('wbGapMin'),cfg('wbGapMax'),1,()=>{if(chance(cfg('wbPost'))){lPostWb(chance(40)?'l_super':'')}}],
+['ic',cfg('icGapMin'),cfg('icGapMax'),1,()=>{if(chance(cfg('icPost')))lPostIc()}],
 ['let',cfg('letGapMin'),cfg('letGapMax'),60,()=>{if(chance(cfg('letter')))addPetLetter('给你的信',composeLetterBody(),false)}],
 ['igst',cfg('igStGapMin'),cfg('igStGapMax'),1,()=>{if(chance(cfg('igStory')))igLPostStory()}],
 ['ignote',cfg('igNoteGapMin'),cfg('igNoteGapMax'),1,()=>{if(chance(cfg('igNote')))igLPostNote()}],
@@ -21045,7 +21053,7 @@ var iv=setInterval(function(){
  * v16 病因：版本检查 fetch 被旧 SW 的 ignoreSearch 快取匹配到旧 sw.js，永远读到旧版。
  * 以后每次发版记得一起 bump：sw.js 的 VERSION、下面 L_SW_VER、meta l-version＋L_VERSION、文件尾部 L_MAIN_END 标记。 */
 (function(){
-var L_VERSION='20261223-7',L_SW_VER=53;
+var L_VERSION='20261223-8',L_SW_VER=54;
 var checking=false,pendingVer=null,updTimer=null,regRef=null,lastCheck=0,waitingSW=false,reloading=false,busySince=0,hintShown=false;
 var hadController=false;try{hadController=!!(navigator.serviceWorker&&navigator.serviceWorker.controller)}catch(e){}
 function lockVisible(){try{var l=document.getElementById('lockScreen');return !!(l&&!l.classList.contains('hidden'))}catch(e){return false}}
@@ -25121,7 +25129,7 @@ boot();
 </script>
 
 <script>try{document.addEventListener('contextmenu',e=>{if(!e.target.closest('input,textarea,select,[contenteditable]'))e.preventDefault()})}catch(e){}
-/*L_MAIN_END_20261223-7*/</script>
+/*L_MAIN_END_20261223-8*/</script>
 
 <style id="tap-reliability-css">
 /* 点击可靠性：提示/已退场通知不拦点击；行内子元素不抢点击；去掉双击缩放等待 */
