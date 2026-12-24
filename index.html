@@ -2,7 +2,7 @@
 <html lang="zh-Hans">
 <head>
 <meta charset="utf-8">
-<meta name="l-version" content="20261224-21">
+<meta name="l-version" content="20261224-22">
 <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#7d8087">
@@ -4218,7 +4218,7 @@ l.addEventListener('click',tap);
 <div id="wgtMoreBox"></div>
 </div>
 <div class="set-sec hidden" id="sec-huohua"></div>
-<div class="set-sec hidden" id="sec-data"><div class="settings-card"><h3>数据管理与备份</h3><p>将所有 APP 数据、设置、图片素材及立绘一起备份为 JSON。备份可能包含个人聊天、账号设置等资料，请妥善保管。导入会替换当前 APP 数据，请先确认。</p><div class="backup-actions"><button class="pri" id="exportFullBackup">⬇ 导出完整备份</button><button id="chooseFullBackup">⬆ 导入备份</button><button id="mergeChatBackup">🔀 合并旧备份（补缺不覆盖）</button></div><input id="fullBackupInput" type="file" accept=".json,application/json" style="display:none"><input id="mergeChatInput" type="file" accept=".json,application/json" style="display:none"><p class="subnote" style="margin-top:8px">「合并旧备份」：把旧备份里缺少的聊天、商城订单（物流卡片）、转账/红包/亲属卡明细，以及聊天用到的图片、视频一起补回来；已有的记录和当前余额、设置都不会被覆盖。</p><div id="backupStatus" class="subnote" style="margin-top:10px">尚未执行备份操作</div></div><div class="settings-card" style="margin-top:12px"><h3>网络与本地数据状态</h3><div id="offStatus" class="subnote" style="white-space:pre-line">检测中…</div><div class="backup-actions"><button id="offPersist">申请持久化存储</button><button id="offCheck">检查本地数据</button></div></div><div class="settings-card" style="margin-top:12px"><h3>网站更新</h3><div class="subnote" id="lVerInfo">当前版本：20261224-21</div><div class="backup-actions"><button id="lCheckUpdate">检查更新</button></div><div class="subnote">打开网站、切回前台、点按屏幕时会自动检查，停留时每分钟也会检查；有新版会自动刷新一次，不用自己反复刷新。不要清浏览器网站数据，会删掉聊天记录和语音库。</div></div></div>
+<div class="set-sec hidden" id="sec-data"><div class="settings-card"><h3>数据管理与备份</h3><p>将所有 APP 数据、设置、图片素材及立绘一起备份为 JSON。备份可能包含个人聊天、账号设置等资料，请妥善保管。导入会替换当前 APP 数据，请先确认。</p><div class="backup-actions"><button class="pri" id="exportFullBackup">⬇ 导出完整备份</button><button id="chooseFullBackup">⬆ 导入备份</button><button id="mergeChatBackup">🔀 合并旧备份（补缺不覆盖）</button></div><input id="fullBackupInput" type="file" accept=".json,application/json" style="display:none"><input id="mergeChatInput" type="file" accept=".json,application/json" style="display:none"><p class="subnote" style="margin-top:8px">「合并旧备份」：把旧备份里缺少的聊天、商城订单（物流卡片）、转账/红包/亲属卡明细，以及聊天用到的图片、视频一起补回来；已有的记录和当前余额、设置都不会被覆盖。</p><div id="backupStatus" class="subnote" style="margin-top:10px">尚未执行备份操作</div></div><div class="settings-card" style="margin-top:12px"><h3>网络与本地数据状态</h3><div id="offStatus" class="subnote" style="white-space:pre-line">检测中…</div><div class="backup-actions"><button id="offPersist">申请持久化存储</button><button id="offCheck">检查本地数据</button></div></div><div class="settings-card" style="margin-top:12px"><h3>网站更新</h3><div class="subnote" id="lVerInfo">当前版本：20261224-22</div><div class="backup-actions"><button id="lCheckUpdate">检查更新</button></div><div class="subnote">打开网站、切回前台、点按屏幕时会自动检查，停留时每分钟也会检查；有新版会自动刷新一次，不用自己反复刷新。不要清浏览器网站数据，会删掉聊天记录和语音库。</div></div></div>
 <!-- 机率 -->
 <div class="set-sec hidden" id="sec-voicelib">
 <div class="settings-card">
@@ -4698,6 +4698,15 @@ body.app-active[data-screen="huohuaScreen"] .phone,body.app-active[data-screen="
 .hh-set-row .hh-d{font-size:13px;color:#737373;margin-top:2px;line-height:1.55}
 .hh-set-group{font-size:12.5px;font-weight:700;color:#737373;letter-spacing:.06em;padding:18px 0 2px;border-top:1px solid #efeff1}
 .hh-disabled-zone{opacity:.35;pointer-events:none;transition:opacity .25s}
+.hh-mode-opts{display:grid;gap:10px;padding:10px 0 4px}
+.hh-mode-opt{display:flex;align-items:flex-start;gap:11px;text-align:left;width:100%;padding:13px 14px;border:1.5px solid #e6e6ea;border-radius:16px;background:#fff;cursor:pointer;font-family:inherit}
+.hh-mode-opt .hh-grow{flex:1;min-width:0}
+.hh-mode-opt .hh-t{display:block;font-size:15.5px;color:#1c1c1e}
+.hh-mode-opt .hh-d{display:block;font-size:13px;color:#737373;margin-top:2px;line-height:1.55}
+.hh-mode-dot{flex:none;width:20px;height:20px;margin-top:2px;border-radius:50%;border:2px solid #c9c9cf;position:relative}
+.hh-mode-opt.hh-on{border-color:#111;background:#fafafa}
+.hh-mode-opt.hh-on .hh-mode-dot{border-color:#111}
+.hh-mode-opt.hh-on .hh-mode-dot::after{content:"";position:absolute;inset:3px;border-radius:50%;background:#111}
 .hh-switch{position:relative;flex:none;width:52px;height:44px;display:grid;place-items:center;padding:0;background:none;border:0;cursor:pointer}
 .hh-switch .hh-track{width:48px;height:28px;border-radius:99px;background:#dbdbdb;transition:background .25s;position:relative;pointer-events:none;display:block}
 .hh-switch .hh-track::after{content:"";position:absolute;top:2px;left:2px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.25);transition:transform .25s cubic-bezier(.3,1.4,.5,1)}
@@ -22462,7 +22471,7 @@ var iv=setInterval(function(){
  * v16 病因：版本检查 fetch 被旧 SW 的 ignoreSearch 快取匹配到旧 sw.js，永远读到旧版。
  * 以后每次发版记得一起 bump：sw.js 的 VERSION、下面 L_SW_VER、meta l-version＋L_VERSION、文件尾部 L_MAIN_END 标记。 */
 (function(){
-var L_VERSION='20261224-21',L_SW_VER=89;
+var L_VERSION='20261224-22',L_SW_VER=90;
 var checking=false,pendingVer=null,updTimer=null,regRef=null,lastCheck=0,waitingSW=false,reloading=false,busySince=0,hintShown=false;
 var hadController=false;try{hadController=!!(navigator.serviceWorker&&navigator.serviceWorker.controller)}catch(e){}
 function lockVisible(){try{var l=document.getElementById('lockScreen');return !!(l&&!l.classList.contains('hidden'))}catch(e){return false}}
@@ -26878,7 +26887,7 @@ renderPosition();renderDurations();renderNoises();syncProfile();setState("idle")
    照预览 xu-huo-hua-yu-lan 定版：微信/传讯名字旁火焰+天数（聊天界面其他不动）、
    桌面小组件（小尺寸装大页面·微透玻璃）、设置开关区、满52天主页信封三步（他邀请我）、
    99/100/200/365 里程碑先弹信封、情侣火花空间桌面 APP、漏满3天熄灭+连点3天恢复。
-   天数存 l_huohua；从 2026-12-24 第 1 天起算，不按之前的聊天记录回填（-21 一次性重置旧回填）。 */
+   天数存 l_huohua；起算方式自己选：从今天开始（2026-12-24 第 1 天，默认）/ 按聊天记录回填，随时切换立即重算（-22）。 */
 (function(){
 "use strict";
 if(window.__huohua)return;window.__huohua=1;
@@ -26917,17 +26926,21 @@ function diffDays(a,b){var da=parseDay(a),db=parseDay(b);if(!da||!db)return 9999
 function myName(){return lsGet('l_name_user')||'我'}
 function hisName(){try{if(typeof petName==='function')return petName()}catch(e){}return lsGet('l_name_pet')||'L'}
 /* ---------- 状态 ---------- */
-var START_DAY='2026-12-24'; /* 续火花起点：这一天是第 1 天，之前的聊天不算 */
-function streakSinceStart(extraLast){
+var START_DAY='2026-12-24'; /* 「从今天开始」起点：这一天是第 1 天，之前的聊天不算 */
+/* 起算方式：today=从 2026-12-24 起算（默认）；history=按聊天记录回填。两种方式各存一份进度，切换立即重算。 */
+function chatDates(minDay,extraDates){
   var dates={};
   ['l_chat_log','l_imsg_log','l_moru','l_cx'].forEach(function(k){
     try{var arr=JSON.parse(lsGet(k)||'[]');if(!Array.isArray(arr))return;
-      arr.forEach(function(x){if(x&&x.m===1&&x.ts){var d=dayStr(new Date(x.ts));if(d>=START_DAY)dates[d]=1}});
+      arr.forEach(function(x){if(x&&x.m===1&&x.ts){var d=dayStr(new Date(x.ts));if(!minDay||d>=minDay)dates[d]=1}});
     }catch(e){}
   });
-  /* IG/Threads/微博私信续上时只记在 last 里，一并算进来 */
-  if(extraLast&&extraLast>=START_DAY)dates[extraLast]=1;
-  var list=Object.keys(dates).sort();
+  /* 点火焰/IG/Threads/微博私信续上的日子不在聊天记录里，记在 renewDates 里一并算 */
+  (extraDates||[]).forEach(function(d){if(d&&(!minDay||d>=minDay))dates[d]=1});
+  return Object.keys(dates).sort();
+}
+function streakFrom(minDay,extraDates){
+  var list=chatDates(minDay,extraDates);
   if(!list.length)return {days:0,last:''};
   var streak=1;
   for(var i=1;i<list.length;i++){
@@ -26936,15 +26949,72 @@ function streakSinceStart(extraLast){
   }
   return {days:streak,last:list[list.length-1]};
 }
+function streakSinceStart(extraLast){return streakFrom(START_DAY,extraLast?[extraLast]:[])}
+var HH_FIELDS=['days','last','couple','broken','prevDays','prevCouple','recover','recoverLast',
+  'inviteAutoShown','msSeen','msPending','restoredPending','recoverDismissed'];
+function hhSnapshot(st){var o={};HH_FIELDS.forEach(function(k){o[k]=Array.isArray(st[k])?st[k].slice():st[k]});return o}
+function hhApply(st,snap){HH_FIELDS.forEach(function(k){st[k]=Array.isArray(snap[k])?snap[k].slice():snap[k]});
+  if(!Array.isArray(st.msSeen))st.msSeen=[]}
+function hhResetProgress(st){
+  st.days=0;st.last='';st.couple=false;st.broken=false;st.prevDays=0;st.prevCouple=false;
+  st.recover=0;st.recoverLast='';st.inviteAutoShown=false;st.msSeen=[];st.msPending=0;
+  st.restoredPending=false;st.recoverDismissed='';
+}
+function setStartMode(mode){
+  var st=ensureState();
+  if(mode!=='today'&&mode!=='history')return false;
+  if(st.startMode===mode)return false;
+  if(!st.modes||typeof st.modes!=='object')st.modes={};
+  var prevLast=st.last||st.recoverLast||'';
+  st.modes[st.startMode]=hhSnapshot(st); /* 当前方式的进度先存好，切回来还在 */
+  var target=st.modes[mode]||null;
+  st.startMode=mode;
+  if(target)hhApply(st,target);else hhResetProgress(st);
+  if(!(target&&target.broken)){
+    var minDay=mode==='today'?START_DAY:'';
+    var extra=(st.renewDates||[]).concat(prevLast?[prevLast]:[]);
+    if(target&&target.last){
+      /* 已有这个方式的记录：原天数保留（恢复回来的也算），只把之后聊/续的日子接上 */
+      var days=target.days||0,last=target.last;
+      chatDates(minDay,extra).filter(function(d){return d>target.last}).forEach(function(d){
+        days=diffDays(last,d)-1>=3?1:days+1;last=d;
+      });
+      st.days=days;st.last=last;
+    }else{
+      var seed=streakFrom(minDay,extra);
+      st.days=seed.days;st.last=seed.last;
+    }
+    /* 情侣/里程碑/邀请跟所选方式走：不满52天情侣状态清掉；回填满52且还没成情侣，邀请可以触发 */
+    if(st.days<52){st.couple=false;st.msSeen=[];st.msPending=0;st.inviteAutoShown=false}
+    else{
+      st.msSeen=(st.msSeen||[]).filter(function(d){return d<=st.days});
+      if(st.msPending>st.days)st.msPending=0;
+      if(!st.couple&&!target)st.inviteAutoShown=false;
+    }
+    if(!st.days){st.couple=false;st.broken=false;st.prevDays=0;st.prevCouple=false}
+  }
+  st.modes[mode]=hhSnapshot(st);
+  save(st);normalize();st.modes[mode]=hhSnapshot(st);save(st);
+  renderAll();
+  toast((mode==='history'?'已切到按聊天记录回填':'已切到从今天开始')
+    +(st.broken?' · 之前的 '+st.prevDays+' 天，火花熄了':st.days?' · 第 '+st.days+' 天':' · 还没点亮')
+    +(eligible()&&!st.cfg.coupleInvite?'，情侣邀请在设置里关着':''));
+  checkOverlay();
+  return true;
+}
 function load(){
   var raw=lsGet(KEY),st=null;
   try{st=raw?JSON.parse(raw):null}catch(e){}
   if(!st||typeof st!=='object'){
     st={days:0,last:'',couple:false,broken:false,prevDays:0,prevCouple:false,recover:0,recoverLast:'',
-      inviteAutoShown:false,msSeen:[],msPending:0,restoredPending:false,recoverDismissed:'',widgetPage:0,cfg:{}};
+      inviteAutoShown:false,msSeen:[],msPending:0,restoredPending:false,recoverDismissed:'',widgetPage:0,cfg:{},
+      startMode:'today',modes:{},renewDates:[]};
   }
   st.cfg=Object.assign({},CFG_DEF,st.cfg||{});
   if(!Array.isArray(st.msSeen))st.msSeen=[];
+  if(st.startMode!=='history')st.startMode='today'; /* 现有用户默认从今天开始，维持 -21 的天数 */
+  if(!st.modes||typeof st.modes!=='object')st.modes={};
+  if(!Array.isArray(st.renewDates))st.renewDates=st.last?[st.last]:[];
   if(st.epoch!==START_DAY){
     /* 一次性重置：旧版按历史聊天回填的天数/情侣/里程碑全清掉，
        只算 START_DAY 当天及之后聊过的天；开关设置保留。重置后 epoch 落盘，不再重跑。 */
@@ -26954,6 +27024,7 @@ function load(){
     st.recover=0;st.recoverLast='';
     st.inviteAutoShown=false;st.msSeen=[];st.msPending=0;
     st.restoredPending=false;st.recoverDismissed='';
+    st.startMode='today';st.modes={};st.renewDates=seed.last?[seed.last]:[];
     st.epoch=START_DAY;
     save(st);
   }
@@ -27067,6 +27138,8 @@ function renew(source){
     if(source==='pill'||source==='space'||source==='recover')toast('今天已经续过了，明天再来');
     return false;
   }
+  if(!Array.isArray(st.renewDates))st.renewDates=[];
+  if(st.renewDates.indexOf(today)<0){st.renewDates.push(today);st.renewDates=st.renewDates.slice(-1000)}
   var msg='';
   if(st.broken){
     if(!st.prevDays){
@@ -27437,6 +27510,7 @@ function checkOverlay(){
 /* ---------- 设置 · 续火花 ---------- */
 var SET_ROWS=[
  {k:'master',t:'续火花',d:'总开关。关掉之后，所有地方的火花都不显示，下面的也一起停用；天数记录还在，重新打开就回来。',toast:['续火花打开了','续火花关掉了，火花都藏起来了，天数记录还在']},
+ {startMode:true},
  {group:'显示在哪里'},
  {k:'chuanxun',t:'传讯聊天页顶部',d:'名字右边显示火焰跟天数。',toast:['传讯名字旁显示火花了','传讯名字旁不显示火花了']},
  {k:'wechat',t:'微信聊天页顶部',d:'名字右边显示火焰跟天数。',toast:['微信名字旁显示火花了','微信名字旁不显示火花了']},
@@ -27460,8 +27534,16 @@ function buildSettings(){
   var box=$('sec-huohua');if(!box||box.dataset.hhBuilt)return;
   box.dataset.hhBuilt='1';
   var card=document.createElement('div');card.className='settings-card';
-  var html='<h3>续火花</h3><p class="subnote" style="margin:0 0 4px">每天聊一句续上，天数 +1。漏1、2天火花还在，漏满3天才熄灭；熄灭后连续重新点亮三天，恢复之前的火花天数。满52天他会在主页邀请你成为情侣火花。</p>';
+  var html='<h3>续火花</h3><p class="subnote" style="margin:0 0 4px">每天聊一句续上，天数 +1。漏1、2天火花还在，漏满3天才熄灭；熄灭后连续重新点亮三天，恢复之前的火花天数。满52天他会在主页邀请你成为情侣火花。起算方式可以自己选，随时切换。</p>';
   SET_ROWS.forEach(function(r){
+    if(r.startMode){
+      html+='<div data-hh-sub><div class="hh-set-group">起算方式</div>'
+        +'<div class="hh-mode-opts" role="radiogroup" aria-label="起算方式">'
+        +'<button type="button" class="hh-mode-opt" role="radio" aria-checked="true" data-hh-startmode="today"><span class="hh-mode-dot"></span><span class="hh-grow"><span class="hh-t">从今天开始</span><span class="hh-d">2026年12月24日是第1天，之前的聊天不算。</span></span></button>'
+        +'<button type="button" class="hh-mode-opt" role="radio" aria-checked="false" data-hh-startmode="history"><span class="hh-mode-dot"></span><span class="hh-grow"><span class="hh-t">按聊天记录回填</span><span class="hh-d">按之前的聊天记录算连续天数，之前聊的也算进来。</span></span></button>'
+        +'</div></div>';
+      return;
+    }
     if(r.group){html+='<div class="hh-set-group" data-hh-sub>'+r.group+'</div>';return}
     html+='<div class="hh-set-row"'+(r.k==='master'?'':' data-hh-sub')+'><div class="hh-grow"><div class="hh-t">'
       +(r.k==='master'?flameHtml(true):'')+r.t+'</div><div class="hh-d">'+r.d+'</div></div>'
@@ -27492,6 +27574,9 @@ function buildSettings(){
       if(k==='recoverRemind'&&nowOn){st.recoverDismissed='';save(st);checkOverlay()}
     });
   });
+  card.querySelectorAll('[data-hh-startmode]').forEach(function(btn){
+    btn.addEventListener('click',function(){setStartMode(btn.dataset.hhStartmode)});
+  });
 }
 function renderSettings(){
   buildSettings();
@@ -27501,6 +27586,11 @@ function renderSettings(){
     var k=sw.dataset.hhSwitch;
     var on=k==='widget'?widgetPage()>0:!!st.cfg[k];
     sw.setAttribute('aria-checked',on?'true':'false');
+  });
+  box.querySelectorAll('[data-hh-startmode]').forEach(function(btn){
+    var on=btn.dataset.hhStartmode===st.startMode;
+    btn.setAttribute('aria-checked',on?'true':'false');
+    btn.classList.toggle('hh-on',on);
   });
   box.querySelectorAll('[data-hh-sub]').forEach(function(el){
     el.classList.toggle('hh-disabled-zone',!st.cfg.master);
@@ -27628,7 +27718,7 @@ function init(){
   });
   setTimeout(checkOverlay,900);
 }
-window.__huohuaApi={state:function(){return ensureState()},normalize:normalize,renew:renew,
+window.__huohuaApi={state:function(){return ensureState()},normalize:normalize,renew:renew,setStartMode:setStartMode,
   render:renderAll,openInvite:openInvite,checkOverlay:checkOverlay,eligible:eligible};
 var tries=0;
 (function waitReady(){
@@ -27640,7 +27730,7 @@ var tries=0;
 </script>
 
 <script>try{document.addEventListener('contextmenu',e=>{if(!e.target.closest('input,textarea,select,[contenteditable]'))e.preventDefault()})}catch(e){}
-/*L_MAIN_END_20261224-21*/</script>
+/*L_MAIN_END_20261224-22*/</script>
 
 <style id="tap-reliability-css">
 /* 点击可靠性：提示/已退场通知不拦点击；行内子元素不抢点击；去掉双击缩放等待 */
