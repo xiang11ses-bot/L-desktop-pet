@@ -2,7 +2,7 @@
 <html lang="zh-Hans">
 <head>
 <meta charset="utf-8">
-<meta name="l-version" content="20261224-15">
+<meta name="l-version" content="20261224-16">
 <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#7d8087">
@@ -11,7 +11,7 @@
 <style>/* 開屏關鍵 CSS 放最前：載入第一幀就是壁紙同色底，不閃白 */
 html{background:#7d8087}body{margin:0;background:#7d8087}
 #lockScreen{position:fixed;inset:0;z-index:50;background:#7d8087 var(--lockwall,var(--wallpaper,linear-gradient(150deg,#f5f6f8,#c8cacf 55%,#919299))) center/cover no-repeat}
-body.locked .phone{visibility:hidden}</style>
+body.locked .phone{pointer-events:none}</style>
 <script>/* 开屏第一帧：壁纸本体在 IndexedDB 读不到同步值，改读 applyWalls 鏡像到 localStorage 的縮圖，第一幀就套上；底色用鏡像時存的壁紙平均色 */
 try{var __ok=function(v){return v&&(v.indexOf("data:image")===0||v.indexOf("http")===0)&&v.indexOf('"')<0};
 var __lw=localStorage.getItem("l_lock_wall_first")||localStorage.getItem("l_lock_wall");
@@ -462,7 +462,7 @@ html,body,#phone,#homeScreen{overscroll-behavior:none}
 /* ===== 锁屏 ===== */
 /* ---- iOS 风格锁屏（v9，只改锁屏） ---- */
 #lockScreen{position:fixed;inset:0;z-index:50;background:#7d8087 var(--lockwall,var(--wallpaper)) center/cover no-repeat;display:flex;flex-direction:column;color:#fff;text-align:center;padding:0;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
-body.locked .phone{visibility:hidden}
+body.locked .phone{pointer-events:none}
 body.locked .phone *{animation-play-state:paused!important}
 #lockScreen{will-change:transform;contain:layout paint}
 .pin-panel{contain:layout paint}
@@ -4201,7 +4201,7 @@ l.addEventListener('click',tap);
 <div class="set-sec hidden" id="sec-widgets">
 <div id="wgtMoreBox"></div>
 </div>
-<div class="set-sec hidden" id="sec-data"><div class="settings-card"><h3>数据管理与备份</h3><p>将所有 APP 数据、设置、图片素材及立绘一起备份为 JSON。备份可能包含个人聊天、账号设置等资料，请妥善保管。导入会替换当前 APP 数据，请先确认。</p><div class="backup-actions"><button class="pri" id="exportFullBackup">⬇ 导出完整备份</button><button id="chooseFullBackup">⬆ 导入备份</button><button id="mergeChatBackup">🔀 合并旧备份（补缺不覆盖）</button></div><input id="fullBackupInput" type="file" accept=".json,application/json" style="display:none"><input id="mergeChatInput" type="file" accept=".json,application/json" style="display:none"><p class="subnote" style="margin-top:8px">「合并旧备份」：把旧备份里缺少的聊天、商城订单（物流卡片）、转账/红包/亲属卡明细，以及聊天用到的图片、视频一起补回来；已有的记录和当前余额、设置都不会被覆盖。</p><div id="backupStatus" class="subnote" style="margin-top:10px">尚未执行备份操作</div></div><div class="settings-card" style="margin-top:12px"><h3>网络与本地数据状态</h3><div id="offStatus" class="subnote" style="white-space:pre-line">检测中…</div><div class="backup-actions"><button id="offPersist">申请持久化存储</button><button id="offCheck">检查本地数据</button></div></div><div class="settings-card" style="margin-top:12px"><h3>网站更新</h3><div class="subnote" id="lVerInfo">当前版本：20261224-15</div><div class="backup-actions"><button id="lCheckUpdate">检查更新</button></div><div class="subnote">打开网站、切回前台、点按屏幕时会自动检查，停留时每分钟也会检查；有新版会自动刷新一次，不用自己反复刷新。不要清浏览器网站数据，会删掉聊天记录和语音库。</div></div></div>
+<div class="set-sec hidden" id="sec-data"><div class="settings-card"><h3>数据管理与备份</h3><p>将所有 APP 数据、设置、图片素材及立绘一起备份为 JSON。备份可能包含个人聊天、账号设置等资料，请妥善保管。导入会替换当前 APP 数据，请先确认。</p><div class="backup-actions"><button class="pri" id="exportFullBackup">⬇ 导出完整备份</button><button id="chooseFullBackup">⬆ 导入备份</button><button id="mergeChatBackup">🔀 合并旧备份（补缺不覆盖）</button></div><input id="fullBackupInput" type="file" accept=".json,application/json" style="display:none"><input id="mergeChatInput" type="file" accept=".json,application/json" style="display:none"><p class="subnote" style="margin-top:8px">「合并旧备份」：把旧备份里缺少的聊天、商城订单（物流卡片）、转账/红包/亲属卡明细，以及聊天用到的图片、视频一起补回来；已有的记录和当前余额、设置都不会被覆盖。</p><div id="backupStatus" class="subnote" style="margin-top:10px">尚未执行备份操作</div></div><div class="settings-card" style="margin-top:12px"><h3>网络与本地数据状态</h3><div id="offStatus" class="subnote" style="white-space:pre-line">检测中…</div><div class="backup-actions"><button id="offPersist">申请持久化存储</button><button id="offCheck">检查本地数据</button></div></div><div class="settings-card" style="margin-top:12px"><h3>网站更新</h3><div class="subnote" id="lVerInfo">当前版本：20261224-16</div><div class="backup-actions"><button id="lCheckUpdate">检查更新</button></div><div class="subnote">打开网站、切回前台、点按屏幕时会自动检查，停留时每分钟也会检查；有新版会自动刷新一次，不用自己反复刷新。不要清浏览器网站数据，会删掉聊天记录和语音库。</div></div></div>
 <!-- 机率 -->
 <div class="set-sec hidden" id="sec-voicelib">
 <div class="settings-card">
@@ -5009,8 +5009,10 @@ function memShim(){var m=new Map();return{getItem:function(k){return m.has(k)?m.
 function start(shim){
 if(started)return;started=true;
 window.LSX=shim||real||memShim();
+requestAnimationFrame(function(){requestAnimationFrame(function(){
 try{var src=document.getElementById('mainApp').textContent;if(src.indexOf('window.__appReady=1')<0){window.__bootErr='文件不完整：只读到'+Math.round(src.length/1024)+'KB，请重新导入完整的 index.html';if(window.__showFail)window.__showFail()}else{var s=document.createElement('script');s.textContent=src;document.body.append(s);if(!window.__appReady&&!window.__bootErr){window.__bootErr='语法错误或启动中断';if(window.__showFail)window.__showFail()}}}catch(e){window.__bootErr=String(e&&e.message||e)}
 var l=document.getElementById('lockScreen');if(l&&window.__appReady)l.classList.remove('booting');
+})});
 }
 window.addEventListener('error',function(e){if(!window.__bootErr)window.__bootErr=(e.message||'error')+(window.__s?' @L'+window.__s:'');if(!window.__appReady&&window.__showFail)window.__showFail()});
 (function(){
@@ -5033,7 +5035,7 @@ var t=db.transaction('kv','readonly'),st=t.objectStore('kv');
 var kr=st.getAllKeys(),vr=st.getAll(),kd=false,vd=false;
 kr.onsuccess=function(){kd=true;if(vd)fill()};vr.onsuccess=function(){vd=true;if(kd)fill()};
 kr.onerror=vr.onerror=function(){reject(kr.error||vr.error)};
-function fill(){var ks=kr.result,vs=vr.result;for(var i=0;i<ks.length;i++)map.set(ks[i],vs[i]);done()}
+function fill(){var ks=kr.result,vs=vr.result,i=0;(function chunk(){var end=Math.min(ks.length,i+150);for(;i<end;i++)map.set(ks[i],vs[i]);if(i<ks.length)requestAnimationFrame(chunk);else done()})()}
 var pending=Promise.resolve();
 function bad(){window.__lsxFail=(window.__lsxFail||0)+1;try{window.dispatchEvent(new Event('lsx-fail'))}catch(e){}}
 function run(fn){var p=new Promise(function(res){
@@ -22079,7 +22081,7 @@ var iv=setInterval(function(){
  if(pb)pb.onclick=function(){persist().then(function(v){say(v?'已授权持久化存储':'浏览器未授予（添加到主屏幕后更容易成功）');refresh()})};
  if(cb)cb.onclick=function(){var r=checkData();say(r.bad.length?'发现 '+r.bad.length+' 项数据格式异常：'+r.bad.slice(0,3).join('、'):r.warn.length?'检查完成：'+r.warn.join('；'):'检查完成：'+r.n+' 项本地数据均正常，钱包与订单一致');render()};
  persist().then(refresh);
- setTimeout(function(){var r=checkData();if(r.bad.length)say('启动检查：'+r.bad.length+' 项数据异常，建议到设置检查并导入备份')},3000);
+ (function waitUnlock(){var l=document.getElementById('lockScreen');if(l&&!l.classList.contains('hidden')){setTimeout(waitUnlock,2000);return}setTimeout(function(){var r=checkData();if(r.bad.length)say('启动检查：'+r.bad.length+' 项数据异常，建议到设置检查并导入备份')},3000)})();
  render();
 },300);
 }catch(e){}
@@ -22091,7 +22093,7 @@ var iv=setInterval(function(){
  * v16 病因：版本检查 fetch 被旧 SW 的 ignoreSearch 快取匹配到旧 sw.js，永远读到旧版。
  * 以后每次发版记得一起 bump：sw.js 的 VERSION、下面 L_SW_VER、meta l-version＋L_VERSION、文件尾部 L_MAIN_END 标记。 */
 (function(){
-var L_VERSION='20261224-15',L_SW_VER=83;
+var L_VERSION='20261224-16',L_SW_VER=84;
 var checking=false,pendingVer=null,updTimer=null,regRef=null,lastCheck=0,waitingSW=false,reloading=false,busySince=0,hintShown=false;
 var hadController=false;try{hadController=!!(navigator.serviceWorker&&navigator.serviceWorker.controller)}catch(e){}
 function lockVisible(){try{var l=document.getElementById('lockScreen');return !!(l&&!l.classList.contains('hidden'))}catch(e){return false}}
@@ -26503,7 +26505,7 @@ renderPosition();renderDurations();renderNoises();syncProfile();setState("idle")
 </script>
 
 <script>try{document.addEventListener('contextmenu',e=>{if(!e.target.closest('input,textarea,select,[contenteditable]'))e.preventDefault()})}catch(e){}
-/*L_MAIN_END_20261224-15*/</script>
+/*L_MAIN_END_20261224-16*/</script>
 
 <style id="tap-reliability-css">
 /* 点击可靠性：提示/已退场通知不拦点击；行内子元素不抢点击；去掉双击缩放等待 */
