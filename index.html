@@ -2,27 +2,31 @@
 <html lang="zh-Hans">
 <head>
 <meta charset="utf-8">
-<meta name="l-version" content="20261223-22">
+<meta name="l-version" content="20261224-1">
 <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#7d8087">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<link rel="manifest" href="manifest.json">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;1,500&display=swap" onload="this.onload=null;this.rel='stylesheet'"><noscript><link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;1,500&display=swap" rel="stylesheet"></noscript>
-<script>/* 开屏第一帧：壁纸本体在 IndexedDB 读不到同步值，改读 applyWalls 鏡像到 localStorage 的縮圖，第一幀就套上 */
-try{var __ok=function(v){return v&&(v.indexOf("data:image")===0||v.indexOf("http")===0)&&v.indexOf('"')<0};
-var __lw=localStorage.getItem("l_lock_wall_first")||localStorage.getItem("l_lock_wall");
-var __hw=localStorage.getItem("l_home_wall_first")||localStorage.getItem("l_home_wall");
-if(__ok(__hw))document.documentElement.style.setProperty("--wallpaper",'url("'+__hw+'")');
-if(__ok(__lw)){document.documentElement.style.setProperty("--lockwall",'url("'+__lw+'")');
-document.documentElement.style.background='#7d8087 url("'+__lw+'") center/cover no-repeat';
-var __im=new Image();__im.src=__lw;if(__im.decode)__im.decode().catch(function(){})}
-}catch(e){}</script>
-<style>/* 開屏關鍵 CSS：不等主樣式表，第一幀就是鎖屏壁紙/同色底 */
+<style>/* 開屏關鍵 CSS 放最前：載入第一幀就是壁紙同色底，不閃白 */
 html{background:#7d8087}body{margin:0;background:#7d8087}
 #lockScreen{position:fixed;inset:0;z-index:50;background:#7d8087 var(--lockwall,var(--wallpaper,linear-gradient(150deg,#f5f6f8,#c8cacf 55%,#919299))) center/cover no-repeat}
 body.locked .phone{visibility:hidden}</style>
+<script>/* 开屏第一帧：壁纸本体在 IndexedDB 读不到同步值，改读 applyWalls 鏡像到 localStorage 的縮圖，第一幀就套上；底色用鏡像時存的壁紙平均色 */
+try{var __ok=function(v){return v&&(v.indexOf("data:image")===0||v.indexOf("http")===0)&&v.indexOf('"')<0};
+var __lw=localStorage.getItem("l_lock_wall_first")||localStorage.getItem("l_lock_wall");
+var __hw=localStorage.getItem("l_home_wall_first")||localStorage.getItem("l_home_wall");
+var __lc=localStorage.getItem("l_lock_wall_first_color");
+if(!/^#[0-9a-f]{6}$/i.test(__lc||''))__lc='#7d8087';
+document.documentElement.style.backgroundColor=__lc;
+var __tm=document.querySelector('meta[name="theme-color"]');if(__tm)__tm.setAttribute('content',__lc);
+if(__ok(__hw))document.documentElement.style.setProperty("--wallpaper",'url("'+__hw+'")');
+if(__ok(__lw)){document.documentElement.style.setProperty("--lockwall",'url("'+__lw+'")');
+document.documentElement.style.background=__lc+' url("'+__lw+'") center/cover no-repeat';
+var __im=new Image();__im.src=__lw;if(__im.decode)__im.decode().catch(function(){})}
+}catch(e){}</script>
+<link rel="manifest" href="manifest.json">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;1,500&display=swap" onload="this.onload=null;this.rel='stylesheet'"><noscript><link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;1,500&display=swap" rel="stylesheet"></noscript>
 <title>L · Pocket Companion</title>
 <style>
 :root{--ink:#2b2d33;--muted:#8a8d96;--accent:#7b86a3;--glass:#ffffffd9;--line:#ffffff75;--wallpaper:linear-gradient(150deg,#f5f6f8,#c8cacf 55%,#919299);--wx-font:14px}
@@ -3759,10 +3763,21 @@ textarea.cx-input{height:auto;min-height:42px;padding-top:10px;padding-bottom:10
 </div>
 </div>
 </section>
-<script>/* 鎖屏第一幀真時間，不閃 9:41 佔位 */
+<script>/* 鎖屏第一幀真時間+完整日期（含農曆，與主程式 tickClock 同格式），不閃佔位、不後補 */
 try{var __d=new Date(),__t=document.getElementById('lockTime'),__dt=document.getElementById('lockDate');
 if(__t)__t.textContent=__d.toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-digit'});
-if(__dt)__dt.textContent=__d.toLocaleDateString('zh-CN',{month:'long',day:'numeric',weekday:'long'})}catch(e){}</script>
+if(__dt){var __full=__d.toLocaleDateString('zh-CN',{month:'long',day:'numeric',weekday:'long'}),__lun='';
+try{var __LI=[0x04bd8,0x04ae0,0x0a570,0x054d5,0x0d260,0x0d950,0x16554,0x056a0,0x09ad0,0x055d2,0x04ae0,0x0a5b6,0x0a4d0,0x0d250,0x1d255,0x0b540,0x0d6a0,0x0ada2,0x095b0,0x14977,0x04970,0x0a4b0,0x0b4b5,0x06a50,0x06d40,0x1ab54,0x02b60,0x09570,0x052f2,0x04970,0x06566,0x0d4a0,0x0ea50,0x06e95,0x05ad0,0x02b60,0x186e3,0x092e0,0x1c8d7,0x0c950,0x0d4a0,0x1d8a6,0x0b550,0x056a0,0x1a5b4,0x025d0,0x092d0,0x0d2b2,0x0a950,0x0b557,0x06ca0,0x0b550,0x15355,0x04da0,0x0a5d0,0x14573,0x052d0,0x0a9a8,0x0e950,0x06aa0,0x0aea6,0x0ab50,0x04b60,0x0aae4,0x0a570,0x05260,0x0f263,0x0d950,0x05b57,0x056a0,0x096d0,0x04dd5,0x04ad0,0x0a4d0,0x0d4d4,0x0d250,0x0d558,0x0b540,0x0b5a0,0x195a6,0x095b0,0x049b0,0x0a974,0x0a4b0,0x0b27a,0x06a50,0x06d40,0x0af46,0x0ab60,0x09570,0x04af5,0x04970,0x064b0,0x074a3,0x0ea50,0x06b58,0x055c0,0x0ab60,0x096d5,0x092e0,0x0c960,0x0d954,0x0d4a0,0x0da50,0x07552,0x056a0,0x0abb7,0x025d0,0x092d0,0x0cab5,0x0a950,0x0b4a0,0x0baa4,0x0ad50,0x055d9,0x04ba0,0x0a5b0,0x15176,0x052b0,0x0a930,0x07954,0x06aa0,0x0ad50,0x05b52,0x04b60,0x0a6e6,0x0a4e0,0x0d260,0x0ea65,0x0d530,0x05aa0,0x076a3,0x096d0,0x04bd7,0x04ad0,0x0a4d0,0x1d0b6,0x0d250,0x0d520,0x0dd45,0x0b5a0,0x056d0,0x055b2,0x049b0,0x0a577,0x0a4b0,0x0aa50,0x1b255,0x06d20,0x0ada0,0x14b63,0x09370,0x049f8,0x04970,0x064b0,0x168a6,0x0ea50,0x06b20,0x05aa0,0x0aba6,0x0a520,0x0a930,0x0d954,0x05aa0,0x0ad50,0x0a9d0,0x0a4d0,0x0d4d4,0x0d250,0x0d520,0x0d6a0,0x0b540,0x0b5a0,0x0a4d0,0x0a570,0x0a4d0,0x0a4b0,0x0a4d0,0x0a570,0x0a4d0];
+var __lm=function(y){return __LI[y-1900]&0xf},__ld=function(y){var l=__lm(y);return l?((__LI[y-1900]&0x10000)?30:29):0},
+__md=function(y,mo){return (__LI[y-1900]&(0x10000>>mo))?30:29},
+__yd=function(y){var t=348;for(var i=0x8000;i>0x8;i>>=1)t+=(__LI[y-1900]&i)?1:0;return t+__ld(y)};
+var __off=Math.floor((Date.UTC(__d.getFullYear(),__d.getMonth(),__d.getDate())-Date.UTC(1900,0,31))/86400000),__y=1900,__days;
+while(true){__days=__yd(__y);if(__off<__days)break;__off-=__days;__y++}
+var __leap=__lm(__y),__isLeap=false,__mo=1;
+while(true){__days=__isLeap?__ld(__y):__md(__y,__mo);if(__off<__days)break;__off-=__days;if(__leap&&__mo===__leap&&!__isLeap)__isLeap=true;else __mo++}
+__lun='甲乙丙丁戊己庚辛壬癸'[(__y-4)%10]+'子丑寅卯辰巳午未申酉戌亥'[(__y-4)%12]+'年'+(__isLeap?'闰':'')+['正月','二月','三月','四月','五月','六月','七月','八月','九月','十月','冬月','腊月'][__mo-1]+['初一','初二','初三','初四','初五','初六','初七','初八','初九','初十','十一','十二','十三','十四','十五','十六','十七','十八','十九','二十','廿一','廿二','廿三','廿四','廿五','廿六','廿七','廿八','廿九','三十'][__off];
+}catch(__e2){}
+__dt.textContent=__lun?__full+' · '+__lun:__full}}catch(e){}</script>
 
 <main class="phone" id="phone">
 <div class="statusbar"><span id="clock">9:41</span><span>●●●　Wi-Fi　▰</span></div>
@@ -5878,10 +5893,14 @@ try{$('chatWallTone').onchange=()=>{lsSet('l_chat_wall_tone',$('chatWallTone').v
 try{$('swapAvatars').onchange=markDirty;
 }catch(__e){__rep(__e,627)}
 
-function mirrorFirstFrame(key,mkey){try{var v=ls(key);if(!v){try{localStorage.removeItem(mkey)}catch(e){}return}var img=new Image(),done=false;var go=function(){if(done)return;done=true;try{var nw=img.naturalWidth||480,nh=img.naturalHeight||854,sc=Math.min(1,480/nw),c=document.createElement('canvas');c.width=Math.max(1,Math.round(nw*sc));c.height=Math.max(1,Math.round(nh*sc));c.getContext('2d').drawImage(img,0,0,c.width,c.height);localStorage.setItem(mkey,c.toDataURL('image/jpeg',0.72))}catch(e){try{if(v.length<900000)localStorage.setItem(mkey,v)}catch(_){}}};img.onload=go;img.src=v;if(img.decode)img.decode().then(go).catch(function(){})}catch(e){}}
+function mirrorFirstFrame(key,mkey){try{var v=ls(key);if(!v){try{localStorage.removeItem(mkey);localStorage.removeItem(mkey+'_color')}catch(e){}return}var img=new Image(),done=false;var go=function(){if(done)return;done=true;try{var nw=img.naturalWidth||480,nh=img.naturalHeight||854,sc=Math.min(1,480/nw),c=document.createElement('canvas');c.width=Math.max(1,Math.round(nw*sc));c.height=Math.max(1,Math.round(nh*sc));var cx=c.getContext('2d');cx.drawImage(img,0,0,c.width,c.height);localStorage.setItem(mkey,c.toDataURL('image/jpeg',0.72));try{var d=cx.getImageData(0,0,c.width,c.height).data,r=0,g=0,b=0,n=0;for(var i=0;i<d.length;i+=16){r+=d[i];g+=d[i+1];b+=d[i+2];n++}var hx=function(x){return ('0'+Math.round(x/n).toString(16)).slice(-2)};localStorage.setItem(mkey+'_color','#'+hx(r)+hx(g)+hx(b))}catch(_){}}catch(e){try{if(v.length<900000)localStorage.setItem(mkey,v)}catch(_){}}};img.onload=go;img.src=v;if(img.decode)img.decode().then(go).catch(function(){})}catch(e){}}
 function applyWalls(){
 if(!ls('l_moru_contacts_wall_init')){if(!ls('l_moru_contacts_wall')&&ls('l_moru_wall'))lsSet('l_moru_contacts_wall',ls('l_moru_wall'));lsSet('l_moru_contacts_wall_init','1')}
-const set=(el,prop,key)=>{const v=ls(key);v?el.style.setProperty(prop,`url("${v}")`):el.style.removeProperty(prop)};
+const set=(el,prop,key)=>{const v=ls(key),ck=(el.id||'')+prop;if(window.__wallApplied&&window.__wallApplied[ck]===v)return;window.__wallApplied=window.__wallApplied||{};
+if(!v){window.__wallApplied[ck]=v;el.style.removeProperty(prop);return}
+/* 新壁紙先解碼再換：直接換大圖會有解碼空檔，鎖屏壁紙消失閃深灰（黑幀） */
+const img=new Image();let done=false;const go=()=>{if(done)return;done=true;if(ls(key)!==v)return;window.__wallApplied[ck]=v;el.style.setProperty(prop,`url("${v}")`)};
+img.onload=go;img.onerror=go;img.src=v;if(img.decode)img.decode().then(go).catch(()=>{})};
 set($('phone'),'--wallpaper','l_home_wall');
 set($('lockScreen'),'--lockwall','l_lock_wall');
 mirrorFirstFrame('l_lock_wall','l_lock_wall_first');mirrorFirstFrame('l_home_wall','l_home_wall_first');
@@ -21295,7 +21314,7 @@ var iv=setInterval(function(){
  * v16 病因：版本检查 fetch 被旧 SW 的 ignoreSearch 快取匹配到旧 sw.js，永远读到旧版。
  * 以后每次发版记得一起 bump：sw.js 的 VERSION、下面 L_SW_VER、meta l-version＋L_VERSION、文件尾部 L_MAIN_END 标记。 */
 (function(){
-var L_VERSION='20261223-22',L_SW_VER=68;
+var L_VERSION='20261224-1',L_SW_VER=69;
 var checking=false,pendingVer=null,updTimer=null,regRef=null,lastCheck=0,waitingSW=false,reloading=false,busySince=0,hintShown=false;
 var hadController=false;try{hadController=!!(navigator.serviceWorker&&navigator.serviceWorker.controller)}catch(e){}
 function lockVisible(){try{var l=document.getElementById('lockScreen');return !!(l&&!l.classList.contains('hidden'))}catch(e){return false}}
@@ -25380,7 +25399,7 @@ boot();
 </script>
 
 <script>try{document.addEventListener('contextmenu',e=>{if(!e.target.closest('input,textarea,select,[contenteditable]'))e.preventDefault()})}catch(e){}
-/*L_MAIN_END_20261223-22*/</script>
+/*L_MAIN_END_20261224-1*/</script>
 
 <style id="tap-reliability-css">
 /* 点击可靠性：提示/已退场通知不拦点击；行内子元素不抢点击；去掉双击缩放等待 */
