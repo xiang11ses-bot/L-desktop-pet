@@ -2,7 +2,7 @@
 <html lang="zh-Hans">
 <head>
 <meta charset="utf-8">
-<meta name="l-version" content="20261224-1">
+<meta name="l-version" content="20261224-2">
 <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#7d8087">
@@ -20594,7 +20594,8 @@ if(menu&&!menu.querySelector('[data-sec="lockphone"]')){
 const b=mel('button','nav-row');b.dataset.sec='lockphone';
 b.innerHTML='<span class="i">🔐</span>锁手机';
 b.onclick=()=>showSec('lockphone');
-menu.append(b);
+const pinRow=menu.querySelector('[data-sec="pin"]');
+if(pinRow&&pinRow.nextSibling)menu.insertBefore(b,pinRow.nextSibling);else menu.append(b);
 }
 const body=document.querySelector('#settingsScreen .app-body');
 if(body&&!$('sec-lockphone')){
@@ -21314,7 +21315,7 @@ var iv=setInterval(function(){
  * v16 病因：版本检查 fetch 被旧 SW 的 ignoreSearch 快取匹配到旧 sw.js，永远读到旧版。
  * 以后每次发版记得一起 bump：sw.js 的 VERSION、下面 L_SW_VER、meta l-version＋L_VERSION、文件尾部 L_MAIN_END 标记。 */
 (function(){
-var L_VERSION='20261224-1',L_SW_VER=69;
+var L_VERSION='20261224-2',L_SW_VER=70;
 var checking=false,pendingVer=null,updTimer=null,regRef=null,lastCheck=0,waitingSW=false,reloading=false,busySince=0,hintShown=false;
 var hadController=false;try{hadController=!!(navigator.serviceWorker&&navigator.serviceWorker.controller)}catch(e){}
 function lockVisible(){try{var l=document.getElementById('lockScreen');return !!(l&&!l.classList.contains('hidden'))}catch(e){return false}}
@@ -25399,7 +25400,7 @@ boot();
 </script>
 
 <script>try{document.addEventListener('contextmenu',e=>{if(!e.target.closest('input,textarea,select,[contenteditable]'))e.preventDefault()})}catch(e){}
-/*L_MAIN_END_20261224-1*/</script>
+/*L_MAIN_END_20261224-2*/</script>
 
 <style id="tap-reliability-css">
 /* 点击可靠性：提示/已退场通知不拦点击；行内子元素不抢点击；去掉双击缩放等待 */
