@@ -2,7 +2,7 @@
 <html lang="zh-Hans">
 <head>
 <meta charset="utf-8">
-<meta name="l-version" content="20261224-4">
+<meta name="l-version" content="20261224-5">
 <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#7d8087">
@@ -2669,15 +2669,16 @@ html.hb-doc-hidden .hb-runwin,html.hb-doc-hidden .hb-runin,html.hb-doc-hidden .h
 .wg-todo .it.d .wtx{text-decoration:line-through;opacity:.5}
 .wg-todo .wtx{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .wg-todo .wtx.ph{opacity:.35}
-.wgwall{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0}
-.wgwall-tile{background:#f4f4f6;border-radius:22px;padding:10px;cursor:pointer;-webkit-tap-highlight-color:transparent}
-.wgwall-prev{position:relative;height:158px;background:#ececef;border-radius:16px;overflow:hidden;pointer-events:none}
+#sec-widgets,#wgtMoreBox{max-width:100%;overflow-x:hidden}
+.wgwall{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:12px 0;width:100%;max-width:100%;overflow-x:hidden;touch-action:pan-y}
+.wgwall-tile{min-width:0;max-width:100%;overflow:hidden;background:#f4f4f6;border-radius:22px;padding:10px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.wgwall-prev{position:relative;width:100%;max-width:100%;height:158px;background:#ececef;border-radius:16px;overflow:hidden;pointer-events:none}
 .wgwall-prev .wg,.wgwall-prev .hb-card{position:absolute;left:50%;top:50%;width:296px;min-height:158px;margin:0;transform:translate(-50%,-50%) scale(.5);transform-origin:center}
 .wgwall-prev .wg-quote{width:560px;min-height:200px;transform:translate(-50%,-50%) scale(.265)}
 .wgwall-tag{position:absolute;left:8px;top:8px;z-index:3;background:#8a8a8f;color:#fff;font-size:11px;padding:3px 9px;border-radius:99px;pointer-events:none}
-.wgwall-row{display:flex;justify-content:space-between;align-items:center;gap:6px;padding:9px 2px 2px}
-.wgwall-name{font-size:14px;font-weight:600;color:#222;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.wgwall-st{font-size:12px;color:#9a9aa0;white-space:nowrap}
+.wgwall-row{display:flex;justify-content:space-between;align-items:center;gap:6px;padding:9px 2px 2px;min-width:0;max-width:100%}
+.wgwall-name{flex:1;min-width:0;font-size:14px;font-weight:600;color:#222;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wgwall-st{flex:none;font-size:12px;color:#9a9aa0;white-space:nowrap}
 .wgwall-st.on{color:#2fae5f}
 .wgdetail-back{border:0;background:none;color:#7b86a3;font-size:15px;padding:6px 2px;cursor:pointer}
 .wgdetail-prev{position:relative;height:210px;background:#ececef;border-radius:20px;overflow:hidden;pointer-events:none;margin:8px 0 12px}
@@ -21326,7 +21327,7 @@ var iv=setInterval(function(){
  * v16 病因：版本检查 fetch 被旧 SW 的 ignoreSearch 快取匹配到旧 sw.js，永远读到旧版。
  * 以后每次发版记得一起 bump：sw.js 的 VERSION、下面 L_SW_VER、meta l-version＋L_VERSION、文件尾部 L_MAIN_END 标记。 */
 (function(){
-var L_VERSION='20261224-4',L_SW_VER=72;
+var L_VERSION='20261224-5',L_SW_VER=73;
 var checking=false,pendingVer=null,updTimer=null,regRef=null,lastCheck=0,waitingSW=false,reloading=false,busySince=0,hintShown=false;
 var hadController=false;try{hadController=!!(navigator.serviceWorker&&navigator.serviceWorker.controller)}catch(e){}
 function lockVisible(){try{var l=document.getElementById('lockScreen');return !!(l&&!l.classList.contains('hidden'))}catch(e){return false}}
@@ -25411,7 +25412,7 @@ boot();
 </script>
 
 <script>try{document.addEventListener('contextmenu',e=>{if(!e.target.closest('input,textarea,select,[contenteditable]'))e.preventDefault()})}catch(e){}
-/*L_MAIN_END_20261224-4*/</script>
+/*L_MAIN_END_20261224-5*/</script>
 
 <style id="tap-reliability-css">
 /* 点击可靠性：提示/已退场通知不拦点击；行内子元素不抢点击；去掉双击缩放等待 */
