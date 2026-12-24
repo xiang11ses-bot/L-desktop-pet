@@ -2,7 +2,7 @@
 <html lang="zh-Hans">
 <head>
 <meta charset="utf-8">
-<meta name="l-version" content="20261224-16">
+<meta name="l-version" content="20261224-17">
 <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#7d8087">
@@ -2542,6 +2542,21 @@ body.app-active[data-screen="icityScreen"]:has(#icityScreen.ic-dark) .statusbar{
 .o6-mem{margin:12px;border-radius:18px;padding:20px 18px;color:#fff;background:linear-gradient(135deg,#ff5000,#fb8a56 70%,#e0875f)}.o6-mem b{display:block;font-size:20px}.o6-mem small{display:block;margin-top:10px;font-size:13px;opacity:.92}
 .o6-stat{display:flex;margin:0 12px;background:#fff;border-radius:16px;padding:14px 4px}.o6-stat button{flex:1;border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:6px;font-size:12px;color:#444}.o6-stat .ic{position:relative;font-size:24px}.o6-stat .ic i{position:absolute;top:-4px;right:-10px;font-style:normal;background:#ff5000;color:#fff;border-radius:8px;font-size:10px;padding:0 5px}
 .o6-list{margin:12px;background:#fff;border-radius:16px;overflow:hidden}.o6-lr{display:flex;align-items:center;gap:10px;width:100%;border:0;border-bottom:1px solid #f3f3f3;background:#fff;padding:16px 14px;font-size:15px;text-align:left}.o6-lr:last-child{border-bottom:0}.o6-lr .t{flex:1}.o6-lr .r{font-size:13px;color:#999}.o6-lr .a{color:#ccc}
+/* 商城防重叠：标题/管理/行内长文字截断不叠字，底栏按钮不被挤压 */
+.pl-title{max-width:calc(100% - 132px);overflow:hidden;text-overflow:ellipsis;pointer-events:none}
+.pl-head .pl-back,.pl-head .pl-right{flex:none;white-space:nowrap;position:relative;z-index:1}
+.sp-cgh span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sp-cr{min-width:0}.sp-ci{gap:4px}.sp-cn,.co-ln .nm{word-break:break-word}
+.sp-cs,.co-ln .sp{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sp-cf{gap:8px}.sp-cf .p{flex:none;white-space:nowrap}.sp-step{flex:none}
+.sp-cbar .all{flex:none;white-space:nowrap}.sp-cbar .tot{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.sp-cbar .go{flex:none;white-space:nowrap}
+.co-sh{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.co-ln .pq{gap:8px}.co-ln .pq b,.co-ln .pq span{white-space:nowrap}
+.co-row{gap:12px}.co-row span{min-width:0}.co-row b{flex:none;white-space:nowrap}
+.co-note span{flex:none;white-space:nowrap}
+.sp-nm{word-break:break-word}.sp-pl .sp-sold{white-space:nowrap}
+.o6-atabs button{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.co-addr .tx{min-width:0}.co-addr b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 /* 超话/等级页缩小 */
 .sm-hero{padding:8px 12px 38px}.sm-bar{font-size:14px}.sm-bar button{font-size:16px}.sm-who{margin-top:8px;gap:10px}
 .sm-av{width:58px;height:58px;border-width:2px;margin-bottom:-34px}.sm-nm b{font-size:16px}.sm-rk{font-size:12px;padding:3px 10px;margin-top:4px}.sm-mw{font-size:12px}
@@ -4201,7 +4216,7 @@ l.addEventListener('click',tap);
 <div class="set-sec hidden" id="sec-widgets">
 <div id="wgtMoreBox"></div>
 </div>
-<div class="set-sec hidden" id="sec-data"><div class="settings-card"><h3>数据管理与备份</h3><p>将所有 APP 数据、设置、图片素材及立绘一起备份为 JSON。备份可能包含个人聊天、账号设置等资料，请妥善保管。导入会替换当前 APP 数据，请先确认。</p><div class="backup-actions"><button class="pri" id="exportFullBackup">⬇ 导出完整备份</button><button id="chooseFullBackup">⬆ 导入备份</button><button id="mergeChatBackup">🔀 合并旧备份（补缺不覆盖）</button></div><input id="fullBackupInput" type="file" accept=".json,application/json" style="display:none"><input id="mergeChatInput" type="file" accept=".json,application/json" style="display:none"><p class="subnote" style="margin-top:8px">「合并旧备份」：把旧备份里缺少的聊天、商城订单（物流卡片）、转账/红包/亲属卡明细，以及聊天用到的图片、视频一起补回来；已有的记录和当前余额、设置都不会被覆盖。</p><div id="backupStatus" class="subnote" style="margin-top:10px">尚未执行备份操作</div></div><div class="settings-card" style="margin-top:12px"><h3>网络与本地数据状态</h3><div id="offStatus" class="subnote" style="white-space:pre-line">检测中…</div><div class="backup-actions"><button id="offPersist">申请持久化存储</button><button id="offCheck">检查本地数据</button></div></div><div class="settings-card" style="margin-top:12px"><h3>网站更新</h3><div class="subnote" id="lVerInfo">当前版本：20261224-16</div><div class="backup-actions"><button id="lCheckUpdate">检查更新</button></div><div class="subnote">打开网站、切回前台、点按屏幕时会自动检查，停留时每分钟也会检查；有新版会自动刷新一次，不用自己反复刷新。不要清浏览器网站数据，会删掉聊天记录和语音库。</div></div></div>
+<div class="set-sec hidden" id="sec-data"><div class="settings-card"><h3>数据管理与备份</h3><p>将所有 APP 数据、设置、图片素材及立绘一起备份为 JSON。备份可能包含个人聊天、账号设置等资料，请妥善保管。导入会替换当前 APP 数据，请先确认。</p><div class="backup-actions"><button class="pri" id="exportFullBackup">⬇ 导出完整备份</button><button id="chooseFullBackup">⬆ 导入备份</button><button id="mergeChatBackup">🔀 合并旧备份（补缺不覆盖）</button></div><input id="fullBackupInput" type="file" accept=".json,application/json" style="display:none"><input id="mergeChatInput" type="file" accept=".json,application/json" style="display:none"><p class="subnote" style="margin-top:8px">「合并旧备份」：把旧备份里缺少的聊天、商城订单（物流卡片）、转账/红包/亲属卡明细，以及聊天用到的图片、视频一起补回来；已有的记录和当前余额、设置都不会被覆盖。</p><div id="backupStatus" class="subnote" style="margin-top:10px">尚未执行备份操作</div></div><div class="settings-card" style="margin-top:12px"><h3>网络与本地数据状态</h3><div id="offStatus" class="subnote" style="white-space:pre-line">检测中…</div><div class="backup-actions"><button id="offPersist">申请持久化存储</button><button id="offCheck">检查本地数据</button></div></div><div class="settings-card" style="margin-top:12px"><h3>网站更新</h3><div class="subnote" id="lVerInfo">当前版本：20261224-17</div><div class="backup-actions"><button id="lCheckUpdate">检查更新</button></div><div class="subnote">打开网站、切回前台、点按屏幕时会自动检查，停留时每分钟也会检查；有新版会自动刷新一次，不用自己反复刷新。不要清浏览器网站数据，会删掉聊天记录和语音库。</div></div></div>
 <!-- 机率 -->
 <div class="set-sec hidden" id="sec-voicelib">
 <div class="settings-card">
@@ -9370,7 +9385,7 @@ return init;
 let W;try{W=loadWallet()
 }catch(__e){__rep(__e,2771)}
 window.__s=2772;try{let _kc=0;(W.kin||[]).forEach(c=>{if((c.giver||'pet')==='pet'&&!/1126$/.test(String(c.no||''))){const p=String(c.no||'').replace(/\D/g,'');c.no='8868 '+(p.slice(4,8)||'0000')+' 1126';_kc++}});if(_kc){lsSet('l_wallet',JSON.stringify(W))}}catch(e){}
-window.__s=2773;if(!Array.isArray(W.kin))W.kin=[];
+window.__s=2773;if(!Array.isArray(W.kin))W.kin=[];W.kin=W.kin.filter(c=>c&&typeof c==='object');if(W.bal){W.bal.me=Number(W.bal.me)||0;W.bal.pet=Number(W.bal.pet)||0}
 window.__s=2774;const saveWallet=()=>{if(!lsSet('l_wallet',JSON.stringify(W)))toast('存储空间不足，钱包未能保存')};
 window.__s=2775;const EXPIRE_MS=24*3600*1000;
 window.__s=2776;const TYPE_NAME={rp:'红包',tf:'转账',adj:'余额调整',kin:'亲属卡'};
@@ -9706,9 +9721,9 @@ window.__s=3046;const wxPayNo=()=>Array.from({length:23},()=>Math.floor(Math.ran
 
 /* ---- 亲属卡基础工具（第2轮补全赠送/请求功能，此处先让支付逻辑支持） ---- */
 window.__s=3049;const kinMonth=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)};
-window.__s=3050;const kinRemain=c=>Math.max(0,c.limit-c.used);
+window.__s=3050;const kinRemain=c=>Math.max(0,(Number(c&&c.limit)||0)-(Number(c&&c.used)||0));
 window.__s=3051;const kinGet=id=>(W.kin||[]).find(c=>c.id===id);
-window.__s=3052;const kinUsable=holder=>(W.kin||[]).filter(c=>c.holder===holder&&c.month===kinMonth());
+window.__s=3052;const kinUsable=holder=>(W.kin||[]).filter(c=>c&&typeof c==='object'&&c.holder===holder&&c.month===kinMonth());
 function refundTx(tx){
 if(tx.src==='kin'){const c=kinGet(tx.kid);if(c)c.used=Math.max(0,c.used-tx.amt)}
 else W.bal[tx.from]+=tx.amt;
@@ -11582,6 +11597,10 @@ window.__s=4662;let SHOP=J('l_shop',[]),ORD=J('l_ord',[]),CAT=J('l_shop_cat','�
 window.__s=4663;const saveShop=()=>S('l_shop',SHOP),saveOrd=()=>S('l_ord',ORD);
 window.__s=4664;if(!Array.isArray(SHOP))SHOP=(SHOP&&typeof SHOP==='object')?Object.values(SHOP).filter(x=>x&&typeof x==='object'&&x.name):[];
 window.__s=4665;if(!Array.isArray(ORD))ORD=(ORD&&typeof ORD==='object')?Object.values(ORD).filter(x=>x&&typeof x==='object'):[];
+/* 商城数据自愈：旧备份/导入的畸形条目（null、字符串数字、tags/specs 类型错）先规范化，避免商城/购物车/确认订单整页空白 */
+const shopNum=(v,d)=>{const n=Number(v);return isFinite(n)?n:(d||0)};
+function shopNormG(g){if(!g||typeof g!=='object')return null;g.id=String(g.id||uid());g.name=String(g.name||'未命名商品');g.price=Math.max(0,Math.round(shopNum(g.price)));g.orig=Math.max(0,Math.round(shopNum(g.orig)));g.ship=Math.max(0,Math.round(shopNum(g.ship)));g.stock=g.stock==null?99:Math.max(0,Math.floor(shopNum(g.stock,99)));g.sales=Math.max(0,Math.floor(shopNum(g.sales)));g.cat=String(g.cat||'');g.shop=String(g.shop||'');g.from=String(g.from||'');g.desc=String(g.desc||'');g.tags=Array.isArray(g.tags)?g.tags.map(String):(g.tags?[String(g.tags)]:[]);g.specs=(Array.isArray(g.specs)?g.specs:[]).filter(sp=>sp&&typeof sp==='object'&&sp.name&&Array.isArray(sp.opts)&&sp.opts.length).map(sp=>({name:String(sp.name),opts:sp.opts.map(String)}));g.imgs=Array.isArray(g.imgs)?g.imgs.filter(x=>typeof x==='string'&&x):(typeof g.img==='string'&&g.img?[g.img]:[]);g.img=g.imgs[0]||(typeof g.img==='string'?g.img:'');g.dimgs=Array.isArray(g.dimgs)?g.dimgs.filter(x=>typeof x==='string'&&x):[];return g}
+SHOP=SHOP.map(shopNormG).filter(Boolean);
 window.__s=4666;const PAY={w:'微信支付',b:'余额支付',f:'好友代付'};
 window.__s=4667;const ST={paid:'待发货',shipped:'待收货',done:'已收货'};
 
@@ -11619,6 +11638,7 @@ else if(g==='ic')setScreen('icityScreen');
 /* ===== 第4轮：商城大改（首页 / 商品详情 / 购物车 / 发布商品） ===== */
 let CART;try{CART=J('l_cart',[])
 }catch(__e){__rep(__e,4699)}window.__s=4699;if(!Array.isArray(CART))CART=[];
+CART=CART.filter(c=>c&&typeof c==='object'&&c.gid).map(c=>{c.id=String(c.id||uid());c.gid=String(c.gid);c.qty=Math.max(1,Math.floor(Number(c.qty)||1));c.sel=c.sel!==false;c.spec=(c.spec&&typeof c.spec==='object'&&!Array.isArray(c.spec))?Object.fromEntries(Object.entries(c.spec).filter(([k,v])=>v!=null&&v!=='').map(([k,v])=>[String(k),String(v)])):{};return c});
 window.__s=4700;const saveCart=()=>S('l_cart',CART);
 window.__s=4701;let SHOP_Q='';
 window.__s=4702;const money=c=>'¥'+(c/100).toFixed(2);
@@ -11731,12 +11751,12 @@ root.append(plHead('购物车'+(cartCount()?'（'+cartCount()+'）':''),btn(mana
 CART=CART.filter(c=>SHOP.some(g=>g.id===c.gid));
 CART.forEach(c=>{const g=SHOP.find(x=>x.id===c.gid);if(g&&c.qty>gStock(g))c.qty=Math.max(1,gStock(g));if(g&&gStock(g)<=0)c.sel=false});
 saveCart();
-const body=mel('div','pl-body sp-cbody');
+const body=mel('div','pl-body sp-cbody');root.append(body);
 if(!CART.length){
 const e=mel('div','sp-empty','购物车还是空的');
 e.append(document.createElement('br'),document.createElement('br'),btn('去逛逛',()=>{plBack()},'sp-add'));
 e.lastChild.style.cssText='width:auto;height:auto;padding:9px 26px;font-size:14px;border-radius:20px;border:1px solid #ff7a45;color:#ff5a36;background:#fff';
-body.append(e);root.append(body);return;
+body.append(e);return;
 }
 const groups={};
 CART.forEach(c=>{const g=SHOP.find(x=>x.id===c.gid);const k=g.shop||'精选小店';(groups[k]=groups[k]||[]).push({c,g})});
@@ -11772,7 +11792,6 @@ row.append(th,info);card.append(row);
 });
 body.append(card);
 });
-root.append(body);
 requestAnimationFrame(()=>{body.scrollTop=keepTop});
 const sel=CART.filter(c=>c.sel);
 const bar=mel('div','sp-cbar');
@@ -11810,19 +11829,22 @@ try{PAY.c='零钱支付';
 }catch(__e){__rep(__e,4884)}
 let ADDR;try{ADDR=J('l_addr',null)
 }catch(__e){__rep(__e,4885)}
-window.__s=4886;if(!Array.isArray(ADDR)||!ADDR.length){ADDR=[{id:'a1',name:'',phone:'138****0000',region:'浙江省 杭州市',detail:'西湖区文三路 88 号',def:true}];S('l_addr',ADDR)}
+window.__s=4886;ADDR=(Array.isArray(ADDR)?ADDR:[]).filter(a=>a&&typeof a==='object').map(a=>({id:String(a.id||uid()),name:String(a.name||''),phone:String(a.phone||'138****0000'),region:String(a.region||''),detail:String(a.detail||''),def:!!a.def}));
+if(!ADDR.length){ADDR=[{id:'a1',name:'',phone:'138****0000',region:'浙江省 杭州市',detail:'西湖区文三路 88 号',def:true}];S('l_addr',ADDR)}
 window.__s=4887;const saveAddr=()=>S('l_addr',ADDR);
 window.__s=4888;const addrCur=()=>ADDR.find(a=>a.id===ls('l_addr_sel'))||ADDR.find(a=>a.def)||ADDR[0];
 window.__s=4889;const addrName=a=>(a&&a.name)||userName();
-window.__s=4890;const addrFull=a=>a?(a.region+' '+a.detail):'';
+window.__s=4890;const addrFull=a=>a?((a.region||'')+' '+(a.detail||'')).trim():'';
 window.__s=4891;const orderNo=()=>Array.from({length:18},()=>Math.floor(Math.random()*10)).join('');
 
 function coBuild(lines){
 const gs={};
-lines.forEach(l=>{
-const g=SHOP.find(x=>x.id===l.gid);if(!g)return;
+(Array.isArray(lines)?lines:[]).forEach(l=>{
+if(!l||!l.gid)return;
+const g=SHOP.find(x=>x.id===String(l.gid));if(!g)return;
 const k=g.shop||'精选小店';
-(gs[k]=gs[k]||{shop:k,items:[],goods:0,ship:0}).items.push({g,spec:l.spec||{},qty:l.qty,cid:l.cid});
+const spec=(l.spec&&typeof l.spec==='object'&&!Array.isArray(l.spec))?l.spec:{};
+(gs[k]=gs[k]||{shop:k,items:[],goods:0,ship:0}).items.push({g,spec,qty:Math.max(1,Math.floor(Number(l.qty)||1)),cid:l.cid});
 });
 const arr=Object.values(gs);
 arr.forEach(gr=>{
@@ -11883,9 +11905,9 @@ const page=root=>{
 const B=coBuild(lines);
 root.append(plHead('确认订单'));
 const body=mel('div','pl-body sp-cbody');
-body.onscroll=()=>{st.top=body.scrollTop};
+body.onscroll=()=>{st.top=body.scrollTop};root.append(body);
 /* 收货地址（我的 / 对方） */
-coAddrBlock(body,st);
+try{coAddrBlock(body,st)}catch(e){}
 /* 商品清单（按店铺分组） */
 B.gs.forEach(gr=>{
 const card=mel('div','co-card');
@@ -11930,7 +11952,6 @@ const s1=mel('div','co-row');s1.append(mel('span','','商品总价（'+B.count+'
 const s2=mel('div','co-row');s2.append(mel('span','','运费合计'),mel('b','',B.ship>0?money(B.ship):'包邮'));
 const s3=mel('div','co-row big');s3.append(mel('span','','应付金额'),mel('b','',money(B.total)));
 sm.append(s1,s2,s3);body.append(sm);
-root.append(body);
 requestAnimationFrame(()=>{body.scrollTop=st.top});
 const bar=mel('div','sp-cbar');
 const tot=mel('div','tot');tot.append(document.createTextNode('实付款 '),mel('b','',money(B.total)));
@@ -12390,7 +12411,8 @@ var SHOPMSG;try{SHOPMSG=J('l_shopmsg',[])
 window.__s=5461;const saveShopMsg=()=>{S('l_shopmsg',SHOPMSG)};
 var PADDR;try{PADDR=J('l_paddr',null)
 }catch(__e){__rep(__e,5462)}
-window.__s=5463;if(!Array.isArray(PADDR)||!PADDR.length){PADDR=[{id:'pa1',name:'',phone:'139****0000',region:'上海市 浦东新区',detail:'世纪大道 100 号',def:true}];S('l_paddr',PADDR)}
+window.__s=5463;PADDR=(Array.isArray(PADDR)?PADDR:[]).filter(a=>a&&typeof a==='object').map(a=>({id:String(a.id||uid()),name:String(a.name||''),phone:String(a.phone||'139****0000'),region:String(a.region||''),detail:String(a.detail||''),def:!!a.def}));
+if(!PADDR.length){PADDR=[{id:'pa1',name:'',phone:'139****0000',region:'上海市 浦东新区',detail:'世纪大道 100 号',def:true}];S('l_paddr',PADDR)}
 window.__s=5464;const savePaddr=()=>S('l_paddr',PADDR);
 window.__s=5465;const paddrCur=()=>PADDR.find(a=>a.id===ls('l_paddr_sel'))||PADDR.find(a=>a.def)||PADDR[0];
 window.__s=5466;const paddrName=a=>(a&&a.name)||petName();
@@ -12911,7 +12933,7 @@ const pet=st.mode==='pet',a=pet?paddrCur():addrCur();
 const ad=mel('button','co-addr co-card'+(pet?' gift':''));
 ad.append(mel('span','pin',pet?'🎁':'📍'));
 const tx=mel('div','tx');
-const b=mel('b','',(pet?'送给 ':'')+alName(st.mode,a));b.append(mel('span','',a.phone));
+const b=mel('b','',(pet?'送给 ':'')+alName(st.mode,a));b.append(mel('span','',a?a.phone:''));
 tx.append(b,mel('div','ad',addrFull(a)));
 if(pet)tx.append(mel('div','o6-hint','付款后，物流信息会自动发到与 '+petName()+' 的微信聊天里'));
 ad.append(tx,mel('span','go','›'));
@@ -22093,7 +22115,7 @@ var iv=setInterval(function(){
  * v16 病因：版本检查 fetch 被旧 SW 的 ignoreSearch 快取匹配到旧 sw.js，永远读到旧版。
  * 以后每次发版记得一起 bump：sw.js 的 VERSION、下面 L_SW_VER、meta l-version＋L_VERSION、文件尾部 L_MAIN_END 标记。 */
 (function(){
-var L_VERSION='20261224-16',L_SW_VER=84;
+var L_VERSION='20261224-17',L_SW_VER=85;
 var checking=false,pendingVer=null,updTimer=null,regRef=null,lastCheck=0,waitingSW=false,reloading=false,busySince=0,hintShown=false;
 var hadController=false;try{hadController=!!(navigator.serviceWorker&&navigator.serviceWorker.controller)}catch(e){}
 function lockVisible(){try{var l=document.getElementById('lockScreen');return !!(l&&!l.classList.contains('hidden'))}catch(e){return false}}
@@ -26505,7 +26527,7 @@ renderPosition();renderDurations();renderNoises();syncProfile();setState("idle")
 </script>
 
 <script>try{document.addEventListener('contextmenu',e=>{if(!e.target.closest('input,textarea,select,[contenteditable]'))e.preventDefault()})}catch(e){}
-/*L_MAIN_END_20261224-16*/</script>
+/*L_MAIN_END_20261224-17*/</script>
 
 <style id="tap-reliability-css">
 /* 点击可靠性：提示/已退场通知不拦点击；行内子元素不抢点击；去掉双击缩放等待 */
