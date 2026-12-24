@@ -2,7 +2,7 @@
 <html lang="zh-Hans">
 <head>
 <meta charset="utf-8">
-<meta name="l-version" content="20261224-2">
+<meta name="l-version" content="20261224-4">
 <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#7d8087">
@@ -20210,7 +20210,8 @@ if(a==='wx'){/* 微信小尾巴：重置會殺掉 ::before，這裡在用戶 CSS
 css+='.chat-message .chat-bubble{position:relative}\n';
 css+='.chat-message:not(.mine) .chat-bubble::before{content:""!important;position:absolute!important;top:12px!important;left:-5px!important;right:auto!important;width:6px!important;height:10px!important;margin:0!important;padding:0!important;border:0!important;background:inherit!important;clip-path:polygon(100% 0,0 50%,100% 100%)!important;transform:none!important;opacity:1!important;box-shadow:none!important;filter:none!important}\n';
 css+='.chat-message.mine .chat-bubble::before{content:""!important;position:absolute!important;top:12px!important;right:-5px!important;left:auto!important;width:6px!important;height:10px!important;margin:0!important;padding:0!important;border:0!important;background:inherit!important;clip-path:polygon(0 0,100% 50%,0 100%)!important;transform:none!important;opacity:1!important;box-shadow:none!important;filter:none!important}\n'}
-css+=bubWalk(bubStrip(e.css),A);
+let src=bubStrip(e.css);if(src.trim()&&!src.includes('{'))src='.all{'+src+'}';
+css+=bubWalk(src,A);
 /* 特殊氣泡守衛（在用戶 CSS 之後）：語音列/轉帳紅包/問卷卡/引用不被自訂 display/padding/高度拆成直排大方塊，border-image 照常顯示 */
 const sp=':is('+A.me+','+A.him+')';
 css+=sp+'.voice-b{display:flex!important;flex-direction:row!important;flex-wrap:wrap!important;align-items:center!important;height:auto!important;min-height:0!important;max-height:none!important;aspect-ratio:auto!important;width:fit-content!important;max-width:min(74vw,320px)!important;padding:10px 14px!important;box-sizing:border-box!important;text-align:left!important}\n';
@@ -20612,7 +20613,7 @@ window.__lk={cfg:lkCfg,pool:lkPool,locked:lkLocked,show:lkShow,ask:lkAsk,unlock:
 /* ================= 传讯（自用版：一个聊天室，美化自己调） ================= */
 let CX=J('l_cx',[]);if(!Array.isArray(CX))CX=[];
 let cxQuoteRef=null,cxTimer=null,cxBusy=false;
-const CX_DEF={nav:'chuanxun',bg:'#ffffff',bgImage:'',frame:'circle',font:'default',input:'capsule',css:'',glassT:45,glassBlur:18};
+const CX_DEF={nav:'chuanxun',bg:'#ffffff',bgImage:'',frame:'circle',font:'default',input:'capsule',css:'',cssOn:true,glassT:45,glassBlur:18};
 const cxMeAv=()=>ls('l_cx_me')||meAv();
 const cxPetAv=()=>ls('l_cx_pet')||petAv();
 function cxCfg(){const v=J('l_cx_cfg',null);return Object.assign({},CX_DEF,(v&&typeof v==='object')?v:{})}
@@ -20636,17 +20637,25 @@ row.append(im,main,side);row.onclick=openCxThread;box.append(row);
 }
 try{RENDER.chuanxunContactsScreen=renderCxContacts}catch(__e){__rep(__e,12110)}
 function cxApplyCss(){
-let st=$('cxCustomCss');if(!st){st=document.createElement('style');st.id='cxCustomCss';document.head.append(st)}
-const css=(cxCfg().css||'').trim();if(!css){st.textContent='';return}
-const scope='#chuanxunChatScreen ';
-const mapSel=sel=>sel.split(',').map(x=>{x=x.trim();if(!x)return x;
-if(x.includes('.mine'))return scope+'.cx-row.mine .cx-bubble';
-if(x.includes('.theirs'))return scope+'.cx-row:not(.mine) .cx-bubble';
-return scope+'.cx-bubble'}).join(',');
-let out='';
-if(css.includes('{')){out=css.replace(/([^{}]+)\{([^{}]*)\}/g,(m,sel,body)=>mapSel(sel)+'{'+body+'}')}
-else out=scope+'.cx-bubble{'+css+'}';
-st.textContent=out;
+/* 传讯气泡 CSS 是聊天室自己的：只读 l_cx_cfg.css、只写 #cxCustomCss，
+   不进总设置 APP 气泡更换，也不跟其他 APP 共用存储。套用时借用同一套
+   解析/守卫（方向分开、gallery 类名折叠、版面属性不拉坏气泡），
+   修的是一贴就字和气泡消失，不改变它的独立入口。 */
+let st=$('cxCustomCss');
+if(!st){st=document.createElement('style');st.id='cxCustomCss';document.head.append(st)}
+const cfg=cxCfg();
+if(cfg.cssOn===false||!(cfg.css||'').trim()){st.textContent='';return}
+const A={me:'.cx-row.mine .cx-bubble,.cx-row .cx-quote.cx-q-me',him:'.cx-row:not(.mine) .cx-bubble,.cx-row .cx-quote.cx-q-pet'};
+const rs=':where('+A.me+','+A.him+')',sp=':is('+A.me+','+A.him+')';
+let css=rs+'::before,'+rs+'::after{content:none!important;position:static!important;display:inline!important;width:auto!important;height:auto!important;top:auto!important;left:auto!important;right:auto!important;bottom:auto!important;margin:0!important;padding:0!important;border:0 none!important;background:none!important;box-shadow:none!important;transform:none!important;opacity:1!important;filter:none!important}\n';
+let src=bubStrip(cfg.css);if(src.trim()&&!src.includes('{'))src='.all{'+src+'}';
+css+=bubWalk(src,A);
+css+=sp+'.voice-b{display:flex!important;flex-direction:row!important;flex-wrap:wrap!important;align-items:center!important;height:auto!important;min-height:0!important;max-height:none!important;aspect-ratio:auto!important;width:fit-content!important;max-width:min(74vw,320px)!important;padding:10px 14px!important;box-sizing:border-box!important;text-align:left!important}\n';
+css+=sp+'.voice-b>.v-play{flex:none!important;flex-shrink:0!important;width:28px!important;height:28px!important;min-width:28px!important;min-height:28px!important;aspect-ratio:1/1!important;border-radius:50%!important;padding:0!important;box-sizing:border-box!important}\n';
+css+=sp+'.voice-b>.v-bars,'+sp+'.voice-b>.v-dur{flex:none!important;height:auto!important;min-height:0!important}\n';
+css+=sp+'.voice-b>.vl-tr{flex:1 1 100%!important;width:auto!important;height:auto!important;min-height:0!important;max-height:none!important}\n';
+css+=sp+'.cx-quote{height:auto!important;min-height:0!important;max-height:none!important;aspect-ratio:auto!important}\n';
+st.textContent=css;
 }
 function renderCx(){
 const b=$('cxBody');if(!b)return;const cfg=cxCfg();
@@ -20672,7 +20681,7 @@ if(x.k==='sys'){const s=mel('div','chat-sys',x.t);s.dataset.id=x.id;b.append(s);
 const r=mel('div','cx-row'+(x.m?' mine':''));r.dataset.id=x.id;
 const av=mel('img','cx-av'+cxFrameCls(cfg.frame));av.style.cssText='width:36px;height:36px';setImg(av,x.m?cxMeAv():cxPetAv());
 const col=mel('div','cx-col');
-if(x.q){const qe=mel('div','cx-quote',(x.q.w==='me'?'你：':petName()+'：')+x.q.t);qBind(qe,x.q,CX,v=>!!v.m,v=>cxPreview(v),id=>b.querySelector('.cx-row[data-id="'+id+'"],.chat-sys[data-id="'+id+'"]'));col.append(qe)}
+if(x.q){const qe=mel('div','cx-quote '+(x.q.w==='me'?'cx-q-me':'cx-q-pet'),(x.q.w==='me'?'你：':petName()+'：')+x.q.t);qBind(qe,x.q,CX,v=>!!v.m,v=>cxPreview(v),id=>b.querySelector('.cx-row[data-id="'+id+'"],.chat-sys[data-id="'+id+'"]'));col.append(qe)}
 if(x.k==='s'){const st=stickerById(x.sid);if(st){const im=mel('img','cx-sticker');im.src=st.src;col.append(im)}else col.append(mel('div','cx-bubble','[表情包已删除]'))}
 else if(x.k==='img'&&x.src){const im=mel('img','cx-photo');im.src=x.src;col.append(im)}
 else if(x.k==='v'){col.append(voiceBubble(x,'cx-bubble'))}
@@ -20760,9 +20769,11 @@ sheet.append(r);
 };
 slider('透明度','glassT',0,90);slider('毛玻璃程度','glassBlur',0,40);
 sheet.append(mel('h3','','气泡 CSS'));
-sheet.append(mel('div','cx-note','三种写法都可以：完整 .bubble{}、只写属性、.mine{} / .theirs{} 分开写。'));
-const ta=mel('textarea');ta.value=cfg.css||'';ta.placeholder='.bubble{background:#fff;border-radius:18px}';sheet.append(ta);
-const ap=mel('button','cx-apply','应用气泡 CSS');ap.onclick=()=>{cxCfgSave({css:ta.value});toast('已应用')};sheet.append(ap);
+sheet.append(mel('div','cx-note','这是传讯聊天室自己的气泡 CSS，只存在这里：.me 我发的、.him 他发的、.all 两边；gallery 的 .message-sent / .msg-in / .bubble 等类名也可以直接粘贴。只写属性也可以。'));
+const ta=mel('textarea');ta.value=cfg.css||'';ta.placeholder='.him{background:#fff;color:#333;border-radius:18px}\n.me{background:#111;color:#fff;border-radius:18px}';sheet.append(ta);
+const tp=mel('div','bub-tpls');BUB_TPLS.forEach(t=>{const b=mel('button','',t.n);b.onclick=()=>{ta.value=t.css};tp.append(b)});sheet.append(tp);
+const ap=mel('button','cx-apply','应用气泡 CSS');ap.onclick=()=>{if(!ta.value.trim()){toast('先写点 CSS，或点上面的模板');return}cxCfgSave({css:ta.value,cssOn:true});toast('已应用')};sheet.append(ap);
+const off=mel('button','cx-apply','停用自定义（回默认气泡）');off.style.background='#f2f2f0';off.style.color='#555';off.onclick=()=>{cxCfgSave({cssOn:false});toast('已切回传讯默认气泡，CSS 还留在这里')};sheet.append(off);
 const clr=mel('button','cx-apply','清空聊天记录');clr.style.background='#f2f2f0';clr.style.color='#c0392b';
 clr.onclick=()=>{if(confirm('确定清空这个聊天室的记录？')){CX=[];saveCx();renderCx();mask.classList.remove('show')}};
 sheet.append(clr);
@@ -21315,7 +21326,7 @@ var iv=setInterval(function(){
  * v16 病因：版本检查 fetch 被旧 SW 的 ignoreSearch 快取匹配到旧 sw.js，永远读到旧版。
  * 以后每次发版记得一起 bump：sw.js 的 VERSION、下面 L_SW_VER、meta l-version＋L_VERSION、文件尾部 L_MAIN_END 标记。 */
 (function(){
-var L_VERSION='20261224-2',L_SW_VER=70;
+var L_VERSION='20261224-4',L_SW_VER=72;
 var checking=false,pendingVer=null,updTimer=null,regRef=null,lastCheck=0,waitingSW=false,reloading=false,busySince=0,hintShown=false;
 var hadController=false;try{hadController=!!(navigator.serviceWorker&&navigator.serviceWorker.controller)}catch(e){}
 function lockVisible(){try{var l=document.getElementById('lockScreen');return !!(l&&!l.classList.contains('hidden'))}catch(e){return false}}
@@ -25400,7 +25411,7 @@ boot();
 </script>
 
 <script>try{document.addEventListener('contextmenu',e=>{if(!e.target.closest('input,textarea,select,[contenteditable]'))e.preventDefault()})}catch(e){}
-/*L_MAIN_END_20261224-2*/</script>
+/*L_MAIN_END_20261224-4*/</script>
 
 <style id="tap-reliability-css">
 /* 点击可靠性：提示/已退场通知不拦点击；行内子元素不抢点击；去掉双击缩放等待 */
