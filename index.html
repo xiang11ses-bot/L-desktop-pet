@@ -2,7 +2,7 @@
 <html lang="zh-Hans">
 <head>
 <meta charset="utf-8">
-<meta name="l-version" content="20261224-8">
+<meta name="l-version" content="20261224-9">
 <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#7d8087">
@@ -6602,6 +6602,15 @@ try{$('imStGoSet').onclick=()=>{stkReturn='imsgScreen';openSettings('stickers')}
 }catch(__e){__rep(__e,1102)}
 try{$('imStClose').onclick=()=>{$('imStickerPanel').classList.add('hidden')};
 }catch(__e){__rep(__e,1110)}
+/* 表情包面板：点面板外空白/讯息区/输入框就收起；面板内连发不收，表情开关本身不误关 */
+try{document.addEventListener('click',e=>{
+const t=e.target;if(!t||!t.closest)return;
+if(t.closest('.sticker-panel,#emojiBtn,#imEmojiBtn,#moruEmojiBtn,.th-stk-btn,#plusMenu,button[title="表情包"]'))return;
+const b=t.closest('button');
+if(b&&b.closest('.dm-bar')&&b.textContent.trim()==='＋')return;
+document.querySelectorAll('.sticker-panel:not(.hidden)').forEach(p=>p.classList.add('hidden'));
+try{if(wbDmStkOn){wbDmStkOn=false;renderWeibo()}}catch(_){}
+})}catch(__e){__rep(__e,1111)}
 
 /* ---- 设置 → 表情包：批量导入 / 多选批量删除 / 单张预览删除 ---- */
 let stkSelMode=false;
@@ -21361,7 +21370,7 @@ var iv=setInterval(function(){
  * v16 病因：版本检查 fetch 被旧 SW 的 ignoreSearch 快取匹配到旧 sw.js，永远读到旧版。
  * 以后每次发版记得一起 bump：sw.js 的 VERSION、下面 L_SW_VER、meta l-version＋L_VERSION、文件尾部 L_MAIN_END 标记。 */
 (function(){
-var L_VERSION='20261224-8',L_SW_VER=76;
+var L_VERSION='20261224-9',L_SW_VER=77;
 var checking=false,pendingVer=null,updTimer=null,regRef=null,lastCheck=0,waitingSW=false,reloading=false,busySince=0,hintShown=false;
 var hadController=false;try{hadController=!!(navigator.serviceWorker&&navigator.serviceWorker.controller)}catch(e){}
 function lockVisible(){try{var l=document.getElementById('lockScreen');return !!(l&&!l.classList.contains('hidden'))}catch(e){return false}}
@@ -25446,7 +25455,7 @@ boot();
 </script>
 
 <script>try{document.addEventListener('contextmenu',e=>{if(!e.target.closest('input,textarea,select,[contenteditable]'))e.preventDefault()})}catch(e){}
-/*L_MAIN_END_20261224-8*/</script>
+/*L_MAIN_END_20261224-9*/</script>
 
 <style id="tap-reliability-css">
 /* 点击可靠性：提示/已退场通知不拦点击；行内子元素不抢点击；去掉双击缩放等待 */
