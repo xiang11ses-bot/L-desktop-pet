@@ -2,7 +2,7 @@
 <html lang="zh-Hans">
 <head>
 <meta charset="utf-8">
-<meta name="l-version" content="20261224-20">
+<meta name="l-version" content="20261224-21">
 <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#7d8087">
@@ -4218,7 +4218,7 @@ l.addEventListener('click',tap);
 <div id="wgtMoreBox"></div>
 </div>
 <div class="set-sec hidden" id="sec-huohua"></div>
-<div class="set-sec hidden" id="sec-data"><div class="settings-card"><h3>数据管理与备份</h3><p>将所有 APP 数据、设置、图片素材及立绘一起备份为 JSON。备份可能包含个人聊天、账号设置等资料，请妥善保管。导入会替换当前 APP 数据，请先确认。</p><div class="backup-actions"><button class="pri" id="exportFullBackup">⬇ 导出完整备份</button><button id="chooseFullBackup">⬆ 导入备份</button><button id="mergeChatBackup">🔀 合并旧备份（补缺不覆盖）</button></div><input id="fullBackupInput" type="file" accept=".json,application/json" style="display:none"><input id="mergeChatInput" type="file" accept=".json,application/json" style="display:none"><p class="subnote" style="margin-top:8px">「合并旧备份」：把旧备份里缺少的聊天、商城订单（物流卡片）、转账/红包/亲属卡明细，以及聊天用到的图片、视频一起补回来；已有的记录和当前余额、设置都不会被覆盖。</p><div id="backupStatus" class="subnote" style="margin-top:10px">尚未执行备份操作</div></div><div class="settings-card" style="margin-top:12px"><h3>网络与本地数据状态</h3><div id="offStatus" class="subnote" style="white-space:pre-line">检测中…</div><div class="backup-actions"><button id="offPersist">申请持久化存储</button><button id="offCheck">检查本地数据</button></div></div><div class="settings-card" style="margin-top:12px"><h3>网站更新</h3><div class="subnote" id="lVerInfo">当前版本：20261224-20</div><div class="backup-actions"><button id="lCheckUpdate">检查更新</button></div><div class="subnote">打开网站、切回前台、点按屏幕时会自动检查，停留时每分钟也会检查；有新版会自动刷新一次，不用自己反复刷新。不要清浏览器网站数据，会删掉聊天记录和语音库。</div></div></div>
+<div class="set-sec hidden" id="sec-data"><div class="settings-card"><h3>数据管理与备份</h3><p>将所有 APP 数据、设置、图片素材及立绘一起备份为 JSON。备份可能包含个人聊天、账号设置等资料，请妥善保管。导入会替换当前 APP 数据，请先确认。</p><div class="backup-actions"><button class="pri" id="exportFullBackup">⬇ 导出完整备份</button><button id="chooseFullBackup">⬆ 导入备份</button><button id="mergeChatBackup">🔀 合并旧备份（补缺不覆盖）</button></div><input id="fullBackupInput" type="file" accept=".json,application/json" style="display:none"><input id="mergeChatInput" type="file" accept=".json,application/json" style="display:none"><p class="subnote" style="margin-top:8px">「合并旧备份」：把旧备份里缺少的聊天、商城订单（物流卡片）、转账/红包/亲属卡明细，以及聊天用到的图片、视频一起补回来；已有的记录和当前余额、设置都不会被覆盖。</p><div id="backupStatus" class="subnote" style="margin-top:10px">尚未执行备份操作</div></div><div class="settings-card" style="margin-top:12px"><h3>网络与本地数据状态</h3><div id="offStatus" class="subnote" style="white-space:pre-line">检测中…</div><div class="backup-actions"><button id="offPersist">申请持久化存储</button><button id="offCheck">检查本地数据</button></div></div><div class="settings-card" style="margin-top:12px"><h3>网站更新</h3><div class="subnote" id="lVerInfo">当前版本：20261224-21</div><div class="backup-actions"><button id="lCheckUpdate">检查更新</button></div><div class="subnote">打开网站、切回前台、点按屏幕时会自动检查，停留时每分钟也会检查；有新版会自动刷新一次，不用自己反复刷新。不要清浏览器网站数据，会删掉聊天记录和语音库。</div></div></div>
 <!-- 机率 -->
 <div class="set-sec hidden" id="sec-voicelib">
 <div class="settings-card">
@@ -22462,7 +22462,7 @@ var iv=setInterval(function(){
  * v16 病因：版本检查 fetch 被旧 SW 的 ignoreSearch 快取匹配到旧 sw.js，永远读到旧版。
  * 以后每次发版记得一起 bump：sw.js 的 VERSION、下面 L_SW_VER、meta l-version＋L_VERSION、文件尾部 L_MAIN_END 标记。 */
 (function(){
-var L_VERSION='20261224-20',L_SW_VER=88;
+var L_VERSION='20261224-21',L_SW_VER=89;
 var checking=false,pendingVer=null,updTimer=null,regRef=null,lastCheck=0,waitingSW=false,reloading=false,busySince=0,hintShown=false;
 var hadController=false;try{hadController=!!(navigator.serviceWorker&&navigator.serviceWorker.controller)}catch(e){}
 function lockVisible(){try{var l=document.getElementById('lockScreen');return !!(l&&!l.classList.contains('hidden'))}catch(e){return false}}
@@ -26878,7 +26878,7 @@ renderPosition();renderDurations();renderNoises();syncProfile();setState("idle")
    照预览 xu-huo-hua-yu-lan 定版：微信/传讯名字旁火焰+天数（聊天界面其他不动）、
    桌面小组件（小尺寸装大页面·微透玻璃）、设置开关区、满52天主页信封三步（他邀请我）、
    99/100/200/365 里程碑先弹信封、情侣火花空间桌面 APP、漏满3天熄灭+连点3天恢复。
-   天数存 l_huohua；首次启用按站里已有聊天记录的真实连续天数回填。 */
+   天数存 l_huohua；从 2026-12-24 第 1 天起算，不按之前的聊天记录回填（-21 一次性重置旧回填）。 */
 (function(){
 "use strict";
 if(window.__huohua)return;window.__huohua=1;
@@ -26917,22 +26917,24 @@ function diffDays(a,b){var da=parseDay(a),db=parseDay(b);if(!da||!db)return 9999
 function myName(){return lsGet('l_name_user')||'我'}
 function hisName(){try{if(typeof petName==='function')return petName()}catch(e){}return lsGet('l_name_pet')||'L'}
 /* ---------- 状态 ---------- */
-function seedFromChats(){
+var START_DAY='2026-12-24'; /* 续火花起点：这一天是第 1 天，之前的聊天不算 */
+function streakSinceStart(extraLast){
   var dates={};
   ['l_chat_log','l_imsg_log','l_moru','l_cx'].forEach(function(k){
     try{var arr=JSON.parse(lsGet(k)||'[]');if(!Array.isArray(arr))return;
-      arr.forEach(function(x){if(x&&x.m===1&&x.ts)dates[dayStr(new Date(x.ts))]=1});
+      arr.forEach(function(x){if(x&&x.m===1&&x.ts){var d=dayStr(new Date(x.ts));if(d>=START_DAY)dates[d]=1}});
     }catch(e){}
   });
+  /* IG/Threads/微博私信续上时只记在 last 里，一并算进来 */
+  if(extraLast&&extraLast>=START_DAY)dates[extraLast]=1;
   var list=Object.keys(dates).sort();
-  if(!list.length)return null;
-  var last=list[list.length-1],streak=1;
-  for(var i=list.length-2;i>=0;i--){
-    var gap=diffDays(list[i],list[i+1])-1; /* 中间漏掉的整天数 */
-    if(gap>=3)break;
-    streak++;
+  if(!list.length)return {days:0,last:''};
+  var streak=1;
+  for(var i=1;i<list.length;i++){
+    var gap=diffDays(list[i-1],list[i])-1; /* 中间漏掉的整天数 */
+    streak=gap>=3?1:streak+1;
   }
-  return {days:streak,last:last};
+  return {days:streak,last:list[list.length-1]};
 }
 function load(){
   var raw=lsGet(KEY),st=null;
@@ -26940,12 +26942,21 @@ function load(){
   if(!st||typeof st!=='object'){
     st={days:0,last:'',couple:false,broken:false,prevDays:0,prevCouple:false,recover:0,recoverLast:'',
       inviteAutoShown:false,msSeen:[],msPending:0,restoredPending:false,recoverDismissed:'',widgetPage:0,cfg:{}};
-    var seed=seedFromChats();
-    if(seed){st.days=seed.days;st.last=seed.last}
-    save(st);
   }
   st.cfg=Object.assign({},CFG_DEF,st.cfg||{});
   if(!Array.isArray(st.msSeen))st.msSeen=[];
+  if(st.epoch!==START_DAY){
+    /* 一次性重置：旧版按历史聊天回填的天数/情侣/里程碑全清掉，
+       只算 START_DAY 当天及之后聊过的天；开关设置保留。重置后 epoch 落盘，不再重跑。 */
+    var seed=streakSinceStart(st.last||st.recoverLast||'');
+    st.days=seed.days;st.last=seed.last;
+    st.couple=false;st.broken=false;st.prevDays=0;st.prevCouple=false;
+    st.recover=0;st.recoverLast='';
+    st.inviteAutoShown=false;st.msSeen=[];st.msPending=0;
+    st.restoredPending=false;st.recoverDismissed='';
+    st.epoch=START_DAY;
+    save(st);
+  }
   return st;
 }
 function save(st){lsSet(KEY,JSON.stringify(st||state))}
@@ -27629,7 +27640,7 @@ var tries=0;
 </script>
 
 <script>try{document.addEventListener('contextmenu',e=>{if(!e.target.closest('input,textarea,select,[contenteditable]'))e.preventDefault()})}catch(e){}
-/*L_MAIN_END_20261224-20*/</script>
+/*L_MAIN_END_20261224-21*/</script>
 
 <style id="tap-reliability-css">
 /* 点击可靠性：提示/已退场通知不拦点击；行内子元素不抢点击；去掉双击缩放等待 */
