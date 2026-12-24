@@ -2,7 +2,7 @@
 <html lang="zh-Hans">
 <head>
 <meta charset="utf-8">
-<meta name="l-version" content="20261224-5">
+<meta name="l-version" content="20261224-6">
 <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#7d8087">
@@ -461,7 +461,7 @@ html,body,#phone,#homeScreen{overscroll-behavior:none}
 
 /* ===== 锁屏 ===== */
 /* ---- iOS 风格锁屏（v9，只改锁屏） ---- */
-#lockScreen{position:fixed;inset:0;z-index:50;background:#7d8087 var(--lockwall,var(--wallpaper)) center/cover no-repeat;display:flex;flex-direction:column;color:#fff;text-align:center;padding:0;cursor:pointer}
+#lockScreen{position:fixed;inset:0;z-index:50;background:#7d8087 var(--lockwall,var(--wallpaper)) center/cover no-repeat;display:flex;flex-direction:column;color:#fff;text-align:center;padding:0;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
 body.locked .phone{visibility:hidden}
 #lockScreen:before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.52) 0%,rgba(0,0,0,.3) 22%,rgba(0,0,0,.1) 40%,rgba(0,0,0,0) 55%,rgba(0,0,0,0) 70%,rgba(0,0,0,.45) 100%)!important;display:block!important;pointer-events:none}
 .lock-content{position:relative;z-index:1;pointer-events:none;width:100%;height:100%;display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top,0px) + 12px) 18px calc(env(safe-area-inset-bottom,0px) + 10px)}
@@ -3779,6 +3779,13 @@ while(true){__days=__isLeap?__ld(__y):__md(__y,__mo);if(__off<__days)break;__off
 __lun='甲乙丙丁戊己庚辛壬癸'[(__y-4)%10]+'子丑寅卯辰巳午未申酉戌亥'[(__y-4)%12]+'年'+(__isLeap?'闰':'')+['正月','二月','三月','四月','五月','六月','七月','八月','九月','十月','冬月','腊月'][__mo-1]+['初一','初二','初三','初四','初五','初六','初七','初八','初九','初十','十一','十二','十三','十四','十五','十六','十七','十八','十九','二十','廿一','廿二','廿三','廿四','廿五','廿六','廿七','廿八','廿九','三十'][__off];
 }catch(__e2){}
 __dt.textContent=__lun?__full+' · '+__lun:__full}}catch(e){}</script>
+<script>/* 鎖屏點擊第一時間綁定：主程式要等資料載入才跑，開屏頭幾下不能丟；手指微移也算點 */
+(function(){var l=document.getElementById('lockScreen');if(!l)return;var sx=0,sy=0,st=0;
+function tap(e){if(l.classList.contains('hidden'))return;var t=e.target;if(t&&t.closest&&t.closest('#pinEntry,.lock-round'))return;var p=document.getElementById('pinEntry');if(p&&!p.classList.contains('hidden'))return;var now=Date.now();if(now-(window.__lockTapAt||0)<500)return;window.__lockTapAt=now;if(window.__attemptUnlockEarly){window.__attemptUnlockEarly()}else{window.__lockTapQueued=1;var h=l.querySelector('.lock-swipe-hint');if(h)h.textContent='正在进入…'}}
+l.addEventListener('pointerdown',function(e){sx=e.clientX;sy=e.clientY;st=Date.now()},{passive:true});
+l.addEventListener('pointerup',function(e){if(st&&Date.now()-st<800&&Math.hypot(e.clientX-sx,e.clientY-sy)<28)tap(e);st=0},{passive:true});
+l.addEventListener('click',tap);
+})();</script>
 
 <main class="phone" id="phone">
 <div class="statusbar"><span id="clock">9:41</span><span>●●●　Wi-Fi　▰</span></div>
@@ -7236,12 +7243,14 @@ window.__s=1489;const hasPin=()=>!!ls('l_lock_pin_hash');
 function unlock(){$('lockScreen').classList.add('hidden');document.body.classList.remove('locked')}
 /* ---- iOS 风格锁屏（v9，只改锁屏） ---- */
 function attemptUnlock(){
+if($('lockScreen').classList.contains('hidden'))return;
 if(!$('pinEntry').classList.contains('hidden'))return;
 if(hasPin()){pinBuf='';renderDots2();$('pinEntry').classList.remove('hidden')}
 else unlock();
 }
 try{
 $('lockScreen').addEventListener('click',e=>{
+if(Date.now()-(window.__lockTapAt||0)<500)return;
 if(e.target.closest('#pinEntry,.lock-round'))return;
 attemptUnlock();
 });
@@ -7338,6 +7347,8 @@ try{document.querySelectorAll('#keypad button[data-k]').forEach(b=>b.addEventLis
 }catch(__e){__rep(__e,1524)}
 try{$('cancelPin').onclick=()=>{pinBuf='';$('pinEntry').classList.add('hidden')};
 }catch(__e){__rep(__e,1525)}
+window.__attemptUnlockEarly=function(){const h=document.querySelector('#lockScreen .lock-swipe-hint');if(h)h.textContent='点击进入';attemptUnlock()};
+if(window.__lockTapQueued){window.__lockTapQueued=0;window.__attemptUnlockEarly()}
 function pinLogAdd(a){
 const l=J('l_pin_log',[]);
 l.unshift({a,ts:Date.now()});
@@ -21327,7 +21338,7 @@ var iv=setInterval(function(){
  * v16 病因：版本检查 fetch 被旧 SW 的 ignoreSearch 快取匹配到旧 sw.js，永远读到旧版。
  * 以后每次发版记得一起 bump：sw.js 的 VERSION、下面 L_SW_VER、meta l-version＋L_VERSION、文件尾部 L_MAIN_END 标记。 */
 (function(){
-var L_VERSION='20261224-5',L_SW_VER=73;
+var L_VERSION='20261224-6',L_SW_VER=74;
 var checking=false,pendingVer=null,updTimer=null,regRef=null,lastCheck=0,waitingSW=false,reloading=false,busySince=0,hintShown=false;
 var hadController=false;try{hadController=!!(navigator.serviceWorker&&navigator.serviceWorker.controller)}catch(e){}
 function lockVisible(){try{var l=document.getElementById('lockScreen');return !!(l&&!l.classList.contains('hidden'))}catch(e){return false}}
@@ -25412,7 +25423,7 @@ boot();
 </script>
 
 <script>try{document.addEventListener('contextmenu',e=>{if(!e.target.closest('input,textarea,select,[contenteditable]'))e.preventDefault()})}catch(e){}
-/*L_MAIN_END_20261224-5*/</script>
+/*L_MAIN_END_20261224-6*/</script>
 
 <style id="tap-reliability-css">
 /* 点击可靠性：提示/已退场通知不拦点击；行内子元素不抢点击；去掉双击缩放等待 */
