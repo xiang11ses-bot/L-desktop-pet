@@ -2,7 +2,7 @@
 <html lang="zh-Hans">
 <head>
 <meta charset="utf-8">
-<meta name="l-version" content="20261224-17">
+<meta name="l-version" content="20261224-18">
 <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#7d8087">
@@ -4007,7 +4007,7 @@ l.addEventListener('click',tap);
 <div class="sticker-grid" id="imStickerGrid"></div>
 </div>
 <div class="im-quote-bar hidden" id="imQuoteBar"><span id="imQuoteText"></span><button id="imQuoteCancel">✕</button></div>
-<div class="im-compose"><button class="poke-btn" id="imPokeBtn" title="让他先说话" aria-label="让他先说话">⋯</button><button class="im-emoji" id="imEmojiBtn" title="表情包">＋</button><textarea rows="1" class="chat-enter-input" id="imInput" placeholder="iMessage信息"></textarea><button id="imSend">↑</button></div>
+<div class="im-compose"><button class="poke-btn" id="imPokeBtn" title="让他先说话" aria-label="让他先说话">⋯</button><button class="im-emoji" id="imEmojiBtn" title="表情包">＋</button><textarea rows="1" class="chat-enter-input" id="imInput" placeholder="iMessage信息"></textarea><button id="imMicBtn" type="button" title="按住发语音" aria-label="按住发语音" style="flex:none;width:36px;height:36px;border:0;background:none;color:inherit;display:grid;place-items:center;padding:0"></button><button id="imSend">↑</button></div>
 </section>
 
 <!-- iMessage：信息与气泡样式设置页 -->
@@ -4473,6 +4473,7 @@ l.addEventListener('click',tap);
 <div class="cx-inputbar" id="cxInputBar">
 <button class="cx-plus" id="cxPlusBtn">＋</button>
 <textarea rows="1" class="cx-input chat-enter-input" id="cxInput" placeholder="发消息..."></textarea>
+<button id="cxMicBtn" type="button" title="按住发语音" aria-label="按住发语音" style="flex:none;width:36px;height:36px;border:0;background:none;color:inherit;display:grid;place-items:center;padding:0"></button>
 <button class="cx-send" id="cxSendBtn">↑</button>
 </div>
 <div class="cx-sheet-mask" id="cxSheetMask"><div class="cx-sheet" id="cxSheet"></div></div>
@@ -7591,7 +7592,7 @@ setTyping(false);
 }
 function chatImgView(src){if(Date.now()-menuOpenAt<700)return;const v=document.createElement('div');v.className='img-view';const im=document.createElement('img');im.src=src;v.append(im);v.onclick=()=>v.remove();document.body.append(v)}
 function syncCompose(){const has=!!$('messageInput').value.trim();$('plusBtn').classList.toggle('hidden',has);$('messageSend').classList.toggle('hidden',!has)}
-function setWxVoiceMode(on){const c=$('wxCompose');if(!c)return;c.classList.toggle('voice-mode',!!on);$('messageInput').placeholder=on?'可按住 转文字':'发送消息...';$('wxVoiceBtn').title=on?'键盘输入':'语音输入';$('wxVoiceBtn').setAttribute('aria-label',$('wxVoiceBtn').title);$('messageInput').focus();syncCompose()}
+function setWxVoiceMode(on){const c=$('wxCompose');if(!c)return;c.classList.toggle('voice-mode',!!on);$('messageInput').placeholder=on?'可按住 转文字':'发送消息...';$('wxVoiceBtn').title=on?'键盘输入':'语音输入';$('wxVoiceBtn').setAttribute('aria-label',$('wxVoiceBtn').title);const hb=$('wxHoldBtn');if(hb){hb.classList.toggle('hidden',!on);if(on)hb.textContent='按住 说话'}$('messageInput').classList.toggle('hidden',!!on);if(on){try{$('messageInput').blur()}catch(e){}}else $('messageInput').focus();syncCompose()}
 try{$('wxVoiceBtn').onclick=()=>setWxVoiceMode(!$('wxCompose').classList.contains('voice-mode'))}catch(__e){__rep(__e,14125)}
 try{$('wxMenuPoke').onclick=()=>{$('wxChatMenu').classList.add('hidden');scheduleReply()};}catch(__e){__rep(__e,1413)}
 try{$('wxMenuSettings').onclick=()=>{$('wxChatMenu').classList.add('hidden');openSettings('chat');setFromChat=true;$('setBack').textContent='‹ WeChat'};}catch(__e){__rep(__e,14131)}
@@ -14445,6 +14446,9 @@ sw.append(body,qe);
 qBind(qe,m.q,thread,v=>v.from==='me',v=>v.k==='s'?'[表情包]':String(v.t).slice(0,40),id=>th.querySelector('.dm-row[data-id="'+id+'"]'));
 body=sw;
 }
+}else if(m.k==='v'){
+body=voiceBubble(m,'dm-bub');
+if(m.q){const qe=mel('div','im-quote',(m.q.w==='me'?userName():partnerName)+'：'+m.q.t);body.append(qe);qBind(qe,m.q,thread,v=>v.from==='me',v=>v.k==='s'?'[表情包]':v.k==='v'?'[语音]':String(v.t).slice(0,40),id=>th.querySelector('.dm-row[data-id="'+id+'"]'))}
 }else{
 body=mel('div','dm-bub',m.t);
 if(m.q){const qe=mel('div','im-quote',(m.q.w==='me'?userName():partnerName)+'：'+m.q.t);body.append(qe);qBind(qe,m.q,thread,v=>v.from==='me',v=>v.k==='s'?'[表情包]':String(v.t).slice(0,40),id=>th.querySelector('.dm-row[data-id="'+id+'"]'))}
@@ -14488,7 +14492,9 @@ scrollElToBottom(document.querySelector('.wb-dm-thread'));
 wbDmReply(thread,isCo);
 },'pri');
 inp.addEventListener('keydown',e=>{if(e.key==='Enter')sendB.click()});
-bar.append(pb,inp,sendB);
+const wbMic=mel('button','wb-mic-btn');wbMic.type='button';wbMic.title='按住发语音';wbMic.setAttribute('aria-label','按住发语音');wbMic.innerHTML=voiceMicSvg();wbMic.style.cssText='flex:none;width:36px;height:36px;border:0;background:none;color:inherit;display:grid;place-items:center;padding:0';
+try{voiceHold(wbMic,(u,d)=>{thread.push({id:uid(),from:'me',k:'v',u,dur:d,t:'',q:wbDmQuote,rd:0,ts:Date.now()});wbDmQuote=null;saveWbDms();renderWeibo();scrollElToBottom(document.querySelector('.wb-dm-thread'));wbDmReply(thread,isCo)},'wb')}catch(e){}
+bar.append(pb,inp,wbMic,sendB);
 dmWrap.append(bar);
 box.append(dmWrap);
 scrollElToBottom(th);
@@ -16798,32 +16804,65 @@ try{$('moruEmojiBtn').onclick=()=>{renderStickerGridInto($('moruStickerGrid'),si
 try{$('moruStClose').onclick=()=>$('moruStickerPanel').classList.add('hidden')}catch(__e){__rep(__e,12112)}
 /* ---------- 语音消息（moru / IG 共用；MediaRecorder，缺失时只提示） ---------- */
 let __voiceRec=null,__voiceAu=null,__voiceAuBtn=null;
-let __voiceApp=null,__voiceCancel=false,__voiceDiscard=false,__voiceDown=false,__voiceSy=0,__voiceSec=0,__voiceOnDone=null;
+let __voiceApp=null,__voiceCancel=false,__voiceDiscard=false,__voiceDown=false,__voiceSy=0,__voiceSec=0,__voiceOnDone=null,__voiceDownAt=0,__voiceLatched=false,__voiceBtn=null;
 function voiceSupported(){try{return typeof MediaRecorder!=='undefined'&&!!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia)}catch(e){return false}}
+function voiceMicSvg(){return '<svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3"/></svg>'}
+function voiceIsIOS(){try{return /iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1)}catch(e){return false}}
+function voicePickMime(){
+try{
+if(typeof MediaRecorder==='undefined'||!MediaRecorder.isTypeSupported)return '';
+const list=voiceIsIOS()
+?['audio/mp4','audio/aac','audio/x-m4a','audio/mpeg','audio/wav']
+:['audio/webm;codecs=opus','audio/webm','audio/ogg;codecs=opus','audio/mp4','audio/aac'];
+for(const t of list){try{if(MediaRecorder.isTypeSupported(t))return t}catch(e){}}
+}catch(e){}
+return '';
+}
+function voiceMakeRecorder(stream){
+const mime=voicePickMime();
+if(mime){try{return new MediaRecorder(stream,{mimeType:mime})}catch(e){}}
+return new MediaRecorder(stream);
+}
+function voiceBlobType(){return voicePickMime()||(voiceIsIOS()?'audio/mp4':'audio/webm')}
+function voiceErrText(err){
+const n=err&&err.name?err.name:'';
+if(n==='NotAllowedError'||n==='PermissionDeniedError')return '麦克风权限被拒绝了，请在浏览器设置里允许麦克风，再按住说话';
+if(n==='NotFoundError'||n==='DevicesNotFoundError')return '没找到麦克风，录不了语音';
+if(n==='NotReadableError'||n==='TrackStartError')return '麦克风被占用了，关掉其他录音再试';
+if(n==='SecurityError')return '这个页面不能用麦克风，请用 https 在 Safari 或 Chrome 打开';
+return '无法使用麦克风'+(n?'（'+n+'）':'')+'，请检查麦克风权限后重试';
+}
 function fmtVoiceSec(sec){return Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0')}
-function voiceRecShow(sec){let o=$('voiceRecOv');if(!o){o=document.createElement('div');o.id='voiceRecOv';o.style.cssText='position:fixed;left:50%;bottom:96px;transform:translateX(-50%);z-index:999;background:rgba(40,42,52,.88);color:#fff;font-size:13px;padding:9px 16px;border-radius:999px;pointer-events:none;white-space:nowrap';document.body.append(o)}o.textContent=__voiceCancel?'● 松开取消':'● 录音中 '+fmtVoiceSec(sec)+' · 松开发送';o.style.background=__voiceCancel?'rgba(180,40,45,.92)':'rgba(40,42,52,.88)';o.style.display='block'}
+function voiceRecShow(sec){let o=$('voiceRecOv');if(!o){o=document.createElement('div');o.id='voiceRecOv';o.style.cssText='position:fixed;left:50%;bottom:96px;transform:translateX(-50%);z-index:999;background:rgba(40,42,52,.88);color:#fff;font-size:13px;padding:9px 16px;border-radius:999px;pointer-events:none;white-space:nowrap';document.body.append(o)}o.textContent=__voiceCancel?'● 松开取消':(__voiceLatched?'● 录音中 '+fmtVoiceSec(sec)+' · 点一下发送':'● 录音中 '+fmtVoiceSec(sec)+' · 松开发送');o.style.background=__voiceCancel?'rgba(180,40,45,.92)':'rgba(40,42,52,.88)';o.style.display='block'}
 function voiceRecHide(){const o=$('voiceRecOv');if(o)o.style.display='none'}
 function voiceUiStart(app){__voiceApp=app||'moru';__voiceCancel=false;__voiceSec=0;if(__voiceApp==='moru'){const p=document.querySelector('.moru-input-pill');if(p)p.classList.add('recording')}if(__voiceApp==='ig'){const c=document.querySelector('#igChatScreen .chat-compose');if(c)c.classList.add('recording')}if(__voiceApp==='wx'){const c=$('wxCompose');if(c)c.classList.add('recording');const h=$('wxHoldBtn');if(h)h.textContent='松开 发送'}voiceRecShow(0)}
-function voiceUiStop(){__voiceApp=null;__voiceCancel=false;const p=document.querySelector('.moru-input-pill');if(p)p.classList.remove('recording');const c=document.querySelector('#igChatScreen .chat-compose');if(c)c.classList.remove('recording');const wc=$('wxCompose');if(wc)wc.classList.remove('recording');const wh=$('wxHoldBtn');if(wh)wh.textContent='按住 说话';const mb=document.querySelector('.moru-rec-bar');if(mb)mb.classList.remove('cancel');const ib=document.querySelector('.ig-rec-bar');if(ib)ib.classList.remove('cancel');voiceRecHide()}
+function voiceUiStop(){__voiceApp=null;__voiceCancel=false;__voiceLatched=false;__voiceBtn=null;const p=document.querySelector('.moru-input-pill');if(p)p.classList.remove('recording');const c=document.querySelector('#igChatScreen .chat-compose');if(c)c.classList.remove('recording');const wc=$('wxCompose');if(wc)wc.classList.remove('recording');const wh=$('wxHoldBtn');if(wh)wh.textContent='按住 说话';const mb=document.querySelector('.moru-rec-bar');if(mb)mb.classList.remove('cancel');const ib=document.querySelector('.ig-rec-bar');if(ib)ib.classList.remove('cancel');voiceRecHide()}
 function voiceUiTick(sec){__voiceSec=sec;voiceRecShow(sec);const mt=$('moruRecTime');if(mt)mt.textContent=fmtVoiceSec(sec);const it=$('igRecTime');if(it)it.textContent=fmtVoiceSec(sec)}
-function voiceUiCancelArm(on){__voiceCancel=!!on;const mb=document.querySelector('.moru-rec-bar');if(mb)mb.classList.toggle('cancel',__voiceCancel);const ib=document.querySelector('.ig-rec-bar');if(ib)ib.classList.toggle('cancel',__voiceCancel);voiceRecShow(__voiceSec)}
+function voiceUiCancelArm(on){__voiceCancel=!!on;const wh=$('wxHoldBtn');if(wh&&__voiceApp==='wx')wh.textContent=__voiceCancel?'松开 取消':'松开 发送';const mb=document.querySelector('.moru-rec-bar');if(mb)mb.classList.toggle('cancel',__voiceCancel);const ib=document.querySelector('.ig-rec-bar');if(ib)ib.classList.toggle('cancel',__voiceCancel);voiceRecShow(__voiceSec)}
 function voiceCancelArmed(){return __voiceCancel}
 function voiceStart(onDone,app){
 if(__voiceRec)return;
-if(!voiceSupported()){toast('当前浏览器不支援录音');return}
+if(window.isSecureContext===false){__voiceDown=false;toast('录音需要安全连接，请用 https 打开');return}
+if(!voiceSupported()){__voiceDown=false;toast('这个浏览器不支持录音，请用 Safari 或 Chrome 打开');return}
 __voiceOnDone=onDone||null;__voiceDiscard=false;__voiceSec=0;
 voiceUiStart(app||'moru');
 navigator.mediaDevices.getUserMedia({audio:true}).then(stream=>{
-if(!__voiceDown){stream.getTracks().forEach(t=>{try{t.stop()}catch(e){}});voiceUiStop();return}
+if(__voiceCancel){stream.getTracks().forEach(t=>{try{t.stop()}catch(e){}});__voiceOnDone=null;__voiceDown=false;voiceUiStop();toast('已取消发送');return}
+if(!__voiceDown&&Date.now()-__voiceDownAt<600){stream.getTracks().forEach(t=>{try{t.stop()}catch(e){}});__voiceOnDone=null;voiceUiStop();toast('按住说话，松开发送');return}
+/* 等麦克风权限时已经松手(iOS 首次授权最常见):改为锁存录音,点一下发送,不再把这条语音丢掉 */
+if(!__voiceDown){__voiceLatched=true;voiceRecShow(0)}
 if(__voiceRec){stream.getTracks().forEach(t=>{try{t.stop()}catch(e){}});return}
-const rec=new MediaRecorder(stream);const chunks=[];const t0=Date.now();
-const tick=setInterval(()=>voiceUiTick(Math.floor((Date.now()-t0)/1000)),500);
+let rec;try{rec=voiceMakeRecorder(stream)}catch(e){stream.getTracks().forEach(t=>{try{t.stop()}catch(_){}});__voiceOnDone=null;__voiceDown=false;voiceUiStop();toast('这个浏览器不支持录音，请用 Safari 或 Chrome 打开');return}
+const chunks=[];const t0=Date.now();
+const tick=setInterval(()=>voiceUiTick(Math.floor((Date.now()-t0)/1000)),300);
 rec.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
-rec.onstop=()=>{clearInterval(tick);stream.getTracks().forEach(t=>{try{t.stop()}catch(e){}});const dur=Math.max(0,Math.round((Date.now()-t0)/1000));if(__voiceDiscard){voiceFinishRecording(dur,null);return}if(dur<1){__voiceOnDone=null;voiceUiStop();toast('录音太短');return}const blob=new Blob(chunks,{type:(rec.mimeType||'audio/webm')});const rd=new FileReader();rd.onload=()=>voiceFinishRecording(dur,rd.result);rd.readAsDataURL(blob)};
-try{rec.start(250)}catch(e){stream.getTracks().forEach(t=>{try{t.stop()}catch(_){}});__voiceOnDone=null;voiceUiStop();toast('无法开始录音');return}
+rec.onerror=()=>{toast('录音出错，请再试一次')};
+rec.onstop=()=>{clearInterval(tick);stream.getTracks().forEach(t=>{try{t.stop()}catch(e){}});const dur=(Date.now()-t0)/1000;if(__voiceDiscard){voiceFinishRecording(dur,null);return}const blob=new Blob(chunks,{type:rec.mimeType||voiceBlobType()});if(!blob.size){__voiceOnDone=null;voiceUiStop();toast('没有录到声音，请再试一次');return}if(dur<0.6){__voiceOnDone=null;voiceUiStop();toast('说话时间太短');return}const rd=new FileReader();rd.onload=()=>voiceFinishRecording(Math.max(1,Math.round(dur)),rd.result);rd.onerror=()=>{__voiceOnDone=null;voiceUiStop();toast('语音保存失败，请再试一次')};rd.readAsDataURL(blob)};
+/* iOS Safari 带 timeslice 录出的 mp4 分片拼起来常播不了;不带分片,停录时一次拿到完整文件 */
+try{rec.start()}catch(e){clearInterval(tick);stream.getTracks().forEach(t=>{try{t.stop()}catch(_){}});__voiceOnDone=null;__voiceDown=false;voiceUiStop();toast('无法开始录音，请再试一次');return}
 __voiceRec={rec,timer:setTimeout(()=>voiceStop(),60000)};
 voiceUiTick(0);
-}).catch(()=>{__voiceOnDone=null;voiceUiStop();toast('无法使用麦克风，请在浏览器设置里开启麦克风权限')});
+}).catch(err=>{__voiceOnDone=null;__voiceDown=false;voiceUiStop();toast(voiceErrText(err))});
 }
 function voiceFinishRecording(dur,url){
 const done=__voiceOnDone;const disc=__voiceDiscard;
@@ -16832,14 +16871,16 @@ voiceUiStop();
 if(disc||!url)return;
 if(done)done(url,dur);
 }
-function voiceStop(){if(!__voiceRec){__voiceOnDone=null;voiceUiStop();return}const r=__voiceRec;__voiceRec=null;clearTimeout(r.timer);try{r.rec.stop()}catch(e){}voiceUiStop()}
-function voiceDiscard(){if(!__voiceRec){__voiceOnDone=null;__voiceDiscard=false;voiceUiStop();return}__voiceDiscard=true;const r=__voiceRec;__voiceRec=null;clearTimeout(r.timer);try{r.rec.stop()}catch(e){voiceFinishRecording(0,null)}voiceUiStop()}
+function voiceStop(){if(!__voiceRec)return;const r=__voiceRec;__voiceRec=null;clearTimeout(r.timer);try{r.rec.stop()}catch(e){}voiceUiStop()}
+function voiceDiscard(){if(!__voiceRec){__voiceDiscard=true;return}__voiceDiscard=true;const r=__voiceRec;__voiceRec=null;clearTimeout(r.timer);try{r.rec.stop()}catch(e){voiceFinishRecording(0,null)}voiceUiStop()}
 function voiceTogglePlay(u,btn){
 if(__voiceAu&&__voiceAuBtn===btn&&!__voiceAu.paused){__voiceAu.pause();btn.textContent='▶';return}
 if(__voiceAu){try{__voiceAu.pause()}catch(e){}if(__voiceAuBtn)__voiceAuBtn.textContent='▶'}
 const a=new Audio(u);__voiceAu=a;__voiceAuBtn=btn;btn.textContent='❚❚';
 a.onended=()=>{btn.textContent='▶';if(__voiceAu===a){__voiceAu=null;__voiceAuBtn=null}};
-a.play().catch(()=>{btn.textContent='▶';if(__voiceAu===a){__voiceAu=null;__voiceAuBtn=null}});
+const fail=()=>{btn.textContent='▶';if(__voiceAu===a){__voiceAu=null;__voiceAuBtn=null}toast(/^data:audio\/webm/.test(u||'')?'这条是旧格式语音，iPhone 播不了，重新录一条吧':'语音播放失败')};
+a.onerror=fail;
+a.play().catch(fail);
 }
 function voiceBubble(x,cls){
 const d=mel('div',cls+' voice-b');
@@ -16856,38 +16897,48 @@ if(vlCacheReady&&!vlCache.has(x.vl))vlMarkGone(d,b);
 return d;
 }
 function voicePressDown(e,btn,onDone,app){
-if(__voiceDown)return;
 e.preventDefault();
-__voiceDown=true;__voiceSy=(e.clientY||0);__voiceOnDone=onDone||null;
+if(__voiceLatched&&__voiceRec&&__voiceBtn===btn){__voiceLatched=false;__voiceDown=false;voiceStop();return}
+if(__voiceDown||__voiceRec)return;
+__voiceDown=true;__voiceCancel=false;__voiceLatched=false;__voiceSy=(e.clientY||0);__voiceDownAt=Date.now();__voiceBtn=btn;
 try{if(e.pointerId!==undefined&&btn.setPointerCapture)btn.setPointerCapture(e.pointerId)}catch(err){}
 voiceStart(onDone,app);
 }
 function voicePressMove(e){
-if(!__voiceDown||!__voiceApp)return;
+if(!__voiceDown||__voiceLatched||!__voiceApp)return;
 voiceUiCancelArm(((e.clientY||0)-__voiceSy)<=-60);
 }
 function voicePressUp(){
+if(__voiceLatched)return;
 if(!__voiceDown)return;
 __voiceDown=false;
 if(__voiceCancel)voiceDiscard();else voiceStop();
+/* 麦克风还没打开:等权限回来再决定锁存或提示,不关界面 */
 }
 function voicePressCancel(){
+if(__voiceLatched)return;
 if(!__voiceDown)return;
-__voiceDown=false;
+__voiceDown=false;__voiceCancel=true;
 voiceDiscard();
+if(!__voiceRec&&Date.now()-__voiceDownAt>=600){/* 授权中被系统打断:等 stream 回来走取消分支 */}
 }
 function voiceHold(btn,onDone,app){
-if(!btn)return;
+if(!btn||btn.dataset.voiceHold)return;btn.dataset.voiceHold='1';btn.classList.add('voice-hold');
+try{btn.style.touchAction='none';btn.style.webkitTouchCallout='none';btn.style.webkitUserSelect='none';btn.style.userSelect='none';btn.style.webkitTapHighlightColor='transparent'}catch(e){}
 btn.addEventListener('pointerdown',e=>voicePressDown(e,btn,onDone,app));
 btn.addEventListener('pointermove',e=>voicePressMove(e));
 btn.addEventListener('pointerup',()=>voicePressUp());
 btn.addEventListener('pointercancel',()=>voicePressCancel());
+['touchstart','touchmove','touchend'].forEach(ev=>btn.addEventListener(ev,e=>{e.preventDefault()},{passive:false}));
 btn.addEventListener('contextmenu',e=>e.preventDefault());
+if(!window.__voiceDocBound){window.__voiceDocBound=1;
 document.addEventListener('pointerup',()=>{if(__voiceDown)voicePressUp()});
-document.addEventListener('pointercancel',()=>{if(__voiceDown)voicePressCancel()});
+document.addEventListener('pointercancel',()=>{if(__voiceDown)voicePressCancel()});}
 }
 try{voiceHold($('moruWaveBtn'),(u,d)=>{addMoruMsg(1,'',{k:'v',u,dur:d});moruScheduleReply()},'moru')}catch(__e){__rep(__e,12113)}
 try{voiceHold($('wxHoldBtn'),(u,d)=>{const qr=quoteRef;addMsg({m:1,k:'v',u,dur:d,q:qr});clearQuote();scheduleReply()},'wx')}catch(__e){__rep(__e,121131)}
+try{const b=$('imMicBtn');if(b){b.innerHTML=voiceMicSvg();voiceHold(b,(u,d)=>{const q=imQuoteRef;clearImQuote();addImMsg(1,'',{k:'v',u,dur:d,q});imScheduleReply()},'im')}}catch(__e){__rep(__e,121132)}
+try{const b=$('cxMicBtn');if(b){b.innerHTML=voiceMicSvg();voiceHold(b,(u,d)=>{const q=cxQuoteRef;cxQuoteRef=null;const qb=$('cxQuoteBar');if(qb)qb.classList.add('hidden');addCxMsg(1,'',{k:'v',u,dur:d,q});cxScheduleReply()},'cx')}}catch(__e){__rep(__e,121133)}
 
 /* ---------- 语音库：导入影片只取声音，L 随机发语音（微信/iMessage/moru/IG 共用） ---------- */
 let vlCache=new Map(),vlCacheReady=false;
@@ -19518,7 +19569,9 @@ stk.onclick=()=>{renderThStk();sp.classList.toggle('hidden')};
 const inp=mel('textarea','th-input chat-enter-input');inp.rows=1;inp.id='thInput';inp.placeholder='发一条串文…';
 inp.addEventListener('keydown',e=>{if(e.key==='Enter')thSend()});
 const send=mel('button','th-send','发布');send.onclick=()=>thSend();
-cp.append(poke,stk,inp,send);
+const thMic=mel('button','th-mic-btn');thMic.type='button';thMic.title='按住发语音';thMic.setAttribute('aria-label','按住发语音');thMic.innerHTML=voiceMicSvg();thMic.style.cssText='flex:none;width:36px;height:36px;border:0;background:none;color:inherit;display:grid;place-items:center;padding:0';
+try{voiceHold(thMic,(u,d)=>{const q=thQuote;thQuote=null;const qb=$('thQb');if(qb)qb.classList.add('hidden');const m={id:uid(),m:1,k:'v',u,dur:d,t:'',q,ts:Date.now(),lk:{}};TH.push(m);saveTh();renderThreads();thMaybeLike(m.id);thScheduleReply()},'th')}catch(e){}
+cp.append(poke,stk,inp,thMic,send);
 sec.append(hd,prompt,bd,sp,qb,cp);
 let lp=null;
 bd.addEventListener('touchstart',e=>{
@@ -21482,7 +21535,7 @@ scrollElToBottom(b);
 }
 try{RENDER.chuanxunChatScreen=renderCx}catch(__e){__rep(__e,12111)}
 function addCxMsg(m,text,extra={}){
-const item={id:uid(),m,k:extra.k||'t',t:extra.t||text||'',sid:extra.sid||null,src:extra.src||null,vl:extra.vl||null,q:extra.q||null,dur:extra.dur||0,vt:extra.vt||'',ts:extra.ts||Date.now()};
+const item={id:uid(),m,k:extra.k||'t',t:extra.t||text||'',sid:extra.sid||null,src:extra.src||null,vl:extra.vl||null,u:extra.u||null,q:extra.q||null,dur:extra.dur||0,vt:extra.vt||'',ts:extra.ts||Date.now()};
 if(m)item.rd=0;else rdAll(()=>CX,v=>v.m,saveCx);
 CX.push(item);saveCx();
 renderCx();
@@ -22115,7 +22168,7 @@ var iv=setInterval(function(){
  * v16 病因：版本检查 fetch 被旧 SW 的 ignoreSearch 快取匹配到旧 sw.js，永远读到旧版。
  * 以后每次发版记得一起 bump：sw.js 的 VERSION、下面 L_SW_VER、meta l-version＋L_VERSION、文件尾部 L_MAIN_END 标记。 */
 (function(){
-var L_VERSION='20261224-17',L_SW_VER=85;
+var L_VERSION='20261224-18',L_SW_VER=86;
 var checking=false,pendingVer=null,updTimer=null,regRef=null,lastCheck=0,waitingSW=false,reloading=false,busySince=0,hintShown=false;
 var hadController=false;try{hadController=!!(navigator.serviceWorker&&navigator.serviceWorker.controller)}catch(e){}
 function lockVisible(){try{var l=document.getElementById('lockScreen');return !!(l&&!l.classList.contains('hidden'))}catch(e){return false}}
@@ -26527,7 +26580,7 @@ renderPosition();renderDurations();renderNoises();syncProfile();setState("idle")
 </script>
 
 <script>try{document.addEventListener('contextmenu',e=>{if(!e.target.closest('input,textarea,select,[contenteditable]'))e.preventDefault()})}catch(e){}
-/*L_MAIN_END_20261224-17*/</script>
+/*L_MAIN_END_20261224-18*/</script>
 
 <style id="tap-reliability-css">
 /* 点击可靠性：提示/已退场通知不拦点击；行内子元素不抢点击；去掉双击缩放等待 */
@@ -26551,7 +26604,7 @@ button img,button svg,a img,a svg{-webkit-user-drag:none;pointer-events:none}
   var el=t.closest(SEL); if(!el)return null;
   if(el.disabled||el.getAttribute('aria-disabled')==='true')return null;
   if(el.closest('.editing')&&el.classList.contains('app-icon'))return null;
-  if(el.classList.contains('wx-hold-btn')||el.closest('.chat-compose.recording'))return null;
+  if(el.classList.contains('wx-hold-btn')||el.classList.contains('voice-hold')||el.closest('.chat-compose.recording'))return null;
   return el;
  }
  function staleCleanup(t){
