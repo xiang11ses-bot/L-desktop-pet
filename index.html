@@ -2,7 +2,7 @@
 <html lang="zh-Hans">
 <head>
 <meta charset="utf-8">
-<meta name="l-version" content="20261224-18">
+<meta name="l-version" content="20261224-19">
 <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#7d8087">
@@ -4101,6 +4101,7 @@ l.addEventListener('click',tap);
 <button class="nav-row" data-sec="appearance"><span class="i">🖼</span>外观与桌面</button>
 <button class="nav-row" data-sec="icons"><span class="i">🎀</span>图标更换</button>
 <button class="nav-row" data-sec="widgets"><span class="i">🧩</span>桌面小组件</button>
+<button class="nav-row" data-sec="huohua"><span class="i">🔥</span>续火花</button>
 <button class="nav-row" data-sec="avatars"><span class="i">👤</span>头像</button>
 <button class="nav-row" data-sec="bubbles"><span class="i">💭</span>APP 气泡更换</button>
 <button class="nav-row" data-sec="fontlib"><span class="i">🔤</span>字体库</button>
@@ -4216,7 +4217,8 @@ l.addEventListener('click',tap);
 <div class="set-sec hidden" id="sec-widgets">
 <div id="wgtMoreBox"></div>
 </div>
-<div class="set-sec hidden" id="sec-data"><div class="settings-card"><h3>数据管理与备份</h3><p>将所有 APP 数据、设置、图片素材及立绘一起备份为 JSON。备份可能包含个人聊天、账号设置等资料，请妥善保管。导入会替换当前 APP 数据，请先确认。</p><div class="backup-actions"><button class="pri" id="exportFullBackup">⬇ 导出完整备份</button><button id="chooseFullBackup">⬆ 导入备份</button><button id="mergeChatBackup">🔀 合并旧备份（补缺不覆盖）</button></div><input id="fullBackupInput" type="file" accept=".json,application/json" style="display:none"><input id="mergeChatInput" type="file" accept=".json,application/json" style="display:none"><p class="subnote" style="margin-top:8px">「合并旧备份」：把旧备份里缺少的聊天、商城订单（物流卡片）、转账/红包/亲属卡明细，以及聊天用到的图片、视频一起补回来；已有的记录和当前余额、设置都不会被覆盖。</p><div id="backupStatus" class="subnote" style="margin-top:10px">尚未执行备份操作</div></div><div class="settings-card" style="margin-top:12px"><h3>网络与本地数据状态</h3><div id="offStatus" class="subnote" style="white-space:pre-line">检测中…</div><div class="backup-actions"><button id="offPersist">申请持久化存储</button><button id="offCheck">检查本地数据</button></div></div><div class="settings-card" style="margin-top:12px"><h3>网站更新</h3><div class="subnote" id="lVerInfo">当前版本：20261224-17</div><div class="backup-actions"><button id="lCheckUpdate">检查更新</button></div><div class="subnote">打开网站、切回前台、点按屏幕时会自动检查，停留时每分钟也会检查；有新版会自动刷新一次，不用自己反复刷新。不要清浏览器网站数据，会删掉聊天记录和语音库。</div></div></div>
+<div class="set-sec hidden" id="sec-huohua"></div>
+<div class="set-sec hidden" id="sec-data"><div class="settings-card"><h3>数据管理与备份</h3><p>将所有 APP 数据、设置、图片素材及立绘一起备份为 JSON。备份可能包含个人聊天、账号设置等资料，请妥善保管。导入会替换当前 APP 数据，请先确认。</p><div class="backup-actions"><button class="pri" id="exportFullBackup">⬇ 导出完整备份</button><button id="chooseFullBackup">⬆ 导入备份</button><button id="mergeChatBackup">🔀 合并旧备份（补缺不覆盖）</button></div><input id="fullBackupInput" type="file" accept=".json,application/json" style="display:none"><input id="mergeChatInput" type="file" accept=".json,application/json" style="display:none"><p class="subnote" style="margin-top:8px">「合并旧备份」：把旧备份里缺少的聊天、商城订单（物流卡片）、转账/红包/亲属卡明细，以及聊天用到的图片、视频一起补回来；已有的记录和当前余额、设置都不会被覆盖。</p><div id="backupStatus" class="subnote" style="margin-top:10px">尚未执行备份操作</div></div><div class="settings-card" style="margin-top:12px"><h3>网络与本地数据状态</h3><div id="offStatus" class="subnote" style="white-space:pre-line">检测中…</div><div class="backup-actions"><button id="offPersist">申请持久化存储</button><button id="offCheck">检查本地数据</button></div></div><div class="settings-card" style="margin-top:12px"><h3>网站更新</h3><div class="subnote" id="lVerInfo">当前版本：20261224-19</div><div class="backup-actions"><button id="lCheckUpdate">检查更新</button></div><div class="subnote">打开网站、切回前台、点按屏幕时会自动检查，停留时每分钟也会检查；有新版会自动刷新一次，不用自己反复刷新。不要清浏览器网站数据，会删掉聊天记录和语音库。</div></div></div>
 <!-- 机率 -->
 <div class="set-sec hidden" id="sec-voicelib">
 <div class="settings-card">
@@ -4477,6 +4479,282 @@ l.addEventListener('click',tap);
 <button class="cx-send" id="cxSendBtn">↑</button>
 </div>
 <div class="cx-sheet-mask" id="cxSheetMask"><div class="cx-sheet" id="cxSheet"></div></div>
+</section>
+
+<style id="huohua-css">
+/* ===== 续火花（照预览 xu-huo-hua-yu-lan 定版移植，全部 hh- 前缀隔离） =====
+   聊天界面只在微信/传讯名字右边加火焰+天数，其他不动；ins 风只落在火花与小组件。 */
+.hh-flame{position:relative;display:inline-grid;place-items:center;flex:none;width:18px;height:18px}
+.hh-flame svg{display:block;overflow:visible;width:100%;height:100%}
+.hh-flame .hh-fo{fill:url(#hhFlameGrad)}
+.hh-flame .hh-fi{fill:url(#hhInnerGrad)}
+body.hh-couple .hh-flame .hh-fo{fill:url(#hhFlameGradPink)}
+body.hh-couple .hh-flame .hh-fi{fill:url(#hhInnerGradPink)}
+body.hh-mode-pending .hh-flame-live svg{filter:grayscale(.7) opacity(.65)}
+body.hh-mode-missed.hh-missed-1 .hh-flame-live svg{filter:grayscale(.7) opacity(.6);transform:scale(.88)}
+body.hh-mode-missed.hh-missed-2 .hh-flame-live svg{filter:grayscale(.92) opacity(.45);transform:scale(.74) rotate(-3deg)}
+body.hh-mode-broken .hh-flame-live svg{filter:grayscale(1) opacity(.4);transform:scaleY(.82) rotate(-4deg)}
+body.hh-mode-recovering.hh-recover-1 .hh-flame-live svg{filter:grayscale(.5) opacity(.75);transform:scale(.88)}
+body.hh-mode-recovering.hh-recover-2 .hh-flame-live svg{filter:grayscale(.18) opacity(.95);transform:scale(.96)}
+body.hh-mode-done .hh-flame-live svg{filter:drop-shadow(0 0 7px rgba(255,110,0,.75))}
+body.hh-couple.hh-mode-done .hh-flame-live svg{filter:drop-shadow(0 0 7px rgba(244,63,158,.7))}
+.hh-flame-live svg{transition:filter .4s,transform .4s}
+@keyframes hhFlameJump{0%{transform:scale(1)}30%{transform:scale(1.45) translateY(-5px) rotate(-5deg)}55%{transform:scale(.92) translateY(1px) rotate(3deg)}75%{transform:scale(1.18) translateY(-2px)}100%{transform:scale(1)}}
+.hh-jump svg{animation:hhFlameJump .75s cubic-bezier(.3,1.5,.5,1)}
+@keyframes hhIdle{0%,100%{transform:scale(1) rotate(-1.2deg)}50%{transform:scale(1.06,1.1) rotate(1.4deg)}}
+body.hh-mode-done .hh-flame-live:not(.hh-jump) svg{animation:hhIdle 1.6s ease-in-out infinite;transform-origin:50% 90%}
+.hh-particle{position:absolute;width:5px;height:5px;border-radius:50%;pointer-events:none;z-index:40}
+.hh-plus{position:absolute;left:50%;top:-6px;transform:translateX(-50%);font-size:14px;font-weight:800;color:#ff5a00;pointer-events:none;z-index:41;white-space:nowrap}
+body.hh-couple .hh-plus{color:#f43f9e}
+/* 名字旁火焰+天数：无气泡包住 */
+.hh-pill{display:inline-flex;align-items:center;gap:3px;padding:0 2px;margin-left:2px;font-size:14px;font-weight:700;line-height:1;min-height:28px;position:relative;z-index:25;background:none;border:0;box-shadow:none;white-space:nowrap;letter-spacing:.01em;cursor:pointer;font-family:inherit}
+.hh-pill .hh-flame{width:18px;height:18px}
+.hh-pill .hh-pill-text{font-variant-numeric:tabular-nums;color:#ff5a00;font-weight:700;font-size:15px}
+body.hh-couple .hh-pill .hh-pill-text{color:#f43f9e}
+body.hh-mode-missed .hh-pill .hh-pill-text{color:#b06a35}
+body.hh-mode-missed.hh-missed-2 .hh-pill .hh-pill-text{color:#9a9a9a}
+body.hh-mode-broken .hh-pill .hh-pill-text{color:#8a8a8e;font-weight:600;font-size:13px}
+body.hh-mode-recovering .hh-pill .hh-pill-text{color:#e05a00;font-size:13px}
+#chatTitle .hh-pill{pointer-events:auto}
+#chatTitle.hh-has-pill{display:inline-flex;align-items:center;justify-content:center;gap:5px}
+.cx-head-name .hh-pill{min-height:24px;vertical-align:middle}
+#cxName{overflow:visible;text-overflow:clip}
+/* 桌面 APP 图标：粉色爱心 */
+.app-icon[data-app=huohua] .glyph:not(.custom){background:linear-gradient(140deg,#f9c9da,#ef87b0);color:#fff;box-shadow:0 5px 14px rgba(239,135,176,.4)}
+/* 小组件：小尺寸装大页面，微透玻璃底透出壁纸、不完全透明 */
+.wg.wg-spark{padding:0;background:linear-gradient(160deg,rgba(255,255,255,.30),rgba(255,255,255,.10) 52%,rgba(255,255,255,.20));border:1px solid rgba(255,255,255,.68);backdrop-filter:blur(7px) saturate(1.25);-webkit-backdrop-filter:blur(7px) saturate(1.25);box-shadow:0 12px 28px rgba(90,84,104,.16),inset 0 1px 0 rgba(255,255,255,.78);border-radius:27px;container-type:inline-size;transition:filter .45s,box-shadow .45s}
+.hh-widget{position:absolute;inset:0;overflow:hidden;border-radius:27px}
+.hh-widget::before{content:"";position:absolute;inset:3.6%;border:1px solid rgba(255,255,255,.55);border-radius:13cqw;pointer-events:none;z-index:6}
+.hh-widget::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:1;background:linear-gradient(115deg,transparent 28%,rgba(255,255,255,.28) 44%,transparent 60%)}
+.hh-w-wave{position:absolute;border-radius:50%;background:rgba(255,255,255,.16);pointer-events:none}
+.hh-w-wave1{width:130%;height:46%;left:-38%;bottom:-24%}
+.hh-w-wave2{width:120%;height:42%;right:-42%;bottom:-26%}
+.hh-w-head{position:absolute;left:10%;top:8.5%;z-index:4;display:flex;align-items:center;gap:3.4cqw;color:#6b6474;font-size:5.4cqw;font-weight:600;letter-spacing:.1em;white-space:nowrap;text-shadow:0 1px 8px rgba(255,255,255,.95)}
+.hh-w-head .hh-w-rings{width:10cqw;height:auto;flex:none}
+.hh-w-head .hh-w-rings ellipse{stroke:#8a8296}
+.hh-w-head .hh-w-line{width:26cqw;height:1px;background:rgba(138,130,150,.55);flex:none}
+.hh-w-spark{position:absolute;z-index:3;color:#fff;line-height:1;pointer-events:none;text-shadow:0 0 7px rgba(190,165,195,.95),0 1px 4px rgba(140,125,155,.55)}
+.hh-w-heart{position:absolute;left:15%;top:15.5%;width:70%;z-index:2;pointer-events:none}
+.hh-w-heart svg{width:100%;height:auto;display:block;overflow:visible}
+.hh-wg1{stop-color:#ffffff}.hh-wg2{stop-color:#e8e3ea}.hh-wg3{stop-color:#c6bfce}.hh-wg4{stop-color:#f1edf3}
+.hh-wg1,.hh-wg2,.hh-wg3,.hh-wg4{stop-opacity:.86;transition:stop-color .5s}
+/* 情侣后组件不变色，只有玻璃爱心变粉 */
+body.hh-couple .hh-wg1{stop-color:#ffe9f2}
+body.hh-couple .hh-wg2{stop-color:#f9b8d0}
+body.hh-couple .hh-wg3{stop-color:#ef87b0}
+body.hh-couple .hh-wg4{stop-color:#ffd9e8}
+.hh-heart-num{position:absolute;left:50%;top:42%;transform:translate(-50%,-50%);z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:#655d70;text-shadow:0 1px 8px rgba(255,255,255,.95);pointer-events:none;line-height:1}
+body.hh-couple .hh-heart-num{color:#a83a63}
+.hh-heart-num b{font-size:11.5cqw;font-weight:500;line-height:1;font-variant-numeric:tabular-nums}
+.hh-heart-num small{font-size:4cqw;letter-spacing:.3em;text-indent:.3em;margin-top:1.1cqw;line-height:1}
+@keyframes hhNumPop{0%{transform:translate(-50%,-50%) scale(1)}35%{transform:translate(-50%,-50%) scale(1.16) rotate(-2deg)}60%{transform:translate(-50%,-50%) scale(.96)}100%{transform:translate(-50%,-50%) scale(1)}}
+.hh-heart-num.hh-pop{animation:hhNumPop .75s cubic-bezier(.3,1.5,.5,1)}
+.hh-w-capsule{position:absolute;left:9%;width:82%;top:63%;height:11.5%;z-index:5;display:flex;align-items:center;justify-content:center;gap:2.2cqw;background:rgba(255,255,255,.46);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);border:1px solid rgba(255,255,255,.85);border-radius:99px;color:#5d5768;font-size:4cqw;font-weight:500;white-space:nowrap;pointer-events:none;font-variant-numeric:tabular-nums;box-shadow:inset 0 1px 0 rgba(255,255,255,.8)}
+body.hh-mode-pending .hh-w-capsule{font-size:3.35cqw;gap:1.7cqw}
+.hh-w-capsule .hh-flame{width:5.6cqw;height:5.6cqw;flex:none}
+.hh-w-capsule .hh-flame .hh-fo{fill:#8a8494}
+.hh-w-capsule .hh-flame .hh-fi{fill:#c4becd}
+.hh-w-capsule .hh-w-div{width:1px;height:4cqw;background:#c9c3cf;flex:none}
+.hh-w-cat{position:absolute;left:7%;bottom:1.5%;width:23%;z-index:3;pointer-events:none}
+.hh-w-planet{position:absolute;right:7%;bottom:5%;width:14%;z-index:3;pointer-events:none}
+.hh-w-planet *{stroke:#9a92a6}
+body.hh-mode-done .wg-spark{filter:brightness(1.06) saturate(1.07);box-shadow:0 14px 36px rgba(255,255,255,.4),0 16px 34px rgba(90,84,104,.3)}
+body.hh-mode-pending .wg-spark{filter:brightness(.965) saturate(.8)}
+body.hh-mode-missed .wg-spark{filter:brightness(.93) saturate(.5)}
+body.hh-mode-missed.hh-missed-2 .wg-spark{filter:brightness(.9) saturate(.28)}
+body.hh-mode-broken .wg-spark{filter:grayscale(.85) brightness(.94)}
+body.hh-mode-recovering.hh-recover-1 .wg-spark{filter:brightness(.96) saturate(.6)}
+body.hh-mode-recovering.hh-recover-2 .wg-spark{filter:brightness(1.01) saturate(.85)}
+.hh-widget-invite{display:none;position:absolute;left:50%;bottom:4.5%;transform:translateX(-50%);width:80%;z-index:7;align-items:center;justify-content:center;gap:6px;min-height:32px;border-radius:99px;color:#7a3a46;font-size:12px;font-weight:700;white-space:nowrap;background:linear-gradient(180deg,#fbeae8,#f3cdd0);border:1px solid rgba(196,138,144,.55);box-shadow:inset 0 1px 0 #fff,0 6px 16px rgba(190,120,130,.30);cursor:pointer;font-family:inherit}
+.hh-widget-invite.hh-show{display:flex}
+.hh-widget-invite .hh-flame{width:15px;height:15px;flex:none}
+.hh-widget-invite .hh-flame .hh-fo{fill:#d96a8a}
+.hh-widget-invite .hh-flame .hh-fi{fill:#f6c3d2}
+/* 主页信封/邀请函/里程碑/恢复卡 overlay（只在主页桌面弹，不进聊天室） */
+.hh-overlay{position:absolute;inset:0;z-index:45;display:none;align-items:center;justify-content:center;padding:56px 16px 16px;background:rgba(247,233,228,.58);backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px)}
+.hh-overlay.hh-show{display:flex}
+@keyframes hhInviteIn{from{opacity:0;transform:translateY(16px) scale(.96)}to{opacity:1;transform:none}}
+.hh-overlay.hh-show .hh-img-card,.hh-overlay.hh-show .hh-recover-card{animation:hhInviteIn .55s cubic-bezier(.3,1.3,.5,1)}
+.hh-img-card{position:relative;width:fit-content;max-width:min(302px,100%);max-height:100%;border-radius:22px;overflow:hidden;background:#f7e8e4;box-shadow:0 24px 50px rgba(190,120,130,.32),0 3px 12px rgba(190,120,130,.16)}
+.hh-img-step{display:none;position:relative}
+.hh-img-step img{width:100%;display:block}
+.hh-img-card[data-step="envelope"] .hh-step-envelope,.hh-img-card[data-step="opening"] .hh-step-opening,.hh-img-card[data-step="invite"] .hh-step-invite,.hh-img-card[data-step="accepted"] .hh-step-accepted,.hh-img-card[data-step="ms-envelope"] .hh-step-ms-envelope,.hh-img-card[data-step="ms-card"] .hh-step-ms-card{display:block}
+.hh-step-envelope img,.hh-step-ms-envelope img{width:min(302px,calc((100svh - 150px)*0.8));margin:0 auto}
+.hh-step-accepted img{width:min(302px,calc((100svh - 150px)*0.5625));margin:0 auto}
+.hh-step-opening img{width:min(302px,calc(100svh - 150px));margin:0 auto}
+.hh-hotspot{position:absolute;background:transparent;border:0;padding:0;min-height:0;cursor:pointer;border-radius:99px}
+.hh-hd-card{position:relative;width:min(302px,80vw);container-type:inline-size;border-radius:7cqw;overflow:hidden;text-align:center;color:#6d343d;padding:6cqw 7cqw 5.5cqw;display:flex;flex-direction:column;align-items:center;gap:2.6cqw;background:linear-gradient(165deg,#fdf7f4 0%,#faebe7 42%,#f6ded9 78%,#f9e7e2 100%);border:1px solid rgba(255,255,255,.95);box-shadow:inset 0 1px 0 #fff}
+.hh-hd-card::after{content:"";position:absolute;inset:3.4cqw;border:1px solid rgba(255,255,255,.9);border-radius:5cqw;pointer-events:none}
+.hh-hd-hearts{color:#cf7d8f;font-size:6cqw;line-height:1;letter-spacing:-1.5cqw}
+.hh-card-title{font-size:7.4cqw;font-weight:700;letter-spacing:.05em;line-height:1.15;color:#65303a}
+.hh-card-en{font-size:2.9cqw;letter-spacing:.2em;text-indent:.2em;color:#a57178;font-weight:500;margin-top:1.2cqw}
+.hh-hd-heart{position:relative;width:78cqw;flex:none}
+.hh-hd-heart img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:5cqw;display:block}
+.hh-hd-heart .hh-heart-days{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);color:#9c3d5c;text-align:center;font-family:Georgia,"Songti SC","STSong",serif;line-height:1;pointer-events:none;text-shadow:0 1px 10px rgba(255,255,255,.9)}
+.hh-hd-heart .hh-heart-days b{font-size:14cqw;font-weight:500;display:block;font-variant-numeric:tabular-nums}
+.hh-hd-heart .hh-heart-days span{font-size:4cqw;letter-spacing:.3em;text-indent:.3em}
+.hh-card-pill{display:inline-flex;align-items:center;gap:2cqw;font-size:3.7cqw;font-weight:600;color:#7a4049;background:linear-gradient(180deg,rgba(255,255,255,.85),rgba(252,232,230,.8));border:1px solid rgba(220,165,170,.55);border-radius:99px;padding:2cqw 5cqw;box-shadow:inset 0 1px 0 #fff,0 3px 9px rgba(190,120,130,.14);white-space:nowrap}
+.hh-card-pill .hh-pill-spark{color:#d98a97;font-size:3.4cqw}
+.hh-ms-pill{flex-direction:column;gap:.4cqw;padding:2.2cqw 7cqw;border-radius:4.5cqw}
+.hh-ms-pill b{font-size:4.4cqw;letter-spacing:.14em;text-indent:.14em}
+.hh-ms-pill small{font-size:2.5cqw;letter-spacing:.22em;text-indent:.22em;color:#b07d85;font-weight:600}
+.hh-ms-icon{height:8cqw;display:grid;place-items:center}
+.hh-ms-icon svg{height:100%;width:auto;display:block}
+.hh-card-textbox{width:100%;background:rgba(255,255,255,.52);border:1px solid rgba(255,255,255,.92);border-radius:4.5cqw;padding:3.6cqw 4cqw;font-size:3.65cqw;line-height:1.68;color:#6d3a42;box-shadow:inset 0 1px 0 #fff,0 4px 14px rgba(190,120,130,.08)}
+.hh-card-chips{display:flex;gap:2cqw;width:100%;justify-content:center}
+.hh-card-chip{flex:1;display:flex;align-items:center;justify-content:center;gap:1.4cqw;white-space:nowrap;font-size:3.05cqw;color:#7a4049;background:rgba(255,255,255,.55);border:1px solid rgba(230,185,188,.6);border-radius:99px;padding:1.9cqw 1cqw;box-shadow:inset 0 1px 0 #fff}
+.hh-card-chip .hh-chip-ico{color:#cf7d8f;font-size:3.2cqw;line-height:1}
+.hh-card-btn{width:60cqw;min-height:0;padding:3.1cqw 0;border-radius:99px;color:#6d343d;font-size:4.3cqw;font-weight:600;letter-spacing:.08em;text-indent:.08em;background:linear-gradient(180deg,#fbeae8 0%,#f6d5d3 48%,#f0c2c5 100%);border:1px solid rgba(196,138,144,.5);box-shadow:inset 0 1px 0 rgba(255,255,255,.9),inset 0 -1px 0 rgba(190,120,125,.28),0 6px 16px rgba(190,120,130,.22);transition:transform .15s,opacity .2s;cursor:pointer;font-family:inherit;position:relative;z-index:2}
+.hh-card-btn:active{transform:scale(.97);opacity:.9}
+.hh-card-later{font-size:3.4cqw;color:#9c6d73;min-height:0;padding:1cqw 3cqw;letter-spacing:.05em;background:none;border:0;cursor:pointer;font-family:inherit;position:relative;z-index:2}
+.hh-card-later .hh-later-div{opacity:.55;margin:0 2.4cqw}
+/* 熄灭恢复卡 */
+.hh-recover-card{width:calc(100% - 28px);max-width:292px;background:#fff;border:1px solid #ffd9bd;border-radius:24px;padding:7px;text-align:center;box-shadow:0 14px 30px rgba(255,122,0,.10),0 2px 8px rgba(0,0,0,.04);position:relative}
+.hh-recover-frame{border:1px solid rgba(255,138,0,.30);border-radius:18px;padding:18px 18px 14px;position:relative;background:linear-gradient(180deg,rgba(255,241,230,.65),rgba(255,255,255,0) 48%)}
+.hh-recover-eyebrow{display:flex;align-items:center;justify-content:center;gap:10px;font-size:10.5px;font-weight:600;letter-spacing:.32em;text-indent:.32em;color:#e05a00}
+.hh-recover-eyebrow::before,.hh-recover-eyebrow::after{content:"";width:22px;height:1px;background:#ffd9bd}
+.hh-recover-flame{width:52px;height:52px;border-radius:50%;background:#fff;border:1px solid #ffd9bd;display:grid;place-items:center;margin:13px auto 0;box-shadow:0 6px 16px rgba(255,122,0,.16)}
+.hh-recover-flame .hh-flame{width:31px;height:31px}
+.hh-recover-title{font-size:16.5px;font-weight:700;letter-spacing:.05em;margin-top:11px;color:#1c1c1e}
+.hh-recover-card.hh-restored .hh-recover-title{color:#e05a00}
+.hh-recover-desc{font-size:12px;color:#737373;line-height:1.7;margin:6px auto 0;max-width:228px}
+.hh-recover-steps{display:flex;justify-content:center;gap:30px;margin-top:15px;position:relative}
+.hh-recover-steps::before{content:"";position:absolute;top:19px;left:24%;right:24%;height:1px;background:#e5e5e5}
+.hh-recover-step{display:flex;flex-direction:column;align-items:center;gap:5px;position:relative;z-index:1}
+.hh-recover-step .hh-step-dot{width:38px;height:38px;border-radius:50%;background:#f2f2f2;display:grid;place-items:center;border:1px solid transparent;transition:all .35s}
+.hh-recover-step .hh-step-flame{width:20px;height:20px}
+.hh-recover-step .hh-step-flame svg{filter:grayscale(1) opacity(.35);transform:scale(.85);transition:all .35s}
+.hh-recover-step small{font-size:11px;color:#737373}
+.hh-recover-step.hh-lit .hh-step-dot{background:#fff1e6;border-color:#ffd0ad}
+.hh-recover-step.hh-lit .hh-step-flame svg{filter:drop-shadow(0 0 5px rgba(255,122,0,.65));transform:none}
+.hh-recover-step.hh-lit small{color:#e05a00;font-weight:700}
+.hh-recover-btn{width:100%;min-height:42px;border-radius:99px;color:#fff;font-size:13.5px;font-weight:700;letter-spacing:.04em;margin-top:15px;background:linear-gradient(90deg,#ff8a00,#ff5a00);box-shadow:0 8px 20px rgba(255,110,0,.28);display:flex;align-items:center;justify-content:center;gap:7px;transition:transform .15s,opacity .2s;border:0;cursor:pointer;font-family:inherit}
+.hh-recover-btn:active{transform:scale(.97);opacity:.9}
+.hh-recover-close{position:absolute;top:6px;right:10px;width:36px;height:36px;border:0;background:none;color:#b0a49a;font-size:19px;cursor:pointer;z-index:2}
+/* 情侣火花空间 */
+#huohuaScreen{background:linear-gradient(180deg,#fdf6f3,#f9ebe8 55%,#f6e3e0);color:#5d343c;overflow:hidden;padding-bottom:0}
+body.app-active[data-screen="huohuaScreen"] .phone,body.app-active[data-screen="huohuaScreen"] .statusbar{background:#fdf6f3;color:#5d343c;text-shadow:none}
+#huohuaScreen button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit;min-height:36px;-webkit-tap-highlight-color:transparent}
+.hh-space{display:flex;flex-direction:column;height:100%;position:relative;overflow:hidden}
+.hh-space-scroll{flex:1;overflow-y:auto;scrollbar-width:none;padding:14px 18px 18px}
+.hh-space-scroll::-webkit-scrollbar{display:none}
+.hh-space-head{position:relative;text-align:center}
+.hh-space-back{position:absolute;left:-6px;top:-4px;width:40px;height:44px;font-size:26px;color:#5d343c;padding:0}
+.hh-space-title{font-size:21px;font-weight:700}
+.hh-space-sub{font-size:12.5px;color:#a57178;margin-top:3px}
+.hh-space-avatars{display:flex;align-items:center;justify-content:center;gap:10px;margin:20px 0 4px;font-weight:700}
+.hh-space-avatars .hh-ava{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;color:#fff;font-size:17px;border:2px solid #fff;box-shadow:0 4px 12px rgba(190,120,130,.25);position:relative;overflow:visible;background:linear-gradient(140deg,#e8b7c4,#c98a9c)}
+.hh-space-avatars .hh-ava img{width:100%;height:100%;object-fit:cover;border-radius:50%;display:block}
+.hh-space-avatars .hh-ava-him{background:linear-gradient(140deg,#8fa3b8,#5d7288)}
+.hh-space-avatars .hh-link-hearts{color:#d98a97;font-size:19px;letter-spacing:-4px}
+.hh-space-online{text-align:center;font-size:11.5px;color:#a57178}
+.hh-space-heart-wrap{position:relative;width:88%;margin:6px auto 0}
+.hh-space-heart{width:100%;display:block;border-radius:18px;aspect-ratio:4/3;object-fit:cover;background:#f9e3e8}
+.hh-space-heart-days{position:absolute;left:50%;top:47%;transform:translate(-50%,-50%);text-align:center;color:#9c3d5c;font-family:Georgia,"Songti SC","STSong",serif;line-height:1;pointer-events:none;text-shadow:0 1px 10px rgba(255,255,255,.9)}
+.hh-space-heart-days b{font-size:52px;font-weight:500;display:block;font-variant-numeric:tabular-nums}
+.hh-space-heart-days span{font-size:15px;letter-spacing:.3em;text-indent:.3em}
+.hh-space-pill{display:flex;justify-content:center;margin:12px 0}
+.hh-space-pill span{background:rgba(255,255,255,.75);border:1px solid #f0cdd2;border-radius:99px;padding:7px 16px;font-size:13px;font-weight:600;color:#93385a}
+.hh-space-card{background:rgba(255,255,255,.68);border:1px solid rgba(255,255,255,.95);border-radius:18px;padding:14px 16px;margin-top:12px;box-shadow:0 6px 18px rgba(190,120,130,.10)}
+.hh-space-card h4{margin:0 0 5px;font-size:15.5px}
+.hh-space-card p{margin:0;font-size:12.5px;color:#8a5a62;line-height:1.6}
+.hh-space-progress{height:9px;border-radius:99px;background:#f3d9dc;margin-top:11px;position:relative}
+.hh-space-progress i{position:absolute;left:0;top:0;bottom:0;border-radius:99px;background:linear-gradient(90deg,#f6c3d2,#ef87b0);transition:width .5s}
+.hh-space-progress b{position:absolute;top:50%;transform:translate(-50%,-50%);color:#f06a9c;font-size:17px;transition:left .5s}
+.hh-space-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.hh-space-actions{display:flex;gap:8px;margin-top:10px}
+.hh-space-actions button{flex:1;min-height:44px;border-radius:12px;background:#fff;border:1px solid #f0cdd2;font-size:13px;font-weight:600;color:#7a4049;padding:0 4px;transition:transform .15s,opacity .2s}
+.hh-space-actions button:active{transform:scale(.96);opacity:.88}
+.hh-space-act-result{margin:10px 0 0;font-size:12px;color:#a57178;text-align:center;line-height:1.6;min-height:19px}
+@keyframes hhAvaGot{0%{transform:scale(1)}35%{transform:scale(1.16)}65%{transform:scale(.96)}100%{transform:scale(1)}}
+.hh-space-avatars .hh-ava.hh-got{animation:hhAvaGot .6s cubic-bezier(.3,1.5,.5,1)}
+.hh-ava-badge{position:absolute;top:-9px;right:-11px;min-width:24px;height:24px;padding:0 5px;border-radius:99px;display:grid;place-items:center;background:#f43f9e;color:#fff;font-size:13px;font-weight:700;border:2px solid #fff;box-shadow:0 4px 10px rgba(244,63,158,.4);animation:hhInviteIn .4s cubic-bezier(.3,1.5,.5,1);z-index:2}
+.hh-ava-badge.hh-gold{background:linear-gradient(140deg,#f6c453,#e89b1c);color:#7a4a00}
+.hh-fly-heart{position:absolute;z-index:80;font-size:36px;line-height:1;color:#f43f9e;pointer-events:none;text-shadow:0 6px 16px rgba(244,63,158,.45);transform:translate(-50%,-50%);transition:transform .85s cubic-bezier(.35,.1,.3,1),opacity .85s}
+.hh-packet-overlay{position:absolute;inset:0;z-index:70;display:none;align-items:center;justify-content:center;padding:24px;background:rgba(93,52,60,.34);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
+.hh-packet-overlay.hh-show{display:flex}
+@keyframes hhPacketPop{from{opacity:0;transform:scale(.55) translateY(46px) rotate(-5deg)}to{opacity:1;transform:none}}
+.hh-red-packet{position:relative;width:min(216px,82%);min-height:282px;border-radius:24px;overflow:hidden;text-align:center;color:#fff7e6;padding:30px 20px 22px;background:linear-gradient(165deg,#f04452,#d81f3e 55%,#b81230);border:1px solid rgba(255,215,150,.65);box-shadow:0 26px 52px rgba(160,20,50,.42),inset 0 1px 0 rgba(255,255,255,.35);animation:hhPacketPop .52s cubic-bezier(.3,1.5,.5,1);transition:transform .72s cubic-bezier(.4,.1,.3,1),opacity .72s}
+.hh-red-packet::before{content:"";position:absolute;left:-24px;right:-24px;top:-78px;height:118px;border-radius:50%;background:rgba(255,255,255,.13);border-bottom:1px solid rgba(255,215,150,.6);pointer-events:none}
+.hh-red-packet.hh-sending{transform:translate(-72px,-210px) scale(.16) rotate(-9deg);opacity:.15}
+.hh-packet-x{position:absolute;top:8px;right:8px;width:36px;height:36px;min-height:36px;border-radius:50%;color:rgba(255,240,220,.9);font-size:20px;line-height:1;padding:0;z-index:2}
+.hh-packet-title{position:relative;font-size:13px;font-weight:700;letter-spacing:.42em;text-indent:.42em;color:#ffd9a8}
+.hh-packet-seal{position:relative;width:60px;height:60px;margin:20px auto 14px;border-radius:50%;display:grid;place-items:center;font-size:29px;color:#c81e3a;background:radial-gradient(circle at 35% 30%,#ffe9b8,#f6c453 62%,#e89b1c);box-shadow:0 8px 20px rgba(120,40,0,.35),inset 0 1px 0 #fff6dd}
+.hh-packet-amount{position:relative;font-size:40px;font-weight:700;line-height:1.1;font-variant-numeric:tabular-nums}
+.hh-packet-amount small{font-size:19px;margin-right:2px}
+.hh-packet-bless{position:relative;margin:10px 0 0;font-size:13px;line-height:1.65;color:rgba(255,240,220,.94)}
+.hh-packet-btn{position:relative;width:100%;min-height:46px;margin-top:20px;border-radius:99px;background:linear-gradient(180deg,#ffe1a0,#f6c453);color:#8a4b00;font-size:15px;font-weight:700;box-shadow:inset 0 1px 0 #fff6dd,0 8px 18px rgba(120,40,0,.3);transition:transform .15s,opacity .2s}
+.hh-packet-btn:active{transform:scale(.97);opacity:.9}
+.hh-space-quote{text-align:center;font-size:12.5px;color:#a57178;margin:18px 0 4px;line-height:1.7}
+.hh-space-nav{flex:none;display:flex;background:rgba(255,255,255,.82);border-top:1px solid #f0d9dc;padding:8px 0 calc(14px + env(safe-area-inset-bottom,0px))}
+.hh-space-nav button{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11.5px;color:#a57178;padding:0;min-height:44px}
+.hh-space-nav button.hh-on{color:#c25e7e;font-weight:700}
+.hh-space-nav .hh-nav-ico{font-size:20px;line-height:1}
+/* 设置 · 续火花 */
+.hh-set-row{display:flex;align-items:center;gap:14px;padding:13px 0;min-height:56px}
+.hh-set-row + .hh-set-row{border-top:1px solid #efeff1}
+.hh-set-row .hh-grow{flex:1;min-width:0}
+.hh-set-row .hh-t{font-size:15.5px;display:flex;align-items:center;gap:9px;color:#1c1c1e}
+.hh-set-row .hh-d{font-size:13px;color:#737373;margin-top:2px;line-height:1.55}
+.hh-set-group{font-size:12.5px;font-weight:700;color:#737373;letter-spacing:.06em;padding:18px 0 2px;border-top:1px solid #efeff1}
+.hh-disabled-zone{opacity:.35;pointer-events:none;transition:opacity .25s}
+.hh-switch{position:relative;flex:none;width:52px;height:44px;display:grid;place-items:center;padding:0;background:none;border:0;cursor:pointer}
+.hh-switch .hh-track{width:48px;height:28px;border-radius:99px;background:#dbdbdb;transition:background .25s;position:relative;pointer-events:none;display:block}
+.hh-switch .hh-track::after{content:"";position:absolute;top:2px;left:2px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.25);transition:transform .25s cubic-bezier(.3,1.4,.5,1)}
+.hh-switch[aria-checked="true"] .hh-track{background:#111}
+.hh-switch[aria-checked="true"] .hh-track::after{transform:translateX(20px)}
+</style>
+<!-- 情侣火花空间（续火花桌面 APP） -->
+<section class="screen app-screen" id="huohuaScreen">
+<div class="hh-space" id="hhSpace">
+<div class="hh-space-scroll">
+<div class="hh-space-head">
+<button type="button" class="hh-space-back" id="hhSpaceBack" aria-label="返回桌面">‹</button>
+<div class="hh-space-title">情侣火花空间</div>
+<div class="hh-space-sub" id="hhSpaceSub">陪伴第 <span class="hh-space-days">0</span> 天</div>
+</div>
+<div class="hh-space-avatars"><span id="hhHimName">他</span><span class="hh-ava hh-ava-him" id="hhHimAva">他</span><span class="hh-link-hearts">♡♡</span><span class="hh-ava" id="hhMeAva">我</span><span id="hhMeName">我</span></div>
+<div class="hh-space-online">互动中 · 彼此在线</div>
+<div class="hh-space-heart-wrap">
+<img class="hh-space-heart" id="hhSpaceHeart" alt="玻璃水晶爱心">
+<div class="hh-space-heart-days"><b class="hh-space-days">0</b><span>✦ 天 ✦</span></div>
+</div>
+<div class="hh-space-pill"><span id="hhSpacePill">连续陪伴 0 天</span></div>
+<div class="hh-space-card">
+<h4 id="hhSpaceNext">下一个里程碑：52 天「情侣火花」</h4>
+<p>剩余 <span id="hhSpaceRemain">52</span> 天</p>
+<div class="hh-space-progress"><i id="hhSpaceProgressBar"></i><b id="hhSpaceProgressHeart">♡</b></div>
+</div>
+<div class="hh-space-grid">
+<div class="hh-space-card"><h4>纪念日追踪</h4><p id="hhSpaceAnniv">距离 52 天情侣火花还有 52 天</p></div>
+<div class="hh-space-card"><h4>火花任务</h4><p id="hhSpaceTask">今日打卡：还没续上</p></div>
+</div>
+<div class="hh-space-card">
+<h4>心动互动专区</h4>
+<div class="hh-space-actions">
+<button type="button" id="hhHeartBtn">发送心意</button>
+<button type="button" id="hhPacketBtn">送小惊喜</button>
+<button type="button" id="hhLightBtn">点亮火花</button>
+</div>
+<p class="hh-space-act-result" id="hhActResult" aria-live="polite">发送心意：发一个爱心符号给他 · 送小惊喜：随机弹一个红包给他</p>
+</div>
+<p class="hh-space-quote" id="hhSpaceQuote">「陪伴是最长情的告白，今天也是爱你的第 <span class="hh-space-days">0</span> 天 ✦」</p>
+</div>
+<div class="hh-space-nav">
+<button type="button" class="hh-on" id="hhNavHome"><span class="hh-nav-ico">⌂</span>空间首页</button>
+<button type="button" id="hhNavSettings"><span class="hh-nav-ico">⚙</span>设定</button>
+</div>
+<div class="hh-packet-overlay" id="hhPacketOverlay" role="dialog" aria-label="送给他的小惊喜红包">
+<div class="hh-red-packet" id="hhRedPacket">
+<button type="button" class="hh-packet-x" id="hhPacketClose" aria-label="先收起来">×</button>
+<div class="hh-packet-title">小惊喜</div>
+<div class="hh-packet-seal" aria-hidden="true">♡</div>
+<div class="hh-packet-amount"><small>¥</small><span id="hhPacketAmount">5.20</span></div>
+<p class="hh-packet-bless" id="hhPacketBless">小小惊喜，给最喜欢的人</p>
+<button type="button" class="hh-packet-btn" id="hhPacketSend">送给他</button>
+</div>
+</div>
+</div>
 </section>
 
 <style id="tongpin-css">
@@ -5428,6 +5706,7 @@ if(window.__cinema&&window.__cinema.back&&window.__cinema.back())return;
 if(window.__cinemaBili&&window.__cinemaBili.back&&window.__cinemaBili.back())return;
 }
 if(activeScreen==='tongpinScreen'&&window.__tongpinBack&&window.__tongpinBack())return;
+if(activeScreen==='huohuaScreen'){var __hp=document.getElementById('hhPacketOverlay');if(__hp&&__hp.classList.contains('hh-show')){__hp.classList.remove('hh-show');return}}
 if(activeScreen==='notesScreen'&&window.__notesBack&&window.__notesBack())return;
 setScreen('homeScreen');
 }
@@ -5542,9 +5821,10 @@ tarot:{n:'塔罗',g:'☾',open:'tarotScreen'},
 threads:{n:'Threads',g:'@',open:'threadsScreen'},
 chuanxun:{n:'传讯',g:'✉',open:'chuanxunContactsScreen'},
 period:{n:'小月历',g:'☽',open:'periodScreen'},
-tongpin:{n:'同频',g:'∞',open:'tongpinScreen'}
+tongpin:{n:'同频',g:'∞',open:'tongpinScreen'},
+huohua:{n:'情侣火花',g:'♡',open:'huohuaScreen'}
 };
-window.__s=339;const DEF_LAYOUT=[['wechat','imessage','music','call','pet','settings','cinema'],['letter','survey','icity','weibo','phone','moru','instagram'],['notes','tarot','threads','chuanxun','period','tongpin']];
+window.__s=339;const DEF_LAYOUT=[['wechat','imessage','music','call','pet','settings','cinema'],['letter','survey','icity','weibo','phone','moru','instagram'],['notes','tarot','threads','chuanxun','period','tongpin','huohua']];
 function loadLayout(){
 const saved=J('l_layout',null);
 const pages=[[],[],[]];
@@ -5686,7 +5966,7 @@ function freeLoad(){
    if(minY>0||ovl)freeCompact(pg)});
   // ensure all apps present
   const seen=new Set();__free.pages.forEach(pg=>pg.forEach(it=>seen.add(it.k)));
-  Object.keys(APPS).forEach(id=>{if(!seen.has('app:'+id))freeInsert(1,{k:'app:'+id,x:0,y:99,w:1,h:1})});
+  Object.keys(APPS).forEach(id=>{if(!seen.has('app:'+id))freeInsert(id==='huohua'?2:1,{k:'app:'+id,x:0,y:99,w:1,h:1})});
   ['home:date','home:status'].forEach((k,i)=>{if(!seen.has(k))freeInsert(0,{k,x:i*2,y:0,w:2,h:1})});
   if(!__free.v12){migrateAppsToPage2();__free.v12=1}
   deoverlapLayout();normalizeOverflow();freePersist();
@@ -7299,6 +7579,34 @@ try{$('quoteCancel').onclick=clearQuote;
 
 window.__s=1253;let menuOpenAt=0;
 function hideMenu(){const m=$('msgMenu');if(m)m.remove()}
+/* 长按菜单定位（全聊天 APP 共用）：贴着被长按的消息，上方放得下放上方、放不下放下方，
+   永远在可视区内、不压聊天页顶栏；聊天一滚动就收起，免得菜单留在原地跟消息脱节跑到顶部。 */
+function placeMsgMenu(m,el,alignRight){
+if(!m||!el||!el.getBoundingClientRect)return;
+m.style.visibility='hidden';
+const r=el.getBoundingClientRect();
+const vv=window.visualViewport;
+const vTop=vv?vv.offsetTop:0,vLeft=vv?vv.offsetLeft:0;
+const vW=vv?vv.width:innerWidth,vH=vv?vv.height:innerHeight;
+const mw=m.offsetWidth||180,mh=m.offsetHeight||40;
+let safeTop=vTop+8;
+try{
+const scr=el.closest?el.closest('.screen'):null;
+const hd=scr?scr.querySelector('.appbar,.cx-head,.ig-head,.th-head,.wb-head,header'):null;
+if(hd){const hb=hd.getBoundingClientRect().bottom;if(hb>vTop&&hb<vTop+vH)safeTop=Math.max(safeTop,hb+6)}
+}catch(e){}
+const safeBottom=vTop+vH-8;
+let top=r.top-mh-8;
+if(top<safeTop)top=r.bottom+8;
+if(top+mh>safeBottom)top=Math.max(safeTop,Math.min(r.top-mh-8,safeBottom-mh));
+top=Math.max(safeTop,Math.min(top,Math.max(safeTop,safeBottom-mh)));
+let left=alignRight?r.right-mw:r.left;
+left=Math.max(vLeft+8,Math.min(left,vLeft+vW-mw-8));
+m.style.top=top+'px';m.style.left=left+'px';m.style.visibility='';
+const onScroll=e=>{if(m.isConnected&&!(e.target&&e.target.closest&&e.target.closest('#msgMenu,.mm-more-menu'))){m.remove();document.removeEventListener('scroll',onScroll,true)}};
+document.addEventListener('scroll',onScroll,true);
+setTimeout(()=>document.removeEventListener('scroll',onScroll,true),30000);
+}
 function showMsgMenu(id,el){
 hideMenu();
 const x=LOG.find(v=>v.id===id);
@@ -7313,10 +7621,7 @@ add('引用',()=>setQuote(x));
 if(x.m)add('撤回',()=>{if(confirm('确定撤回这条消息？'))recallMsg(id)});}
 add('删除',()=>{if(confirm('确定删除这条消息？'))deleteMsg(id)});
 document.body.append(m);
-const r=el.getBoundingClientRect();
-const vv=window.visualViewport;
-m.style.top=Math.max((vv?vv.offsetTop:0)+60,r.top-46)+'px';
-m.style.left=Math.min(Math.max(8,r.left),innerWidth-m.offsetWidth-8)+'px';
+placeMsgMenu(m,el);
 menuOpenAt=Date.now();
 }
 try{document.addEventListener('click',e=>{
@@ -11145,12 +11450,7 @@ menu.append(del);
 }
 veil.onclick=()=>{veil.remove();menu.remove()};
 document.body.append(veil,menu);
-const r=anchor.getBoundingClientRect();
-menu.style.visibility='hidden';
-const mw=menu.offsetWidth||160,mh=menu.offsetHeight||36;
-let left=Math.min(Math.max(8,r.right-mw),window.innerWidth-mw-8);
-let top=r.top-mh-8;if(top<8)top=r.bottom+8;
-menu.style.left=left+'px';menu.style.top=top+'px';menu.style.visibility='';
+placeMsgMenu(menu,anchor,true);
 }
 
 function openCommentModal(target){
@@ -14407,9 +14707,7 @@ add('引用',()=>{wbDmQuote={w:x.from==='me'?'me':'pet',t:x.k==='s'?'[表情包]
 if(x.from==='me'&&['t','s'].includes(x.k))add('撤回',()=>{if(!confirm('确定撤回这条消息？'))return;x.k='sys';x.t='你撤回了一条消息';x.q=null;x.sid=null;x.go=null;saveWbDms();renderWeibo()});}
 add('删除',()=>{if(!confirm('确定删除这条私信？'))return;const i=thread.findIndex(v=>v.id===id);if(i>=0)thread.splice(i,1);saveWbDms();renderWeibo()});
 document.body.append(m);
-const r=el.getBoundingClientRect();
-m.style.top=Math.max(60,r.top-46)+'px';
-m.style.left=Math.min(Math.max(8,r.left),innerWidth-m.offsetWidth-8)+'px';
+placeMsgMenu(m,el);
 menuOpenAt=Date.now();
 }
 function renderWbDmThread(box,contactId){
@@ -16246,9 +16544,7 @@ add('引用',()=>setImQuote(x));
 if(x.m&&['t','s'].includes(x.k))add('撤回',()=>{if(confirm('确定撤回这条消息？'))recallImMsg(id)});}
 add('删除',()=>{if(confirm('确定删除这条消息？'))deleteImMsg(id)});
 document.body.append(m);
-const r=el.getBoundingClientRect();
-m.style.top=Math.max(60,r.top-46)+'px';
-m.style.left=Math.min(Math.max(8,r.left),innerWidth-m.offsetWidth-8)+'px';
+placeMsgMenu(m,el);
 menuOpenAt=Date.now();
 }
 
@@ -16754,10 +17050,7 @@ if(x.k!=='sys'){add('引用',()=>setMoruQuote(x));
 if(x.m&&['t','s','v'].includes(x.k))add('撤回',()=>{if(confirm('确定撤回这条消息？'))recallMoruMsg(id)});}
 add('删除',()=>{if(confirm('确定删除这条消息？'))deleteMoruMsg(id)});
 document.body.append(m);
-const r=el.getBoundingClientRect();
-const vv=window.visualViewport;
-m.style.top=Math.max((vv?vv.offsetTop:0)+60,r.top-46)+'px';
-m.style.left=Math.min(Math.max(8,r.left),innerWidth-m.offsetWidth-8)+'px';
+placeMsgMenu(m,el);
 }
 let moruLp=null;
 function moruLpStart(e){
@@ -19714,9 +20007,7 @@ if(x.k==='v'&&x.vl)add('转文字',()=>vlToggleTr(el,x));
 add(x.lk&&x.lk.me?'取消按赞':'按赞',()=>{x.lk=x.lk||{};if(x.lk.me)delete x.lk.me;else x.lk.me=1;saveTh();renderThreads(false)});
 add('删除',()=>{if(!confirm('确定删除这条串文？'))return;TH=TH.filter(v=>v.id!==id);saveTh();renderThreads(false)});
 document.body.append(m);
-const r=el?el.getBoundingClientRect():{top:120,left:8,bottom:160};
-m.style.top=(r.top-46>=60?r.top-46:r.bottom+6)+'px';
-m.style.left=Math.min(Math.max(8,r.left),Math.max(8,innerWidth-m.offsetWidth-8))+'px';
+if(el)placeMsgMenu(m,el);else{m.style.top='120px';m.style.left='8px'}
 menuOpenAt=Date.now();
 }
 function thMaybeLike(id){
@@ -20008,9 +20299,10 @@ pixelcat:{page:0,text:''},
 profile:{page:0,img:'',name:'Xiang...♡9',loc:'台南市'},
 belong:{page:0,text:'私に属する。',sub:'days in the life.',imgPet:'',imgMe:''},
 vinyl:{page:0,img:''},
-house:{page:0,img:'',cap:'>with my lover'}
+house:{page:0,img:'',cap:'>with my lover'},
+spark:{page:0}
 };
-window.__s=10889;const WG_NAMES={anniv:'纪念日 · 大数字天数',couple:'情侣 · 头像与音乐',polaroid:'拍立得 · 照片',datewg:'日期 · 星期',quote:'手帐 · 书本',clock:'时钟 · 深色奶茶',dday:'D-Day 倒数 · 玫瑰粉',cal:'月历 · 奶油白',pola:'拍立得 · 小照片',todo:'待办清单 · 小事',world:'世界时钟 · 首尔',count:'倒数日 · 约定',lovely:'lovely · 电量卡',gentle:'Gentle Wind · 天使卡',loadscript:'Load · 拍立得播放器',xiangload:'Xiang&Load · 花体卡',heartavs:'双头像 · 爱心气泡',pixelcat:'像素猫',profile:'个人卡 · 针织',belong:'私に属する · 胶囊卡',vinyl:'黑胶唱片机',house:'小房子 · 拍立得'};
+window.__s=10889;const WG_NAMES={anniv:'纪念日 · 大数字天数',couple:'情侣 · 头像与音乐',polaroid:'拍立得 · 照片',datewg:'日期 · 星期',quote:'手帐 · 书本',clock:'时钟 · 深色奶茶',dday:'D-Day 倒数 · 玫瑰粉',cal:'月历 · 奶油白',pola:'拍立得 · 小照片',todo:'待办清单 · 小事',world:'世界时钟 · 首尔',count:'倒数日 · 约定',lovely:'lovely · 电量卡',gentle:'Gentle Wind · 天使卡',loadscript:'Load · 拍立得播放器',xiangload:'Xiang&Load · 花体卡',heartavs:'双头像 · 爱心气泡',pixelcat:'像素猫',profile:'个人卡 · 针织',belong:'私に属する · 胶囊卡',vinyl:'黑胶唱片机',house:'小房子 · 拍立得',spark:'续火花 · 我们的火花'};
 window.__s=10890;const wgPad=n=>String(n).padStart(2,'0');
 function wgCfg(){
 const c=J('l_wgt',{})||{},o={};
@@ -20217,6 +20509,8 @@ const ph=mel('div','hsph',c.img?'':'♡');if(c.img)ph.style.backgroundImage='url
 ph.onclick=e=>{e.stopPropagation();if(typeof editing!=='undefined'&&editing)return;pickSquare(420,v=>wgSave('house',{img:v},true))};
 fr.append(ph,mel('div','hscap wg-serif',c.cap||'>with my lover'));
 d.append(fr);
+}else if(k==='spark'){
+if(window.__hhWidgetBuild)window.__hhWidgetBuild(d);else d.append(mel('div','','我们的火花'));
 }else if(k==='world'){
 d.append(mel('div','row2'),mel('div','row2'));
 wg2WorldFill(d);
@@ -20371,6 +20665,7 @@ const cc=wgCfg();cc.todo.items[i].t=v;S('l_wgt',cc);renderWgt();
 }));
 });
 card('world');
+card('spark');
 card('count',s=>{
 txt(s,'名称',c.count.title,'我们的约定',14,v=>wgSave('count',{title:v}));
 const h=mel('h3','','日期');h.style.marginTop='8px';
@@ -20969,7 +21264,7 @@ try{bubApplyAll()}catch(__e){__rep(__e,12002)}
 /* ================= 字体库：画廊点选 + 手动直链 + 本地文件；全局 / 每APP独立 =================
    存储：l_fonts_v1 我的字体、l_font_global 全局、l_font_app_v1 {app:字体id|'__sys'|''跟随全局}、
    l_font_gallery_cache 画廊缓存、l_font_scale 全局字号。本地字体文件存 IndexedDB l_fonts/f。 */
-const FONT_APPS=[['wechat','微信',['wechatScreen','chatScreen']],['imessage','iMessage',['imsgContactsScreen','imsgScreen','imsgInfoScreen']],['moru','moru',['moruContactsScreen','moruChatScreen']],['instagram','Instagram',['igScreen','igChatScreen','igChatSet']],['weibo','微博',['weiboScreen','wbProfScreen']],['threads','Threads',['threadsScreen']],['chuanxun','传讯',['chuanxunContactsScreen','chuanxunChatScreen']],['music','网易云音乐',['musicScreen','musicSetScreen']],['cinema','一起看',['cinemaScreen']],['tarot','塔罗',['tarotScreen']],['letter','写信',['lettersScreen','letterReadScreen','letterWriteScreen']],['survey','问卷',['surveyScreen']],['icity','iCity',['icityScreen']],['call','通话',['callScreen']],['pet','陪伴',['petScreen']],['phone','他的手机',['petPhoneScreen']],['notes','备忘录',['notesScreen']],['period','小月历',['periodScreen']],['tongpin','同频',['tongpinScreen']]];
+const FONT_APPS=[['wechat','微信',['wechatScreen','chatScreen']],['imessage','iMessage',['imsgContactsScreen','imsgScreen','imsgInfoScreen']],['moru','moru',['moruContactsScreen','moruChatScreen']],['instagram','Instagram',['igScreen','igChatScreen','igChatSet']],['weibo','微博',['weiboScreen','wbProfScreen']],['threads','Threads',['threadsScreen']],['chuanxun','传讯',['chuanxunContactsScreen','chuanxunChatScreen']],['music','网易云音乐',['musicScreen','musicSetScreen']],['cinema','一起看',['cinemaScreen']],['tarot','塔罗',['tarotScreen']],['letter','写信',['lettersScreen','letterReadScreen','letterWriteScreen']],['survey','问卷',['surveyScreen']],['icity','iCity',['icityScreen']],['call','通话',['callScreen']],['pet','陪伴',['petScreen']],['phone','他的手机',['petPhoneScreen']],['notes','备忘录',['notesScreen']],['period','小月历',['periodScreen']],['tongpin','同频',['tongpinScreen']],['huohua','情侣火花',['huohuaScreen']]];
 const FONT_SYS_STACK='-apple-system,BlinkMacSystemFont,"PingFang SC","Noto Sans SC",sans-serif';
 const fontList=()=>{const v=J('l_fonts_v1',[]);return Array.isArray(v)?v.filter(f=>f&&f.id&&(f.url||f.local)):[]};
 const fontById=id=>fontList().find(f=>f.id===id)||null;
@@ -21255,7 +21550,8 @@ const LK_APPS=[
 {k:'phone',n:'他的手机',scr:['petPhoneScreen']},
 {k:'notes',n:'备忘录',scr:['notesScreen']},
 {k:'period',n:'小月历',scr:['periodScreen']},
-{k:'tongpin',n:'同频',scr:['tongpinScreen']}
+{k:'tongpin',n:'同频',scr:['tongpinScreen']},
+{k:'huohua',n:'情侣火花',scr:['huohuaScreen']}
 ];
 const LK_KW=['求','解','解锁','放我','放开','开锁','别锁','不要锁','求求','拜托'];
 const lkName=k=>{const a=LK_APPS.find(v=>v.k===k);return a?a.n:k};
@@ -21650,9 +21946,7 @@ if(item.t)mk('复制',()=>{try{navigator.clipboard.writeText(item.t)}catch(e){}t
 if(item.k!=='sys')mk('引用',()=>{cxQuoteRef={w:item.m?'me':'pet',t:cxPreview(item).slice(0,40),id:item.id};$('cxQuoteText').textContent='引用：'+cxQuoteRef.t;$('cxQuoteBar').classList.remove('hidden')});
 mk('删除',()=>{CX=CX.filter(v=>v.id!==id);saveCx();renderCx()});
 document.body.append(m);
-const r=row.getBoundingClientRect();
-m.style.top=(r.top-46>=60?r.top-46:r.bottom+6)+'px';
-m.style.left=Math.min(Math.max(8,r.left),Math.max(8,innerWidth-m.offsetWidth-8))+'px';
+placeMsgMenu(m,row.querySelector('.cx-bubble,.cx-sticker,.cx-photo,.voice-b')||row);
 menuOpenAt=Date.now();
 try{getSelection().removeAllRanges()}catch(_){}
 },520);
@@ -22168,7 +22462,7 @@ var iv=setInterval(function(){
  * v16 病因：版本检查 fetch 被旧 SW 的 ignoreSearch 快取匹配到旧 sw.js，永远读到旧版。
  * 以后每次发版记得一起 bump：sw.js 的 VERSION、下面 L_SW_VER、meta l-version＋L_VERSION、文件尾部 L_MAIN_END 标记。 */
 (function(){
-var L_VERSION='20261224-18',L_SW_VER=86;
+var L_VERSION='20261224-19',L_SW_VER=87;
 var checking=false,pendingVer=null,updTimer=null,regRef=null,lastCheck=0,waitingSW=false,reloading=false,busySince=0,hintShown=false;
 var hadController=false;try{hadController=!!(navigator.serviceWorker&&navigator.serviceWorker.controller)}catch(e){}
 function lockVisible(){try{var l=document.getElementById('lockScreen');return !!(l&&!l.classList.contains('hidden'))}catch(e){return false}}
@@ -26579,8 +26873,749 @@ renderPosition();renderDurations();renderNoises();syncProfile();setState("idle")
 })();
 </script>
 
+<script id="huohua-js">
+/* ===== 续火花 =====
+   照预览 xu-huo-hua-yu-lan 定版：微信/传讯名字旁火焰+天数（聊天界面其他不动）、
+   桌面小组件（小尺寸装大页面·微透玻璃）、设置开关区、满52天主页信封三步（他邀请我）、
+   99/100/200/365 里程碑先弹信封、情侣火花空间桌面 APP、漏满3天熄灭+连点3天恢复。
+   天数存 l_huohua；首次启用按站里已有聊天记录的真实连续天数回填。 */
+(function(){
+"use strict";
+if(window.__huohua)return;window.__huohua=1;
+var KEY='l_huohua';
+var FLAME='<svg viewBox="0 0 24 24" aria-hidden="true"><path class="hh-fo" d="M13.6 1c.6 2.9 2 5 3.6 6.8-.3 1.1.1 2.2 1 3 1.4 1.7 2.2 3.6 2.2 5.7 0 4.1-3.7 7.4-8.4 7.4S3.6 20.6 3.6 16.5c0-2.2 1-4.3 2.4-6 .3 1.2 1 2.2 2 2.8C7.4 9 9.8 4.2 13.6 1z"/><path class="hh-fi" d="M12 22.8c-2.2 0-4-1.7-4-3.9 0-1.6.9-2.9 2-4 .8-.9 1.6-1.8 2-3 1 1.2 4 3.6 4 7 0 2.2-1.8 3.9-4 3.9z"/></svg>';
+var MS_ICONS={
+hearts:'<svg viewBox="0 0 48 30" fill="none" stroke="#c98a92" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 25C9 18 4 14 4 9.5 4 5.5 7 3 10.5 3c2.6 0 5 1.6 6.5 4 1.5-2.4 3.9-4 6.5-4C27 3 30 5.5 30 9.5c0 4.5-5 8.5-13 15.5z"/><path d="M31 25c-8-7-13-11-13-15.5C18 5.5 21 3 24.5 3c2.6 0 5 1.6 6.5 4 1.5-2.4 3.9-4 6.5-4C41 3 44 5.5 44 9.5c0 4.5-5 8.5-13 15.5z" opacity=".75"/></svg>',
+bow:'<svg viewBox="0 0 64 34" fill="none" stroke="#d98a97" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M32 17C24 6 10 3 6 10c-3.4 6 4 12 14 10 5-1 9-2 12-3z" fill="rgba(249,201,216,.55)"/><path d="M32 17c8-11 22-14 26-7 3.4 6-4 12-14 10-5-1-9-2-12-3z" fill="rgba(249,201,216,.55)"/><path d="M28 20l-5 11M36 20l5 11"/><circle cx="32" cy="17" r="4" fill="#f3cdd0"/></svg>',
+rings:'<svg viewBox="0 0 56 34" fill="none" stroke="#d9a05a" stroke-width="2.6"><circle cx="21" cy="19" r="11"/><circle cx="36" cy="19" r="11" stroke="#c98a92"/><path d="M36 3l3 5h-6z" fill="#f6d9a8" stroke="none"/></svg>',
+crown:'<svg viewBox="0 0 56 34" fill="rgba(246,217,168,.65)" stroke="#d9a05a" stroke-width="2.2" stroke-linejoin="round"><path d="M6 27l-2-17 12 8 12-13 12 13 12-8-2 17z"/><circle cx="28" cy="21" r="3" fill="#e88ca8" stroke="none"/></svg>'};
+var MILESTONES={
+99:{icon:'hearts',title:'情侣火花里程碑 · 99天',sub:'✦ 天 ✦',pill:'长长久久',pillEn:'FOREVER TOGETHER',name:'长长久久',
+text:'连续陪伴 99 天<br>「长长久久，携手相伴」<br>在第 99 天的浪漫里，许下长久的约定',
+chips:['✦ 长久陪伴证明','♡ 永恒粉色火花','✦ 解锁专属特效'],btn:'珍藏此纪念 ✦'},
+100:{icon:'bow',title:'情侣火花里程碑 · 100天',sub:'✦ 天 ✦',pill:'百日相守',pillEn:'100 DAYS ANNIVERSARY',name:'百日相守',
+text:'连续陪伴 100 天<br>「百日相随，心动如初」<br>达成了第一个百日里程碑，未来还要继续在一起',
+chips:['✦ 百日荣誉徽章','♡ 浪漫粉色火花','✦ 100日专属纪念'],btn:'点亮百日纪念 ✦'},
+200:{icon:'rings',title:'情侣火花里程碑 · 200天',sub:'✦ 天 ✦',pill:'双百相伴',pillEn:'200 DAYS TOGETHER',name:'双百相伴',
+text:'连续陪伴 200 天<br>「双百相伴，四季相依」<br>200 天的温暖与守候，彼此已成为生命中的习惯',
+chips:['✦ 200天专属印记','♡ 双百粉色火花','✦ 解锁专属标志'],btn:'庆祝200天 ✦'},
+365:{icon:'crown',title:'情侣火花里程碑 · 1周年',sub:'✦ 天 · 1周年 ✦',pill:'满满一整年',pillEn:'1ST ANNIVERSARY',name:'满满一整年',
+text:'连续陪伴 365 天 · 一周年<br>「四季流转，始终是你」<br>整整一年的相伴，谢谢你出现在我的生命里',
+chips:['✦ 一周年荣誉徽章','♡ 永远的金粉火花','✦ 专属情侣空间升级'],btn:'领取周年纪念礼 ✦'}};
+var MS_DAYS=[99,100,200,365];
+var CFG_DEF={master:true,wechat:true,chuanxun:true,showDays:true,coupleInvite:true,milestone:true,pendingRemind:true,recoverRemind:true};
+function $(id){return document.getElementById(id)}
+function store(){try{return window.LSX||window.localStorage}catch(e){return null}}
+function lsGet(k){var s=store();try{return s?s.getItem(k):null}catch(e){return null}}
+function lsSet(k,v){var s=store();try{if(s)s.setItem(k,v)}catch(e){}}
+function toast(msg){try{if(typeof window.toast==='function')window.toast(msg)}catch(e){}}
+function pad(n){return (n<10?'0':'')+n}
+function dayStr(d){return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())}
+function todayStr(){return dayStr(new Date())}
+function parseDay(s){if(!s)return null;var p=String(s).split('-');if(p.length!==3)return null;var d=new Date(+p[0],+p[1]-1,+p[2]);return isNaN(d)?null:d}
+function diffDays(a,b){var da=parseDay(a),db=parseDay(b);if(!da||!db)return 9999;return Math.round((db-da)/864e5)}
+function myName(){return lsGet('l_name_user')||'我'}
+function hisName(){try{if(typeof petName==='function')return petName()}catch(e){}return lsGet('l_name_pet')||'L'}
+/* ---------- 状态 ---------- */
+function seedFromChats(){
+  var dates={};
+  ['l_chat_log','l_imsg_log','l_moru','l_cx'].forEach(function(k){
+    try{var arr=JSON.parse(lsGet(k)||'[]');if(!Array.isArray(arr))return;
+      arr.forEach(function(x){if(x&&x.m===1&&x.ts)dates[dayStr(new Date(x.ts))]=1});
+    }catch(e){}
+  });
+  var list=Object.keys(dates).sort();
+  if(!list.length)return null;
+  var last=list[list.length-1],streak=1;
+  for(var i=list.length-2;i>=0;i--){
+    var gap=diffDays(list[i],list[i+1])-1; /* 中间漏掉的整天数 */
+    if(gap>=3)break;
+    streak++;
+  }
+  return {days:streak,last:last};
+}
+function load(){
+  var raw=lsGet(KEY),st=null;
+  try{st=raw?JSON.parse(raw):null}catch(e){}
+  if(!st||typeof st!=='object'){
+    st={days:0,last:'',couple:false,broken:false,prevDays:0,prevCouple:false,recover:0,recoverLast:'',
+      inviteAutoShown:false,msSeen:[],msPending:0,restoredPending:false,recoverDismissed:'',widgetPage:0,cfg:{}};
+    var seed=seedFromChats();
+    if(seed){st.days=seed.days;st.last=seed.last}
+    save(st);
+  }
+  st.cfg=Object.assign({},CFG_DEF,st.cfg||{});
+  if(!Array.isArray(st.msSeen))st.msSeen=[];
+  return st;
+}
+function save(st){lsSet(KEY,JSON.stringify(st||state))}
+var state=null;
+function ensureState(){if(!state)state=load();return state}
+/* 按日期推导当前状态；漏满3天正式熄灭，恢复中漏一天进度清零。返回 {mode,missed} */
+function normalize(){
+  var st=ensureState(),today=todayStr(),changed=false;
+  if(st.broken){
+    if(st.recover>0&&st.recoverLast){
+      var rd=diffDays(st.recoverLast,today);
+      if(rd>=2){st.recover=0;st.recoverLast='';changed=true}
+    }
+  }else if(st.last){
+    var gap=diffDays(st.last,today)-1;
+    if(gap>=3&&st.days>0){
+      st.prevDays=st.days;st.prevCouple=st.couple;st.days=0;st.couple=false;
+      st.broken=true;st.recover=0;st.recoverLast='';changed=true;
+    }
+  }
+  /* 里程碑排队：情侣后达到且未看过（一次一个，绝不串52邀请函） */
+  if(st.couple&&!st.broken&&!st.msPending){
+    for(var i=0;i<MS_DAYS.length;i++){
+      if(st.days>=MS_DAYS[i]&&st.msSeen.indexOf(MS_DAYS[i])<0){st.msPending=MS_DAYS[i];changed=true;break}
+    }
+  }
+  if(changed)save(st);
+  var mode,missed=0;
+  if(st.broken)mode=st.recover>0?'recovering':'broken';
+  else if(st.last===today)mode='done';
+  else if(!st.last)mode='pending';
+  else{missed=Math.max(0,diffDays(st.last,today)-1);mode=missed>0?'missed':'pending'}
+  return {mode:mode,missed:missed};
+}
+function eligible(){var st=ensureState();var n=normalize();
+  return st.days>=52&&!st.couple&&n.mode!=='broken'&&n.mode!=='missed'&&n.mode!=='recovering'}
+function displayDays(){var st=ensureState();
+  if(st.broken)return st.prevDays||0;return st.days}
+/* ---------- 素材：先读 assets/*.webp，仓库里是 .b64 时改读 .b64 解码 ---------- */
+var assetCache={};
+function loadAsset(img,name){
+  if(!img||img.dataset.hhAsset===name)return;
+  img.dataset.hhAsset=name;
+  if(assetCache[name]){img.src=assetCache[name];return}
+  img.onerror=function(){
+    img.onerror=null;
+    fetch('assets/'+name+'.webp.b64').then(function(r){return r.text()}).then(function(t){
+      var bin=atob(t.replace(/\s/g,'')),bytes=new Uint8Array(bin.length);
+      for(var i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);
+      var url=URL.createObjectURL(new Blob([bytes],{type:'image/webp'}));
+      assetCache[name]=url;img.src=url;
+    }).catch(function(){});
+  };
+  img.src='assets/'+name+'.webp';
+}
+/* ---------- 火焰渐变定义（全站一份） ---------- */
+function ensureDefs(){
+  if($('hhDefs'))return;
+  var d=document.createElement('div');d.id='hhDefs';d.setAttribute('aria-hidden','true');
+  d.style.cssText='position:absolute;width:0;height:0;overflow:hidden';
+  d.innerHTML='<svg width="0" height="0"><defs>'
+    +'<linearGradient id="hhFlameGrad" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#ff3d00"/><stop offset=".55" stop-color="#ff7a00"/><stop offset="1" stop-color="#ffb300"/></linearGradient>'
+    +'<linearGradient id="hhInnerGrad" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#ffd23e"/><stop offset="1" stop-color="#fff3b0"/></linearGradient>'
+    +'<linearGradient id="hhFlameGradPink" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#f43f9e"/><stop offset=".6" stop-color="#ff6fae"/><stop offset="1" stop-color="#ffb3d1"/></linearGradient>'
+    +'<linearGradient id="hhInnerGradPink" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#ffd0e2"/><stop offset="1" stop-color="#fff0f6"/></linearGradient>'
+    +'</defs></svg>';
+  document.body.appendChild(d);
+}
+function flameHtml(live){return '<span class="hh-flame'+(live?' hh-flame-live':'')+'">'+FLAME+'</span>'}
+function burst(anchor){
+  if(!anchor||!anchor.animate)return;
+  var st=ensureState();
+  var colors=st.couple?['#f43f9e','#ff6fae','#ffb3d1','#ffd0e2']:['#ff4d00','#ff7a00','#ffb300','#ffd23e'];
+  for(var i=0;i<12;i++){
+    var p=document.createElement('span');p.className='hh-particle';
+    p.style.background=colors[i%colors.length];p.style.left='50%';p.style.top='50%';
+    anchor.appendChild(p);
+    var ang=(Math.PI*2*i)/12+Math.random()*.5,dist=26+Math.random()*26;
+    var dx=Math.cos(ang)*dist,dy=Math.sin(ang)*dist-14;
+    (function(el){el.animate([
+      {transform:'translate(-50%,-50%) scale(1)',opacity:1},
+      {transform:'translate(calc(-50% + '+dx+'px),calc(-50% + '+dy+'px)) scale(.2)',opacity:0}
+    ],{duration:650+Math.random()*250,easing:'cubic-bezier(.2,.8,.4,1)'}).onfinish=function(){el.remove()}})(p);
+  }
+  var plus=document.createElement('span');plus.className='hh-plus';plus.textContent='+1天';
+  anchor.appendChild(plus);
+  plus.animate([
+    {transform:'translate(-50%,0)',opacity:0},
+    {transform:'translate(-50%,-14px)',opacity:1,offset:.3},
+    {transform:'translate(-50%,-30px)',opacity:0}
+  ],{duration:1100,easing:'ease-out'}).onfinish=function(){plus.remove()};
+}
+function animateFlames(){
+  document.querySelectorAll('.hh-heart-num').forEach(function(n){
+    n.classList.remove('hh-pop');void n.offsetWidth;n.classList.add('hh-pop');
+    setTimeout(function(){n.classList.remove('hh-pop')},800);burst(n);
+  });
+  document.querySelectorAll('.hh-pill .hh-flame-live').forEach(function(f){
+    if(f.closest('.hh-pill')&&f.closest('.hh-pill').style.display==='none')return;
+    f.classList.remove('hh-jump');void f.offsetWidth;f.classList.add('hh-jump');
+    burst(f);setTimeout(function(){f.classList.remove('hh-jump')},800);
+  });
+}
+/* ---------- 续上 ---------- */
+function renew(source){
+  var st=ensureState(),today=todayStr(),n=normalize();
+  if(st.last===today||st.recoverLast===today){
+    if(source==='pill'||source==='space'||source==='recover')toast('今天已经续过了，明天再来');
+    return false;
+  }
+  var msg='';
+  if(st.broken){
+    if(!st.prevDays){
+      st.days=1;st.last=today;st.broken=false;st.recover=0;st.recoverLast='';
+      msg='重新点着了 · 第 1 天';
+    }else{
+      st.recover=(st.recoverLast&&diffDays(st.recoverLast,today)===1)?st.recover+1:1;
+      st.recoverLast=today;
+      if(st.recover>=3){
+        st.days=st.prevDays;st.couple=st.prevCouple;st.last=today;
+        st.broken=false;st.recover=0;st.recoverLast='';st.restoredPending=true;
+        msg='连续点亮三天，火花恢复了 · 第 '+st.days+' 天';
+      }else{
+        msg='重新点亮第 '+st.recover+' 天 · 再连 '+(3-st.recover)+' 天恢复之前的 '+st.prevDays+' 天';
+      }
+    }
+    save(st);renderAll();animateFlames();toast(msg);checkOverlay();
+    return true;
+  }
+  var wasMissed=n.mode==='missed'?n.missed:0;
+  st.days+=1;st.last=today;
+  save(st);normalize();save(st);
+  var justInvite=eligible()&&st.cfg.coupleInvite&&!st.inviteAutoShown;
+  var hitMs=st.couple&&st.msPending===st.days;
+  renderAll();animateFlames();
+  toast(hitMs?'连续陪伴 '+st.days+' 天，主页收到一封里程碑信封'
+    :justInvite?'满 52 天了，主页收到一封情侣火花邀请函'
+    :eligible()&&!st.cfg.coupleInvite?'满52天了，情侣邀请在设置里关着'
+    :wasMissed?'漏了'+wasMissed+'天也没熄，续上了 · 第 '+st.days+' 天'
+    :'续上了 · 第 '+st.days+' 天');
+  checkOverlay();
+  return true;
+}
+/* ---------- 名字旁 pill ---------- */
+function pillHtml(){return flameHtml(true)+'<span class="hh-pill-text"></span>'}
+function ensurePill(hostId,app){
+  var host=$(hostId);if(!host)return null;
+  var pill=host.querySelector(':scope > .hh-pill');
+  if(!pill){
+    pill=document.createElement('button');pill.type='button';pill.className='hh-pill';
+    pill.dataset.hhApp=app;pill.setAttribute('aria-label','续火花');
+    pill.innerHTML=pillHtml();
+    pill.addEventListener('click',function(e){e.stopPropagation();renew('pill')});
+    host.appendChild(pill);
+    if(hostId==='chatTitle')host.classList.add('hh-has-pill');
+  }
+  return pill;
+}
+function watchPill(hostId,app){
+  var host=$(hostId);if(!host||host.dataset.hhWatch)return;
+  host.dataset.hhWatch='1';
+  new MutationObserver(function(){
+    if(!host.querySelector(':scope > .hh-pill')){ensurePill(hostId,app);renderPills()}
+  }).observe(host,{childList:true});
+}
+/* ---------- 小组件 ---------- */
+var wgSeq=0;
+window.__hhWidgetBuild=function(el){
+  ensureDefs();wgSeq++;
+  var gid='hhHeartGrad'+wgSeq;
+  el.innerHTML='<div class="hh-widget">'
+    +'<span class="hh-w-wave hh-w-wave1"></span><span class="hh-w-wave hh-w-wave2"></span>'
+    +'<span class="hh-w-head"><svg class="hh-w-rings" viewBox="0 0 40 26" aria-hidden="true" fill="none" stroke="#ffffff" stroke-width="2.6"><ellipse cx="14" cy="14" rx="11" ry="8" transform="rotate(-24 14 14)"/><ellipse cx="27" cy="11" rx="11" ry="8" transform="rotate(-24 27 11)"/></svg>我们的火花<span class="hh-w-line"></span></span>'
+    +'<span class="hh-w-spark" style="right:9%;top:10%;font-size:6cqw">✦</span>'
+    +'<span class="hh-w-spark" style="right:17%;top:18%;font-size:3.6cqw">✦</span>'
+    +'<span class="hh-w-spark" style="left:10%;top:31%;font-size:6.4cqw">✦</span>'
+    +'<span class="hh-w-spark" style="left:20%;top:25%;font-size:3.2cqw">✦</span>'
+    +'<span class="hh-w-spark" style="right:10%;top:52%;font-size:4.6cqw">✦</span>'
+    +'<span class="hh-w-heart"><svg viewBox="0 0 200 170" aria-hidden="true"><defs><linearGradient id="'+gid+'" x1="0" y1="0" x2="1" y2="1"><stop class="hh-wg1" offset="0"/><stop class="hh-wg2" offset=".45"/><stop class="hh-wg3" offset=".8"/><stop class="hh-wg4" offset="1"/></linearGradient></defs>'
+    +'<ellipse cx="100" cy="88" rx="94" ry="29" transform="rotate(-16 100 88)" fill="none" stroke="rgba(255,255,255,.85)" stroke-width="2"/>'
+    +'<path d="M100 140C77 119 42 97 42 64 42 40 58 25 76 25c12 0 21 7 24 17 3-10 12-17 24-17 18 0 34 15 34 39 0 33-35 55-58 76z" fill="url(#'+gid+')" stroke="rgba(255,255,255,.95)" stroke-width="2.5"/>'
+    +'<ellipse cx="70" cy="50" rx="17" ry="9" transform="rotate(-32 70 50)" fill="#ffffff" opacity=".65"/>'
+    +'<ellipse cx="128" cy="42" rx="11" ry="6" transform="rotate(24 128 42)" fill="#ffffff" opacity=".5"/>'
+    +'<path d="M60 118c8 9 24 17 40 21" fill="none" stroke="rgba(255,255,255,.75)" stroke-width="3" stroke-linecap="round"/>'
+    +'<path d="M14 106Q100 142 186 60" fill="none" stroke="rgba(255,255,255,.95)" stroke-width="2.2" stroke-linecap="round"/>'
+    +'<path d="M176 52l2.2 5.4 5.4 2.2-5.4 2.2-2.2 5.4-2.2-5.4-5.4-2.2 5.4-2.2z" fill="#ffffff"/></svg></span>'
+    +'<span class="hh-heart-num"><b class="hh-days-num">0</b><small>✦ 天 ✦</small></span>'
+    +'<span class="hh-w-capsule">'+flameHtml(false)+'<span class="hh-w-sub">连续陪伴 0 天</span><span class="hh-w-div"></span><span class="hh-w-sub2">今天还没续上火花 ♡</span></span>'
+    +'<svg class="hh-w-cat" viewBox="0 0 60 34" aria-hidden="true"><path d="M8 32V18l6-9 7 6h18l7-6 6 9v14" fill="rgba(255,255,255,.55)" stroke="#7d7787" stroke-width="2" stroke-linejoin="round"/><circle cx="22" cy="22" r="2" fill="#7d7787"/><circle cx="38" cy="22" r="2" fill="#7d7787"/><path d="M28 27h4l-2 2.4z" fill="#7d7787"/><ellipse cx="13" cy="32" rx="6" ry="3.4" fill="rgba(255,255,255,.7)" stroke="#7d7787" stroke-width="1.8"/><ellipse cx="47" cy="32" rx="6" ry="3.4" fill="rgba(255,255,255,.7)" stroke="#7d7787" stroke-width="1.8"/></svg>'
+    +'<svg class="hh-w-planet" viewBox="0 0 48 36" aria-hidden="true" fill="none" stroke="#ffffff" stroke-width="2"><circle cx="24" cy="18" r="9"/><ellipse cx="24" cy="18" rx="21" ry="6.5" transform="rotate(-16 24 18)"/></svg>'
+    +'<button type="button" class="hh-widget-invite">'+flameHtml(false)+'他邀请你成为情侣火花</button>'
+    +'</div>';
+  var inPreview=!!(el.closest&&el.closest('.wgwall-prev,.wgdetail-prev'));
+  var inv=el.querySelector('.hh-widget-invite');
+  inv.addEventListener('click',function(e){e.stopPropagation();if(!inPreview)openInvite()});
+  if(inPreview){renderWidget(el);return}
+  el.onclick=function(){
+    try{if(typeof editing!=='undefined'&&editing)return}catch(e){}
+    if(typeof setScreen==='function')setScreen('huohuaScreen');
+  };
+  renderWidget(el);
+};
+function renderWidget(el){
+  var st=ensureState(),n=normalize();
+  var num=el.querySelector('.hh-days-num');if(!num)return;
+  num.textContent=n.mode==='broken'?'0':n.mode==='recovering'?st.prevDays:st.days;
+  el.querySelector('.hh-w-sub').textContent=
+    n.mode==='recovering'?'恢复中 '+st.recover+'/3 天'
+    :n.mode==='broken'?'之前的 '+(st.prevDays||0)+' 天'
+    :'连续陪伴 '+st.days+' 天';
+  el.querySelector('.hh-w-sub2').textContent=
+    n.mode==='pending'?(st.cfg.pendingRemind?'今天还没续上火花 ♡':'继续加油 ♡')
+    :n.mode==='done'?(st.couple?'情侣火花 ♡':'继续加油 ♡')
+    :n.mode==='missed'?(st.cfg.pendingRemind?'漏了'+n.missed+'天 · 还在 ♡':'继续加油 ♡')
+    :n.mode==='recovering'?'再连'+(3-st.recover)+'天恢复 ♡'
+    :'连点3天恢复 ♡';
+  var inv=el.querySelector('.hh-widget-invite');
+  if(inv)inv.classList.toggle('hh-show',!!(st.cfg.master&&st.cfg.coupleInvite&&eligible()&&!overlayOpen));
+}
+/* ---------- 渲染 ---------- */
+function renderPills(){
+  var st=ensureState(),n=normalize();
+  var text=n.mode==='broken'?'火花熄了':n.mode==='recovering'?'恢复'+st.recover+'/3':String(st.days);
+  [['chatTitle','wechat'],['cxName','chuanxun']].forEach(function(pair){
+    var pill=ensurePill(pair[0],pair[1]);if(!pill)return;
+    var on=st.cfg.master&&st.cfg[pair[1]];
+    var typing=pair[0]==='chatTitle'&&/正在输入/.test($(pair[0]).textContent||'');
+    pill.style.display=(on&&!typing)?'':'none';
+    var t=pill.querySelector('.hh-pill-text');
+    t.textContent=text;
+    t.style.display=(!st.cfg.showDays&&n.mode!=='broken'&&n.mode!=='recovering')?'none':'';
+  });
+}
+function renderSpace(){
+  var st=ensureState(),n=normalize(),days=displayDays();
+  document.querySelectorAll('.hh-space-days').forEach(function(el){el.textContent=days});
+  var sub=$('hhSpaceSub');
+  if(sub)sub.innerHTML='陪伴第 <span class="hh-space-days">'+days+'</span> 天'+(st.couple?' · 专属粉色火花':st.broken?' · 火花熄了':'');
+  var pill=$('hhSpacePill');
+  if(pill)pill.textContent=st.couple?'浪漫粉色火花 · 已达成 ♡'
+    :st.broken?'火花熄了 · 连点3天恢复之前的 '+(st.prevDays||0)+' 天'
+    :'连续陪伴 '+st.days+' 天 · 满52天解锁情侣火花';
+  var targets=[{d:52,name:'情侣火花'},{d:99,name:'长长久久'},{d:100,name:'百日相守'},{d:200,name:'双百相伴'},{d:365,name:'满满一整年'}];
+  var next=null,prevD=0;
+  for(var i=0;i<targets.length;i++){if(days<targets[i].d){next=targets[i];prevD=i?targets[i-1].d:0;break}}
+  var nx=$('hhSpaceNext'),rm=$('hhSpaceRemain'),bar=$('hhSpaceProgressBar'),hrt=$('hhSpaceProgressHeart'),an=$('hhSpaceAnniv');
+  if(next){
+    if(nx)nx.textContent='下一个里程碑：'+next.d+' 天「'+next.name+'」';
+    if(rm)rm.textContent=next.d-days;
+    var pct=Math.max(0,Math.min(100,Math.round((days-prevD)/(next.d-prevD)*100)))+'%';
+    if(bar)bar.style.width=pct;if(hrt)hrt.style.left=pct;
+    if(an)an.textContent='距离 '+next.d+' 天'+next.name+'还有 '+(next.d-days)+' 天';
+  }else{
+    if(nx)nx.textContent='里程碑已全部达成 ♡';if(rm)rm.textContent='0';
+    if(bar)bar.style.width='100%';if(hrt)hrt.style.left='100%';
+    if(an)an.textContent='满满一整年，之后每一天都是纪念日';
+  }
+  var task=$('hhSpaceTask');
+  if(task)task.textContent=n.mode==='done'?'今日打卡：已完成 · 连续陪伴 +1 天'
+    :n.mode==='recovering'&&st.recoverLast===todayStr()?'今日打卡：已重新点亮 · 恢复 '+st.recover+'/3'
+    :st.broken?'今日打卡：还没点亮 · 连点3天恢复'
+    :'今日打卡：还没续上 · 聊一句就续上';
+  /* 双头像：他左我右，用站里已有头像/名字 */
+  var him=$('hhHimAva'),me=$('hhMeAva');
+  function setAva(el,url,name){
+    if(!el)return;
+    var badge=el.querySelector('.hh-ava-badge');
+    el.innerHTML='';
+    if(url){var im=document.createElement('img');im.src=url;im.alt=name;
+      im.onerror=function(){im.remove();el.textContent=(name||'').slice(0,1)||'♡'};el.appendChild(im)}
+    else el.textContent=(name||'').slice(0,1)||'♡';
+    if(badge)el.appendChild(badge);
+  }
+  setAva(him,lsGet('l_chat_pet')||'./avatar.png?v=9',hisName());
+  setAva(me,lsGet('l_chat_me')||'./avatar.png?v=9',myName());
+  if($('hhHimName'))$('hhHimName').textContent=hisName();
+  if($('hhMeName'))$('hhMeName').textContent=myName();
+  loadAsset($('hhSpaceHeart'),'huohua-heart');
+}
+function renderAll(){
+  ensureDefs();
+  var st=ensureState(),n=normalize();
+  if(!st.cfg.master&&widgetPage()>0){st.cfg.master=true;save(st)} /* 从小组件墙添加=打开续火花 */
+  var b=document.body;
+  b.classList.toggle('hh-couple',!!st.couple);
+  ['pending','done','missed','broken','recovering'].forEach(function(m){
+    b.classList.toggle('hh-mode-'+m,n.mode===m)});
+  b.classList.toggle('hh-missed-1',n.mode==='missed'&&n.missed===1);
+  b.classList.toggle('hh-missed-2',n.mode==='missed'&&n.missed>=2);
+  b.classList.toggle('hh-recover-1',n.mode==='recovering'&&st.recover===1);
+  b.classList.toggle('hh-recover-2',n.mode==='recovering'&&st.recover>=2);
+  renderPills();
+  document.querySelectorAll('.wg-spark').forEach(renderWidget);
+  renderSpace();
+  renderSettings();
+}
+/* ---------- 主页 overlay：信封/邀请函/里程碑/恢复卡 ---------- */
+var overlayOpen=false,overlayKind='';
+function buildOverlay(){
+  if($('hhOverlay'))return;
+  var ov=document.createElement('div');ov.className='hh-overlay';ov.id='hhOverlay';
+  ov.innerHTML=
+  '<div class="hh-img-card" id="hhCard" data-step="envelope" role="dialog" aria-label="续火花">'
+  +'<div class="hh-img-step hh-step-envelope"><img data-hh-img="huohua-envelope" alt="未拆封的粉色信封，有一封专属火花心意待拆开">'
+  +'<button type="button" class="hh-hotspot" id="hhEnvelopeOpen" style="left:22%;top:79%;width:56%;height:10%" aria-label="拆开信封"></button></div>'
+  +'<div class="hh-img-step hh-step-opening"><img data-hh-img="huohua-opening" alt="信封正在开启，露出情侣火花邀请函"></div>'
+  +'<div class="hh-img-step hh-step-invite"><div class="hh-hd-card">'
+  +'<div class="hh-hd-hearts" aria-hidden="true">♡♡</div>'
+  +'<div><div class="hh-card-title">情侣火花邀请函</div><div class="hh-card-en">COUPLE SPARK INVITATION</div></div>'
+  +'<div class="hh-hd-heart"><img data-hh-img="huohua-heart" alt="粉色玻璃水晶爱心"><div class="hh-heart-days"><b class="hh-invite-days">52</b><span>✦ 天 ✦</span></div></div>'
+  +'<div class="hh-card-pill"><span class="hh-pill-spark">✦</span>解锁情侣专属粉色火花<span class="hh-pill-spark">✦</span></div>'
+  +'<div class="hh-card-textbox">连续陪伴 <span class="hh-invite-days">52</span> 天<br>火花已由红黄蜕变为专属浪漫粉色<br>诚挚邀请你，成为我的情侣火花</div>'
+  +'<div class="hh-card-chips"><span class="hh-card-chip"><span class="hh-chip-ico">✦</span>粉色专属火花</span><span class="hh-card-chip"><span class="hh-chip-ico">♡</span>情侣专属标志</span><span class="hh-card-chip"><span class="hh-chip-ico">✦</span>纪念日里程碑</span></div>'
+  +'<button type="button" class="hh-card-btn" id="hhInviteAccept">接受邀请 ✦</button>'
+  +'<button type="button" class="hh-card-later" id="hhInviteLater">稍后再说<span class="hh-later-div">|</span>考虑一下</button>'
+  +'</div></div>'
+  +'<div class="hh-img-step hh-step-accepted"><img data-hh-img="huohua-accepted" alt="情侣火花已达成，我们是情侣火花啦">'
+  +'<button type="button" class="hh-hotspot" id="hhInviteEnter" style="left:22%;top:77.5%;width:56%;height:7.5%" aria-label="进入情侣火花空间"></button>'
+  +'<button type="button" class="hh-hotspot" id="hhInviteMemorial" style="left:25%;top:85.5%;width:50%;height:4.5%" aria-label="查看我们的纪念卡"></button></div>'
+  +'<div class="hh-img-step hh-step-ms-envelope"><img data-hh-img="huohua-envelope" alt="未拆封的粉色信封，有一封专属火花心意待拆开">'
+  +'<button type="button" class="hh-hotspot" id="hhMsEnvelope" style="left:4%;top:8%;width:92%;height:72%" aria-label="拆开里程碑信封"></button>'
+  +'<button type="button" class="hh-hotspot" id="hhMsEnvelopeOpen" style="left:22%;top:79%;width:56%;height:10%" aria-label="拆开信封"></button></div>'
+  +'<div class="hh-img-step hh-step-ms-card"><div class="hh-hd-card">'
+  +'<div class="hh-ms-icon" id="hhMsIcon" aria-hidden="true"></div>'
+  +'<div><div class="hh-card-title" id="hhMsTitle">情侣火花里程碑 · 99天</div><div class="hh-card-en">COUPLE SPARK MILESTONE</div></div>'
+  +'<div class="hh-hd-heart"><img data-hh-img="huohua-heart" alt="粉色玻璃水晶爱心"><div class="hh-heart-days"><b id="hhMsDays">99</b><span id="hhMsSub">✦ 天 ✦</span></div></div>'
+  +'<div class="hh-card-pill hh-ms-pill"><b id="hhMsPill">长长久久</b><small id="hhMsPillEn">FOREVER TOGETHER</small></div>'
+  +'<div class="hh-card-textbox" id="hhMsText"></div>'
+  +'<div class="hh-card-chips" id="hhMsChips"></div>'
+  +'<button type="button" class="hh-card-btn" id="hhMsClose">珍藏此纪念 ✦</button>'
+  +'</div></div>'
+  +'</div>'
+  +'<div class="hh-recover-card" id="hhRecoverCard" style="display:none">'
+  +'<button type="button" class="hh-recover-close" id="hhRecoverClose" aria-label="先收起来">×</button>'
+  +'<div class="hh-recover-frame">'
+  +'<div class="hh-recover-eyebrow" id="hhRecoverEyebrow">恢复火花</div>'
+  +'<div class="hh-recover-flame">'+flameHtml(true)+'</div>'
+  +'<div class="hh-recover-title" id="hhRecoverTitle">火花熄了</div>'
+  +'<div class="hh-recover-desc" id="hhRecoverDesc"></div>'
+  +'<div class="hh-recover-steps" aria-label="恢复进度">'
+  +'<span class="hh-recover-step"><span class="hh-step-dot"><span class="hh-flame hh-step-flame">'+FLAME+'</span></span><small>第1天</small></span>'
+  +'<span class="hh-recover-step"><span class="hh-step-dot"><span class="hh-flame hh-step-flame">'+FLAME+'</span></span><small>第2天</small></span>'
+  +'<span class="hh-recover-step"><span class="hh-step-dot"><span class="hh-flame hh-step-flame">'+FLAME+'</span></span><small>第3天</small></span>'
+  +'</div>'
+  +'<button type="button" class="hh-recover-btn" id="hhRecoverBtn">今天重新点亮</button>'
+  +'</div></div>';
+  ($('phone')||document.body).appendChild(ov);
+  $('hhEnvelopeOpen').onclick=function(){
+    var card=$('hhCard');if(card.dataset.step!=='envelope')return;
+    card.dataset.step='opening';loadStepImgs();
+    setTimeout(function(){if(card.dataset.step==='opening'){card.dataset.step='invite';loadStepImgs()}},650);
+  };
+  $('hhInviteAccept').onclick=function(){
+    var st=ensureState();st.couple=true;st.inviteAutoShown=true;save(st);
+    $('hhCard').dataset.step='accepted';loadStepImgs();
+    renderAll();animateFlames();toast('你接受了，情侣火花已达成');
+  };
+  $('hhInviteLater').onclick=function(){
+    var st=ensureState();st.inviteAutoShown=true;save(st);
+    closeOverlay();toast('他的邀请留在桌面小组件里，想接受再点开');
+  };
+  function enterSpace(){closeOverlay();if(typeof setScreen==='function')setScreen('huohuaScreen')}
+  $('hhInviteEnter').onclick=enterSpace;
+  $('hhInviteMemorial').onclick=enterSpace;
+  function openMs(){
+    var card=$('hhCard');if(card.dataset.step!=='ms-envelope')return;
+    card.dataset.step='ms-card';loadStepImgs();
+  }
+  $('hhMsEnvelope').onclick=openMs;
+  $('hhMsEnvelopeOpen').onclick=openMs;
+  $('hhMsClose').onclick=function(){
+    var st=ensureState();
+    if(st.msPending&&st.msSeen.indexOf(st.msPending)<0)st.msSeen.push(st.msPending);
+    st.msPending=0;save(st);closeOverlay();toast('纪念珍藏好了');normalize();save(st);checkOverlay();
+  };
+  $('hhRecoverClose').onclick=function(){
+    var st=ensureState();
+    if(st.restoredPending){st.restoredPending=false}
+    else st.recoverDismissed=todayStr();
+    save(st);closeOverlay();
+  };
+  $('hhRecoverBtn').onclick=function(){
+    var st=ensureState();
+    if(st.restoredPending){
+      st.restoredPending=false;save(st);closeOverlay();checkOverlay();return;
+    }
+    if(st.recoverLast===todayStr()){closeOverlay();return}
+    closeOverlay();renew('recover');
+  };
+}
+function loadStepImgs(){
+  document.querySelectorAll('#hhCard [data-hh-img]').forEach(function(img){
+    var step=img.closest('.hh-img-step');
+    if(step&&getComputedStyle(step).display!=='none')loadAsset(img,img.dataset.hhImg);
+  });
+}
+function showOverlay(kind){
+  buildOverlay();
+  var st=ensureState(),ov=$('hhOverlay'),card=$('hhCard'),rec=$('hhRecoverCard');
+  overlayOpen=true;overlayKind=kind;
+  if(kind==='recover'||kind==='restored'){
+    card.style.display='none';rec.style.display='';
+    var n=normalize(),prev=st.prevDays||0;
+    rec.classList.toggle('hh-restored',kind==='restored');
+    if(kind==='restored'){
+      $('hhRecoverEyebrow').textContent='恢复完成';
+      $('hhRecoverTitle').textContent='火花恢复了';
+      $('hhRecoverDesc').textContent='连续点亮三天，之前的 '+prev+' 天回来了'+(st.couple?'，情侣火花也一起回来了':'')+'。';
+      $('hhRecoverBtn').textContent='知道了';
+    }else if(n.mode==='recovering'){
+      $('hhRecoverEyebrow').textContent='恢复中 · '+st.recover+'/3';
+      $('hhRecoverTitle').textContent='已连续点亮 '+st.recover+' 天';
+      $('hhRecoverDesc').textContent='再连续点亮 '+(3-st.recover)+' 天，恢复之前的 '+prev+' 天。中断要重新连。';
+      $('hhRecoverBtn').textContent=st.recoverLast===todayStr()?'今天已点亮，明天继续':'今天重新点亮';
+    }else{
+      $('hhRecoverEyebrow').textContent='恢复火花';
+      $('hhRecoverTitle').textContent='火花熄了';
+      $('hhRecoverDesc').textContent='之前的 '+prev+' 天还在记录里。连续重新点亮 3 天，就能恢复。';
+      $('hhRecoverBtn').textContent='今天重新点亮';
+    }
+    var lit=kind==='restored'?3:st.recover;
+    rec.querySelectorAll('.hh-recover-step').forEach(function(s,i){s.classList.toggle('hh-lit',i<lit)});
+  }else{
+    rec.style.display='none';card.style.display='';
+    if(kind==='invite'){
+      card.dataset.step='envelope';
+      document.querySelectorAll('.hh-invite-days').forEach(function(el){el.textContent=st.days});
+    }else if(kind==='ms'){
+      var m=MILESTONES[st.msPending];
+      card.dataset.step='ms-envelope';
+      if(m){
+        $('hhMsIcon').innerHTML=MS_ICONS[m.icon];
+        $('hhMsTitle').textContent=m.title;
+        $('hhMsDays').textContent=st.msPending;
+        $('hhMsSub').textContent=m.sub;
+        $('hhMsPill').textContent=m.pill;
+        $('hhMsPillEn').textContent=m.pillEn;
+        $('hhMsText').innerHTML=m.text;
+        $('hhMsChips').innerHTML=m.chips.map(function(c){
+          var i=c.indexOf(' ');
+          return '<span class="hh-card-chip"><span class="hh-chip-ico">'+c.slice(0,i)+'</span>'+c.slice(i+1)+'</span>';
+        }).join('');
+        $('hhMsClose').textContent=m.btn;
+      }
+    }
+  }
+  ov.classList.add('hh-show');
+  loadStepImgs();
+  renderAll();
+}
+function closeOverlay(){
+  var ov=$('hhOverlay');if(ov)ov.classList.remove('hh-show');
+  overlayOpen=false;overlayKind='';renderAll();
+}
+function openInvite(){
+  var st=ensureState();
+  if(!eligible())return;
+  if(!st.cfg.master||!st.cfg.coupleInvite){toast('情侣邀请在设置里关着');return}
+  showOverlay('invite');
+}
+function homeReady(){
+  var home=$('homeScreen'),lock=$('lockScreen');
+  return home&&home.classList.contains('active')&&(!lock||lock.classList.contains('hidden'));
+}
+function checkOverlay(){
+  if(overlayOpen||!homeReady())return;
+  var st=ensureState(),n=normalize();
+  if(!st.cfg.master)return;
+  if(st.msPending&&st.cfg.milestone){showOverlay('ms');return}
+  if(eligible()&&st.cfg.coupleInvite&&!st.inviteAutoShown){
+    st.inviteAutoShown=true;save(st);showOverlay('invite');return;
+  }
+  if(st.restoredPending&&st.cfg.recoverRemind){showOverlay('restored');return}
+  if((n.mode==='broken'||n.mode==='recovering')&&st.cfg.recoverRemind&&st.recoverDismissed!==todayStr()){
+    showOverlay('recover');
+  }
+}
+/* ---------- 设置 · 续火花 ---------- */
+var SET_ROWS=[
+ {k:'master',t:'续火花',d:'总开关。关掉之后，所有地方的火花都不显示，下面的也一起停用；天数记录还在，重新打开就回来。',toast:['续火花打开了','续火花关掉了，火花都藏起来了，天数记录还在']},
+ {group:'显示在哪里'},
+ {k:'chuanxun',t:'传讯聊天页顶部',d:'名字右边显示火焰跟天数。',toast:['传讯名字旁显示火花了','传讯名字旁不显示火花了']},
+ {k:'wechat',t:'微信聊天页顶部',d:'名字右边显示火焰跟天数。',toast:['微信名字旁显示火花了','微信名字旁不显示火花了']},
+ {k:'widget',t:'桌面小组件',d:'自己去桌面添加，不加就不占地方；关掉之后组件直接不显示。',toast:['桌面小组件显示了','桌面小组件关掉了']},
+ {k:'showDays',t:'名字旁显示天数',d:'关掉之后聊天页名字旁只留火焰，不显示数字；熄灭、恢复中的状态文字照常显示。',toast:['名字旁显示天数了','名字旁只留火焰，不显示天数了']},
+ {group:'邀请和庆祝'},
+ {k:'coupleInvite',t:'情侣火花邀请',d:'满 52 天时主页弹信封，他邀请你。关掉之后不再弹出邀请，火花保持橙色；重新打开，邀请还会回来。',toast:['情侣火花邀请打开了，满52天他会邀请你','情侣火花邀请关掉了，不再弹出邀请函']},
+ {k:'milestone',t:'里程碑庆祝卡',d:'满 99、100、200、365 天时主页先弹出未拆封信封，点「拆开信封」才展开庆祝卡。关掉之后不弹信封和卡，天数照常累计。',toast:['里程碑庆祝卡打开了','里程碑庆祝卡关掉了，天数照常累计']},
+ {group:'提醒'},
+ {k:'pendingRemind',t:'待续 / 漏续提醒',d:'今天还没续、或者漏了几天时，小组件胶囊会提醒你。关掉之后胶囊只写「继续加油」，火花变暗的样子还在。',toast:['待续提醒打开了','待续提醒关掉了']},
+ {k:'recoverRemind',t:'熄灭恢复提醒',d:'漏满 3 天熄灭后，主页弹恢复卡，连续点亮三天恢复之前的火花。关掉之后不弹卡，照常聊天也能恢复。',toast:['熄灭恢复提醒打开了','熄灭恢复提醒关掉了，不弹恢复卡']}
+];
+function widgetPage(){
+  try{if(typeof wgCfg==='function')return wgCfg().spark.page||0}catch(e){}
+  return 0;
+}
+function setWidgetPage(p){
+  try{if(typeof wgSave==='function'){wgSave('spark',{page:p},true);return}}catch(e){}
+}
+function buildSettings(){
+  var box=$('sec-huohua');if(!box||box.dataset.hhBuilt)return;
+  box.dataset.hhBuilt='1';
+  var card=document.createElement('div');card.className='settings-card';
+  var html='<h3>续火花</h3><p class="subnote" style="margin:0 0 4px">每天聊一句续上，天数 +1。漏1、2天火花还在，漏满3天才熄灭；熄灭后连续重新点亮三天，恢复之前的火花天数。满52天他会在主页邀请你成为情侣火花。</p>';
+  SET_ROWS.forEach(function(r){
+    if(r.group){html+='<div class="hh-set-group" data-hh-sub>'+r.group+'</div>';return}
+    html+='<div class="hh-set-row"'+(r.k==='master'?'':' data-hh-sub')+'><div class="hh-grow"><div class="hh-t">'
+      +(r.k==='master'?flameHtml(true):'')+r.t+'</div><div class="hh-d">'+r.d+'</div></div>'
+      +'<button type="button" class="hh-switch" role="switch" data-hh-switch="'+r.k+'" aria-checked="true" aria-label="'+r.t+'"><span class="hh-track"></span></button></div>';
+  });
+  card.innerHTML=html;
+  box.appendChild(card);
+  card.querySelectorAll('[data-hh-switch]').forEach(function(sw){
+    sw.addEventListener('click',function(){
+      var k=sw.dataset.hhSwitch,st=ensureState();
+      var row=SET_ROWS.filter(function(r){return r.k===k})[0];
+      var nowOn;
+      if(k==='widget'){
+        nowOn=widgetPage()===0;
+        if(nowOn){if(!st.cfg.master){st.cfg.master=true}setWidgetPage(st.widgetPage||2)}
+        else{st.widgetPage=widgetPage();setWidgetPage(0)}
+      }else if(k==='master'){
+        nowOn=!st.cfg.master;st.cfg.master=nowOn;
+        if(!nowOn&&widgetPage()>0){st.widgetPage=widgetPage();setWidgetPage(0)}
+        if(nowOn&&st.widgetPage>0&&widgetPage()===0)setWidgetPage(st.widgetPage);
+      }else{
+        nowOn=!st.cfg[k];st.cfg[k]=nowOn;
+      }
+      save(st);renderAll();
+      if(row&&row.toast)toast(row.toast[nowOn?0:1]);
+      if(k==='coupleInvite'&&nowOn&&eligible()){st.inviteAutoShown=false;save(st);checkOverlay()}
+      if(k==='milestone'&&nowOn)checkOverlay();
+      if(k==='recoverRemind'&&nowOn){st.recoverDismissed='';save(st);checkOverlay()}
+    });
+  });
+}
+function renderSettings(){
+  buildSettings();
+  var box=$('sec-huohua');if(!box)return;
+  var st=ensureState();
+  box.querySelectorAll('[data-hh-switch]').forEach(function(sw){
+    var k=sw.dataset.hhSwitch;
+    var on=k==='widget'?widgetPage()>0:!!st.cfg[k];
+    sw.setAttribute('aria-checked',on?'true':'false');
+  });
+  box.querySelectorAll('[data-hh-sub]').forEach(function(el){
+    el.classList.toggle('hh-disabled-zone',!st.cfg.master);
+  });
+}
+/* ---------- 空间互动 ---------- */
+var badgeTimer=null,lastPacket=-1,packetSending=false;
+function himGot(symbol,gold){
+  var ava=$('hhHimAva');if(!ava)return;
+  ava.classList.remove('hh-got');void ava.offsetWidth;ava.classList.add('hh-got');
+  var old=ava.querySelector('.hh-ava-badge');if(old)old.remove();
+  var badge=document.createElement('span');
+  badge.className='hh-ava-badge'+(gold?' hh-gold':'');badge.textContent=symbol;
+  badge.setAttribute('aria-hidden','true');ava.appendChild(badge);
+  clearTimeout(badgeTimer);badgeTimer=setTimeout(function(){badge.remove()},3200);
+}
+function bindSpace(){
+  if(!$('hhSpace')||$('hhSpace').dataset.hhBound)return;
+  $('hhSpace').dataset.hhBound='1';
+  $('hhSpaceBack').onclick=function(){if(typeof setScreen==='function')setScreen('homeScreen')};
+  $('hhNavHome').onclick=function(){var sc=document.querySelector('.hh-space-scroll');if(sc)sc.scrollTop=0};
+  $('hhNavSettings').onclick=function(){
+    if(typeof openSettings==='function')openSettings('huohua');
+    else if(typeof setScreen==='function')setScreen('settingsScreen');
+  };
+  $('hhLightBtn').onclick=function(){
+    var did=renew('space');
+    if(did)$('hhActResult').textContent='火花点亮了 · 今天续上了';
+  };
+  $('hhHeartBtn').onclick=function(){
+    var page=$('hhSpace'),btn=this,ava=$('hhHimAva');
+    var pageRect=page.getBoundingClientRect(),btnRect=btn.getBoundingClientRect(),himRect=ava.getBoundingClientRect();
+    var heart=document.createElement('span');heart.className='hh-fly-heart';heart.textContent='♥';
+    heart.setAttribute('aria-hidden','true');
+    heart.style.left=(btnRect.left+btnRect.width/2-pageRect.left)+'px';
+    heart.style.top=(btnRect.top+btnRect.height/2-pageRect.top)+'px';
+    page.appendChild(heart);
+    var dx=(himRect.left+himRect.width/2)-(btnRect.left+btnRect.width/2);
+    var dy=(himRect.top+himRect.height/2)-(btnRect.top+btnRect.height/2);
+    requestAnimationFrame(function(){requestAnimationFrame(function(){
+      heart.style.transform='translate(calc(-50% + '+dx+'px),calc(-50% + '+dy+'px)) scale(.72) rotate(-8deg)';
+    })});
+    setTimeout(function(){
+      heart.remove();himGot('♥',false);
+      $('hhActResult').textContent='♥ 爱心符号已发给他';
+      toast('♥ 爱心符号已发给他');
+    },880);
+  };
+  var AMOUNTS=['0.52','1.31','5.20','6.66','8.88','9.99','13.14','20.24','52.00','66.66','88.88','99.00','131.40','520.00'];
+  var BLESS=['陪伴是最长情的告白','今天也要开开心心','火花续上了，心意也送到','长长久久，岁岁相伴','小小惊喜，给最喜欢的人','愿我们的火花一直亮着'];
+  $('hhPacketBtn').onclick=function(){
+    var i;do{i=Math.floor(Math.random()*AMOUNTS.length)}while(i===lastPacket);
+    lastPacket=i;
+    $('hhPacketAmount').textContent=AMOUNTS[i];
+    $('hhPacketBless').textContent=BLESS[Math.floor(Math.random()*BLESS.length)];
+    packetSending=false;$('hhRedPacket').classList.remove('hh-sending');
+    $('hhPacketOverlay').classList.add('hh-show');
+  };
+  function closePacket(){if(!packetSending)$('hhPacketOverlay').classList.remove('hh-show')}
+  $('hhPacketClose').onclick=closePacket;
+  $('hhPacketOverlay').addEventListener('click',function(e){if(e.target===this)closePacket()});
+  $('hhPacketSend').onclick=function(){
+    if(packetSending)return;packetSending=true;
+    var amount=$('hhPacketAmount').textContent,bless=$('hhPacketBless').textContent;
+    $('hhRedPacket').classList.add('hh-sending');
+    setTimeout(function(){
+      $('hhPacketOverlay').classList.remove('hh-show');
+      $('hhRedPacket').classList.remove('hh-sending');packetSending=false;
+      himGot('¥',true);
+      $('hhActResult').textContent='红包 ¥'+amount+' 已送给他 · '+bless;
+      toast('红包 ¥'+amount+' 已送给他');
+    },740);
+  };
+}
+/* ---------- 聊天续上：我方发消息就算续（微信/传讯/moru/iMessage） ---------- */
+function wrapSenders(){
+  function wrap(name,isMine){
+    try{
+      var orig=window[name];
+      if(typeof orig!=='function'||orig.__hhWrapped)return;
+      var fn=function(){
+        var r=orig.apply(this,arguments);
+        try{if(isMine.apply(null,arguments))renew('chat')}catch(e){}
+        return r;
+      };
+      fn.__hhWrapped=1;window[name]=fn;
+    }catch(e){}
+  }
+  wrap('addMsg',function(x){return x&&x.m===1&&x.k!=='sys'});
+  wrap('addCxMsg',function(m){return m===1});
+  wrap('addMoruMsg',function(m){return m===1});
+  wrap('addImMsg',function(m){return m===1});
+}
+/* ---------- 启动 ---------- */
+function init(){
+  ensureDefs();ensureState();normalize();save(state);
+  watchPill('chatTitle','wechat');watchPill('cxName','chuanxun');
+  bindSpace();buildSettings();
+  try{if(typeof SEC_TITLES!=='undefined')SEC_TITLES.huohua='续火花'}catch(e){}
+  try{if(typeof RENDER!=='undefined')RENDER.huohuaScreen=function(){renderAll()}}catch(e){}
+  wrapSenders();
+  renderAll();
+  /* 回到主页/解锁后检查主页弹窗；日期跨天也靠这个刷新状态 */
+  var lastCheck='';
+  setInterval(function(){
+    var key=todayStr()+'|'+(homeReady()?'home':'away');
+    if(key!==lastCheck){lastCheck=key;renderAll();checkOverlay()}
+  },1200);
+  document.addEventListener('visibilitychange',function(){
+    if(!document.hidden){renderAll();checkOverlay()}
+  });
+  setTimeout(checkOverlay,900);
+}
+window.__huohuaApi={state:function(){return ensureState()},normalize:normalize,renew:renew,
+  render:renderAll,openInvite:openInvite,checkOverlay:checkOverlay,eligible:eligible};
+var tries=0;
+(function waitReady(){
+  if(window.__appReady&&window.LSX){init();return}
+  if(++tries>240){init();return} /* 主程式異常時也不擋火花本身 */
+  setTimeout(waitReady,250);
+})();
+})();
+</script>
+
 <script>try{document.addEventListener('contextmenu',e=>{if(!e.target.closest('input,textarea,select,[contenteditable]'))e.preventDefault()})}catch(e){}
-/*L_MAIN_END_20261224-18*/</script>
+/*L_MAIN_END_20261224-19*/</script>
 
 <style id="tap-reliability-css">
 /* 点击可靠性：提示/已退场通知不拦点击；行内子元素不抢点击；去掉双击缩放等待 */
