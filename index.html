@@ -2,7 +2,7 @@
 <html lang="zh-Hans">
 <head>
 <meta charset="utf-8">
-<meta name="l-version" content="20261225-19">
+<meta name="l-version" content="20261225-20">
 <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#7d8087">
@@ -3905,12 +3905,12 @@ try{var __m0=mirror();if(__m0)applyMirror(__m0);dots()}catch(e){}
 prefetchPin();
 })();</script>
 
-<script>/* 自动更新 v19（提前到锁屏脚本后立刻跑，不等 3.6MB 尾部脚本/主程式）：
+<script>/* 自动更新 v20（提前到锁屏脚本后立刻跑，不等 3.6MB 尾部脚本/主程式）：
  * 检查 sw.js 小文件；有新版等新 SW 真正 installed/接管再刷新，不在安装中途刷回旧版；
  * 锁屏/密码盘不挡更新（刷新后仍是锁屏，无数据丢失）；只有解锁后正在打字才短暂延后。
  * 发版一起 bump：sw.js VERSION、L_SW_VER、meta l-version＋L_VERSION、L_MAIN_END。 */
 (function(){
-var L_VERSION='20261225-19',L_SW_VER=111;
+var L_VERSION='20261225-20',L_SW_VER=112;
 var checking=false,pendingVer=null,pendingForce=false,updTimer=null,regRef=null,lastCheck=0,reloading=false,composing=false,busySince=0;
 var hadController=false;try{hadController=!!(navigator.serviceWorker&&navigator.serviceWorker.controller)}catch(e){}
 document.addEventListener('compositionstart',function(){composing=true},true);
@@ -3926,7 +3926,7 @@ el.style.top='auto';el.style.bottom='calc(env(safe-area-inset-bottom) + 24px)';e
 if(btn){var b=document.createElement('button');b.textContent='点这里更新';
 b.style.cssText='border:0;background:#fff;color:#222;border-radius:999px;padding:5px 12px;font-size:13px';
 b.onclick=function(){forceReload(pendingVer||'manual')};el.appendChild(b)}
-el.style.display='flex'}catch(e){}}
+el.style.display='flex';clearTimeout(el.__hideT);el.__hideT=setTimeout(function(){el.style.display='none'},btn?10000:2500)}catch(e){}}
 function guard(v){try{var m=JSON.parse(localStorage.getItem('l_reloaded_versions')||'{}')||{};var g=m[v];
 return g?{count:Number(g.count||0),at:Number(g.at||0)}:{count:0,at:0}}catch(e){return{count:0,at:0}}}
 function guardSave(v,count){try{var m=JSON.parse(localStorage.getItem('l_reloaded_versions')||'{}')||{};
@@ -28106,7 +28106,7 @@ var tries=0;
 </script>
 
 <script>try{document.addEventListener('contextmenu',e=>{if(!e.target.closest('input,textarea,select,[contenteditable]'))e.preventDefault()})}catch(e){}
-/*L_MAIN_END_20261225-19*/</script>
+/*L_MAIN_END_20261225-20*/</script>
 
 <style id="tap-reliability-css">
 /* 点击可靠性：提示/已退场通知不拦点击；行内子元素不抢点击；去掉双击缩放等待 */
