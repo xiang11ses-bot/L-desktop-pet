@@ -2,7 +2,7 @@
 /* L · Pocket Companion — Service Worker（离线优先 · 安全更新）
  * 改了 sw.js 本身或想强制所有设备换新缓存时，把 VERSION 加 1 即可。
  * 发版四件套一起 bump：本文件 VERSION、index 的 L_SW_VER、meta l-version＋L_VERSION、index 尾部 L_MAIN_END 标记。 */
-const VERSION='v104';
+const VERSION='v105';
 const CACHE='l-companion-'+VERSION;          // 程序外壳（随版本更换）
 const RUNTIME='l-companion-runtime';         // 运行时资源（图片、字体等，跨版本保留）
 const KEEP=[CACHE,RUNTIME];
@@ -107,9 +107,12 @@ async function updateShell(){
 try{
 const res=await fetch('./index.html?lfresh='+Date.now()+'-'+Math.random(),{cache:'no-store'});
 if(!res.ok||!(res.headers.get('content-type')||'').includes('text/html'))return;
-if(!(await validShell(res)))return;   // 截断文件不进缓存，旧版继续可用   // 防止把断网认证页等写进缓存
 const cache=await caches.open(CACHE);
 const oldRes=await cache.match('./index.html');
+/* ETag 沒變就不用把 3.7MB 外殼整份讀出來驗完整性+算 SHA-256（每次開站都跑會跟鎖屏搶 CPU/網路） */
+const etag=res.headers.get('etag'),oldEtag=oldRes&&oldRes.headers.get('etag');
+if(etag&&oldEtag&&etag===oldEtag)return;
+if(!(await validShell(res)))return;   // 截断文件不进缓存，旧版继续可用   // 防止把断网认证页等写进缓存
 const [nb,ob]=await Promise.all([res.clone().arrayBuffer(),oldRes?oldRes.arrayBuffer():Promise.resolve(null)]);
 let changed=!ob;
 if(ob){
