@@ -2,7 +2,7 @@
 <html lang="zh-Hans">
 <head>
 <meta charset="utf-8">
-<meta name="l-version" content="20261225-8">
+<meta name="l-version" content="20261225-9">
 <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#7d8087">
@@ -10,14 +10,21 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <style>/* 開屏關鍵 CSS 放最前：載入第一幀就是壁紙同色底，不閃白 */
 html{background:#7d8087}body{margin:0;background:#7d8087}
-#lockScreen{position:fixed;inset:0;z-index:50;background:#7d8087 var(--lockwall,var(--wallpaper,linear-gradient(150deg,#f5f6f8,#c8cacf 55%,#919299))) center/cover no-repeat}
+#lockScreen{position:fixed;inset:0;z-index:50;overflow:hidden;background:#7d8087 var(--lockwall,var(--wallpaper,linear-gradient(150deg,#f5f6f8,#c8cacf 55%,#919299))) center/cover no-repeat}
+.lock-wall-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;pointer-events:none;z-index:0}
 body.locked .phone{pointer-events:none}</style>
 <script>/* 开屏第一帧：壁纸本体在 IndexedDB 读不到同步值，改读 applyWalls 鏡像到 localStorage 的縮圖，第一幀就套上；底色用鏡像時存的壁紙平均色 */
-try{var __ok=function(v){return v&&(v.indexOf("data:image")===0||v.indexOf("http")===0)&&v.indexOf('"')<0};
-var __lw=localStorage.getItem("l_lock_wall_first")||localStorage.getItem("l_lock_wall");
-var __hw=localStorage.getItem("l_home_wall_first")||localStorage.getItem("l_home_wall");
+try{var __ok=function(v){return v&&(v.indexOf("data:image")===0||v.indexOf("http")===0)&&v.indexOf('"')<0&&(v.indexOf("data:")!==0||v.length>500)};
+var __lw0=localStorage.getItem("l_lock_wall_first")||localStorage.getItem("l_lock_wall");
+var __hw0=localStorage.getItem("l_home_wall_first")||localStorage.getItem("l_home_wall");
+var __lw=__ok(__lw0)?__lw0:(__ok(__hw0)?__hw0:null);
+var __hw=__ok(__hw0)?__hw0:(__ok(__lw0)?__lw0:null);
+window.__lockWallFirst=__lw;window.__homeWallFirst=__hw;
 var __lc=localStorage.getItem("l_lock_wall_first_color");
 if(!/^#[0-9a-f]{6}$/i.test(__lc||''))__lc='#7d8087';
+/* 平均色太黑時提亮：壁紙圖萬一沒畫出來，底色也不能是全黑 */
+try{var __r=parseInt(__lc.slice(1,3),16),__g=parseInt(__lc.slice(3,5),16),__b=parseInt(__lc.slice(5,7),16);
+if(.2126*__r+.7152*__g+.0722*__b<52){var __mx=function(x,y){return ('0'+Math.round(x*.45+y*.55).toString(16)).slice(-2)};__lc='#'+__mx(__r,125)+__mx(__g,128)+__mx(__b,135)}}catch(__e3){}
 document.documentElement.style.backgroundColor=__lc;
 var __tm=document.querySelector('meta[name="theme-color"]');if(__tm)__tm.setAttribute('content',__lc);
 if(__ok(__hw))document.documentElement.style.setProperty("--wallpaper",'url("'+__hw+'")');
@@ -465,10 +472,12 @@ html,body,#phone,#homeScreen{overscroll-behavior:none}
 #lockScreen{position:fixed;inset:0;z-index:50;background:#7d8087 var(--lockwall,var(--wallpaper)) center/cover no-repeat;display:flex;flex-direction:column;color:#fff;text-align:center;padding:0;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
 body.locked .phone{pointer-events:none}
 body.locked .phone *{animation-play-state:paused!important}
-#lockScreen{will-change:transform;contain:layout paint}
+/* 不用 will-change:transform：鎖屏沒有位移動畫，iOS 上大背景圖合成層偶發整層變黑 */
+#lockScreen{contain:layout paint}
+.lock-wall-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;pointer-events:none;z-index:0}
 .pin-panel{contain:layout paint}
-#lockScreen:before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.52) 0%,rgba(0,0,0,.3) 22%,rgba(0,0,0,.1) 40%,rgba(0,0,0,0) 55%,rgba(0,0,0,0) 70%,rgba(0,0,0,.45) 100%)!important;display:block!important;pointer-events:none}
-.lock-content{position:relative;z-index:1;pointer-events:none;width:100%;height:100%;display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top,0px) + 12px) 18px calc(env(safe-area-inset-bottom,0px) + 10px)}
+#lockScreen:before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(180deg,rgba(0,0,0,.52) 0%,rgba(0,0,0,.3) 22%,rgba(0,0,0,.1) 40%,rgba(0,0,0,0) 55%,rgba(0,0,0,0) 70%,rgba(0,0,0,.45) 100%)!important;display:block!important;pointer-events:none}
+.lock-content{position:relative;z-index:2;pointer-events:none;width:100%;height:100%;display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top,0px) + 12px) 18px calc(env(safe-area-inset-bottom,0px) + 10px)}
 .lock-content button,.lock-content input{pointer-events:auto}
 .lock-status{display:flex;justify-content:space-between;align-items:center;font-size:14px;font-weight:600;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.7),0 0 8px rgba(0,0,0,.45)}
 .lock-status .ls-left{display:flex;align-items:center;gap:5px}
@@ -486,7 +495,7 @@ body.locked .phone *{animation-play-state:paused!important}
 .lock-swipe-hint{font-size:11px;color:rgba(255,255,255,.9);text-shadow:0 1px 3px rgba(0,0,0,.7);margin-bottom:8px}
 .lock-bar{width:134px;height:5px;border-radius:3px;background:#fff;margin:0 auto;opacity:.95}
 .lock-torch{position:absolute;inset:0;background:#fff;z-index:3;pointer-events:none}
-.pin-panel{position:fixed;inset:0;z-index:2;pointer-events:auto;background:#211e26e8;backdrop-filter:blur(20px);display:flex;flex-direction:column;align-items:center;justify-content:center}
+.pin-panel{position:fixed;inset:0;z-index:2;pointer-events:auto;background:#211e26e8;display:flex;flex-direction:column;align-items:center;justify-content:center}
 .pin-title{font-size:15px;color:white;margin-bottom:18px}
 .pin-panel button{border:0;border-radius:14px;padding:11px 28px;background:#ffffff30;color:white}
 .pin-cancel{margin-top:22px;background:none!important;font-size:15px}
@@ -496,7 +505,7 @@ body.locked .phone *{animation-play-state:paused!important}
 .pin-dots.shake{animation:shake .4s}
 @keyframes shake{20%,60%{transform:translateX(-10px)}40%,80%{transform:translateX(10px)}}
 .keypad{display:grid;grid-template-columns:repeat(3,76px);gap:16px 22px}
-.pin-panel .keypad button{width:64px;height:64px;padding:0;border-radius:50%;background:#ffffff26;font-size:25px;font-weight:300;display:grid;place-items:center;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.pin-panel .keypad button{width:64px;height:64px;padding:0;border-radius:50%;background:#ffffff26;font-size:25px;font-weight:300;display:grid;place-items:center;-webkit-tap-highlight-color:transparent;touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .pin-panel .keypad button:active{background:#ffffff66}
 .pin-panel .keypad .blank{visibility:hidden}
 .pin-panel .keypad .del{background:none;font-size:24px}
@@ -3783,6 +3792,7 @@ textarea.cx-input{height:auto;min-height:42px;padding-top:10px;padding-bottom:10
 <body class="locked">
 <!-- 锁屏 -->
 <section id="lockScreen" class="lock-screen booting">
+<img id="lockWallImg" class="lock-wall-img" alt="" aria-hidden="true">
 <div class="lock-content">
 <div class="lock-status"><span class="ls-left"><span>遠傳電信</span><span>🔕</span></span><span class="ls-right"><svg width="17" height="11" viewBox="0 0 17 11"><rect x="0" y="7" width="3" height="4" rx="1" fill="#fff"/><rect x="4.5" y="5" width="3" height="6" rx="1" fill="#fff"/><rect x="9" y="2.5" width="3" height="8.5" rx="1" fill="#fff"/><rect x="13.5" y="0" width="3" height="11" rx="1" fill="#fff" opacity=".45"/></svg><svg width="16" height="11" viewBox="0 0 16 12"><path d="M8 10.6 5.4 8a3.7 3.7 0 0 1 5.2 0L8 10.6zM3.2 5.8a6.8 6.8 0 0 1 9.6 0L11.4 7a4.9 4.9 0 0 0-6.8 0L3.2 5.8zM.6 3.4a10 10 0 0 1 14.8 0L14 4.6a8.1 8.1 0 0 0-12 0L.6 3.4z" fill="#fff"/></svg><svg width="25" height="12" viewBox="0 0 25 12"><rect x="0.5" y="0.5" width="21" height="11" rx="3.5" fill="none" stroke="#fff" stroke-opacity=".5"/><rect x="2" y="2" width="12" height="8" rx="2" fill="#7ee787"/><path d="M23 4v4a2.2 2.2 0 0 0 0-4z" fill="#fff" fill-opacity=".5"/></svg></span></div>
 <div class="lock-date" id="lockDate">今天</div>
@@ -3807,6 +3817,14 @@ textarea.cx-input{height:auto;min-height:42px;padding-top:10px;padding-bottom:10
 </div>
 </div>
 </section>
+<script>/* 鎖屏桌布 img 層：background 圖失敗是靜默黑/灰，img 失敗能偵測並 fallback（鎖屏鏡像→桌面鏡像→淺色漸層底，絕不全黑） */
+(function(){var im=document.getElementById('lockWallImg');if(!im)return;
+var chain=[];try{[window.__lockWallFirst,window.__homeWallFirst].forEach(function(v){if(v&&chain.indexOf(v)<0)chain.push(v)})}catch(e){}
+function show(src){if(!src){im.removeAttribute('src');im.style.display='none';return}
+im.style.display='';im.onerror=function(){var i=chain.indexOf(src);var nxt=i>=0?chain[i+1]:null;if(nxt&&nxt!==src)show(nxt);else{im.onerror=null;im.removeAttribute('src');im.style.display='none'}};
+im.onload=function(){im.style.display=''};if(im.getAttribute('src')!==src)im.src=src}
+window.__setLockWallImg=function(src){if(!src){show(null);return}if(chain.indexOf(src)<0)chain.unshift(src);show(src)};
+show(chain[0]||null)})();</script>
 <script>/* 鎖屏第一幀真時間+完整日期（含農曆，與主程式 tickClock 同格式），不閃佔位、不後補 */
 try{var __d=new Date(),__t=document.getElementById('lockTime'),__dt=document.getElementById('lockDate');
 if(__t)__t.textContent=__d.toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-digit'});
@@ -3828,17 +3846,21 @@ function mirror(){try{var v=localStorage.getItem('l_lock_pin_first');return v?JS
 function hash(pin){var h=2166136261;for(var i=0;i<pin.length;i++)h=Math.imul(h^pin.charCodeAt(i),16777619);return (h>>>0).toString(16)}
 function doUnlock(){window.__earlyUnlocked=1;window.__earlyPin=0;l.classList.add('hidden');document.body.classList.remove('locked')}
 var buf='',plen=4,phash='';
-function dots(){var d=document.getElementById('pinDots');if(d)d.innerHTML=Array.from({length:plen},function(_,i){return '<i class="'+(i<buf.length?'on':'')+'"></i>'}).join('')}
+function dots(){var d=document.getElementById('pinDots');if(!d)return;if(d.children.length!==plen)d.innerHTML=Array.from({length:plen},function(){return '<i></i>'}).join('');for(var i=0;i<plen;i++)d.children[i].className=i<buf.length?'on':''}
 function press(k){if(!window.__earlyPin)return;
 if(k==='del'){buf=buf.slice(0,-1);dots();return}
 if(buf.length>=plen)return;buf+=k;dots();if(navigator.vibrate)navigator.vibrate(8);
 if(buf.length===plen){setTimeout(function(){if(hash(buf)===phash){buf='';var p=document.getElementById('pinEntry');if(p)p.classList.add('hidden');doUnlock()}
 else{var d=document.getElementById('pinDots');if(d)d.classList.add('shake');if(navigator.vibrate)navigator.vibrate(200);setTimeout(function(){if(d)d.classList.remove('shake');buf='';dots()},400)}},60)}}
-document.querySelectorAll('#keypad button[data-k]').forEach(function(b){b.addEventListener('click',function(e){if(!window.__earlyPin)return;e.stopPropagation();press(b.dataset.k)})});
-var cp=document.getElementById('cancelPin');if(cp)cp.addEventListener('click',function(){if(!window.__earlyPin)return;window.__earlyPin=0;buf='';var p=document.getElementById('pinEntry');if(p)p.classList.add('hidden')});
+document.querySelectorAll('#keypad button[data-k]').forEach(function(b){
+b.addEventListener('pointerdown',function(e){if(!window.__earlyPin)return;e.stopPropagation();b.__pdAt=Date.now();press(b.dataset.k)},{passive:true});
+b.addEventListener('click',function(e){if(!window.__earlyPin)return;e.stopPropagation();if(Date.now()-(b.__pdAt||0)<900)return;press(b.dataset.k)})});
+var cp=document.getElementById('cancelPin');if(cp){var doCancel=function(){if(!window.__earlyPin)return;window.__earlyPin=0;buf='';var p=document.getElementById('pinEntry');if(p)p.classList.add('hidden')};
+cp.addEventListener('pointerdown',function(e){if(!window.__earlyPin)return;e.stopPropagation();cp.__pdAt=Date.now();doCancel()},{passive:true});
+cp.addEventListener('click',function(){if(Date.now()-(cp.__pdAt||0)<900)return;doCancel()})}
 function tap(e){if(l.classList.contains('hidden'))return;var t=e.target;if(t&&t.closest&&t.closest('#pinEntry,.lock-round'))return;
 var p=document.getElementById('pinEntry');if(p&&!p.classList.contains('hidden'))return;
-var now=Date.now();if(now-(window.__lockTapAt||0)<500)return;window.__lockTapAt=now;
+var now=Date.now();if(e.type==='click'&&now-(window.__lockTapAt||0)<700)return;if(e.type==='pointerdown')window.__lockTapAt=now;
 if(window.__attemptUnlockEarly){window.__attemptUnlockEarly();return}
 var m=mirror();
 if(m&&m.h){phash=m.h;plen=m.len||4;buf='';window.__earlyPin=1;dots();if(p)p.classList.remove('hidden')}
@@ -4223,7 +4245,7 @@ l.addEventListener('click',tap);
 <div id="wgtMoreBox"></div>
 </div>
 <div class="set-sec hidden" id="sec-huohua"></div>
-<div class="set-sec hidden" id="sec-data"><div class="settings-card"><h3>数据管理与备份</h3><p>将所有 APP 数据、设置、图片素材及立绘一起备份为 JSON。备份可能包含个人聊天、账号设置等资料，请妥善保管。导入会替换当前 APP 数据，请先确认。</p><div class="backup-actions"><button class="pri" id="exportFullBackup">⬇ 导出完整备份</button><button id="chooseFullBackup">⬆ 导入备份</button><button id="mergeChatBackup">🔀 合并旧备份（补缺不覆盖）</button></div><input id="fullBackupInput" type="file" accept=".json,application/json" style="display:none"><input id="mergeChatInput" type="file" accept=".json,application/json" style="display:none"><p class="subnote" style="margin-top:8px">「合并旧备份」：把旧备份里缺少的聊天、商城订单（物流卡片）、转账/红包/亲属卡明细，以及聊天用到的图片、视频一起补回来；已有的记录和当前余额、设置都不会被覆盖。</p><div id="backupStatus" class="subnote" style="margin-top:10px">尚未执行备份操作</div></div><div class="settings-card" style="margin-top:12px"><h3>网络与本地数据状态</h3><div id="offStatus" class="subnote" style="white-space:pre-line">检测中…</div><div class="backup-actions"><button id="offPersist">申请持久化存储</button><button id="offCheck">检查本地数据</button></div></div><div class="settings-card" style="margin-top:12px"><h3>网站更新</h3><div class="subnote" id="lVerInfo">当前版本：20261225-8</div><div class="backup-actions"><button id="lCheckUpdate">检查更新</button></div><div class="subnote">打开网站、切回前台、点按屏幕时会自动检查，停留时每分钟也会检查；有新版会自动刷新一次，不用自己反复刷新。不要清浏览器网站数据，会删掉聊天记录和语音库。</div></div></div>
+<div class="set-sec hidden" id="sec-data"><div class="settings-card"><h3>数据管理与备份</h3><p>将所有 APP 数据、设置、图片素材及立绘一起备份为 JSON。备份可能包含个人聊天、账号设置等资料，请妥善保管。导入会替换当前 APP 数据，请先确认。</p><div class="backup-actions"><button class="pri" id="exportFullBackup">⬇ 导出完整备份</button><button id="chooseFullBackup">⬆ 导入备份</button><button id="mergeChatBackup">🔀 合并旧备份（补缺不覆盖）</button></div><input id="fullBackupInput" type="file" accept=".json,application/json" style="display:none"><input id="mergeChatInput" type="file" accept=".json,application/json" style="display:none"><p class="subnote" style="margin-top:8px">「合并旧备份」：把旧备份里缺少的聊天、商城订单（物流卡片）、转账/红包/亲属卡明细，以及聊天用到的图片、视频一起补回来；已有的记录和当前余额、设置都不会被覆盖。</p><div id="backupStatus" class="subnote" style="margin-top:10px">尚未执行备份操作</div></div><div class="settings-card" style="margin-top:12px"><h3>网络与本地数据状态</h3><div id="offStatus" class="subnote" style="white-space:pre-line">检测中…</div><div class="backup-actions"><button id="offPersist">申请持久化存储</button><button id="offCheck">检查本地数据</button></div></div><div class="settings-card" style="margin-top:12px"><h3>网站更新</h3><div class="subnote" id="lVerInfo">当前版本：20261225-9</div><div class="backup-actions"><button id="lCheckUpdate">检查更新</button></div><div class="subnote">打开网站、切回前台、点按屏幕时会自动检查，停留时每分钟也会检查；有新版会自动刷新一次，不用自己反复刷新。不要清浏览器网站数据，会删掉聊天记录和语音库。</div></div></div>
 <!-- 机率 -->
 <div class="set-sec hidden" id="sec-voicelib">
 <div class="settings-card">
@@ -5317,16 +5339,22 @@ function memShim(){var m=new Map();return{getItem:function(k){return m.has(k)?m.
 function start(shim){
 if(started)return;started=true;
 window.LSX=shim||real||memShim();
+/* 主程式整段同步執行會擋住密碼盤輸入：她已點開密碼盤時先讓幀，等解鎖/取消再跑主程式（上限25秒） */
+var __waited=0;
+(function goMain(){
 requestAnimationFrame(function(){requestAnimationFrame(function(){
+var p=document.getElementById('pinEntry'),l0=document.getElementById('lockScreen');
+if(window.__earlyPin&&p&&!p.classList.contains('hidden')&&l0&&!l0.classList.contains('hidden')&&__waited<25000){__waited+=100;setTimeout(goMain,100);return}
 try{var src=document.getElementById('mainApp').textContent;if(src.indexOf('window.__appReady=1')<0){window.__bootErr='文件不完整：只读到'+Math.round(src.length/1024)+'KB，请重新导入完整的 index.html';if(window.__showFail)window.__showFail()}else{var s=document.createElement('script');s.textContent=src;document.body.append(s);if(!window.__appReady&&!window.__bootErr){window.__bootErr='语法错误或启动中断';if(window.__showFail)window.__showFail()}}}catch(e){window.__bootErr=String(e&&e.message||e)}
 var l=document.getElementById('lockScreen');if(l&&window.__appReady)l.classList.remove('booting');
 })});
+})();
 }
 window.addEventListener('error',function(e){if(!window.__bootErr)window.__bootErr=(e.message||'error')+(window.__s?' @L'+window.__s:'');if(!window.__appReady&&window.__showFail)window.__showFail()});
 (function(){
 var l=document.getElementById('lockScreen'),h=document.getElementById('unlockHint'),e=document.getElementById('lockTime');
 try{var d=new Date();if(e)e.textContent=d.getHours()+':'+(d.getMinutes()<10?'0':'')+d.getMinutes()}catch(x){}
-function fail(){window.__showFail=fail;if(window.__appReady)return;if(l){l.classList.remove('booting');l.dataset.failed='1'}if(h)h.textContent='加载失败[r8]'+(window.__bootErr?'：'+String(window.__bootErr).slice(0,80):'，请检查文件是否完整')+(h.dataset.warn||'')}
+function fail(){window.__showFail=fail;if(window.__appReady)return;if(window.__earlyPin){setTimeout(fail,5000);return}if(l){l.classList.remove('booting');l.dataset.failed='1'}if(h)h.textContent='加载失败[r8]'+(window.__bootErr?'：'+String(window.__bootErr).slice(0,80):'，请检查文件是否完整')+(h.dataset.warn||'')}
 window.__showFail=fail;window.__showWarn=function(){var er=window.__errs&&window.__errs[0];if(h&&er)h.dataset.warn=' ⚠'+window.__errs.length+'处 L'+er.l+' '+String(er.m).slice(0,70)};setTimeout(fail,30000);
 var iv=setInterval(function(){if(window.__appReady){clearInterval(iv);if(l){l.classList.remove('booting');delete l.dataset.failed}if(h)h.textContent='点击任意位置进入'+(h.dataset.warn||'')}},250);
 })();
@@ -6686,14 +6714,27 @@ try{$('chatWallTone').onchange=()=>{lsSet('l_chat_wall_tone',$('chatWallTone').v
 try{$('swapAvatars').onchange=markDirty;
 }catch(__e){__rep(__e,627)}
 
-function mirrorFirstFrame(key,mkey){try{var v=ls(key);if(!v){try{localStorage.removeItem(mkey);localStorage.removeItem(mkey+'_color')}catch(e){}return}var img=new Image(),done=false;var go=function(){if(done)return;done=true;try{var nw=img.naturalWidth||480,nh=img.naturalHeight||854,sc=Math.min(1,480/nw),c=document.createElement('canvas');c.width=Math.max(1,Math.round(nw*sc));c.height=Math.max(1,Math.round(nh*sc));var cx=c.getContext('2d');cx.drawImage(img,0,0,c.width,c.height);localStorage.setItem(mkey,c.toDataURL('image/jpeg',0.72));try{var d=cx.getImageData(0,0,c.width,c.height).data,r=0,g=0,b=0,n=0;for(var i=0;i<d.length;i+=16){r+=d[i];g+=d[i+1];b+=d[i+2];n++}var hx=function(x){return ('0'+Math.round(x/n).toString(16)).slice(-2)};localStorage.setItem(mkey+'_color','#'+hx(r)+hx(g)+hx(b))}catch(_){}}catch(e){try{if(v.length<900000)localStorage.setItem(mkey,v)}catch(_){}}};img.onload=go;img.src=v;if(img.decode)img.decode().then(go).catch(function(){})}catch(e){}}
+function mirrorFirstFrame(key,mkey){try{var v=ls(key);
+if(!v){if(!window.__lsxDegraded){try{localStorage.removeItem(mkey);localStorage.removeItem(mkey+'_color');localStorage.removeItem(mkey+'_src')}catch(e){}}return}
+var sig=v.length+':'+v.slice(0,48)+':'+v.slice(Math.floor(v.length/2),Math.floor(v.length/2)+48)+':'+v.slice(-48);
+try{if(localStorage.getItem(mkey+'_src')===sig&&localStorage.getItem(mkey))return}catch(e){}
+var img=new Image(),done=false;
+var save=function(w,q){var nw=img.naturalWidth||480,nh=img.naturalHeight||854,sc=Math.min(1,w/nw),c=document.createElement('canvas');c.width=Math.max(1,Math.round(nw*sc));c.height=Math.max(1,Math.round(nh*sc));var cx=c.getContext('2d');cx.fillStyle='#7d8087';cx.fillRect(0,0,c.width,c.height);cx.drawImage(img,0,0,c.width,c.height);localStorage.setItem(mkey,c.toDataURL('image/jpeg',q));localStorage.setItem(mkey+'_src',sig);try{var d=cx.getImageData(0,0,c.width,c.height).data,r=0,g=0,b=0,n=0;for(var i=0;i<d.length;i+=16){r+=d[i];g+=d[i+1];b+=d[i+2];n++}var hx=function(x){return ('0'+Math.round(x/n).toString(16)).slice(-2)};localStorage.setItem(mkey+'_color','#'+hx(r)+hx(g)+hx(b))}catch(_){}};
+var go=function(){if(done)return;done=true;try{save(480,0.72)}catch(e){try{save(320,0.6)}catch(_){/* 配額不足保留舊鏡像，不覆蓋成壞圖 */}}};
+img.onload=go;img.onerror=function(){/* 本體壞了保留舊鏡像 fallback，不刪不覆蓋 */};img.src=v;if(img.decode)img.decode().then(go).catch(function(){})}catch(e){}}
 function applyWalls(){
 if(!ls('l_moru_contacts_wall_init')){if(!ls('l_moru_contacts_wall')&&ls('l_moru_wall'))lsSet('l_moru_contacts_wall',ls('l_moru_wall'));lsSet('l_moru_contacts_wall_init','1')}
 const set=(el,prop,key)=>{const v=ls(key),ck=(el.id||'')+prop;if(window.__wallApplied&&window.__wallApplied[ck]===v)return;window.__wallApplied=window.__wallApplied||{};
-if(!v){window.__wallApplied[ck]=v;el.style.removeProperty(prop);return}
-/* 新壁紙先解碼再換：直接換大圖會有解碼空檔，鎖屏壁紙消失閃深灰（黑幀） */
-const img=new Image();let done=false;const go=()=>{if(done)return;done=true;if(ls(key)!==v)return;window.__wallApplied[ck]=v;el.style.setProperty(prop,`url("${v}")`)};
-img.onload=go;img.onerror=go;img.src=v;if(img.decode)img.decode().then(go).catch(()=>{})};
+if(!v){window.__wallApplied[ck]=v;el.style.removeProperty(prop);
+if(!window.__lsxDegraded&&prop==='--lockwall'){try{document.documentElement.style.removeProperty(prop)}catch(_){}}
+if(!window.__lsxDegraded&&prop==='--wallpaper'){try{document.documentElement.style.setProperty(prop,'linear-gradient(150deg,#f5f6f8,#c8cacf 55%,#919299)')}catch(_){}}
+if(prop==='--lockwall'&&!window.__lsxDegraded&&window.__setLockWallImg)window.__setLockWallImg(window.__homeWallFirst||null);
+return}
+/* 新壁紙先解碼成功才換；解碼失敗保留鏡像層，絕不把壞圖蓋上去變黑屏 */
+const img=new Image();let done=false;
+const go=()=>{if(done)return;done=true;if(ls(key)!==v)return;window.__wallApplied[ck]=v;el.style.setProperty(prop,`url("${v}")`);if(prop==='--lockwall'&&window.__setLockWallImg)window.__setLockWallImg(v)};
+const bad=()=>{if(done)return;done=true;window.__wallApplied[ck]=v;/* 保留首幀鏡像 img/var，不覆蓋 */};
+img.onload=go;img.onerror=bad;img.src=v;if(img.decode)img.decode().then(go).catch(()=>{})};
 set($('phone'),'--wallpaper','l_home_wall');
 set($('lockScreen'),'--lockwall','l_lock_wall');
 mirrorFirstFrame('l_lock_wall','l_lock_wall_first');mirrorFirstFrame('l_home_wall','l_home_wall_first');
@@ -6703,6 +6744,7 @@ set($('moruContactsScreen'),'--moru-wall','l_moru_contacts_wall');
 set($('moruChatScreen'),'--moru-wall','l_moru_wall');
 detectChatWallDark();
 }
+try{applyWalls()}catch(_){}
 /* 聊天壁纸亮度侦测：壁纸深色时，系统提示/日期/时间/已读改浅色+阴影，深色图上也看得见 */
 function detectChatWallDark(){
 const cb=$('chatBody');if(!cb)return;
@@ -6710,6 +6752,7 @@ const tone=ls('l_chat_wall_tone')||'auto';
 if(tone==='dark'){cb.classList.add('wall-dark');return}
 if(tone==='light'){cb.classList.remove('wall-dark');return}
 const v=ls('l_chat_wall');
+if(window.__chatWallDarkFor===v)return;window.__chatWallDarkFor=v;
 if(!v){cb.classList.remove('wall-dark');return}
 const img=new Image();
 img.onload=()=>{
@@ -8160,8 +8203,9 @@ if(_lkName){try{_lkName.textContent='♥ '+petName()+' ♥'}catch(_){}}
 window.__s=1497;let pinBuf='';
 window.__s=1498;const pinLen=()=>Number(ls('l_lock_pin_len'))||4;
 function renderDots2(){
-const n=pinLen();
-$('pinDots').innerHTML=Array.from({length:n},(_,i)=>`<i class="${i<pinBuf.length?'on':''}"></i>`).join('');
+const n=pinLen(),d=$('pinDots');
+if(d.children.length!==n)d.innerHTML=Array.from({length:n},()=>'<i></i>').join('');
+for(let i=0;i<n;i++)d.children[i].className=i<pinBuf.length?'on':'';
 }
 function pinPress(k){
 if(k==='del'){pinBuf=pinBuf.slice(0,-1);renderDots2();return}
@@ -8184,9 +8228,13 @@ setTimeout(()=>{d.classList.remove('shake');pinBuf='';renderDots2()},400);
 },120);
 }
 }
-try{document.querySelectorAll('#keypad button[data-k]').forEach(b=>b.addEventListener('click',e=>{if(window.__earlyPin)return;e.stopPropagation();pinPress(b.dataset.k)}));
+try{document.querySelectorAll('#keypad button[data-k]').forEach(b=>{
+b.addEventListener('pointerdown',e=>{if(window.__earlyPin)return;e.stopPropagation();b.__pdAt=Date.now();pinPress(b.dataset.k)},{passive:true});
+b.addEventListener('click',e=>{if(window.__earlyPin)return;e.stopPropagation();if(Date.now()-(b.__pdAt||0)<900)return;pinPress(b.dataset.k)});});
 }catch(__e){__rep(__e,1524)}
-try{$('cancelPin').onclick=()=>{if(window.__earlyPin)return;pinBuf='';$('pinEntry').classList.add('hidden')};
+try{const cp=$('cancelPin'),doCancel=()=>{if(window.__earlyPin)return;pinBuf='';$('pinEntry').classList.add('hidden')};
+cp.addEventListener('pointerdown',e=>{if(window.__earlyPin)return;e.stopPropagation();cp.__pdAt=Date.now();doCancel()},{passive:true});
+cp.addEventListener('click',()=>{if(Date.now()-(cp.__pdAt||0)<900)return;doCancel()});
 }catch(__e){__rep(__e,1525)}
 function mirrorPinFirst(){try{const h=ls('l_lock_pin_hash');if(h)localStorage.setItem('l_lock_pin_first',JSON.stringify({h:h,len:pinLen()}));else localStorage.setItem('l_lock_pin_first',JSON.stringify({h:'',len:4}))}catch(_){}}
 mirrorPinFirst();
@@ -21008,26 +21056,19 @@ try{setInterval(cgLoop,5000);
 
 try{renderPager();
 }catch(__e){__rep(__e,11129)}
-try{refreshCatSelects();
-}catch(__e){__rep(__e,11130)}
 try{renderHbWidget();
 }catch(__e){__rep(__e,11131)}try{renderWgt();
 }catch(__e){__rep(__e,11131)}try{applyDockIcons();
 }catch(__e){__rep(__e,11131)}
-try{renderCards(true);
-}catch(__e){__rep(__e,11132)}
-try{renderProbs();
-}catch(__e){__rep(__e,11133)}
 try{applyStored();
 }catch(__e){__rep(__e,11134)}
-try{renderLog();
-}catch(__e){__rep(__e,11135)}
-try{renderIm();
-}catch(__e){__rep(__e,11136)}
-try{fillSettings();
-}catch(__e){__rep(__e,11137)}
-try{renderPinLog();
-}catch(__e){__rep(__e,11138)}
+/* 設定/字卡/iMessage 等重渲染不擋鎖屏密碼輸入：解鎖後分批跑，鎖屏久未解且密碼盤沒開才在背景補跑 */
+(function(){var jobs=[function(){renderIm()},function(){fillSettings()},function(){refreshCatSelects()},function(){renderCards(true)},function(){renderProbs()},function(){renderLog()},function(){renderPinLog()}],waited=0;
+function step(){if(!jobs.length)return;var j=jobs.shift();try{j()}catch(__e){__rep(__e,11130)}setTimeout(step,0)}
+function go(){if(window.requestIdleCallback)requestIdleCallback(step,{timeout:800});else setTimeout(step,0)}
+(function wait(){var l=$('lockScreen'),p=$('pinEntry'),locked=l&&!l.classList.contains('hidden'),pinOpen=p&&!p.classList.contains('hidden');
+if(!locked){go();return}
+waited+=300;if(waited>=8000&&!pinOpen){go();return}setTimeout(wait,300)})();})();
 try{loadPortraits();
 }catch(__e){__rep(__e,11139)}
 try{badges();
@@ -22601,7 +22642,7 @@ var iv=setInterval(function(){
  * v16 病因：版本检查 fetch 被旧 SW 的 ignoreSearch 快取匹配到旧 sw.js，永远读到旧版。
  * 以后每次发版记得一起 bump：sw.js 的 VERSION、下面 L_SW_VER、meta l-version＋L_VERSION、文件尾部 L_MAIN_END 标记。 */
 (function(){
-var L_VERSION='20261225-8',L_SW_VER=100;
+var L_VERSION='20261225-9',L_SW_VER=101;
 var checking=false,pendingVer=null,updTimer=null,regRef=null,lastCheck=0,waitingSW=false,reloading=false,busySince=0,hintShown=false;
 var hadController=false;try{hadController=!!(navigator.serviceWorker&&navigator.serviceWorker.controller)}catch(e){}
 function lockVisible(){try{var l=document.getElementById('lockScreen');return !!(l&&!l.classList.contains('hidden'))}catch(e){return false}}
@@ -27888,7 +27929,7 @@ var tries=0;
 </script>
 
 <script>try{document.addEventListener('contextmenu',e=>{if(!e.target.closest('input,textarea,select,[contenteditable]'))e.preventDefault()})}catch(e){}
-/*L_MAIN_END_20261225-8*/</script>
+/*L_MAIN_END_20261225-9*/</script>
 
 <style id="tap-reliability-css">
 /* 点击可靠性：提示/已退场通知不拦点击；行内子元素不抢点击；去掉双击缩放等待 */
