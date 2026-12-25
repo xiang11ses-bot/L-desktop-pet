@@ -2,7 +2,7 @@
 <html lang="zh-Hans">
 <head>
 <meta charset="utf-8">
-<meta name="l-version" content="20261225-22">
+<meta name="l-version" content="20261225-23">
 <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#7d8087">
@@ -3910,7 +3910,7 @@ prefetchPin();
  * 锁屏/密码盘不挡更新（刷新后仍是锁屏，无数据丢失）；只有解锁后正在打字才短暂延后。
  * 发版一起 bump：sw.js VERSION、L_SW_VER、meta l-version＋L_VERSION、L_MAIN_END。 */
 (function(){
-var L_VERSION='20261225-22',L_SW_VER=114;
+var L_VERSION='20261225-23',L_SW_VER=115;
 var checking=false,pendingVer=null,pendingForce=false,updTimer=null,regRef=null,lastCheck=0,reloading=false,composing=false,busySince=0;
 var hadController=false;try{hadController=!!(navigator.serviceWorker&&navigator.serviceWorker.controller)}catch(e){}
 document.addEventListener('compositionstart',function(){composing=true},true);
@@ -27073,12 +27073,17 @@ $("tpEndBtn").onclick=function(){
   remainSec=totalSec;elapsedSec=0;elapsedBase=0;position=null;
   renderPosition();setState("idle");
 };
-/* ---------- 白噪音：真实自然录音，按需 fetch+decode ---------- */
-var AC=null,master=null,unlockEl=null;
-var bufCache={},curSrc=null,curGain=null,noisePlaying=false,noiseToken=0;
+/* ---------- 白噪音：真實自然錄音，媒體元素播放 ----------
+   不走 WebAudio：iOS 切後台/鎖屏會掛起 AudioContext，聲音就斷。
+   <audio> 媒體元素可後台/鎖屏續播（開始播放須在點按手勢內，先用無聲檔 prime 解鎖）。
+   錄音在倉庫是 assets/sound-*.mp3.b64：直接抓 .b64（不再先探 mp3 吃 404），
+   原生 data-URL 解碼成 blob，進同頻就預載五段，點下即出聲。 */
+var AC=null,master=null;
+var blobCache={},blobPromise={},els=[null,null],curEl=-1,primed=[false,false];
+var noisePlaying=false,noiseToken=0,silentUrl=null,prefetchStarted=false;
 function silentWavUrl(){
   var sr=8000,n=sr/2,buf=new ArrayBuffer(44+n*2),v=new DataView(buf);
-  function str(off,s){for(var i=0;i<s.length;i++)v.setUint8(off+i,s.charCodeAt(i))}
+  function str(off,t){for(var i=0;i<t.length;i++)v.setUint8(off+i,t.charCodeAt(i))}
   str(0,"RIFF");v.setUint32(4,36+n*2,true);str(8,"WAVEfmt ");
   v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);
   v.setUint32(24,sr,true);v.setUint32(28,sr*2,true);
@@ -27087,84 +27092,156 @@ function silentWavUrl(){
   for(var i=0;i<n;i++)v.setInt16(44+i*2,i%2?1:-1,true);
   return URL.createObjectURL(new Blob([buf],{type:"audio/wav"}));
 }
-/* iOS 静音键开着时 WebAudio 会被闷掉；循环无声媒体音频切到播放模式 */
-function unlockAudio(){
-  try{
-    if(!unlockEl){unlockEl=new Audio(silentWavUrl());unlockEl.loop=true;
-      unlockEl.setAttribute("playsinline","")}
-    var p=unlockEl.play();if(p&&p.catch)p.catch(function(){});
-  }catch(e){}
+function makeEl(i){
+  if(els[i])return els[i];
+  var el=document.createElement("audio");
+  el.loop=true;el.preload="auto";el.setAttribute("playsinline","");
+  el.style.display="none";
+  el.addEventListener("error",function(){
+    var id=el.dataset?el.dataset.noiseId:null;
+    if(id&&noisePlaying&&noiseId===id&&els[curEl]===el){
+      delete blobCache[id];delete blobPromise[id];
+      noisePlaying=false;noiseId=null;screen.classList.remove("tp-noise-on");
+      renderNoises();syncSheet();
+      $("tpNoiseCur").textContent="· 加载失败，再点一次";
+    }
+  });
+  document.body.appendChild(el);els[i]=el;return el;
 }
-function volGain(v){return Math.pow(v/100,1.5)*0.85}
+/* 在點按手勢內先播無聲檔解鎖兩個元素，之後非同步換真錄音 src 也能播 */
+function primeAudio(){
+  if(!silentUrl)silentUrl=silentWavUrl();
+  [0,1].forEach(function(i){
+    if(primed[i])return;
+    var el=makeEl(i);
+    if(el.dataset&&el.dataset.noiseId)return;
+    try{
+      el.src=silentUrl;
+      var pr=el.play();
+      if(pr&&pr.then)pr.then(function(){
+        primed[i]=true;
+        if(el.src===silentUrl&&!(noisePlaying&&curEl===i))el.pause();
+      }).catch(function(){});
+      else primed[i]=true;
+    }catch(e){}
+  });
+}
+function lastNoiseId(){try{return localStorage.getItem("l_tp_noise")||"rain"}catch(e){return "rain"}}
+function unlockAudio(){primeAudio();prefetchAll()}
+function volLevel(v){return Math.min(1,Math.pow(v/100,1.5))}
 function ensureAudio(){
   if(!AC){
     var Ctx=window.AudioContext||window.webkitAudioContext;AC=new Ctx();
-    master=AC.createGain();master.gain.value=volGain($("tpVol").value);
-    var comp=AC.createDynamicsCompressor();
-    comp.threshold.value=-24;comp.knee.value=30;comp.ratio.value=6;
-    comp.attack.value=0.01;comp.release.value=0.3;
-    master.connect(comp);comp.connect(AC.destination);
+    master=AC.createGain();master.gain.value=volLevel($("tpVol").value)*0.85;
+    master.connect(AC.destination);
   }
   if(AC.state!=="running"){var p=AC.resume();if(p&&p.catch)p.catch(function(){})}
 }
-function trimBuffer(buf){
-  try{
-    var ch=buf.getChannelData(0),sr=buf.sampleRate,max=Math.floor(sr*0.25);
-    var a=0;while(a<max&&Math.abs(ch[a])<0.0004)a++;
-    var b=ch.length-1;while(b>ch.length-max&&Math.abs(ch[b])<0.0004)b--;
-    if(a===0&&b===ch.length-1)return buf;
-    var out=AC.createBuffer(buf.numberOfChannels,b-a+1,sr);
-    for(var c=0;c<buf.numberOfChannels;c++)
-      out.getChannelData(c).set(buf.getChannelData(c).subarray(a,b+1));
-    return out;
-  }catch(e){return buf}
-}
-function loadBuffer(id){
-  if(bufCache[id])return bufCache[id];
+function loadBlob(id){
+  if(blobCache[id])return Promise.resolve(blobCache[id]);
+  if(blobPromise[id])return blobPromise[id];
   var n=NOISES.filter(function(x){return x.id===id})[0];
-  /* 真实录音：先读 assets/sound-*.mp3，仓库里是 .b64 时改读 .b64 解码（与预览同一文件） */
-  bufCache[id]=fetch(n.file)
-    .then(function(r){
-      if(r.ok)return r.arrayBuffer();
-      return fetch(n.file+".b64").then(function(r2){
-        if(!r2.ok)throw new Error(r2.status);return r2.text()}).then(function(txt){
-        var bin=atob(String(txt).replace(/\s+/g,"")),u=new Uint8Array(bin.length);
-        for(var i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);
-        return u.buffer;});
+  blobPromise[id]=fetch(n.file+".b64")
+    .then(function(r){if(!r.ok)throw new Error(r.status);return r.text()})
+    .then(function(txt){
+      txt=String(txt).replace(/\s+/g,"");
+      return fetch("data:audio/mpeg;base64,"+txt).then(function(r){return r.blob()})
+        .catch(function(){
+          var bin=atob(txt),u=new Uint8Array(bin.length);
+          for(var i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);
+          return new Blob([u],{type:"audio/mpeg"});
+        });
     })
-    .then(function(ab){return new Promise(function(res,rej){
-      var p=AC.decodeAudioData(ab,res,rej);if(p&&p.catch)p.catch(rej)})})
-    .then(trimBuffer)
-    .catch(function(){delete bufCache[id];return null});
-  return bufCache[id];
+    .catch(function(){
+      return fetch(n.file).then(function(r){
+        if(!r.ok)throw new Error(r.status);return r.blob()});
+    })
+    .then(function(blob){
+      var url=URL.createObjectURL(blob);blobCache[id]=url;return url;
+    })
+    .catch(function(){delete blobPromise[id];return null});
+  return blobPromise[id];
 }
-function teardown(fadeSec){
-  noiseToken++;noisePlaying=false;screen.classList.remove("tp-noise-on");
-  if(curSrc){
-    var src=curSrc,g=curGain,t=AC.currentTime;
-    try{g.gain.cancelScheduledValues(t);g.gain.setValueAtTime(g.gain.value,t);
-      g.gain.linearRampToValueAtTime(0,t+fadeSec);src.stop(t+fadeSec+0.05)}catch(e){}
-    curSrc=null;curGain=null;
-  }
-}
-
-function playNoise(id){
-  unlockAudio();ensureAudio();teardown(0.6);
-  var token=noiseToken;
-  loadBuffer(id).then(function(buf){
-    if(token!==noiseToken||noiseId!==id)return;
-    if(!buf){noiseId=null;renderNoises();syncSheet();
-      $("tpNoiseCur").textContent="· 加载失败，再点一次";return}
-    if(AC.state!=="running"){var rp=AC.resume();if(rp&&rp.catch)rp.catch(function(){})}
-    var src=AC.createBufferSource();src.buffer=buf;src.loop=true;
-    var g=AC.createGain(),t=AC.currentTime;
-    g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(1,t+1.6);
-    src.connect(g);g.connect(master);src.start();
-    curSrc=src;curGain=g;noisePlaying=true;screen.classList.add("tp-noise-on");
+/* 進同頻/點開屏就預載：上次用的先，其餘錯開抓（SW 運行時快取留著，之後秒開） */
+function prefetchAll(){
+  if(prefetchStarted)return;prefetchStarted=true;
+  var first=lastNoiseId(),rest=NOISES.map(function(n){return n.id})
+    .filter(function(id){return id!==first});
+  loadBlob(first);
+  rest.forEach(function(id,i){
+    setTimeout(function(){loadBlob(id)},900*(i+1));
   });
 }
-function pauseNoise(){teardown(0.5)}
-function stopNoise(){teardown(0.9);noiseId=null;renderNoises();syncSheet()}
+function fadeEl(el,to,ms,done){
+  if(el._fadeTimer)clearInterval(el._fadeTimer);
+  var from=el.volume,t0=Date.now();
+  el._fadeTimer=setInterval(function(){
+    var k=Math.min(1,(Date.now()-t0)/ms);
+    try{el.volume=from+(to-from)*k}catch(e){}
+    if(k>=1){clearInterval(el._fadeTimer);el._fadeTimer=null;if(done)done()}
+  },40);
+}
+function setMediaSession(id){
+  try{
+    if(!("mediaSession" in navigator)||!window.MediaMetadata)return;
+    var n=NOISES.filter(function(x){return x.id===id})[0];
+    navigator.mediaSession.metadata=new MediaMetadata({
+      title:"同频 · "+(n?n.name:"白噪音"),
+      artist:hisName()+" 在陪你",album:"同频 In Sync"});
+    navigator.mediaSession.playbackState="playing";
+    navigator.mediaSession.setActionHandler("play",function(){
+      if(state==="paused")$("tpMainBtn").click();
+      else if(noiseId)playNoise(noiseId);
+    });
+    navigator.mediaSession.setActionHandler("pause",function(){
+      if(state==="running")$("tpMainBtn").click();
+      else pauseNoise();
+    });
+  }catch(e){}
+}
+function playNoise(id){
+  primeAudio();prefetchAll();
+  try{localStorage.setItem("l_tp_noise",id)}catch(e){}
+  noiseToken++;var token=noiseToken;
+  noisePlaying=true;screen.classList.add("tp-noise-on");
+  var cur=curEl>=0?els[curEl]:null;
+  /* 同一段暫停後續播：同一元素原地 play，即出聲不重載 */
+  if(cur&&cur.dataset&&cur.dataset.noiseId===id&&cur.src&&cur.src!==silentUrl){
+    try{cur.volume=volLevel($("tpVol").value)}catch(e){}
+    var rp=cur.play();if(rp&&rp.catch)rp.catch(function(){});
+    setMediaSession(id);return;
+  }
+  var next=curEl===0?1:0,el=makeEl(next);
+  var start=function(url){
+    if(token!==noiseToken||noiseId!==id)return;
+    if(!url){
+      noisePlaying=false;noiseId=null;screen.classList.remove("tp-noise-on");
+      renderNoises();syncSheet();
+      $("tpNoiseCur").textContent="· 加载失败，再点一次";return;
+    }
+    var prev=curEl>=0?els[curEl]:null;
+    if(el.dataset)el.dataset.noiseId=id;
+    el.src=url;el.loop=true;
+    try{el.volume=0}catch(e){}
+    var pr=el.play();
+    if(pr&&pr.catch)pr.catch(function(){
+      if(token===noiseToken)$("tpNoiseCur").textContent="· 再点一次播放";
+    });
+    curEl=next;primed[next]=true;
+    fadeEl(el,volLevel($("tpVol").value),450);
+    if(prev&&prev!==el)fadeEl(prev,0,600,function(){prev.pause()});
+    setMediaSession(id);
+  };
+  if(blobCache[id])start(blobCache[id]);
+  else{$("tpNoiseCur").textContent="· 加载中…";loadBlob(id).then(start)}
+}
+function pauseNoise(){
+  noiseToken++;noisePlaying=false;screen.classList.remove("tp-noise-on");
+  var el=curEl>=0?els[curEl]:null;
+  if(el)fadeEl(el,0,350,function(){el.pause()});
+  try{if("mediaSession" in navigator)navigator.mediaSession.playbackState="paused"}catch(e){}
+}
+function stopNoise(){pauseNoise();noiseId=null;renderNoises();syncSheet()}
 function chime(){
   try{ensureAudio();
     [587.33,880].forEach(function(f,i){
@@ -27176,10 +27253,11 @@ function chime(){
     });
   }catch(e){}
 }
-$("tpVol").addEventListener("input",function(){if(master)master.gain.value=volGain(this.value)});
+$("tpVol").addEventListener("input",function(){var v=volLevel(this.value);els.forEach(function(el,i){if(el&&i===curEl&&noisePlaying){if(el._fadeTimer)clearInterval(el._fadeTimer);try{el.volume=v}catch(e){}}});if(master)master.gain.value=v*0.85});
+/* 後台/鎖屏不暫停媒體元素；回前景若被系統打斷停了就續播 */
 document.addEventListener("visibilitychange",function(){
-  if(!document.hidden&&noisePlaying&&AC&&AC.state!=="running"){
-    var p=AC.resume();if(p&&p.catch)p.catch(function(){})}
+  if(!document.hidden&&noisePlaying&&curEl>=0&&els[curEl]&&els[curEl].paused){
+    var p=els[curEl].play();if(p&&p.catch)p.catch(function(){})}
 });
 function renderNoises(){
   var box=$("tpNoiseGrid");box.innerHTML="";
@@ -27233,7 +27311,7 @@ $("tpSpStart").onclick=function(){
 var wasActive=false;
 new MutationObserver(function(){
   var on=screen.classList.contains("active");
-  if(on&&!wasActive){syncProfile();if(state==="idle"||state==="done")showSplash()}
+  if(on&&!wasActive){syncProfile();prefetchAll();if(state==="idle"||state==="done")showSplash()}
   wasActive=on;
 }).observe(screen,{attributes:true,attributeFilter:["class"]});
 renderPosition();renderDurations();renderNoises();syncProfile();setState("idle");
@@ -28107,7 +28185,7 @@ var tries=0;
 </script>
 
 <script>try{document.addEventListener('contextmenu',e=>{if(!e.target.closest('input,textarea,select,[contenteditable]'))e.preventDefault()})}catch(e){}
-/*L_MAIN_END_20261225-22*/</script>
+/*L_MAIN_END_20261225-23*/</script>
 
 <style id="tap-reliability-css">
 /* 点击可靠性：提示/已退场通知不拦点击；行内子元素不抢点击；去掉双击缩放等待 */
