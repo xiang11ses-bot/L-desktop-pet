@@ -2,7 +2,7 @@
 <html lang="zh-Hans">
 <head>
 <meta charset="utf-8">
-<meta name="l-version" content="20261225-17">
+<meta name="l-version" content="20261225-18">
 <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#7d8087">
@@ -3844,7 +3844,13 @@ __dt.textContent=__lun?__full+' · '+__lun:__full}}catch(e){}</script>
 (function(){var l=document.getElementById('lockScreen');if(!l)return;
 function mirror(){try{var v=localStorage.getItem('l_lock_pin_first');return v?JSON.parse(v):null}catch(e){return null}}
 function hash(pin){var h=2166136261;for(var i=0;i<pin.length;i++)h=Math.imul(h^pin.charCodeAt(i),16777619);return (h>>>0).toString(16)}
-function doUnlock(){window.__earlyUnlocked=1;window.__earlyPin=0;l.classList.add('hidden');document.body.classList.remove('locked')}
+function revealHome(){l.classList.add('hidden');document.body.classList.remove('locked')}
+function doUnlock(){window.__earlyUnlocked=1;window.__earlyPin=0;
+/* 主程式還沒把她的自訂桌面渲染完就掀鎖屏，會閃一幀靜態默認桌面（歡迎回來+立繪+emoji dock）。
+   先留在鎖屏壁紙上排隊（__earlyUnlocked 已置位，主程式立刻跑），渲染完才掀開，直接是她的桌面。 */
+if(window.__appReady){revealHome();return}
+var h=l.querySelector('.lock-swipe-hint');if(h)h.textContent='正在进入…';
+var t0=Date.now(),iv=setInterval(function(){if(window.__appReady||Date.now()-t0>12000){clearInterval(iv);if(h)h.textContent='点击进入';revealHome()}},50)}
 var buf='',plen=4,phash='',pinKnown=false,pinPrefetching=false,pinPrefetchDone=false,pinWaiters=[];
 function applyMirror(m){pinKnown=true;if(m&&m.h){phash=m.h;plen=m.len||4}else{phash='';plen=4}}
 function openPin(){buf='';window.__earlyPin=1;dots();var p=document.getElementById('pinEntry');if(p)p.classList.remove('hidden')}
@@ -3904,7 +3910,7 @@ prefetchPin();
  * 锁屏/密码盘不挡更新（刷新后仍是锁屏，无数据丢失）；只有解锁后正在打字才短暂延后。
  * 发版一起 bump：sw.js VERSION、L_SW_VER、meta l-version＋L_VERSION、L_MAIN_END。 */
 (function(){
-var L_VERSION='20261225-17',L_SW_VER=109;
+var L_VERSION='20261225-18',L_SW_VER=110;
 var checking=false,pendingVer=null,pendingForce=false,updTimer=null,regRef=null,lastCheck=0,reloading=false,composing=false,busySince=0;
 var hadController=false;try{hadController=!!(navigator.serviceWorker&&navigator.serviceWorker.controller)}catch(e){}
 document.addEventListener('compositionstart',function(){composing=true},true);
@@ -28100,7 +28106,7 @@ var tries=0;
 </script>
 
 <script>try{document.addEventListener('contextmenu',e=>{if(!e.target.closest('input,textarea,select,[contenteditable]'))e.preventDefault()})}catch(e){}
-/*L_MAIN_END_20261225-17*/</script>
+/*L_MAIN_END_20261225-18*/</script>
 
 <style id="tap-reliability-css">
 /* 点击可靠性：提示/已退场通知不拦点击；行内子元素不抢点击；去掉双击缩放等待 */
