@@ -2,7 +2,7 @@
 <html lang="zh-Hans">
 <head>
 <meta charset="utf-8">
-<meta name="l-version" content="20261225-23">
+<meta name="l-version" content="20261225-24">
 <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#7d8087">
@@ -3910,7 +3910,7 @@ prefetchPin();
  * 锁屏/密码盘不挡更新（刷新后仍是锁屏，无数据丢失）；只有解锁后正在打字才短暂延后。
  * 发版一起 bump：sw.js VERSION、L_SW_VER、meta l-version＋L_VERSION、L_MAIN_END。 */
 (function(){
-var L_VERSION='20261225-23',L_SW_VER=115;
+var L_VERSION='20261225-24',L_SW_VER=116;
 var checking=false,pendingVer=null,pendingForce=false,updTimer=null,regRef=null,lastCheck=0,reloading=false,composing=false,busySince=0;
 var hadController=false;try{hadController=!!(navigator.serviceWorker&&navigator.serviceWorker.controller)}catch(e){}
 document.addEventListener('compositionstart',function(){composing=true},true);
@@ -27116,7 +27116,7 @@ function primeAudio(){
     var el=makeEl(i);
     if(el.dataset&&el.dataset.noiseId)return;
     try{
-      el.src=silentUrl;
+      el.loop=false;el.src=silentUrl;
       var pr=el.play();
       if(pr&&pr.then)pr.then(function(){
         primed[i]=true;
@@ -27194,9 +27194,13 @@ function setMediaSession(id){
       else if(noiseId)playNoise(noiseId);
     });
     navigator.mediaSession.setActionHandler("pause",function(){
-      if(state==="running")$("tpMainBtn").click();
+      if(state==="running"){clearInterval(tickTimer);
+        if(mode==="up"){elapsedSec=elapsedBase+(Date.now()-upStartAt)/1000;elapsedBase=elapsedSec}
+        else remainSec=Math.max(0,(endAt-Date.now())/1000);
+        pauseNoise();setState("paused");}
       else pauseNoise();
     });
+    navigator.mediaSession.setActionHandler("stop",function(){stopNoise()});
   }catch(e){}
 }
 function playNoise(id){
@@ -27229,19 +27233,27 @@ function playNoise(id){
     });
     curEl=next;primed[next]=true;
     fadeEl(el,volLevel($("tpVol").value),450);
-    if(prev&&prev!==el)fadeEl(prev,0,600,function(){prev.pause()});
+    if(prev&&prev!==el){if(prev._fadeTimer)clearInterval(prev._fadeTimer);prev._fadeTimer=null;try{prev.pause()}catch(e){}}
     setMediaSession(id);
   };
   if(blobCache[id])start(blobCache[id]);
   else{$("tpNoiseCur").textContent="· 加载中…";loadBlob(id).then(start)}
 }
+function hardPauseAll(){
+  els.forEach(function(el){
+    if(!el)return;
+    if(el._fadeTimer)clearInterval(el._fadeTimer);el._fadeTimer=null;
+    try{el.pause()}catch(e){}
+  });
+}
 function pauseNoise(){
   noiseToken++;noisePlaying=false;screen.classList.remove("tp-noise-on");
-  var el=curEl>=0?els[curEl]:null;
-  if(el)fadeEl(el,0,350,function(){el.pause()});
+  hardPauseAll();
   try{if("mediaSession" in navigator)navigator.mediaSession.playbackState="paused"}catch(e){}
 }
-function stopNoise(){pauseNoise();noiseId=null;renderNoises();syncSheet()}
+function stopNoise(){pauseNoise();noiseId=null;renderNoises();syncSheet();
+  try{if("mediaSession" in navigator){navigator.mediaSession.playbackState="none";
+    navigator.mediaSession.metadata=null}}catch(e){}}
 function chime(){
   try{ensureAudio();
     [587.33,880].forEach(function(f,i){
@@ -27254,10 +27266,16 @@ function chime(){
   }catch(e){}
 }
 $("tpVol").addEventListener("input",function(){var v=volLevel(this.value);els.forEach(function(el,i){if(el&&i===curEl&&noisePlaying){if(el._fadeTimer)clearInterval(el._fadeTimer);try{el.volume=v}catch(e){}}});if(master)master.gain.value=v*0.85});
-/* 後台/鎖屏不暫停媒體元素；回前景若被系統打斷停了就續播 */
+/* 後台/鎖屏不暫停當前媒體元素（後台播放）；切後台這一刻同步停掉另一個元素，
+   保證只有一個聲音在播。回前景不自動續播：鎖屏/控制中心按的暫停必須停得住。 */
 document.addEventListener("visibilitychange",function(){
-  if(!document.hidden&&noisePlaying&&curEl>=0&&els[curEl]&&els[curEl].paused){
-    var p=els[curEl].play();if(p&&p.catch)p.catch(function(){})}
+  if(document.hidden)els.forEach(function(el,i){
+    if(el&&i!==curEl){if(el._fadeTimer)clearInterval(el._fadeTimer);el._fadeTimer=null;
+      try{el.pause()}catch(e){}}});
+});
+/* 頁面真的卸載（非進 bfcache）就硬停，不留聲音 */
+window.addEventListener("pagehide",function(e){
+  if(!e.persisted){noiseToken++;noisePlaying=false;hardPauseAll()}
 });
 function renderNoises(){
   var box=$("tpNoiseGrid");box.innerHTML="";
@@ -28185,7 +28203,7 @@ var tries=0;
 </script>
 
 <script>try{document.addEventListener('contextmenu',e=>{if(!e.target.closest('input,textarea,select,[contenteditable]'))e.preventDefault()})}catch(e){}
-/*L_MAIN_END_20261225-23*/</script>
+/*L_MAIN_END_20261225-24*/</script>
 
 <style id="tap-reliability-css">
 /* 点击可靠性：提示/已退场通知不拦点击；行内子元素不抢点击；去掉双击缩放等待 */
