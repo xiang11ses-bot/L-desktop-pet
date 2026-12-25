@@ -2,7 +2,7 @@
 <html lang="zh-Hans">
 <head>
 <meta charset="utf-8">
-<meta name="l-version" content="20261226-26">
+<meta name="l-version" content="20261226-27">
 <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#7d8087">
@@ -3839,7 +3839,7 @@ textarea.cx-input{height:auto;min-height:42px;padding-top:10px;padding-bottom:10
 .qsv-foot{display:flex;gap:9px;margin-top:16px}
 .qsv-foot button{flex:1;border-radius:999px;padding:10px;font-size:13px;cursor:pointer}
 </style>
-</head>
+<style id="sy-sticker-grid-fix">.sticker-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(62px,1fr));gap:8px}.sticker-grid>.st{width:auto;height:auto;aspect-ratio:1}.sticker-grid>.st img{max-width:90%;max-height:90%}.sticker-grid>.empty-tip{grid-column:1/-1}</style></head>
 <body class="locked"><div id="iosTopEdge" aria-hidden="true"></div>
 <!-- 锁屏 -->
 <section id="lockScreen" class="lock-screen booting">
@@ -3961,7 +3961,7 @@ prefetchPin();
  * 锁屏/密码盘不挡更新（刷新后仍是锁屏，无数据丢失）；只有解锁后正在打字才短暂延后。
  * 发版一起 bump：sw.js VERSION、L_SW_VER、meta l-version＋L_VERSION、L_MAIN_END。 */
 (function(){
-var L_VERSION='20261226-26',L_SW_VER=118;
+var L_VERSION='20261226-27',L_SW_VER=118;
 var checking=false,pendingVer=null,pendingForce=false,updTimer=null,regRef=null,lastCheck=0,reloading=false,composing=false,busySince=0;
 var bootAt=Date.now(),hiddenAt=0,returnUntil=0,userTouched=false,lastTouchAt=0;function markTouchedL(){userTouched=true;lastTouchAt=Date.now()}['pointerdown','touchstart','keydown','wheel','scroll'].forEach(function(ev){document.addEventListener(ev,markTouchedL,{capture:true,passive:true})});function canApplyL(force){if(force)return true;if(userTouched||Date.now()-lastTouchAt<30000)return false;var sid='';try{var el=document.querySelector('.screen.active');sid=el?el.id:''}catch(e){}if(sid&&sid!=='lockScreen'&&sid!=='homeScreen'&&sid!=='desktopScreen')return false;return Date.now()-bootAt<25000||Date.now()<returnUntil}
 var hadController=false;try{hadController=!!(navigator.serviceWorker&&navigator.serviceWorker.controller)}catch(e){}
@@ -4688,6 +4688,7 @@ setTimeout(function(){checkUpdate()},300)}).catch(function(){setTimeout(function
 <span class="cx-actions"><button class="cx-poke" id="cxPoke" title="让他先说话">💬</button><button class="cx-dots" id="cxDots">···</button></span>
 </div>
 <div class="cx-body" id="cxBody"></div>
+<div class="sticker-panel hidden" id="cxStickerPanel"><div class="sticker-head"><span>表情包</span><span><button id="cxStClose">收起</button></span></div><div class="sticker-grid" id="cxStickerGrid"></div></div>
 <div class="cx-plus-panel" id="cxPlusPanel">
 <button id="cxPlusPhoto"><span>🖼</span>照片</button>
 <button id="cxPlusSticker"><span>😊</span>表情包</button>
@@ -5034,7 +5035,7 @@ body.app-active[data-screen="tongpinScreen"] .phone,body.app-active[data-screen=
 #tongpinScreen .tp-who .tp-name svg{width:10px;height:10px;fill:#c4c4c9;flex:none}
 #tongpinScreen.tp-running .tp-who .tp-name svg{fill:var(--tp-dark)}
 #tongpinScreen .tp-posrow{display:flex;justify-content:center;margin-top:8px}
-#tongpinScreen .tp-pos{display:flex;align-items:center;gap:8px;background:var(--tp-card);border:1px solid var(--tp-line);border-radius:999px;padding:6px 16px;font-size:13px}
+#tongpinScreen .tp-pos{display:flex;align-items:center;gap:8px;background:var(--tp-card);border:1px solid var(--tp-line);border-radius:999px;padding:3px 10px;font-size:11px;line-height:1.5}
 #tongpinScreen .tp-pos svg.tp-pin{width:15px;height:15px;stroke:var(--tp-sub);fill:none;stroke-width:2}
 #tongpinScreen .tp-pos b{font-weight:600}
 #tongpinScreen .tp-status{margin-top:8px;background:var(--tp-card);border:1px solid var(--tp-line);border-radius:20px;padding:9px 14px;display:flex;align-items:center;gap:16px}
@@ -7571,13 +7572,13 @@ function kaoHeader(gridEl,rerender){
  if(rerender&&gridEl.id)kaoRerender[gridEl.id]=rerender;
  const re=()=>{const f=kaoRerender[gridEl.id];if(f)f()};
  const bar=document.createElement('div');bar.style.cssText='grid-column:1/-1;display:flex;gap:8px;padding:2px 2px 8px';
- [['stk','表情包'],['kao','颜文字'],['emo','Emoji']].forEach(([k,n])=>{const b=document.createElement('button');b.textContent=n;b.style.cssText='border:0;border-radius:999px;padding:6px 16px;font-size:13px;cursor:pointer;'+(kaoTab===k?'background:#111;color:#fff;font-weight:600':'background:rgba(127,127,127,.14);color:inherit');b.onclick=()=>{kaoTab=k;re()};bar.append(b)});
+ [['stk','表情包'],['kao','颜文字'],['emo','Emoji']].forEach(([k,n])=>{const b=document.createElement('button');b.textContent=n;b.style.cssText='border:0;border-radius:999px;padding:3px 10px;font-size:11px;line-height:1.5;cursor:pointer;'+(kaoTab===k?'background:#111;color:#fff;font-weight:600':'background:rgba(127,127,127,.14);color:inherit');b.onclick=e=>{e.stopPropagation();kaoTab=k;const pn=gridEl.closest('.sticker-panel');re();if(pn)pn.classList.remove('hidden')};bar.append(b)});
  gridEl.append(bar);
  if(kaoTab==='stk')return false;
  const isKao=kaoTab==='kao',cats=isKao?KAO_CATS:EMO_CATS,store=isKao?'l_kaomoji_v1':'l_emoji_v1';
  let cur=isKao?kaoCat:emoCat;if(!cats.some(c=>c[0]===cur))cur=cats[0][0];
  const chips=document.createElement('div');chips.style.cssText='grid-column:1/-1;display:flex;gap:6px;overflow-x:auto;padding:0 2px 8px;scrollbar-width:none';
- cats.forEach(([n])=>{const b=document.createElement('button');b.textContent=n;b.style.cssText='flex:none;border:0;border-radius:999px;padding:5px 13px;font-size:12.5px;cursor:pointer;'+(cur===n?'background:rgba(127,127,127,.32);font-weight:700;color:inherit':'background:rgba(127,127,127,.12);color:inherit');b.onclick=()=>{if(isKao)kaoCat=n;else emoCat=n;re()};chips.append(b)});
+ cats.forEach(([n])=>{const b=document.createElement('button');b.textContent=n;b.style.cssText='flex:none;border:0;border-radius:999px;padding:2px 9px;font-size:11px;line-height:1.5;cursor:pointer;'+(cur===n?'background:rgba(127,127,127,.32);font-weight:700;color:inherit':'background:rgba(127,127,127,.12);color:inherit');b.onclick=e=>{e.stopPropagation();if(isKao)kaoCat=n;else emoCat=n;const pn=gridEl.closest('.sticker-panel');re();if(pn)pn.classList.remove('hidden')};chips.append(b)});
  gridEl.append(chips);
  const wrap=document.createElement('div');wrap.style.cssText='grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px;padding:0 2px 10px';
  const preset=(cats.find(c=>c[0]===cur)||[[],[]])[1],own=kaoOwn(store),mine=Array.isArray(own[cur])?own[cur]:[];
@@ -22524,12 +22525,9 @@ $('cxInput').addEventListener('keydown',e=>{if(e.key==='Enter')sendCx()});
 $('cxPlusBtn').onclick=()=>$('cxPlusPanel').classList.toggle('show');
 $('cxPlusPhoto').onclick=()=>$('cxPhotoFile').click();
 $('cxPhotoFile').onchange=e=>{const f=e.target.files[0];if(!f)return;readImage(f,1200).then(v=>{addCxMsg(1,'',{k:'img',src:v});$('cxPlusPanel').classList.remove('show');cxScheduleReply()})};
-$('cxPlusSticker').onclick=()=>{
-const st=getStickers();if(!st.length)return toast('还没有表情包，先去设置导入');
-showModal(c=>{c.append(mel('h3','','选择表情包'));const g=mel('div','sticker-grid');
-st.forEach(x=>{const im=mel('img');im.src=x.src;im.onclick=()=>{addCxMsg(1,'',{k:'s',sid:x.id});cxScheduleReply()};g.append(im)});
-c.append(g);const r=mel('div','row');r.append(btn('取消',closeModal));c.append(r)});
-};
+function renderCxStickers(){const g=$('cxStickerGrid');if(g)renderStickerGridInto(g,sid=>{addCxMsg(1,'',{k:'s',sid});cxScheduleReply()})}
+$('cxPlusSticker').onclick=()=>{renderCxStickers();$('cxPlusPanel').classList.remove('show');$('cxStickerPanel').classList.toggle('hidden')};
+try{$('cxStClose').onclick=()=>$('cxStickerPanel').classList.add('hidden')}catch(e){}
 $('cxPlusHeart').onclick=()=>{addCxMsg(1,'♡');$('cxPlusPanel').classList.remove('show');cxScheduleReply()};
 let cxPressT=null;
 $('cxBody').addEventListener('pointerdown',e=>{
@@ -28303,7 +28301,7 @@ var tries=0;
 </script>
 
 <script>try{document.addEventListener('contextmenu',e=>{if(!e.target.closest('input,textarea,select,[contenteditable]'))e.preventDefault()})}catch(e){}
-/*L_MAIN_END_20261226-26*/</script>
+/*L_MAIN_END_20261226-27*/</script>
 
 <style id="tap-reliability-css">
 /* 点击可靠性：提示/已退场通知不拦点击；行内子元素不抢点击；去掉双击缩放等待 */
