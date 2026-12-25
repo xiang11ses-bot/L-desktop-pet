@@ -2,7 +2,7 @@
 <html lang="zh-Hans">
 <head>
 <meta charset="utf-8">
-<meta name="l-version" content="20261226-29">
+<meta name="l-version" content="20261226-30">
 <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#7d8087">
@@ -3961,15 +3961,17 @@ prefetchPin();
  * 锁屏/密码盘不挡更新（刷新后仍是锁屏，无数据丢失）；只有解锁后正在打字才短暂延后。
  * 发版一起 bump：sw.js VERSION、L_SW_VER、meta l-version＋L_VERSION、L_MAIN_END。 */
 (function(){
-var L_VERSION='20261226-29',L_SW_VER=121;
+var L_VERSION='20261226-30',L_SW_VER=122;
 var checking=false,pendingVer=null,pendingForce=false,updTimer=null,regRef=null,lastCheck=0,reloading=false,composing=false,busySince=0;
-var bootAt=Date.now(),hiddenAt=0,returnUntil=0,userTouched=false,lastTouchAt=0;function markTouchedL(){userTouched=true;lastTouchAt=Date.now()}['pointerdown','touchstart','keydown','wheel','scroll'].forEach(function(ev){document.addEventListener(ev,markTouchedL,{capture:true,passive:true})});function canApplyL(force){if(force)return true;var sid='';try{var el=document.querySelector('.screen.active');sid=el?el.id:''}catch(e){}if(sid&&sid!=='lockScreen'&&sid!=='homeScreen'&&sid!=='desktopScreen')return false;if(!userTouched)return Date.now()-bootAt<25000||Date.now()<returnUntil;return Date.now()-lastTouchAt>=20000}
+var bootAt=Date.now(),hiddenAt=0,returnUntil=0,userTouched=false,lastTouchAt=0;function markTouchedL(){userTouched=true;lastTouchAt=Date.now()}['pointerdown','touchstart','keydown','wheel','scroll'].forEach(function(ev){document.addEventListener(ev,markTouchedL,{capture:true,passive:true})});function canApplyL(force){return true}
+function saveDrafts(key){try{var out=[];document.querySelectorAll('input,textarea,[contenteditable="true"]').forEach(function(el,i){var v=(el.value!=null?el.value:el.textContent)||'';if(!String(v).trim())return;if(el.tagName==='INPUT'&&['text','search','tel','url','email','number',''].indexOf(el.type||'')<0)return;out.push({id:el.id||'',i:i,v:String(v)})});if(out.length)sessionStorage.setItem(key,JSON.stringify(out));else sessionStorage.removeItem(key)}catch(e){}}
+function restoreDrafts(key){try{var out=JSON.parse(sessionStorage.getItem(key)||'[]');if(!out.length)return;var tries=0;var iv=setInterval(function(){tries++;var els=document.querySelectorAll('input,textarea,[contenteditable="true"]');var left=0;out.forEach(function(d){var el=(d.id&&document.getElementById(d.id))||els[d.i];if(!el)return;var cur=(el.value!=null?el.value:el.textContent)||'';if(!String(cur).trim()){if(el.value!=null)el.value=d.v;else el.textContent=d.v;try{el.dispatchEvent(new Event('input',{bubbles:true}))}catch(e){}}else if(cur!==d.v)left++});if(tries>=10||!left){clearInterval(iv);sessionStorage.removeItem(key)}},400)}catch(e){}}
+restoreDrafts('l_upd_drafts');
 var hadController=false;try{hadController=!!(navigator.serviceWorker&&navigator.serviceWorker.controller)}catch(e){}
 document.addEventListener('compositionstart',function(){composing=true},true);
 document.addEventListener('compositionend',function(){composing=false},true);
 function lockVisible(){try{var l=document.getElementById('lockScreen');return !!(l&&!l.classList.contains('hidden'))}catch(e){return false}}
-function busy(){if(lockVisible())return false;if(composing)return true;var a=document.activeElement;
-if(a&&(a.tagName==='INPUT'||a.tagName==='TEXTAREA'||a.isContentEditable)&&(a.value||'').length)return true;return false}
+function busy(){return composing}
 function banner(txt,btn){try{var el=document.getElementById('lUpdBanner');
 if(el&&el.style.display!=='none'&&el.__txt===txt&&el.__btn===!!btn)return;
 if(!el){el=document.createElement('div');el.id='lUpdBanner';
@@ -3993,7 +3995,7 @@ function forceReload(v){var url=location.pathname+'?v='+encodeURIComponent(v)+'&
 try{location.replace(url)}catch(e){try{location.reload()}catch(_){}}}
 function doReload(v,baseCount){if(reloading)return;reloading=true;guardSave(v,(baseCount||0)+1);
 banner('发现新版本，正在更新…');
-setTimeout(function(){forceReload(v)},350);
+saveDrafts('l_upd_drafts');setTimeout(function(){forceReload(v)},80);
 setTimeout(function(){reloading=false;banner('更新还没刷过去',true)},9000)}
 function maybeReload(v,force){if(!v||reloading||!isNewer(v))return;pendingVer=v;if(force)pendingForce=true;if(!canApplyL(force)){banner('新版已下好',true);clearTimeout(updTimer);updTimer=setTimeout(function(){if(pendingVer&&!reloading)maybeReload(pendingVer,pendingForce)},21000);return}
 var g=guard(v),now=Date.now(),elapsed=now-(g.at||0);
@@ -4010,11 +4012,11 @@ banner('发现新版本，正在更新…');
 var done=false,go=function(){if(done)return;if(!canApplyL(force)||busy()){pendingVer=v;banner('新版已下好',true);clearTimeout(updTimer);updTimer=setTimeout(function(){if(pendingVer&&!reloading)maybeReload(pendingVer,pendingForce)},21000);return}done=true;doReload(v,baseCount)};
 if(regRef){try{var pr=regRef.update();
 var watch=function(){try{var w=regRef.installing||regRef.waiting;
-if(w){if(w.state==='installed'||w.state==='activated'){try{w.postMessage({type:'SKIP_WAITING'})}catch(_){}setTimeout(go,400);return}
-w.addEventListener('statechange',function(){if(w.state==='installed'||w.state==='activated'){try{w.postMessage({type:'SKIP_WAITING'})}catch(_){}setTimeout(go,400)}});return}
-setTimeout(go,600)}catch(_){go()}};
+if(w){if(w.state==='installed'||w.state==='activated'){try{w.postMessage({type:'SKIP_WAITING'})}catch(_){}setTimeout(go,80);return}
+w.addEventListener('statechange',function(){if(w.state==='installed'||w.state==='activated'){try{w.postMessage({type:'SKIP_WAITING'})}catch(_){}setTimeout(go,80)}});return}
+setTimeout(go,150)}catch(_){go()}};
 if(pr&&pr.then)pr.then(watch,watch);else watch()}catch(e){go()}
-setTimeout(go,5000)}else go()}
+setTimeout(go,1500)}else go()}
 function fetchHead(url,headers){return fetch(url,{cache:'no-store',credentials:'same-origin',headers:headers})
 .then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);
 if(r.body&&r.body.getReader){var rd=r.body.getReader(),buf='',dec=null;try{dec=new TextDecoder()}catch(_){}
@@ -4025,7 +4027,7 @@ function checkUpdate(manual,retry){
 if(typeof fetch==='undefined'||!/^https?:$/.test(location.protocol))return Promise.resolve(null);
 if(document.hidden&&!manual)return Promise.resolve(null);
 var now=Date.now();if(checking)return Promise.resolve(null);
-if(!manual&&!retry&&now-lastCheck<15000)return Promise.resolve(null);
+if(!manual&&!retry&&now-lastCheck<8000)return Promise.resolve(null);
 lastCheck=now;checking=true;if(regRef){try{regRef.update()}catch(_){}}
 var bust=now+'-'+Math.floor(Math.random()*1e9);
 var fail=function(reason){checking=false;
@@ -4047,7 +4049,7 @@ window.addEventListener('online',function(){checkUpdate()});
 document.addEventListener('pointerdown',function(){checkUpdate()},{passive:true});
 document.addEventListener('click',function(e){if(e.target&&e.target.closest&&e.target.closest('#lCheckUpdate'))checkUpdate(true)},true);
 setInterval(function(){if(!document.hidden)checkUpdate()},20000);
-if(!('serviceWorker' in navigator)||!/^https?:$/.test(location.protocol)){setTimeout(function(){checkUpdate()},300);return}
+if(!('serviceWorker' in navigator)||!/^https?:$/.test(location.protocol)){setTimeout(function(){checkUpdate()},0);return}
 navigator.serviceWorker.addEventListener('message',function(e){var d=e.data||{};
 var mv=d.version?Number(String(d.version).replace(/\D/g,'')):null;
 if(d.type==='SW_UPDATED'&&mv&&mv>L_SW_VER)maybeReload('sw'+mv);
@@ -4059,7 +4061,7 @@ try{r.update()}catch(_){}
 if(r.waiting){try{r.waiting.postMessage({type:'SKIP_WAITING'})}catch(_){}}
 r.addEventListener('updatefound',function(){var w=r.installing;
 if(w)w.addEventListener('statechange',function(){if(w.state==='installed'&&navigator.serviceWorker.controller)checkUpdate()})});
-setTimeout(function(){checkUpdate()},300)}).catch(function(){setTimeout(function(){checkUpdate()},300)});
+setTimeout(function(){checkUpdate()},0)}).catch(function(){setTimeout(function(){checkUpdate()},0)});
 })();</script>
 <main class="phone" id="phone"><div class="statusbar" aria-hidden="true"></div>
 
@@ -28301,7 +28303,7 @@ var tries=0;
 </script>
 
 <script>try{document.addEventListener('contextmenu',e=>{if(!e.target.closest('input,textarea,select,[contenteditable]'))e.preventDefault()})}catch(e){}
-/*L_MAIN_END_20261226-29*/</script>
+/*L_MAIN_END_20261226-30*/</script>
 
 <style id="tap-reliability-css">
 /* 点击可靠性：提示/已退场通知不拦点击；行内子元素不抢点击；去掉双击缩放等待 */
