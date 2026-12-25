@@ -2,7 +2,7 @@
 <html lang="zh-Hans">
 <head>
 <meta charset="utf-8">
-<meta name="l-version" content="20261226-28">
+<meta name="l-version" content="20261226-29">
 <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#7d8087">
@@ -3961,9 +3961,9 @@ prefetchPin();
  * 锁屏/密码盘不挡更新（刷新后仍是锁屏，无数据丢失）；只有解锁后正在打字才短暂延后。
  * 发版一起 bump：sw.js VERSION、L_SW_VER、meta l-version＋L_VERSION、L_MAIN_END。 */
 (function(){
-var L_VERSION='20261226-28',L_SW_VER=118;
+var L_VERSION='20261226-29',L_SW_VER=121;
 var checking=false,pendingVer=null,pendingForce=false,updTimer=null,regRef=null,lastCheck=0,reloading=false,composing=false,busySince=0;
-var bootAt=Date.now(),hiddenAt=0,returnUntil=0,userTouched=false,lastTouchAt=0;function markTouchedL(){userTouched=true;lastTouchAt=Date.now()}['pointerdown','touchstart','keydown','wheel','scroll'].forEach(function(ev){document.addEventListener(ev,markTouchedL,{capture:true,passive:true})});function canApplyL(force){if(force)return true;if(userTouched||Date.now()-lastTouchAt<30000)return false;var sid='';try{var el=document.querySelector('.screen.active');sid=el?el.id:''}catch(e){}if(sid&&sid!=='lockScreen'&&sid!=='homeScreen'&&sid!=='desktopScreen')return false;return Date.now()-bootAt<25000||Date.now()<returnUntil}
+var bootAt=Date.now(),hiddenAt=0,returnUntil=0,userTouched=false,lastTouchAt=0;function markTouchedL(){userTouched=true;lastTouchAt=Date.now()}['pointerdown','touchstart','keydown','wheel','scroll'].forEach(function(ev){document.addEventListener(ev,markTouchedL,{capture:true,passive:true})});function canApplyL(force){if(force)return true;var sid='';try{var el=document.querySelector('.screen.active');sid=el?el.id:''}catch(e){}if(sid&&sid!=='lockScreen'&&sid!=='homeScreen'&&sid!=='desktopScreen')return false;if(!userTouched)return Date.now()-bootAt<25000||Date.now()<returnUntil;return Date.now()-lastTouchAt>=20000}
 var hadController=false;try{hadController=!!(navigator.serviceWorker&&navigator.serviceWorker.controller)}catch(e){}
 document.addEventListener('compositionstart',function(){composing=true},true);
 document.addEventListener('compositionend',function(){composing=false},true);
@@ -3973,13 +3973,13 @@ if(a&&(a.tagName==='INPUT'||a.tagName==='TEXTAREA'||a.isContentEditable)&&(a.val
 function banner(txt,btn){try{var el=document.getElementById('lUpdBanner');
 if(el&&el.style.display!=='none'&&el.__txt===txt&&el.__btn===!!btn)return;
 if(!el){el=document.createElement('div');el.id='lUpdBanner';
-el.style.cssText='position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 24px);transform:translateX(-50%);z-index:99999;background:rgba(30,30,36,.92);color:#fff;font-size:14px;padding:10px 16px;border-radius:999px;box-shadow:0 6px 24px rgba(0,0,0,.25);display:flex;gap:10px;align-items:center;max-width:92vw';
+el.style.cssText='position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 104px);transform:translateX(-50%);z-index:99999;background:rgba(30,30,36,.92);color:#fff;font-size:13px;padding:7px 8px 7px 14px;border-radius:999px;box-shadow:0 6px 24px rgba(0,0,0,.25);display:flex;gap:8px;align-items:center;width:max-content;max-width:92vw;white-space:nowrap';
 document.body.appendChild(el)}
-el.style.top='auto';el.style.bottom='calc(env(safe-area-inset-bottom) + 24px)';el.innerHTML='';var sp=document.createElement('span');sp.textContent=txt;el.appendChild(sp);
+el.style.top='auto';el.style.bottom='calc(env(safe-area-inset-bottom) + 104px)';el.innerHTML='';var sp=document.createElement('span');sp.style.whiteSpace='nowrap';sp.textContent=txt;el.appendChild(sp);
 if(btn){var b=document.createElement('button');b.textContent='点这里更新';
-b.style.cssText='border:0;background:#fff;color:#222;border-radius:999px;padding:5px 12px;font-size:13px';
+b.style.cssText='border:0;background:#fff;color:#222;border-radius:999px;padding:4px 10px;font-size:12px;white-space:nowrap;flex:none';
 b.onclick=function(){forceReload(pendingVer||'manual')};el.appendChild(b)}
-el.__txt=txt;el.__btn=!!btn;el.style.display='flex';clearTimeout(el.__hideT);el.__hideT=setTimeout(function(){el.style.display='none';el.__txt='';el.innerHTML=''},3000)}catch(e){}}
+el.__txt=txt;el.__btn=!!btn;el.style.display='flex';clearTimeout(el.__hideT);el.__hideT=setTimeout(function(){el.style.display='none';el.__txt='';el.innerHTML=''},6000)}catch(e){}}
 function guard(v){try{var m=JSON.parse(localStorage.getItem('l_reloaded_versions')||'{}')||{};var g=m[v];
 return g?{count:Number(g.count||0),at:Number(g.at||0)}:{count:0,at:0}}catch(e){return{count:0,at:0}}}
 function guardSave(v,count){try{var m=JSON.parse(localStorage.getItem('l_reloaded_versions')||'{}')||{};
@@ -3995,7 +3995,7 @@ function doReload(v,baseCount){if(reloading)return;reloading=true;guardSave(v,(b
 banner('发现新版本，正在更新…');
 setTimeout(function(){forceReload(v)},350);
 setTimeout(function(){reloading=false;banner('更新还没刷过去',true)},9000)}
-function maybeReload(v,force){if(!v||reloading||!isNewer(v))return;pendingVer=v;if(force)pendingForce=true;if(!canApplyL(force)){banner('新版本已下好，完全关掉再打开会自动更新',true);return}
+function maybeReload(v,force){if(!v||reloading||!isNewer(v))return;pendingVer=v;if(force)pendingForce=true;if(!canApplyL(force)){banner('新版已下好',true);clearTimeout(updTimer);updTimer=setTimeout(function(){if(pendingVer&&!reloading)maybeReload(pendingVer,pendingForce)},21000);return}
 var g=guard(v),now=Date.now(),elapsed=now-(g.at||0);
 if(!force&&g.count>0&&elapsed>=300000)g={count:0,at:0};
 if(!force&&g.count>=6){banner('新版本还没刷过去',true);
@@ -4007,7 +4007,7 @@ if(now-busySince<30000){clearTimeout(updTimer);updTimer=setTimeout(function(){ma
 busySince=0;var baseCount=g.count;
 banner('发现新版本，正在更新…');
 /* 等新 SW 真正装好/接管再刷：安装中途刷只会回到旧缓存，还被 guard 挡住 */
-var done=false,go=function(){if(done)return;if(!canApplyL(force)||busy()){pendingVer=v;banner('新版本已下好，完全关掉再打开会自动更新',true);return}done=true;doReload(v,baseCount)};
+var done=false,go=function(){if(done)return;if(!canApplyL(force)||busy()){pendingVer=v;banner('新版已下好',true);clearTimeout(updTimer);updTimer=setTimeout(function(){if(pendingVer&&!reloading)maybeReload(pendingVer,pendingForce)},21000);return}done=true;doReload(v,baseCount)};
 if(regRef){try{var pr=regRef.update();
 var watch=function(){try{var w=regRef.installing||regRef.waiting;
 if(w){if(w.state==='installed'||w.state==='activated'){try{w.postMessage({type:'SKIP_WAITING'})}catch(_){}setTimeout(go,400);return}
@@ -28301,7 +28301,7 @@ var tries=0;
 </script>
 
 <script>try{document.addEventListener('contextmenu',e=>{if(!e.target.closest('input,textarea,select,[contenteditable]'))e.preventDefault()})}catch(e){}
-/*L_MAIN_END_20261226-28*/</script>
+/*L_MAIN_END_20261226-29*/</script>
 
 <style id="tap-reliability-css">
 /* 点击可靠性：提示/已退场通知不拦点击；行内子元素不抢点击；去掉双击缩放等待 */
