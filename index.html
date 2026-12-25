@@ -2,7 +2,7 @@
 <html lang="zh-Hans">
 <head>
 <meta charset="utf-8">
-<meta name="l-version" content="20261225-1">
+<meta name="l-version" content="20261225-2">
 <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#7d8087">
@@ -37,7 +37,7 @@ button,input,textarea,select{font:inherit;color:inherit}
 button{cursor:pointer}
 .phone{position:relative;width:min(100%,520px);height:100svh;min-height:620px;margin:auto;overflow:hidden;background:var(--wallpaper) center/cover no-repeat;display:flex;flex-direction:column;isolation:isolate}
 .phone:before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#221d2412,#211b2530 58%,#211b253f);z-index:-1}
-.statusbar{height:calc(env(safe-area-inset-top) + 35px);padding:env(safe-area-inset-top) 22px 0;display:flex;justify-content:space-between;align-items:center;color:white;text-shadow:0 1px 5px #0005;font-size:12px;flex:none}
+.statusbar{display:none;justify-content:space-between;align-items:center;color:white;text-shadow:0 1px 5px #0005;font-size:12px;flex:none}
 /* 微信頁：狀態欄上微信底色，桌面壁紙不漏進頂部 */
 body.wx-active .phone{background:#ededed}
 body.wx-active .statusbar{background:#ededed;color:#111;text-shadow:none}
@@ -60,7 +60,7 @@ body.wx-active.wx-dark-active .statusbar{background:#1a1a1a;color:#ededed;text-s
 .screen{position:absolute;inset:calc(env(safe-area-inset-top) + 35px) 0 0;display:none;flex-direction:column;overflow:auto;will-change:transform;padding-bottom:env(safe-area-inset-bottom)}
 .screen.active{display:flex}
 .home-screen{padding:10px 21px calc(env(safe-area-inset-bottom) + 14px);color:white}
-.home-top{display:flex;justify-content:space-between;align-items:center;min-height:30px;flex:none}
+.home-top{display:flex;justify-content:space-between;align-items:center;min-height:30px;flex:none;transform:translateY(-38px)}
 .home-title{font-size:14px;letter-spacing:.08em;text-shadow:0 1px 6px #0005}
 .edit-bar{display:flex;gap:8px}
 .edit-bar button{border:0;border-radius:14px;padding:6px 12px;background:#ffffff40;color:#fff;font-size:12px;backdrop-filter:blur(10px)}
@@ -3847,7 +3847,6 @@ l.addEventListener('click',tap);
 })();</script>
 
 <main class="phone" id="phone">
-<div class="statusbar"><span id="clock">9:41</span><span>●●●　Wi-Fi　▰</span></div>
 
 <!-- 主屏幕 -->
 <section class="screen home-screen active" id="homeScreen">
@@ -4222,7 +4221,7 @@ l.addEventListener('click',tap);
 <div id="wgtMoreBox"></div>
 </div>
 <div class="set-sec hidden" id="sec-huohua"></div>
-<div class="set-sec hidden" id="sec-data"><div class="settings-card"><h3>数据管理与备份</h3><p>将所有 APP 数据、设置、图片素材及立绘一起备份为 JSON。备份可能包含个人聊天、账号设置等资料，请妥善保管。导入会替换当前 APP 数据，请先确认。</p><div class="backup-actions"><button class="pri" id="exportFullBackup">⬇ 导出完整备份</button><button id="chooseFullBackup">⬆ 导入备份</button><button id="mergeChatBackup">🔀 合并旧备份（补缺不覆盖）</button></div><input id="fullBackupInput" type="file" accept=".json,application/json" style="display:none"><input id="mergeChatInput" type="file" accept=".json,application/json" style="display:none"><p class="subnote" style="margin-top:8px">「合并旧备份」：把旧备份里缺少的聊天、商城订单（物流卡片）、转账/红包/亲属卡明细，以及聊天用到的图片、视频一起补回来；已有的记录和当前余额、设置都不会被覆盖。</p><div id="backupStatus" class="subnote" style="margin-top:10px">尚未执行备份操作</div></div><div class="settings-card" style="margin-top:12px"><h3>网络与本地数据状态</h3><div id="offStatus" class="subnote" style="white-space:pre-line">检测中…</div><div class="backup-actions"><button id="offPersist">申请持久化存储</button><button id="offCheck">检查本地数据</button></div></div><div class="settings-card" style="margin-top:12px"><h3>网站更新</h3><div class="subnote" id="lVerInfo">当前版本：20261225-1</div><div class="backup-actions"><button id="lCheckUpdate">检查更新</button></div><div class="subnote">打开网站、切回前台、点按屏幕时会自动检查，停留时每分钟也会检查；有新版会自动刷新一次，不用自己反复刷新。不要清浏览器网站数据，会删掉聊天记录和语音库。</div></div></div>
+<div class="set-sec hidden" id="sec-data"><div class="settings-card"><h3>数据管理与备份</h3><p>将所有 APP 数据、设置、图片素材及立绘一起备份为 JSON。备份可能包含个人聊天、账号设置等资料，请妥善保管。导入会替换当前 APP 数据，请先确认。</p><div class="backup-actions"><button class="pri" id="exportFullBackup">⬇ 导出完整备份</button><button id="chooseFullBackup">⬆ 导入备份</button><button id="mergeChatBackup">🔀 合并旧备份（补缺不覆盖）</button></div><input id="fullBackupInput" type="file" accept=".json,application/json" style="display:none"><input id="mergeChatInput" type="file" accept=".json,application/json" style="display:none"><p class="subnote" style="margin-top:8px">「合并旧备份」：把旧备份里缺少的聊天、商城订单（物流卡片）、转账/红包/亲属卡明细，以及聊天用到的图片、视频一起补回来；已有的记录和当前余额、设置都不会被覆盖。</p><div id="backupStatus" class="subnote" style="margin-top:10px">尚未执行备份操作</div></div><div class="settings-card" style="margin-top:12px"><h3>网络与本地数据状态</h3><div id="offStatus" class="subnote" style="white-space:pre-line">检测中…</div><div class="backup-actions"><button id="offPersist">申请持久化存储</button><button id="offCheck">检查本地数据</button></div></div><div class="settings-card" style="margin-top:12px"><h3>网站更新</h3><div class="subnote" id="lVerInfo">当前版本：20261225-2</div><div class="backup-actions"><button id="lCheckUpdate">检查更新</button></div><div class="subnote">打开网站、切回前台、点按屏幕时会自动检查，停留时每分钟也会检查；有新版会自动刷新一次，不用自己反复刷新。不要清浏览器网站数据，会删掉聊天记录和语音库。</div></div></div>
 <!-- 机率 -->
 <div class="set-sec hidden" id="sec-voicelib">
 <div class="settings-card">
@@ -8223,7 +8222,7 @@ function tickClock(){
 const d=new Date();
 const t=d.toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-digit'});
 const full=d.toLocaleDateString('zh-CN',{month:'long',day:'numeric',weekday:'long'});
-$('clock').textContent=t;
+var _ck=$('clock');if(_ck)_ck.textContent=t;
 $('lockTime').textContent=t;
 $('lockDate').textContent=full+' · '+lunarText(d);
 try{const _pn=$('lockPetName');if(_pn)_pn.textContent='♥ '+petName()+' ♥'}catch(_){}
@@ -22576,7 +22575,7 @@ var iv=setInterval(function(){
  * v16 病因：版本检查 fetch 被旧 SW 的 ignoreSearch 快取匹配到旧 sw.js，永远读到旧版。
  * 以后每次发版记得一起 bump：sw.js 的 VERSION、下面 L_SW_VER、meta l-version＋L_VERSION、文件尾部 L_MAIN_END 标记。 */
 (function(){
-var L_VERSION='20261225-1',L_SW_VER=93;
+var L_VERSION='20261225-2',L_SW_VER=94;
 var checking=false,pendingVer=null,updTimer=null,regRef=null,lastCheck=0,waitingSW=false,reloading=false,busySince=0,hintShown=false;
 var hadController=false;try{hadController=!!(navigator.serviceWorker&&navigator.serviceWorker.controller)}catch(e){}
 function lockVisible(){try{var l=document.getElementById('lockScreen');return !!(l&&!l.classList.contains('hidden'))}catch(e){return false}}
@@ -27863,7 +27862,7 @@ var tries=0;
 </script>
 
 <script>try{document.addEventListener('contextmenu',e=>{if(!e.target.closest('input,textarea,select,[contenteditable]'))e.preventDefault()})}catch(e){}
-/*L_MAIN_END_20261225-1*/</script>
+/*L_MAIN_END_20261225-2*/</script>
 
 <style id="tap-reliability-css">
 /* 点击可靠性：提示/已退场通知不拦点击；行内子元素不抢点击；去掉双击缩放等待 */
