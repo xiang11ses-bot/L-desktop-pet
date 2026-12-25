@@ -2,7 +2,7 @@
 <html lang="zh-Hans">
 <head>
 <meta charset="utf-8">
-<meta name="l-version" content="20261225-25">
+<meta name="l-version" content="20261226-26">
 <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#7d8087">
@@ -3961,8 +3961,9 @@ prefetchPin();
  * 锁屏/密码盘不挡更新（刷新后仍是锁屏，无数据丢失）；只有解锁后正在打字才短暂延后。
  * 发版一起 bump：sw.js VERSION、L_SW_VER、meta l-version＋L_VERSION、L_MAIN_END。 */
 (function(){
-var L_VERSION='20261225-25',L_SW_VER=117;
+var L_VERSION='20261226-26',L_SW_VER=118;
 var checking=false,pendingVer=null,pendingForce=false,updTimer=null,regRef=null,lastCheck=0,reloading=false,composing=false,busySince=0;
+var bootAt=Date.now(),hiddenAt=0,returnUntil=0,userTouched=false,lastTouchAt=0;function markTouchedL(){userTouched=true;lastTouchAt=Date.now()}['pointerdown','touchstart','keydown','wheel','scroll'].forEach(function(ev){document.addEventListener(ev,markTouchedL,{capture:true,passive:true})});function canApplyL(force){if(force)return true;if(userTouched||Date.now()-lastTouchAt<30000)return false;var sid='';try{var el=document.querySelector('.screen.active');sid=el?el.id:''}catch(e){}if(sid&&sid!=='lockScreen'&&sid!=='homeScreen'&&sid!=='desktopScreen')return false;return Date.now()-bootAt<25000||Date.now()<returnUntil}
 var hadController=false;try{hadController=!!(navigator.serviceWorker&&navigator.serviceWorker.controller)}catch(e){}
 document.addEventListener('compositionstart',function(){composing=true},true);
 document.addEventListener('compositionend',function(){composing=false},true);
@@ -3994,7 +3995,7 @@ function doReload(v,baseCount){if(reloading)return;reloading=true;guardSave(v,(b
 banner('发现新版本，正在更新…');
 setTimeout(function(){forceReload(v)},350);
 setTimeout(function(){reloading=false;banner('更新还没刷过去',true)},9000)}
-function maybeReload(v,force){if(!v||reloading||!isNewer(v))return;pendingVer=v;if(force)pendingForce=true;
+function maybeReload(v,force){if(!v||reloading||!isNewer(v))return;pendingVer=v;if(force)pendingForce=true;if(!canApplyL(force)){banner('新版本已下好，完全关掉再打开会自动更新',true);return}
 var g=guard(v),now=Date.now(),elapsed=now-(g.at||0);
 if(!force&&g.count>0&&elapsed>=300000)g={count:0,at:0};
 if(!force&&g.count>=6){banner('新版本还没刷过去',true);
@@ -4006,7 +4007,7 @@ if(now-busySince<30000){clearTimeout(updTimer);updTimer=setTimeout(function(){ma
 busySince=0;var baseCount=g.count;
 banner('发现新版本，正在更新…');
 /* 等新 SW 真正装好/接管再刷：安装中途刷只会回到旧缓存，还被 guard 挡住 */
-var done=false,go=function(){if(done)return;done=true;doReload(v,baseCount)};
+var done=false,go=function(){if(done)return;if(!canApplyL(force)||busy()){pendingVer=v;banner('新版本已下好，完全关掉再打开会自动更新',true);return}done=true;doReload(v,baseCount)};
 if(regRef){try{var pr=regRef.update();
 var watch=function(){try{var w=regRef.installing||regRef.waiting;
 if(w){if(w.state==='installed'||w.state==='activated'){try{w.postMessage({type:'SKIP_WAITING'})}catch(_){}setTimeout(go,400);return}
@@ -4039,7 +4040,7 @@ if(mm&&verCmp(mm[1],L_VERSION)>0){maybeReload('web'+mm[1],manual);return mm[1]}
 if(manual)banner(mm?'已经是最新版了':'检查更新失败，读不到服务器版本',!mm);
 return mm?mm[1]:v})}).catch(function(e){return fail(e&&e.message?e.message:String(e||'网络异常'))})}
 window.__lUpdate={version:L_VERSION,swVer:L_SW_VER,check:checkUpdate,maybeReload:maybeReload,busy:busy,lockVisible:lockVisible,pending:function(){return pendingVer},isNewer:isNewer,guard:guard};
-document.addEventListener('visibilitychange',function(){if(!document.hidden)checkUpdate()});
+document.addEventListener('visibilitychange',function(){if(document.hidden){hiddenAt=Date.now();return}if(hiddenAt&&Date.now()-hiddenAt>=45000){userTouched=false;lastTouchAt=0;returnUntil=Date.now()+20000}hiddenAt=0;checkUpdate()});
 window.addEventListener('pageshow',function(){checkUpdate()});
 window.addEventListener('focus',function(){checkUpdate()});
 window.addEventListener('online',function(){checkUpdate()});
@@ -7258,7 +7259,7 @@ cardMix:30,mixMin:2,mixMax:3,sticker:5,pat:5,quote:5,imQuote:5,wbQuote:5,igQuote
 cg:5,cgTick:60,cgRefuse:30,rp:3,tf:3,tfRefuse:10,rpRefuse:10,tfMin:1,rpMin:1,meaningfulProb:10,vid:5,kinMin:100,kinMax:500,kinSpecial:20,kinGift:8,kinReq:20,kinPetUse:70,kinAgree:70,kinTick:30,
 momPost:20,momGapMin:30,momGapMax:180,momNMin:2,momNMax:4,momLike:60,momCm:30,
 letter:15,letGapMin:6,letGapMax:24,letNMin:1,letterReply:70,letReadMin:2,letReadMax:8,letWriteMin:5,letWriteMax:25,
-petCollect:12,petFav:15,musicInvite:15,musicAccept:80,musicPetSearch:30,musicPetSearchTick:720,musicPetLike:40,musicPetSwitch:10,musicPetPause:8,musicPetPlay:10,musicInviteTick:1,musicSwitchTick:1,musicPauseTick:1,musicPlayTick:1,shopBuy:10,shopTick:30,shopSelf:50,shopGift:50,rfAgree:70,rfAgreeRet:70,rfCs:50,wbPost:25,icPost:20,icGapMin:30,icGapMax:180,icNMin:2,icNMax:4,wbGapMin:30,wbGapMax:180,wbNMin:2,wbNMax:4,wbLike:65,wbCm:35,wbCmLike:55,wbCmReply:40,igReact:40,igStory:20,igStGapMin:30,igStGapMax:240,igStNMin:1,igStNMax:3,igNoteReply:60,igNote:25,igNoteGapMin:30,igNoteGapMax:360,wbRepost:15,wbFan:25,wbFanGapMin:60,wbFanGapMax:720,cinemaProb:35,cinemaGapMin:2,cinemaGapMax:5,cinemaAccept:70,cinemaInvite:20,cinemaInviteTick:240,vlWx:8,vlIm:8,vlMoru:8,vlIg:8,vlTh:8,vlCx:8,cxQuote:5,cxPat:5,cxSticker:5,cxRecall:3,thSticker:10,thQuote:15,thLike:60,punctTail:25,punctSolo:6
+petCollect:12,petFav:15,musicInvite:15,musicAccept:80,musicPetSearch:30,musicPetSearchTick:720,musicPetLike:40,musicPetSwitch:10,musicPetPause:8,musicPetPlay:10,musicInviteTick:1,musicSwitchTick:1,musicPauseTick:1,musicPlayTick:1,shopBuy:10,shopTick:30,shopSelf:50,shopGift:50,rfAgree:70,rfAgreeRet:70,rfCs:50,wbPost:25,icPost:20,icGapMin:30,icGapMax:180,icNMin:2,icNMax:4,wbGapMin:30,wbGapMax:180,wbNMin:2,wbNMax:4,wbLike:65,wbCm:35,wbCmLike:55,wbCmReply:40,igReact:40,igStory:20,igStGapMin:30,igStGapMax:240,igStNMin:1,igStNMax:3,igNoteReply:60,igNote:25,igNoteGapMin:30,igNoteGapMax:360,wbRepost:15,wbFan:25,wbFanGapMin:60,wbFanGapMax:720,cinemaProb:35,cinemaGapMin:2,cinemaGapMax:5,cinemaAccept:70,cinemaInvite:20,cinemaInviteTick:240,vlWx:8,vlIm:8,vlMoru:8,vlIg:8,vlTh:8,vlCx:8,cxQuote:5,cxPat:5,cxSticker:5,cxRecall:3,thSticker:10,thQuote:15,thLike:60,punctTail:25,punctSolo:6,kaoTail:12,kaoSolo:3,emoTail:12,emoSolo:3
 };
 window.__s=826;const cfgAll=()=>J('l_cfg',{});
 window.__s=827;const cfg=k=>{const v=cfgAll()[k];return typeof v==='number'?v:CFG_DEF[k]};
@@ -7406,6 +7407,10 @@ window.__s=850;const PROB_UI=[
 {t:'prob',k:'thLike',l:'L 给你的串文按赞的概率（你每发一条判定一次）'},
 {t:'prob',k:'punctTail',l:'【标点字卡】L 发文字字卡时在句尾搭配一个标点的概率（标点在「字卡管理 → 标点字卡」里编辑）'},
 {t:'prob',k:'punctSolo',l:'【标点字卡】L 单独发一条纯标点消息的概率（例如只回一个「？」或「～」）'},
+{t:'prob',k:'kaoTail',l:'【颜文字】L 发文字字卡时在句尾搭配一个颜文字的概率（只从你自己加入「字卡管理 → 颜文字」的里面抽，没加入的预置不会发）'},
+{t:'prob',k:'kaoSolo',l:'【颜文字】L 单独发一条纯颜文字消息的概率（只从你自己加入的颜文字里抽，空的就不发）'},
+{t:'prob',k:'emoTail',l:'【emoji】L 发文字字卡时在句尾搭配一个 emoji 的概率（只从你自己加入「字卡管理 → emoji」的里面抽，没加入的预置不会发）'},
+{t:'prob',k:'emoSolo',l:'【emoji】L 单独发一条纯 emoji 消息的概率（只从你自己加入的 emoji 里抽，空的就不发）'},
 {t:'prob',k:'cinemaProb',l:'【影厅】一起看时 L 主动冒泡陪看的概率（每个间隔判定一次）'},
 {t:'range',k:['cinemaGapMin','cinemaGapMax'],l:'【影厅】陪看主动消息的判定间隔（分钟）',min:1,max:120},
 {t:'prob',k:'cinemaAccept',l:'【影厅】我邀请他一起看时他接受的概率（没邀请就是自己看，他不发弹幕不陪聊）'},
@@ -8277,9 +8282,14 @@ if(/[！？!?～~…^]$/.test(end))return t;
 if(/[。.]$/.test(end))return p==='。'?t:end.slice(0,-1)+p;
 return end.replace(/[，、；,;]+$/,'')+p;
 }
+function kaoEmoPool(kind){const prefix=kind==='kao'?'颜文字·':'Emoji·',store=kind==='kao'?'l_kaomoji_v1':'l_emoji_v1';const out=[];try{(CL.cards||[]).forEach(x=>{if(String(x.c||'').startsWith(prefix)&&x.t&&!out.includes(x.t))out.push(x.t)})}catch(e){}try{const o=kaoOwn(store);Object.values(o).forEach(a=>{if(Array.isArray(a))a.forEach(t=>{if(t&&!out.includes(t))out.push(t)})})}catch(e){}return out}
+function kaoEmoSolo(){if(chance(cfg('kaoSolo'))){const a=kaoEmoPool('kao');if(a.length)return pick(a)}if(chance(cfg('emoSolo'))){const a=kaoEmoPool('emo');if(a.length)return pick(a)}return null}
+function kaoEmoTail(t){t=String(t==null?'':t);if(!t.trim())return t;if(chance(cfg('kaoTail'))){const a=kaoEmoPool('kao');if(a.length){const k=pick(a);if(!t.endsWith(k))t=t.replace(/\s+$/,'')+' '+k}}if(chance(cfg('emoTail'))){const a=kaoEmoPool('emo');if(a.length){const k=pick(a);if(!t.endsWith(k))t=t.replace(/\s+$/,'')+' '+k}}return t}
+window.__kaoEmo={pool:kaoEmoPool,solo:kaoEmoSolo,tail:kaoEmoTail};
 function punctChatText(){
+const solo=kaoEmoSolo();if(solo)return solo;
 if(chance(cfg('punctSolo'))){const p=punctPick();if(p)return p}
-return punctTailText(makeCardText());
+return kaoEmoTail(punctTailText(makeCardText()));
 }
 function punctRender(){
 const box=$('punctList');if(!box)return;
@@ -28293,7 +28303,7 @@ var tries=0;
 </script>
 
 <script>try{document.addEventListener('contextmenu',e=>{if(!e.target.closest('input,textarea,select,[contenteditable]'))e.preventDefault()})}catch(e){}
-/*L_MAIN_END_20261225-25*/</script>
+/*L_MAIN_END_20261226-26*/</script>
 
 <style id="tap-reliability-css">
 /* 点击可靠性：提示/已退场通知不拦点击；行内子元素不抢点击；去掉双击缩放等待 */
