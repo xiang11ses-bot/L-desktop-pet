@@ -2,7 +2,7 @@
 <html lang="zh-Hans">
 <head>
 <meta charset="utf-8">
-<meta name="l-version" content="20261225-13">
+<meta name="l-version" content="20261225-14">
 <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#7d8087">
@@ -3899,6 +3899,109 @@ try{var __m0=mirror();if(__m0)applyMirror(__m0);dots()}catch(e){}
 prefetchPin();
 })();</script>
 
+<script>/* 自动更新 v18（提前到锁屏脚本后立刻跑，不等 3.6MB 尾部脚本/主程式）：
+ * 检查 sw.js 小文件；有新版等新 SW 真正 installed/接管再刷新，不在安装中途刷回旧版；
+ * 锁屏/密码盘不挡更新（刷新后仍是锁屏，无数据丢失）；只有解锁后正在打字才短暂延后。
+ * 发版一起 bump：sw.js VERSION、L_SW_VER、meta l-version＋L_VERSION、L_MAIN_END。 */
+(function(){
+var L_VERSION='20261225-14',L_SW_VER=106;
+var checking=false,pendingVer=null,pendingForce=false,updTimer=null,regRef=null,lastCheck=0,reloading=false,composing=false,busySince=0;
+var hadController=false;try{hadController=!!(navigator.serviceWorker&&navigator.serviceWorker.controller)}catch(e){}
+document.addEventListener('compositionstart',function(){composing=true},true);
+document.addEventListener('compositionend',function(){composing=false},true);
+function lockVisible(){try{var l=document.getElementById('lockScreen');return !!(l&&!l.classList.contains('hidden'))}catch(e){return false}}
+function busy(){if(lockVisible())return false;if(composing)return true;var a=document.activeElement;
+if(a&&(a.tagName==='INPUT'||a.tagName==='TEXTAREA'||a.isContentEditable)&&(a.value||'').length)return true;return false}
+function banner(txt,btn){try{var el=document.getElementById('lUpdBanner');
+if(!el){el=document.createElement('div');el.id='lUpdBanner';
+el.style.cssText='position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 14px);transform:translateX(-50%);z-index:99999;background:rgba(30,30,36,.92);color:#fff;font-size:14px;padding:10px 16px;border-radius:999px;box-shadow:0 6px 24px rgba(0,0,0,.25);display:flex;gap:10px;align-items:center;max-width:92vw';
+document.body.appendChild(el)}
+el.innerHTML='';var sp=document.createElement('span');sp.textContent=txt;el.appendChild(sp);
+if(btn){var b=document.createElement('button');b.textContent='点这里更新';
+b.style.cssText='border:0;background:#fff;color:#222;border-radius:999px;padding:5px 12px;font-size:13px';
+b.onclick=function(){forceReload(pendingVer||'manual')};el.appendChild(b)}
+el.style.display='flex'}catch(e){}}
+function guard(v){try{var m=JSON.parse(localStorage.getItem('l_reloaded_versions')||'{}')||{};var g=m[v];
+return g?{count:Number(g.count||0),at:Number(g.at||0)}:{count:0,at:0}}catch(e){return{count:0,at:0}}}
+function guardSave(v,count){try{var m=JSON.parse(localStorage.getItem('l_reloaded_versions')||'{}')||{};
+m[v]={count:count,at:Date.now()};var ks=Object.keys(m);if(ks.length>12)ks.slice(0,ks.length-12).forEach(function(k){delete m[k]});
+localStorage.setItem('l_reloaded_versions',JSON.stringify(m))}catch(e){}}
+function verCmp(a,b){var pa=String(a).split('-'),pb=String(b).split('-');
+if(pa[0]!==pb[0])return pa[0]>pb[0]?1:-1;var na=Number(pa[1]||0),nb=Number(pb[1]||0);return na===nb?0:(na>nb?1:-1)}
+function isNewer(v){var m=/^sw(\d+)$/.exec(String(v||''));if(m)return Number(m[1])>L_SW_VER;
+m=/^web(\d{8}-\d+)$/.exec(String(v||''));if(m)return verCmp(m[1],L_VERSION)>0;return false}
+function forceReload(v){var url=location.pathname+'?v='+encodeURIComponent(v)+'&lfresh='+Date.now()+'-'+Math.floor(Math.random()*1e9)+(location.hash||'');
+try{location.replace(url)}catch(e){try{location.reload()}catch(_){}}}
+function doReload(v,baseCount){if(reloading)return;reloading=true;guardSave(v,(baseCount||0)+1);
+banner('发现新版本，正在更新…');
+setTimeout(function(){forceReload(v)},350);
+setTimeout(function(){reloading=false;banner('更新还没刷过去',true)},9000)}
+function maybeReload(v,force){if(!v||reloading||!isNewer(v))return;pendingVer=v;if(force)pendingForce=true;
+var g=guard(v),now=Date.now(),elapsed=now-(g.at||0);
+if(!force&&g.count>0&&elapsed>=300000)g={count:0,at:0};
+if(!force&&g.count>=6){banner('新版本还没刷过去',true);
+clearTimeout(updTimer);updTimer=setTimeout(function(){maybeReload(pendingVer,pendingForce)},60000);return}
+if(!force&&g.count>=1&&elapsed<10000){clearTimeout(updTimer);
+updTimer=setTimeout(function(){maybeReload(pendingVer,pendingForce)},10000-elapsed);return}
+if(busy()){if(!busySince)busySince=now;
+if(now-busySince<30000){clearTimeout(updTimer);updTimer=setTimeout(function(){maybeReload(pendingVer,pendingForce)},5000);return}}
+busySince=0;var baseCount=g.count;
+banner('发现新版本，正在更新…');
+/* 等新 SW 真正装好/接管再刷：安装中途刷只会回到旧缓存，还被 guard 挡住 */
+var done=false,go=function(){if(done)return;done=true;doReload(v,baseCount)};
+if(regRef){try{var pr=regRef.update();
+var watch=function(){try{var w=regRef.installing||regRef.waiting;
+if(w){if(w.state==='installed'||w.state==='activated'){try{w.postMessage({type:'SKIP_WAITING'})}catch(_){}setTimeout(go,400);return}
+w.addEventListener('statechange',function(){if(w.state==='installed'||w.state==='activated'){try{w.postMessage({type:'SKIP_WAITING'})}catch(_){}setTimeout(go,400)}});return}
+setTimeout(go,600)}catch(_){go()}};
+if(pr&&pr.then)pr.then(watch,watch);else watch()}catch(e){go()}
+setTimeout(go,5000)}else go()}
+function fetchHead(url,headers){return fetch(url,{cache:'no-store',credentials:'same-origin',headers:headers})
+.then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);
+if(r.body&&r.body.getReader){var rd=r.body.getReader(),buf='',dec=null;try{dec=new TextDecoder()}catch(_){}
+var step=function(){return rd.read().then(function(x){if(x.done||buf.length>8192){try{rd.cancel()}catch(_){}return buf}
+buf+=dec?dec.decode(x.value,{stream:true}):String.fromCharCode.apply(null,x.value);return step()})};return step()}
+return r.text().then(function(t){return t.slice(0,8192)})})}
+function checkUpdate(manual,retry){
+if(typeof fetch==='undefined'||!/^https?:$/.test(location.protocol))return Promise.resolve(null);
+if(document.hidden&&!manual)return Promise.resolve(null);
+var now=Date.now();if(checking)return Promise.resolve(null);
+if(!manual&&!retry&&now-lastCheck<15000)return Promise.resolve(null);
+lastCheck=now;checking=true;if(regRef){try{regRef.update()}catch(_){}}
+var bust=now+'-'+Math.floor(Math.random()*1e9);
+var fail=function(reason){checking=false;
+if(!retry)return new Promise(function(res){setTimeout(function(){res(checkUpdate(manual,1))},manual?1200:8000)});
+if(manual)banner('检查更新失败，请完全关掉页面再打开（不要清网站数据）',true);return null};
+return fetchHead('./sw.js?__vcheck='+bust,{'Cache-Control':'no-cache','Pragma':'no-cache'}).then(function(t){
+var m=t.match(/VERSION\s*=\s*['"]v(\d+)['"]/);var v=m?Number(m[1]):null;
+if(v&&v>L_SW_VER){checking=false;maybeReload('sw'+v,manual);return v}
+return fetchHead('./index.html?__vcheck='+bust,{'Cache-Control':'no-cache','Range':'bytes=0-4095'}).then(function(h){
+checking=false;var mm=h.match(/l-version" content="([\d-]+)"/);
+if(mm&&verCmp(mm[1],L_VERSION)>0){maybeReload('web'+mm[1],manual);return mm[1]}
+if(manual)banner(mm?'已经是最新版了':'检查更新失败，读不到服务器版本',!mm);
+return mm?mm[1]:v})}).catch(function(e){return fail(e&&e.message?e.message:String(e||'网络异常'))})}
+window.__lUpdate={version:L_VERSION,swVer:L_SW_VER,check:checkUpdate,maybeReload:maybeReload,busy:busy,lockVisible:lockVisible,pending:function(){return pendingVer},isNewer:isNewer,guard:guard};
+document.addEventListener('visibilitychange',function(){if(!document.hidden)checkUpdate()});
+window.addEventListener('pageshow',function(){checkUpdate()});
+window.addEventListener('focus',function(){checkUpdate()});
+window.addEventListener('online',function(){checkUpdate()});
+document.addEventListener('pointerdown',function(){checkUpdate()},{passive:true});
+document.addEventListener('click',function(e){if(e.target&&e.target.closest&&e.target.closest('#lCheckUpdate'))checkUpdate(true)},true);
+setInterval(function(){if(!document.hidden)checkUpdate()},20000);
+if(!('serviceWorker' in navigator)||!/^https?:$/.test(location.protocol)){setTimeout(function(){checkUpdate()},300);return}
+navigator.serviceWorker.addEventListener('message',function(e){var d=e.data||{};
+var mv=d.version?Number(String(d.version).replace(/\D/g,'')):null;
+if(d.type==='SW_UPDATED'&&mv&&mv>L_SW_VER)maybeReload('sw'+mv);
+else if(d.type==='SHELL_UPDATED'&&d.shellVersion)maybeReload('web'+d.shellVersion)});
+navigator.serviceWorker.addEventListener('controllerchange',function(){
+if(hadController){if(pendingVer&&isNewer(pendingVer))maybeReload(pendingVer,pendingForce);else checkUpdate()}hadController=true});
+navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).then(function(r){regRef=r;
+try{r.update()}catch(_){}
+if(r.waiting){try{r.waiting.postMessage({type:'SKIP_WAITING'})}catch(_){}}
+r.addEventListener('updatefound',function(){var w=r.installing;
+if(w)w.addEventListener('statechange',function(){if(w.state==='installed'&&navigator.serviceWorker.controller)checkUpdate()})});
+setTimeout(function(){checkUpdate()},300)}).catch(function(){setTimeout(function(){checkUpdate()},300)});
+})();</script>
 <main class="phone" id="phone"><div class="statusbar" aria-hidden="true"></div>
 
 <!-- 主屏幕 -->
@@ -4274,7 +4377,7 @@ prefetchPin();
 <div id="wgtMoreBox"></div>
 </div>
 <div class="set-sec hidden" id="sec-huohua"></div>
-<div class="set-sec hidden" id="sec-data"><div class="settings-card"><h3>数据管理与备份</h3><p>将所有 APP 数据、设置、图片素材及立绘一起备份为 JSON。备份可能包含个人聊天、账号设置等资料，请妥善保管。导入会替换当前 APP 数据，请先确认。</p><div class="backup-actions"><button class="pri" id="exportFullBackup">⬇ 导出完整备份</button><button id="chooseFullBackup">⬆ 导入备份</button><button id="mergeChatBackup">🔀 合并旧备份（补缺不覆盖）</button></div><input id="fullBackupInput" type="file" accept=".json,application/json" style="display:none"><input id="mergeChatInput" type="file" accept=".json,application/json" style="display:none"><p class="subnote" style="margin-top:8px">「合并旧备份」：把旧备份里缺少的聊天、商城订单（物流卡片）、转账/红包/亲属卡明细，以及聊天用到的图片、视频一起补回来；已有的记录和当前余额、设置都不会被覆盖。</p><div id="backupStatus" class="subnote" style="margin-top:10px">尚未执行备份操作</div></div><div class="settings-card" style="margin-top:12px"><h3>网络与本地数据状态</h3><div id="offStatus" class="subnote" style="white-space:pre-line">检测中…</div><div class="backup-actions"><button id="offPersist">申请持久化存储</button><button id="offCheck">检查本地数据</button></div></div><div class="settings-card" style="margin-top:12px"><h3>网站更新</h3><div class="subnote" id="lVerInfo">当前版本：20261225-13</div><div class="backup-actions"><button id="lCheckUpdate">检查更新</button></div><div class="subnote">打开网站、切回前台、点按屏幕时会自动检查，停留时每分钟也会检查；有新版会自动刷新一次，不用自己反复刷新。不要清浏览器网站数据，会删掉聊天记录和语音库。</div></div></div>
+<div class="set-sec hidden" id="sec-data"><div class="settings-card"><h3>数据管理与备份</h3><p>将所有 APP 数据、设置、图片素材及立绘一起备份为 JSON。备份可能包含个人聊天、账号设置等资料，请妥善保管。导入会替换当前 APP 数据，请先确认。</p><div class="backup-actions"><button class="pri" id="exportFullBackup">⬇ 导出完整备份</button><button id="chooseFullBackup">⬆ 导入备份</button><button id="mergeChatBackup">🔀 合并旧备份（补缺不覆盖）</button></div><input id="fullBackupInput" type="file" accept=".json,application/json" style="display:none"><input id="mergeChatInput" type="file" accept=".json,application/json" style="display:none"><p class="subnote" style="margin-top:8px">「合并旧备份」：把旧备份里缺少的聊天、商城订单（物流卡片）、转账/红包/亲属卡明细，以及聊天用到的图片、视频一起补回来；已有的记录和当前余额、设置都不会被覆盖。</p><div id="backupStatus" class="subnote" style="margin-top:10px">尚未执行备份操作</div></div><div class="settings-card" style="margin-top:12px"><h3>网络与本地数据状态</h3><div id="offStatus" class="subnote" style="white-space:pre-line">检测中…</div><div class="backup-actions"><button id="offPersist">申请持久化存储</button><button id="offCheck">检查本地数据</button></div></div><div class="settings-card" style="margin-top:12px"><h3>网站更新</h3><div class="subnote" id="lVerInfo">当前版本：20261225-14</div><div class="backup-actions"><button id="lCheckUpdate">检查更新</button></div><div class="subnote">打开网站、切回前台、点按屏幕时会自动检查，停留时每分钟也会检查；有新版会自动刷新一次，不用自己反复刷新。不要清浏览器网站数据，会删掉聊天记录和语音库。</div></div></div>
 <!-- 机率 -->
 <div class="set-sec hidden" id="sec-voicelib">
 <div class="settings-card">
@@ -5378,7 +5481,7 @@ var __pinOpen=p&&l0&&!p.classList.contains('hidden')&&!l0.classList.contains('hi
 if(__pinOpen&&__waited<25000){__waited+=100;setTimeout(goMain,100);return}
 /* 鎖屏還在、她還沒點：先讓出約0.9秒給第一下點擊開密碼盤，避免主程式執行把點擊堵在後面；
    已解鎖或已排隊等進入則立刻跑，不拖桌面 */
-if(l0&&!l0.classList.contains('hidden')&&!window.__earlyUnlocked&&!window.__lockTapQueued&&__waited<900){__waited+=100;setTimeout(goMain,100);return}
+if(l0&&!l0.classList.contains('hidden')&&!window.__earlyUnlocked&&!window.__lockTapQueued&&__waited<3000){__waited+=100;setTimeout(goMain,100);return}
 try{var src=document.getElementById('mainApp').textContent;if(src.indexOf('window.__appReady=1')<0){window.__bootErr='文件不完整：只读到'+Math.round(src.length/1024)+'KB，请重新导入完整的 index.html';if(window.__showFail)window.__showFail()}else{var s=document.createElement('script');s.textContent=src;document.body.append(s);if(!window.__appReady&&!window.__bootErr){window.__bootErr='语法错误或启动中断';if(window.__showFail)window.__showFail()}}}catch(e){window.__bootErr=String(e&&e.message||e)}
 var l=document.getElementById('lockScreen');if(l&&window.__appReady)l.classList.remove('booting');
 })});
@@ -22695,124 +22798,7 @@ var iv=setInterval(function(){
 }catch(e){}
 })();
 </script>
-<script>
-/* Service Worker + 自动更新 v17：打开/切回前台/联网/点按/每60秒检查 sw.js 版本（只抓小文件），
- * 有新版先让新 SW 接管再自动刷新一次；正在打字（输入框聚焦且有字）时延后。
- * v16 病因：版本检查 fetch 被旧 SW 的 ignoreSearch 快取匹配到旧 sw.js，永远读到旧版。
- * 以后每次发版记得一起 bump：sw.js 的 VERSION、下面 L_SW_VER、meta l-version＋L_VERSION、文件尾部 L_MAIN_END 标记。 */
-(function(){
-var L_VERSION='20261225-13',L_SW_VER=105;
-var checking=false,pendingVer=null,pendingForce=false,updTimer=null,regRef=null,lastCheck=0,waitingSW=false,reloading=false,busySince=0,hintShown=false;
-var hadController=false;try{hadController=!!(navigator.serviceWorker&&navigator.serviceWorker.controller)}catch(e){}
-function lockVisible(){try{var l=document.getElementById('lockScreen');return !!(l&&!l.classList.contains('hidden'))}catch(e){return false}}
-var composing=false;
-document.addEventListener('compositionstart',function(){composing=true},true);
-document.addEventListener('compositionend',function(){composing=false},true);
-function pinOpen(){try{var p=document.getElementById('pinEntry');return !!(lockVisible()&&p&&!p.classList.contains('hidden'))}catch(e){return false}}
-function busy(){if(pinOpen())return true;if(lockVisible())return false;if(composing)return true;var a=document.activeElement;if(!a)return false;
-if(a.tagName==='INPUT'||a.tagName==='TEXTAREA'||a.isContentEditable)return true;return false}
-function guard(v){try{var m=JSON.parse(localStorage.getItem('l_reloaded_versions')||'{}')||{};
-var g=m[v];return g?{count:Number(g.count||0),at:Number(g.at||0)}:{count:0,at:0}}catch(e){return{count:0,at:0}}}
-function guardSave(v,count){try{var m=JSON.parse(localStorage.getItem('l_reloaded_versions')||'{}')||{};
-m[v]={count:count,at:Date.now()};var ks=Object.keys(m);if(ks.length>12)ks.slice(0,ks.length-12).forEach(function(k){delete m[k]});
-localStorage.setItem('l_reloaded_versions',JSON.stringify(m))}catch(e){}}
-function doReload(v,baseCount){if(reloading)return;reloading=true;var g=guard(v);
-guardSave(v,(baseCount!=null?baseCount:g.count)+1);
-try{toast('发现新版本，正在更新…')}catch(_){}
-var url=location.pathname+'?v='+encodeURIComponent(v)+'&lfresh='+Date.now()+'-'+Math.floor(Math.random()*1e9)+(location.hash||'');
-window.__lReloadAttempt=url;
-setTimeout(function(){try{location.replace(url)}catch(e){try{location.reload()}catch(_){}}},500);
-setTimeout(function(){try{location.reload()}catch(_){}},6000);
-setTimeout(function(){reloading=false;try{toast('更新没刷过去，请完全关掉页面再打开（不要清网站数据）')}catch(_){}},11000)}
-function isNewer(v){
-var m=/^sw(\d+)$/.exec(String(v||''));if(m)return Number(m[1])>L_SW_VER;
-m=/^web(\d{8}-\d+)$/.exec(String(v||''));if(m)return verCmp(m[1],L_VERSION)>0;
-return false}
-function maybeReload(v,force){
-if(!v||reloading||!isNewer(v))return;
-pendingVer=v;if(force)pendingForce=true;
-var g=guard(v),now=Date.now(),elapsed=now-(g.at||0);
-/* 刷一次沒刷過去（舊 SW 供舊 shell）不能永久卡舊版：間隔45秒可再刷，最多4次；
-   超過10分鐘視為新一輪重新計次；手動檢查更新直接繞過間隔與次數 */
-if(!force&&g.count>0&&elapsed>=600000)g={count:0,at:0};
-if(!force&&g.count>=4){if(!hintShown){hintShown=true;try{toast('新版本还没刷过去，请完全关掉页面再打开（不要清网站数据）')}catch(_){}}
-clearTimeout(updTimer);updTimer=setTimeout(function(){maybeReload(pendingVer,pendingForce)},Math.max(60000,600000-elapsed));return}
-if(!force&&g.count>=1&&elapsed<45000){clearTimeout(updTimer);
-updTimer=setTimeout(function(){maybeReload(pendingVer,pendingForce)},45000-elapsed);return}
-if(busy()){clearTimeout(updTimer);updTimer=setTimeout(function(){maybeReload(pendingVer,pendingForce)},15000);return}
-var baseCount=g.count;
-if(regRef&&!waitingSW){waitingSW=true;var done=false;
-var go=function(){if(done)return;done=true;waitingSW=false;doReload(v,baseCount)};
-try{var pr=regRef.update();if(pr&&pr.then)pr.then(function(){setTimeout(go,800)},go);else setTimeout(go,800)}catch(e){go()}
-setTimeout(go,6000);return}
-if(!waitingSW)doReload(v,baseCount)}
-function verCmp(a,b){var pa=String(a).split('-'),pb=String(b).split('-');
-if(pa[0]!==pb[0])return pa[0]>pb[0]?1:-1;var na=Number(pa[1]||0),nb=Number(pb[1]||0);
-return na===nb?0:(na>nb?1:-1)}
-function fetchHead(url,headers){return fetch(url,{cache:'no-store',credentials:'same-origin',headers:headers})
-.then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);
-if(r.body&&r.body.getReader){var rd=r.body.getReader(),buf='',dec=null;
-try{dec=new TextDecoder()}catch(_){}
-var step=function(){return rd.read().then(function(x){
-if(x.done||buf.length>8192){try{rd.cancel()}catch(_){}return buf}
-buf+=dec?dec.decode(x.value,{stream:true}):String.fromCharCode.apply(null,x.value);
-return step()})};return step()}
-return r.text().then(function(t){return t.slice(0,8192)})})}
-function checkUpdate(manual,retry){
-if(typeof fetch==='undefined'||!/^https?:$/.test(location.protocol))return Promise.resolve(null);
-if(document.hidden&&!manual)return Promise.resolve(null);
-if(!manual&&pinOpen())return Promise.resolve(null);
-var now=Date.now();
-if(checking)return Promise.resolve(null);
-if(!manual&&!retry&&now-lastCheck<60000)return Promise.resolve(null);
-lastCheck=now;checking=true;
-if(regRef){try{regRef.update()}catch(_){}}
-var bust=now+'-'+Math.floor(Math.random()*1e9);
-var fail=function(reason){checking=false;
-if(!retry)return new Promise(function(res){setTimeout(function(){res(checkUpdate(manual,1))},manual?1500:12000)});
-if(manual){try{toast('检查更新失败：'+reason+'，请完全关掉页面再打开试试（不要清网站数据）')}catch(_){}}
-return null};
-return fetchHead('./sw.js?__vcheck='+bust,{'Cache-Control':'no-cache','Pragma':'no-cache'})
-.then(function(t){
-var m=t.match(/VERSION\s*=\s*['"]v(\d+)['"]/);var v=m?Number(m[1]):null;
-if(v&&v>L_SW_VER){checking=false;maybeReload('sw'+v,manual);return v}
-return fetchHead('./index.html?__vcheck='+bust,{'Cache-Control':'no-cache','Range':'bytes=0-4095'})
-.then(function(h){checking=false;
-var mm=h.match(/l-version" content="([\d-]+)"/);
-if(mm&&verCmp(mm[1],L_VERSION)>0){maybeReload('web'+mm[1],manual);return mm[1]}
-if(v!==null&&v<L_SW_VER){
-if(!retry){if(manual){try{toast('读到旧缓存，正在重新检查…')}catch(_){}}
-return new Promise(function(res){setTimeout(function(){res(checkUpdate(manual,1))},manual?1500:10000)})}
-if(manual){try{toast('服务器还是旧版 v'+v+'，请完全关掉页面再打开（不要清网站数据）')}catch(_){}}
-return v}
-if(manual){try{toast(mm?'已经是最新版了':'检查更新失败：读不到服务器版本，请完全关掉页面再打开试试')}catch(_){}}
-return mm?mm[1]:v});
-return v}).catch(function(e){
-return fail(e&&e.message?e.message:String(e||'网络异常'))})}
-window.__lUpdate={version:L_VERSION,swVer:L_SW_VER,check:checkUpdate,maybeReload:maybeReload,busy:busy,lockVisible:lockVisible,pending:function(){return pendingVer},isNewer:isNewer,guard:guard};
-document.addEventListener('visibilitychange',function(){if(!document.hidden)checkUpdate()});
-window.addEventListener('pageshow',function(){checkUpdate()});
-window.addEventListener('focus',function(){checkUpdate()});
-window.addEventListener('online',function(){checkUpdate()});
-document.addEventListener('pointerdown',function(){checkUpdate()},{passive:true});
-setInterval(function(){if(!document.hidden)checkUpdate()},60*1000);
-var cb=document.getElementById('lCheckUpdate');if(cb)cb.onclick=function(){checkUpdate(true)};
-if(!('serviceWorker' in navigator)||!/^https?:$/.test(location.protocol))return;
-navigator.serviceWorker.addEventListener('message',function(e){
-var d=e.data||{};var mv=d.version?Number(String(d.version).replace(/\D/g,'')):null;
-if(d.type==='SW_UPDATED'&&mv&&mv>L_SW_VER)maybeReload('sw'+mv);
-else if(d.type==='SHELL_UPDATED'&&d.shellVersion)maybeReload('web'+d.shellVersion);
-});
-navigator.serviceWorker.addEventListener('controllerchange',function(){
-if(hadController){if(pendingVer&&isNewer(pendingVer))maybeReload(pendingVer,pendingForce);else checkUpdate()}hadController=true});
-navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).then(function(r){regRef=r;
-try{r.update()}catch(_){}
-if(r.waiting){try{r.waiting.postMessage({type:'SKIP_WAITING'})}catch(_){}checkUpdate()}
-r.addEventListener('updatefound',function(){var w=r.installing;if(w)w.addEventListener('statechange',function(){
-if(w.state==='installed'&&navigator.serviceWorker.controller)checkUpdate()})});
-setTimeout(function(){checkUpdate()},800);
-}).catch(function(){setTimeout(function(){checkUpdate()},800)});
-})();</script>
+<script>/* 自动更新已提前到锁屏脚本后（v18），此处不再重复 */</script>
 <style id="notes-light">
 #phone .wg-clock{background:linear-gradient(160deg,#fff,#f0f2f7);color:#2b2d33;border-color:#fff}
 #phone #musicScreen{background:linear-gradient(#fff,#eef0f5);color:#2b2d33}
@@ -27998,7 +27984,7 @@ var tries=0;
 </script>
 
 <script>try{document.addEventListener('contextmenu',e=>{if(!e.target.closest('input,textarea,select,[contenteditable]'))e.preventDefault()})}catch(e){}
-/*L_MAIN_END_20261225-13*/</script>
+/*L_MAIN_END_20261225-14*/</script>
 
 <style id="tap-reliability-css">
 /* 点击可靠性：提示/已退场通知不拦点击；行内子元素不抢点击；去掉双击缩放等待 */

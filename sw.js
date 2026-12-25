@@ -2,7 +2,7 @@
 /* L · Pocket Companion — Service Worker（离线优先 · 安全更新）
  * 改了 sw.js 本身或想强制所有设备换新缓存时，把 VERSION 加 1 即可。
  * 发版四件套一起 bump：本文件 VERSION、index 的 L_SW_VER、meta l-version＋L_VERSION、index 尾部 L_MAIN_END 标记。 */
-const VERSION='v105';
+const VERSION='v106';
 const CACHE='l-companion-'+VERSION;          // 程序外壳（随版本更换）
 const RUNTIME='l-companion-runtime';         // 运行时资源（图片、字体等，跨版本保留）
 const KEEP=[CACHE,RUNTIME];
@@ -28,7 +28,10 @@ const res=await fetch('./index.html?lfresh='+Date.now()+'-'+Math.random(),{cache
 if(!res.ok||!(await validShell(res)))throw new Error('index.html 预缓存不完整，放弃本次更新');
 await cache.put('./index.html',res.clone());
 await cache.put('./',res);
-for(const f of CORE.slice(1).concat(ASSETS)){try{await cache.add(new Request(f,{cache:'reload'}))}catch(_){}}   // 单个资源失败不影响整体安装
+/* 圖標/立繪不擋安裝：逐個抓完才 skipWaiting 會讓更新在 4G 上拖很久、頁面先刷回舊版。
+   外殼就緒立刻接管，資源背景補（失敗也沒關係，運行時快取會填） */
+(async()=>{try{const c=await caches.open(CACHE);
+for(const f of CORE.slice(1).concat(ASSETS)){try{if(!(await c.match(f)))await c.add(new Request(f,{cache:'reload'}))}catch(_){}}}catch(_){}})();
 }catch(err){
 try{await caches.delete(CACHE)}catch(_){}
 throw err; // 安装失败 → 浏览器继续使用旧版 Service Worker，不影响现有使用
@@ -84,7 +87,7 @@ if(navUrl.searchParams.has('lfresh')||navUrl.searchParams.has('v')){
  await cache.put('./index.html',res.clone());await cache.put('./',res.clone());return res}}catch(_){}
 }
 const cached=(await caches.match('./index.html'))||(await caches.match('./'));
-if(cached&&(await validShell(cached))){event.waitUntil(updateShell());return cached}
+if(cached&&(await validShell(cached)))return cached /* 不再每次開站背景下載 3.7MB 外殼跟鎖屏搶網路/CPU；新版由頁面更新檢查+SW 安裝接管 */
 /* 无缓存 / 缓存已被截断污染：绕过 HTTP 缓存抓一份完整的并修复缓存 */
 try{
 const res=await fetch('./index.html?lfresh='+Date.now(),{cache:'no-store'});
@@ -135,6 +138,7 @@ cs.forEach(c=>c.postMessage({type:'SHELL_UPDATED',version:VERSION,shellVersion:n
 /* 其他资源：优先缓存，同时后台刷新（stale-while-revalidate） */
 async function handleAsset(event,req,sameOrigin){
 const cached=(await caches.match(req))||(sameOrigin&&/\.png$/i.test(new URL(req.url).pathname)?await caches.match(req,{ignoreSearch:true}):undefined);   // 仅立绘图片可忽略版本参数；sw.js/其他一律精確匹配，避免讀到舊版
+if(cached)return cached; /* 快取優先且不背景重抓：每次開站重抓全部圖標/字體正是鎖屏卡的原因之一；資源帶版本號、隨 SW 版換快取 */
 const fetching=fetch(req,{cache:'no-cache'}).then(async res=>{
 if(res&&(res.status===200||res.type==='opaque')){
 const name=sameOrigin&&isCore(req.url)?CACHE:RUNTIME;
@@ -146,7 +150,6 @@ if(name===RUNTIME)trimRuntime(cache);
 }
 return res;
 }).catch(()=>null);
-if(cached){event.waitUntil(fetching);return cached}
 const res=await fetching;
 return res||new Response('',{status:504,statusText:'Offline'});
 }
