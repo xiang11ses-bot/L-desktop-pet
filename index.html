@@ -2,7 +2,7 @@
 <html lang="zh-Hans">
 <head>
 <meta charset="utf-8">
-<meta name="l-version" content="20261225-6">
+<meta name="l-version" content="20261225-7">
 <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#7d8087">
@@ -272,7 +272,7 @@ html,body,#phone,#homeScreen{overscroll-behavior:none}
 .th-voice-wrap{margin-top:5px;max-width:100%}
 .th-voice.voice-b{display:flex;flex-wrap:nowrap;align-items:center;gap:7px;height:36px;box-sizing:border-box;border:1px solid #e6e6e6;border-radius:999px;padding:0 12px 0 5px;background:#fafafa;color:#111;width:fit-content;max-width:100%;min-width:0}
 .th-voice .v-play{width:26px;height:26px;min-width:26px;min-height:26px;aspect-ratio:1/1;flex:none;flex-shrink:0;background:#111;color:#fff;font-size:10px}
-.th-voice .v-bars{width:auto;flex:1 1 auto;min-width:40px;height:18px;gap:2px;overflow:hidden}
+.th-voice .v-bars{width:auto;flex:1 1 auto;min-width:8px;height:18px;gap:2px;overflow:hidden}
 .th-voice .v-bars i{opacity:.65}
 .th-voice .v-dur{font-size:12.5px;color:#888;flex:none;white-space:nowrap;line-height:1}
 .th-voice.vl-gone{width:auto!important}
@@ -1690,16 +1690,17 @@ body.app-active[data-screen="icityScreen"]:has(#icityScreen.ic-dark) .statusbar{
 #igChatScreen .ig-rec-time{font-variant-numeric:tabular-nums;font-weight:600;flex:none}
 #igChatScreen .ig-rec-hint{color:#8a8e99;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #igChatScreen .ig-rec-bar.cancel .ig-rec-hint,#igChatScreen .ig-rec-bar.cancel .ig-rec-time{color:#e5484d}
-.voice-b{display:flex;align-items:center;gap:8px;min-width:120px}
+.voice-b{display:flex;align-items:center;gap:8px;box-sizing:border-box}
 .v-play{flex:none;flex-shrink:0;width:28px;height:28px;min-width:28px;min-height:28px;aspect-ratio:1/1;border-radius:50%;border:0;background:rgba(120,125,140,.2);color:inherit;font-size:11px;display:grid;place-items:center;cursor:pointer;padding:0;box-sizing:border-box}
-.v-bars{flex:none;width:56px;display:flex;align-items:center;gap:2px;height:22px}
-.v-bars i{flex:none;width:2px;background:currentColor;opacity:.55;border-radius:2px}
+.v-bars{flex:1 1 auto;min-width:8px;width:auto;display:flex;align-items:center;gap:2px;height:22px;overflow:hidden}
+.v-bars i{flex:1 1 2px;min-width:2px;max-width:3px;background:currentColor;opacity:.55;border-radius:2px}
 .voice-b.vl-gone .v-bars{width:auto}
-.v-dur{flex:none;font-size:12px;opacity:.75}
+.v-dur{flex:none;font-size:12px;opacity:.75;white-space:nowrap}
 .voice-b{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;flex-wrap:wrap}
+.voice-b>.im-quote{flex:1 1 100%}
 .vl-tr{flex:1 1 100%;font-size:13px;line-height:1.55;opacity:.85;border-top:1px solid rgba(128,128,140,.25);padding-top:6px;margin-top:2px;white-space:pre-wrap;word-break:break-word}
 .voice-b.vl-gone{opacity:.55}
-.vl-gone-txt{flex:1;font-size:12.5px;opacity:.8}
+.vl-gone-txt{flex:1;font-size:12.5px;opacity:.8;white-space:nowrap}
 .vl-row{display:flex;align-items:center;gap:10px;padding:10px 2px;border-bottom:1px solid #f3f4f5}
 .vl-row:last-child{border-bottom:0}
 .vl-row.vl-meta{flex:1;min-width:0}
@@ -3059,8 +3060,8 @@ body{background:#eceef2}
 #chatScreen .chat-name{align-self:flex-start;max-width:100%;margin:0 2px 3px;color:var(--wxb-sub);font-size:11px;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #chatScreen .chat-message.mine .chat-name{align-self:flex-end;text-align:right}
 #chatScreen .chat-bubble{border-radius:6px;padding:9px 12px;background:var(--wxb-him);color:var(--wxb-ink);box-shadow:none;line-height:1.45;width:fit-content;min-width:0;max-width:min(74vw,340px);box-sizing:border-box;overflow-wrap:anywhere}
-#chatScreen .chat-col>.chat-bubble.voice-b{display:flex;align-items:center;gap:8px;width:fit-content;min-width:150px;max-width:min(62vw,260px);flex-wrap:wrap;text-align:left}
-#chatScreen .chat-bubble.voice-b .v-play,#chatScreen .chat-bubble.voice-b .v-bars,#chatScreen .chat-bubble.voice-b .v-dur{flex:none;white-space:nowrap}
+#chatScreen .chat-col>.chat-bubble.voice-b{display:flex;align-items:center;gap:8px;width:fit-content;min-width:0;max-width:min(62vw,260px);flex-wrap:wrap;text-align:left}
+#chatScreen .chat-bubble.voice-b .v-play,#chatScreen .chat-bubble.voice-b .v-dur{flex:none;white-space:nowrap}
 #chatScreen .chat-col>.chat-quote,#chatScreen .chat-col>.chat-translation{width:fit-content!important;min-width:0;max-width:min(72vw,330px);box-sizing:border-box}
 #chatScreen .chat-bubble:before{top:12px;left:-5px;border-width:5px;border-right-color:var(--wxb-him)}
 #chatScreen .chat-message.mine .chat-bubble{background:var(--wxb-me);color:#111}
@@ -3122,7 +3123,7 @@ body{background:#eceef2}
 #chatScreen .chat-message.mine .chat-col{align-items:flex-end!important}
 #chatScreen .chat-col>.chat-bubble{width:fit-content!important;min-width:0!important;max-width:min(74vw,340px)!important;flex:none!important;margin-left:0!important;margin-right:0!important;box-sizing:border-box!important}
 #chatScreen .chat-col>.chat-bubble:not(.voice-b){display:block!important}
-#chatScreen .chat-col>.chat-bubble.voice-b{display:flex!important;min-width:min(150px,62vw)!important;max-width:min(62vw,260px)!important}
+#chatScreen .chat-col>.chat-bubble.voice-b{display:flex!important;min-width:0!important;max-width:min(62vw,260px)!important}
 #chatScreen .chat-message:not(.mine) .chat-col>.chat-bubble{align-self:flex-start!important}
 #chatScreen .chat-message.mine .chat-col>.chat-bubble{align-self:flex-end!important}
 #chatScreen .chat-col>.chat-quote,#chatScreen .chat-col>.chat-translation,#chatScreen .chat-col>.chat-name,#chatScreen .chat-col>.chat-petcard-tag{width:fit-content!important;min-width:0!important;max-width:min(72vw,330px)!important;flex:none!important;box-sizing:border-box!important}
@@ -4222,7 +4223,7 @@ l.addEventListener('click',tap);
 <div id="wgtMoreBox"></div>
 </div>
 <div class="set-sec hidden" id="sec-huohua"></div>
-<div class="set-sec hidden" id="sec-data"><div class="settings-card"><h3>数据管理与备份</h3><p>将所有 APP 数据、设置、图片素材及立绘一起备份为 JSON。备份可能包含个人聊天、账号设置等资料，请妥善保管。导入会替换当前 APP 数据，请先确认。</p><div class="backup-actions"><button class="pri" id="exportFullBackup">⬇ 导出完整备份</button><button id="chooseFullBackup">⬆ 导入备份</button><button id="mergeChatBackup">🔀 合并旧备份（补缺不覆盖）</button></div><input id="fullBackupInput" type="file" accept=".json,application/json" style="display:none"><input id="mergeChatInput" type="file" accept=".json,application/json" style="display:none"><p class="subnote" style="margin-top:8px">「合并旧备份」：把旧备份里缺少的聊天、商城订单（物流卡片）、转账/红包/亲属卡明细，以及聊天用到的图片、视频一起补回来；已有的记录和当前余额、设置都不会被覆盖。</p><div id="backupStatus" class="subnote" style="margin-top:10px">尚未执行备份操作</div></div><div class="settings-card" style="margin-top:12px"><h3>网络与本地数据状态</h3><div id="offStatus" class="subnote" style="white-space:pre-line">检测中…</div><div class="backup-actions"><button id="offPersist">申请持久化存储</button><button id="offCheck">检查本地数据</button></div></div><div class="settings-card" style="margin-top:12px"><h3>网站更新</h3><div class="subnote" id="lVerInfo">当前版本：20261225-6</div><div class="backup-actions"><button id="lCheckUpdate">检查更新</button></div><div class="subnote">打开网站、切回前台、点按屏幕时会自动检查，停留时每分钟也会检查；有新版会自动刷新一次，不用自己反复刷新。不要清浏览器网站数据，会删掉聊天记录和语音库。</div></div></div>
+<div class="set-sec hidden" id="sec-data"><div class="settings-card"><h3>数据管理与备份</h3><p>将所有 APP 数据、设置、图片素材及立绘一起备份为 JSON。备份可能包含个人聊天、账号设置等资料，请妥善保管。导入会替换当前 APP 数据，请先确认。</p><div class="backup-actions"><button class="pri" id="exportFullBackup">⬇ 导出完整备份</button><button id="chooseFullBackup">⬆ 导入备份</button><button id="mergeChatBackup">🔀 合并旧备份（补缺不覆盖）</button></div><input id="fullBackupInput" type="file" accept=".json,application/json" style="display:none"><input id="mergeChatInput" type="file" accept=".json,application/json" style="display:none"><p class="subnote" style="margin-top:8px">「合并旧备份」：把旧备份里缺少的聊天、商城订单（物流卡片）、转账/红包/亲属卡明细，以及聊天用到的图片、视频一起补回来；已有的记录和当前余额、设置都不会被覆盖。</p><div id="backupStatus" class="subnote" style="margin-top:10px">尚未执行备份操作</div></div><div class="settings-card" style="margin-top:12px"><h3>网络与本地数据状态</h3><div id="offStatus" class="subnote" style="white-space:pre-line">检测中…</div><div class="backup-actions"><button id="offPersist">申请持久化存储</button><button id="offCheck">检查本地数据</button></div></div><div class="settings-card" style="margin-top:12px"><h3>网站更新</h3><div class="subnote" id="lVerInfo">当前版本：20261225-7</div><div class="backup-actions"><button id="lCheckUpdate">检查更新</button></div><div class="subnote">打开网站、切回前台、点按屏幕时会自动检查，停留时每分钟也会检查；有新版会自动刷新一次，不用自己反复刷新。不要清浏览器网站数据，会删掉聊天记录和语音库。</div></div></div>
 <!-- 机率 -->
 <div class="set-sec hidden" id="sec-voicelib">
 <div class="settings-card">
@@ -17253,6 +17254,13 @@ a.play().catch(fail);
 function voiceBubble(x,cls){
 const d=mel('div',cls+' voice-b');
 if(x.vl)d.dataset.vl=x.vl;
+/* 語音條寬度按時長適配氣泡：短窄長寬、60 秒封頂；inline !important 讓自訂氣泡 CSS 下也不被撐寬 */
+const vw=Math.round(98+Math.min(Math.max(x.dur||0,0),60)*2.1);
+d.dataset.vw=vw;
+d.style.setProperty('width',vw+'px','important');
+d.style.setProperty('min-width','0','important');
+d.style.setProperty('max-width','min(68vw,232px)','important');
+d.style.setProperty('box-sizing','border-box','important');
 const b=mel('button','v-play','▶');b.type='button';
 b.onclick=e=>{e.stopPropagation();if(x.vl)vlPlayMsg(x,b,d);else voiceTogglePlay(x.u,b)};
 const bars=mel('span','v-bars');
@@ -17328,7 +17336,7 @@ function vlList(){return[...vlCache.values()].sort((a,b)=>(b.ts||0)-(a.ts||0))}
 function vlPick(){const a=vlList();return a.length?pick(a):null}
 function vlMaybe(cfgKey){try{if(!chance(cfg(cfgKey)))return null;return vlPick()}catch(e){return null}}
 function vlTextOf(x){const e=x&&x.vl?vlCache.get(x.vl):null;const t=e?(e.text||''):((x&&x.vt)||'');return t.trim()?t:'无'}
-function vlMarkGone(d,b){try{d.classList.add('vl-gone');if(b)b.textContent='✕';const bars=d.querySelector('.v-bars');if(bars){bars.replaceChildren();bars.append(mel('span','vl-gone-txt','语音已失效'))}}catch(e){}}
+function vlMarkGone(d,b){try{d.classList.add('vl-gone');d.style.setProperty('width','fit-content','important');d.style.setProperty('min-width','0','important');d.style.setProperty('max-width','min(74vw,320px)','important');if(b)b.textContent='✕';const bars=d.querySelector('.v-bars');if(bars){bars.replaceChildren();bars.append(mel('span','vl-gone-txt','语音已失效'))}}catch(e){}}
 function vlToggleTr(el,x){
 try{getSelection().removeAllRanges()}catch(e){}
 if(!el)return;
@@ -17339,6 +17347,17 @@ if(!tr&&bub.parentElement)tr=bub.parentElement.querySelector(':scope > .vl-tr');
 if(!tr){tr=mel('div','vl-tr hidden');bub.append(tr)}
 tr.textContent=vlTextOf(x);
 tr.classList.toggle('hidden');
+if(tr.parentElement===bub&&!bub.classList.contains('vl-gone')){
+const vw=bub.dataset.vw||'98';
+if(tr.classList.contains('hidden')){
+bub.style.setProperty('width',vw+'px','important');
+bub.style.setProperty('min-width','0','important');
+bub.style.setProperty('max-width','min(68vw,232px)','important');
+}else{
+bub.style.setProperty('width','fit-content','important');
+bub.style.setProperty('min-width',vw+'px','important');
+bub.style.setProperty('max-width','min(74vw,320px)','important');
+}}
 }
 async function vlPlayMsg(x,btn,bub){
 try{
@@ -20020,7 +20039,6 @@ else main.append(mel('div','th-sticker-gone','[表情包已删除]'));
 }else if(x.k==='v'){
 const vw=mel('div','th-voice-wrap');
 const vb=voiceBubble(x,'th-voice');
-vb.style.width=(140+Math.min(Math.max(x.dur||0,0),30)*4)+'px';
 vw.append(vb);
 const vtr=vb.querySelector('.vl-tr');
 if(vtr){vtr.className='vl-tr th-voice-tr hidden';vw.append(vtr)}
@@ -21195,7 +21213,7 @@ if(a==='wx')css+=bubQuoteCss(src);/* 微信引用胶囊跟随自定义气泡底�
 const sp=':is('+A.me+','+A.him+')';
 css+=sp+'.voice-b{display:flex!important;flex-direction:row!important;flex-wrap:wrap!important;align-items:center!important;height:auto!important;min-height:0!important;max-height:none!important;aspect-ratio:auto!important;width:fit-content!important;max-width:min(74vw,320px)!important;padding:10px 14px!important;box-sizing:border-box!important;text-align:left!important}\n';
 css+=sp+'.voice-b>.v-play{flex:none!important;flex-shrink:0!important;width:28px!important;height:28px!important;min-width:28px!important;min-height:28px!important;aspect-ratio:1/1!important;border-radius:50%!important;padding:0!important;box-sizing:border-box!important}\n';
-css+=sp+'.voice-b>.v-bars,'+sp+'.voice-b>.v-dur{flex:none!important;height:auto!important;min-height:0!important}\n';
+css+=sp+'.voice-b>.v-bars{flex:1 1 auto!important;min-width:8px!important;height:auto!important;min-height:0!important}'+sp+'.voice-b>.v-dur{flex:none!important;height:auto!important;min-height:0!important}\n';
 css+=sp+'.voice-b>.vl-tr{flex:1 1 100%!important;width:auto!important;height:auto!important;min-height:0!important;max-height:none!important}\n';
 css+=sp+'.moru-money-b,'+sp+'.moru-card-b,'+sp+'.ig-scard{height:auto!important;min-height:0!important;max-height:none!important;aspect-ratio:auto!important;width:fit-content!important;max-width:min(82vw,350px)!important;padding:8px!important;box-sizing:border-box!important}\n';
 css+=sp+'.moru-quote-b,'+sp+'.ig-qb{height:auto!important;min-height:0!important;max-height:none!important;aspect-ratio:auto!important}\n';
@@ -21902,7 +21920,7 @@ let src=bubStrip(cfg.css);if(src.trim()&&!src.includes('{'))src='.all{'+src+'}';
 css+=bubWalk(src,A);
 css+=sp+'.voice-b{display:flex!important;flex-direction:row!important;flex-wrap:wrap!important;align-items:center!important;height:auto!important;min-height:0!important;max-height:none!important;aspect-ratio:auto!important;width:fit-content!important;max-width:min(74vw,320px)!important;padding:10px 14px!important;box-sizing:border-box!important;text-align:left!important}\n';
 css+=sp+'.voice-b>.v-play{flex:none!important;flex-shrink:0!important;width:28px!important;height:28px!important;min-width:28px!important;min-height:28px!important;aspect-ratio:1/1!important;border-radius:50%!important;padding:0!important;box-sizing:border-box!important}\n';
-css+=sp+'.voice-b>.v-bars,'+sp+'.voice-b>.v-dur{flex:none!important;height:auto!important;min-height:0!important}\n';
+css+=sp+'.voice-b>.v-bars{flex:1 1 auto!important;min-width:8px!important;height:auto!important;min-height:0!important}'+sp+'.voice-b>.v-dur{flex:none!important;height:auto!important;min-height:0!important}\n';
 css+=sp+'.voice-b>.vl-tr{flex:1 1 100%!important;width:auto!important;height:auto!important;min-height:0!important;max-height:none!important}\n';
 css+=sp+'.cx-quote{height:auto!important;min-height:0!important;max-height:none!important;aspect-ratio:auto!important}\n';
 st.textContent=css;
@@ -22576,7 +22594,7 @@ var iv=setInterval(function(){
  * v16 病因：版本检查 fetch 被旧 SW 的 ignoreSearch 快取匹配到旧 sw.js，永远读到旧版。
  * 以后每次发版记得一起 bump：sw.js 的 VERSION、下面 L_SW_VER、meta l-version＋L_VERSION、文件尾部 L_MAIN_END 标记。 */
 (function(){
-var L_VERSION='20261225-6',L_SW_VER=98;
+var L_VERSION='20261225-7',L_SW_VER=99;
 var checking=false,pendingVer=null,updTimer=null,regRef=null,lastCheck=0,waitingSW=false,reloading=false,busySince=0,hintShown=false;
 var hadController=false;try{hadController=!!(navigator.serviceWorker&&navigator.serviceWorker.controller)}catch(e){}
 function lockVisible(){try{var l=document.getElementById('lockScreen');return !!(l&&!l.classList.contains('hidden'))}catch(e){return false}}
@@ -27863,7 +27881,7 @@ var tries=0;
 </script>
 
 <script>try{document.addEventListener('contextmenu',e=>{if(!e.target.closest('input,textarea,select,[contenteditable]'))e.preventDefault()})}catch(e){}
-/*L_MAIN_END_20261225-6*/</script>
+/*L_MAIN_END_20261225-7*/</script>
 
 <style id="tap-reliability-css">
 /* 点击可靠性：提示/已退场通知不拦点击；行内子元素不抢点击；去掉双击缩放等待 */
