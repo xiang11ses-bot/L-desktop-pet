@@ -2,7 +2,7 @@
 <html lang="zh-Hans">
 <head>
 <meta charset="utf-8">
-<meta name="l-version" content="20261225-10">
+<meta name="l-version" content="20261225-11">
 <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#7d8087">
@@ -4245,7 +4245,7 @@ l.addEventListener('click',tap);
 <div id="wgtMoreBox"></div>
 </div>
 <div class="set-sec hidden" id="sec-huohua"></div>
-<div class="set-sec hidden" id="sec-data"><div class="settings-card"><h3>数据管理与备份</h3><p>将所有 APP 数据、设置、图片素材及立绘一起备份为 JSON。备份可能包含个人聊天、账号设置等资料，请妥善保管。导入会替换当前 APP 数据，请先确认。</p><div class="backup-actions"><button class="pri" id="exportFullBackup">⬇ 导出完整备份</button><button id="chooseFullBackup">⬆ 导入备份</button><button id="mergeChatBackup">🔀 合并旧备份（补缺不覆盖）</button></div><input id="fullBackupInput" type="file" accept=".json,application/json" style="display:none"><input id="mergeChatInput" type="file" accept=".json,application/json" style="display:none"><p class="subnote" style="margin-top:8px">「合并旧备份」：把旧备份里缺少的聊天、商城订单（物流卡片）、转账/红包/亲属卡明细，以及聊天用到的图片、视频一起补回来；已有的记录和当前余额、设置都不会被覆盖。</p><div id="backupStatus" class="subnote" style="margin-top:10px">尚未执行备份操作</div></div><div class="settings-card" style="margin-top:12px"><h3>网络与本地数据状态</h3><div id="offStatus" class="subnote" style="white-space:pre-line">检测中…</div><div class="backup-actions"><button id="offPersist">申请持久化存储</button><button id="offCheck">检查本地数据</button></div></div><div class="settings-card" style="margin-top:12px"><h3>网站更新</h3><div class="subnote" id="lVerInfo">当前版本：20261225-10</div><div class="backup-actions"><button id="lCheckUpdate">检查更新</button></div><div class="subnote">打开网站、切回前台、点按屏幕时会自动检查，停留时每分钟也会检查；有新版会自动刷新一次，不用自己反复刷新。不要清浏览器网站数据，会删掉聊天记录和语音库。</div></div></div>
+<div class="set-sec hidden" id="sec-data"><div class="settings-card"><h3>数据管理与备份</h3><p>将所有 APP 数据、设置、图片素材及立绘一起备份为 JSON。备份可能包含个人聊天、账号设置等资料，请妥善保管。导入会替换当前 APP 数据，请先确认。</p><div class="backup-actions"><button class="pri" id="exportFullBackup">⬇ 导出完整备份</button><button id="chooseFullBackup">⬆ 导入备份</button><button id="mergeChatBackup">🔀 合并旧备份（补缺不覆盖）</button></div><input id="fullBackupInput" type="file" accept=".json,application/json" style="display:none"><input id="mergeChatInput" type="file" accept=".json,application/json" style="display:none"><p class="subnote" style="margin-top:8px">「合并旧备份」：把旧备份里缺少的聊天、商城订单（物流卡片）、转账/红包/亲属卡明细，以及聊天用到的图片、视频一起补回来；已有的记录和当前余额、设置都不会被覆盖。</p><div id="backupStatus" class="subnote" style="margin-top:10px">尚未执行备份操作</div></div><div class="settings-card" style="margin-top:12px"><h3>网络与本地数据状态</h3><div id="offStatus" class="subnote" style="white-space:pre-line">检测中…</div><div class="backup-actions"><button id="offPersist">申请持久化存储</button><button id="offCheck">检查本地数据</button></div></div><div class="settings-card" style="margin-top:12px"><h3>网站更新</h3><div class="subnote" id="lVerInfo">当前版本：20261225-11</div><div class="backup-actions"><button id="lCheckUpdate">检查更新</button></div><div class="subnote">打开网站、切回前台、点按屏幕时会自动检查，停留时每分钟也会检查；有新版会自动刷新一次，不用自己反复刷新。不要清浏览器网站数据，会删掉聊天记录和语音库。</div></div></div>
 <!-- 机率 -->
 <div class="set-sec hidden" id="sec-voicelib">
 <div class="settings-card">
@@ -17308,20 +17308,44 @@ const vw=Math.round(98+Math.min(Math.max(x.dur||0,0),60)*2.1);
 d.dataset.vw=vw;
 d.style.setProperty('width',vw+'px','important');
 d.style.setProperty('min-width','0','important');
-d.style.setProperty('max-width','min(68vw,232px)','important');
-d.style.setProperty('box-sizing','border-box','important');
-/* 語音條上下改矮適配氣泡：一行高（播放鍵 28 + 上下各 4），自訂氣泡 padding/border-image 下也不撐成大塊；Threads 定高 36 本來就矮，不動 */
+/* 寬度是內容寬（content-box）：自訂氣泡的 padding/border 不吃掉內容，播放鍵+波形+秒數永遠同一行，
+ * 不會被擠到換行變豎長方形；上下 padding 4，一行矮氣泡。Threads 定高 36 本來就矮，維持 border-box。 */
 if(cls!=='th-voice'){
+d.style.setProperty('box-sizing','content-box','important');
+d.style.setProperty('max-width','min(60vw,220px)','important');
+d.style.setProperty('display','flex','important');
+d.style.setProperty('flex-direction','row','important');
+d.style.setProperty('flex-wrap','wrap','important');
+d.style.setProperty('align-items','center','important');
+d.style.setProperty('column-gap','8px','important');
+d.style.setProperty('row-gap','4px','important');
+d.style.setProperty('line-height','1','important');
 d.style.setProperty('padding-top','4px','important');
 d.style.setProperty('padding-bottom','4px','important');
 d.style.setProperty('height','auto','important');
 d.style.setProperty('min-height','0','important');
+d.style.setProperty('max-height','none','important');
+}else{
+d.style.setProperty('max-width','min(68vw,232px)','important');
+d.style.setProperty('box-sizing','border-box','important');
 }
 const b=mel('button','v-play','▶');b.type='button';
 b.onclick=e=>{e.stopPropagation();if(x.vl)vlPlayMsg(x,b,d);else voiceTogglePlay(x.u,b)};
 const bars=mel('span','v-bars');
 for(let i=0;i<14;i++){const s=mel('i');s.style.height=(4+((i*7)%10))+'px';bars.append(s)}
-d.append(b,bars,mel('span','v-dur',(x.dur||0)+"''"));
+const durEl=mel('span','v-dur',(x.dur||0)+"''");
+if(cls!=='th-voice'){
+/* 波形 flex-basis 0 可縮，換行判定只算播放鍵+秒數，第一行永遠不拆；轉文字 .vl-tr 100% 才落到第二行 */
+b.style.setProperty('flex','none','important');
+bars.style.setProperty('flex','1 1 0','important');
+bars.style.setProperty('min-width','0','important');
+bars.style.setProperty('width','0','important');
+bars.style.setProperty('height','22px','important');
+durEl.style.setProperty('flex','none','important');
+durEl.style.setProperty('white-space','nowrap','important');
+durEl.style.setProperty('line-height','1','important');
+}
+d.append(b,bars,durEl);
 if(x.vl){
 const tr=mel('div','vl-tr hidden');tr.textContent=vlTextOf(x);d.append(tr);
 if(vlCacheReady&&!vlCache.has(x.vl))vlMarkGone(d,b);
@@ -17392,7 +17416,7 @@ function vlList(){return[...vlCache.values()].sort((a,b)=>(b.ts||0)-(a.ts||0))}
 function vlPick(){const a=vlList();return a.length?pick(a):null}
 function vlMaybe(cfgKey){try{if(!chance(cfg(cfgKey)))return null;return vlPick()}catch(e){return null}}
 function vlTextOf(x){const e=x&&x.vl?vlCache.get(x.vl):null;const t=e?(e.text||''):((x&&x.vt)||'');return t.trim()?t:'无'}
-function vlMarkGone(d,b){try{d.classList.add('vl-gone');d.style.setProperty('width','fit-content','important');d.style.setProperty('min-width','0','important');d.style.setProperty('max-width','min(74vw,320px)','important');if(b)b.textContent='✕';const bars=d.querySelector('.v-bars');if(bars){bars.replaceChildren();bars.append(mel('span','vl-gone-txt','语音已失效'))}}catch(e){}}
+function vlMarkGone(d,b){try{d.classList.add('vl-gone');d.style.setProperty('width','fit-content','important');d.style.setProperty('min-width','0','important');d.style.setProperty('max-width','min(74vw,320px)','important');if(b)b.textContent='✕';const bars=d.querySelector('.v-bars');if(bars){bars.style.setProperty('flex','1 1 auto','important');bars.style.setProperty('min-width','0','important');bars.style.setProperty('width','auto','important');bars.style.setProperty('overflow','visible','important');bars.replaceChildren();bars.append(mel('span','vl-gone-txt','语音已失效'))}}catch(e){}}
 function vlToggleTr(el,x){
 try{getSelection().removeAllRanges()}catch(e){}
 if(!el)return;
@@ -22643,7 +22667,7 @@ var iv=setInterval(function(){
  * v16 病因：版本检查 fetch 被旧 SW 的 ignoreSearch 快取匹配到旧 sw.js，永远读到旧版。
  * 以后每次发版记得一起 bump：sw.js 的 VERSION、下面 L_SW_VER、meta l-version＋L_VERSION、文件尾部 L_MAIN_END 标记。 */
 (function(){
-var L_VERSION='20261225-10',L_SW_VER=102;
+var L_VERSION='20261225-11',L_SW_VER=103;
 var checking=false,pendingVer=null,updTimer=null,regRef=null,lastCheck=0,waitingSW=false,reloading=false,busySince=0,hintShown=false;
 var hadController=false;try{hadController=!!(navigator.serviceWorker&&navigator.serviceWorker.controller)}catch(e){}
 function lockVisible(){try{var l=document.getElementById('lockScreen');return !!(l&&!l.classList.contains('hidden'))}catch(e){return false}}
@@ -27930,7 +27954,7 @@ var tries=0;
 </script>
 
 <script>try{document.addEventListener('contextmenu',e=>{if(!e.target.closest('input,textarea,select,[contenteditable]'))e.preventDefault()})}catch(e){}
-/*L_MAIN_END_20261225-10*/</script>
+/*L_MAIN_END_20261225-11*/</script>
 
 <style id="tap-reliability-css">
 /* 点击可靠性：提示/已退场通知不拦点击；行内子元素不抢点击；去掉双击缩放等待 */
