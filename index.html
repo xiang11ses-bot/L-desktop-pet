@@ -2,7 +2,7 @@
 <html lang="zh-Hans">
 <head>
 <meta charset="utf-8">
-<meta name="l-version" content="20261225-15">
+<meta name="l-version" content="20261225-16">
 <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#7d8087">
@@ -3904,7 +3904,7 @@ prefetchPin();
  * 锁屏/密码盘不挡更新（刷新后仍是锁屏，无数据丢失）；只有解锁后正在打字才短暂延后。
  * 发版一起 bump：sw.js VERSION、L_SW_VER、meta l-version＋L_VERSION、L_MAIN_END。 */
 (function(){
-var L_VERSION='20261225-15',L_SW_VER=107;
+var L_VERSION='20261225-16',L_SW_VER=108;
 var checking=false,pendingVer=null,pendingForce=false,updTimer=null,regRef=null,lastCheck=0,reloading=false,composing=false,busySince=0;
 var hadController=false;try{hadController=!!(navigator.serviceWorker&&navigator.serviceWorker.controller)}catch(e){}
 document.addEventListener('compositionstart',function(){composing=true},true);
@@ -4433,7 +4433,7 @@ setTimeout(function(){checkUpdate()},300)}).catch(function(){setTimeout(function
 </div>
 
 <!-- 字卡 -->
-<div class="set-sec hidden" id="sec-cards">
+<div class="set-sec hidden" id="sec-cards"><div id="cardTopTabs" style="display:flex;gap:8px;padding:2px 2px 12px;position:sticky;top:0;z-index:5"></div><div id="cardsPagePunct" class="hidden"></div><div id="cardsPageKao" class="hidden"></div><div id="cardsPageEmo" class="hidden"></div>
 <div id="cardsPageLib">
 <div class="settings-card">
 <h3>字卡库</h3>
@@ -6984,8 +6984,7 @@ el.replaceChildren();
 opts.forEach(([v,t])=>{const o=document.createElement('option');o.value=v;o.textContent=t;el.append(o)});
 el.value=[...el.options].some(o=>o.value===old)?old:(keep??opts[0][0]);
 };
-const cats=CL.cats.map(c=>[c,c]);
-fill('cardFilter',[['__all','全部分类'],['','未分组'],...cats]);
+kaoSeedCats();const cats=CL.cats.map(c=>[c,c]);fill('cardFilter',[['__all','全部分类'],['','未分组'],['__kao','颜文字（全部小类）'],...CL.cats.map(c=>[c,c])]);
 fill('newCardCat',[['','未分组'],...cats]);
 fill('importCat',[['','未分组'],...cats]);
 if($('batchCat'))fill('batchCat',[['','未分组'],...cats]);
@@ -7020,7 +7019,7 @@ d.append(x);box.append(d);
 });
 }
 window.__s=722;let cardLimit=60;let cardBatch=false;const cardSel=new Set();
-function cardFiltered(){const q=$('cardSearch').value.trim().toLowerCase(),f=$('cardFilter').value||'';return CL.cards.filter(c=>(f==='__all'||c.c===f)&&(!q||c.t.toLowerCase().includes(q)))}
+function cardFiltered(){const q=$('cardSearch').value.trim().toLowerCase(),f=$('cardFilter').value||'';return CL.cards.filter(c=>(f==='__all'||(f==='__kao'?String(c.c||'').startsWith('颜文字·'):c.c===f))&&(!q||c.t.toLowerCase().includes(q)))}
 function cardBatchUI(){const bar=$('cardBatchBar');if(bar)bar.classList.toggle('hidden',!cardBatch);const t=$('cardBatchToggle');if(t)t.textContent=cardBatch?'退出多选':'多选';const n=$('cardSelCount');if(n)n.textContent='已选 '+cardSel.size+' 张'}
 function renderCards(resetLimit){
 if(resetLimit)cardLimit=60;
@@ -7492,8 +7491,115 @@ window.__s=1040;const getStickers=()=>J('l_stickers',[]);
 window.__s=1041;const stickerById=id=>getStickers().find(s=>s.id===id);
 let stkReturn='';
 
+
+/* ===== 颜文字 / Emoji 大分组：情绪小类，点选填入当前聊天输入框；可自加自删 ===== */
+const KAO_CATS=[['开心',['(´▽`)','(≧▽≦)','(๑˃̵ᴗ˂̵)','♪(´ε｀)','(＾▽＾)','ヽ(´▽`)/','(｡>∀<｡)','(◕‿◕)']],['喜欢',['(♡˙︶˙♡)','(´∀｀)♡','(≧ω≦)','(⁄ ⁄>⁄ ▽ ⁄<⁄ ⁄)','(♡´౪`♡)','(˘³˘)♥','(๑♡⌓♡๑)','(´ε｀ )♡']],['害羞',['(⁄ ⁄•⁄ω⁄•⁄ ⁄)','(*/ω＼*)','(〃▽〃)','(⁄ ⁄>⁄ω⁄<⁄ ⁄)','(´,,•ω•,,`)','(*/▽＼*)','(〃∀〃)','(⁄ ⁄•⁄-⁄•⁄ ⁄)']],['撒娇',['(´•ω•̥`)','(つ﹏⊂)','(｡•́︿•̀｡)','(๑•́ ₃ •̀๑)','(´；ω；`)','(つω⊂)','(｡ŏ﹏ŏ)','(´•̥̥̥ω•̥̥̥`)']],['难过',['(╥﹏╥)','(；ω；)','(´；д；`)','(╥_╥)','(；´д｀)','(｡>﹏<｡)','(´-ω-`)','(；′⌒`)']],['生气',['(╬ Ò﹏Ó)','(｀へ´)','(╯°□°)╯','(¬_¬)','(￣へ￣)','(╬▔皿▔)','(•̀へ•́╬)','(｀Д´)']],['无语',['(¬‿¬)','(￣_￣)','(；一_一)','(¬_¬")','(￣▽￣")','(´-ι_-｀)','(눈_눈)','(￣へ￣")']],['惊讶',['(⊙_⊙)','(ﾟДﾟ)','Σ(°△°|||)','(⊙o⊙)','(ﾟoﾟ)','Σ(ﾟДﾟ)','(°ロ°)','(⊙﹏⊙)']],['困倦',['(´-ω-`)','(￣o￣) . z Z','(´～`)','( -_-) zzz','(´-ι_-`)','(∪｡∪)｡｡｡zzz','(´-ω-) zzZ','(￣ρ￣)']],['加油',['(ง •̀_•́)ง','(๑•̀ㅂ•́)و✧',"(ง'̀-'́)ง",'ᕦ(ò_óˇ)ᕤ','(•̀ᴗ•́)و','(ง •̀ω•́)ง✧','(๑˃̵ᴗ˂̵)و','(ง •̀_•́)ง✧']]];
+const EMO_CATS=[['开心',['😀','😁','😂','🤣','😊','🥳','😆','🤗']],['喜欢',['😍','🥰','😘','❤️','🫶','💕','🥹','😻']],['害羞',['☺️','🫣','😳','🥺','🙈','😚','🌸','💗']],['撒娇',['🥺','🥹','🐶','🐱','🍑','🧸','💌','🫂']],['难过',['😭','😢','🥲','💔','😞','😔','🌧️','🥀']],['生气',['😤','😡','🤬','💢','😠','🙄','😒','🔥']],['无语',['😐','😑','🙄','🤦','😶','🫠','💬','…']],['惊讶',['😱','😲','🤯','😮','👀','❗','😳','🫢']],['困倦',['😴','🥱','😪','🌙','💤','🛌','☁️','⭐']],['加油',['💪','✨','🎉','👏','🙏','🌈','☀️','🏆']]];
+let kaoTab='stk',kaoCat='开心',emoCat='开心';const kaoRerender={};
+function kaoOwn(k){try{const o=J(k,{});return o&&typeof o==='object'&&!Array.isArray(o)?o:{}}catch(e){return{}}}
+function kaoInsert(t){const ids=['messageInput','imInput','moruInput','cxInput','thInput','igInput','wbDmInput','groupInput'];let el=null;for(const id of ids){const e=document.getElementById(id);if(e&&e.getClientRects().length){el=e;break}}if(!el){toast('先打开一个聊天再选');return}const v=el.value||'';const a=(typeof el.selectionStart==='number')?el.selectionStart:v.length;const b=(typeof el.selectionEnd==='number')?el.selectionEnd:a;el.value=v.slice(0,a)+t+v.slice(b);try{el.selectionStart=el.selectionEnd=a+t.length}catch(e){}el.dispatchEvent(new Event('input',{bubbles:true}));toast('已填入输入框')}
+function kaoHeader(gridEl,rerender){
+ if(rerender&&gridEl.id)kaoRerender[gridEl.id]=rerender;
+ const re=()=>{const f=kaoRerender[gridEl.id];if(f)f()};
+ const bar=document.createElement('div');bar.style.cssText='grid-column:1/-1;display:flex;gap:8px;padding:2px 2px 8px';
+ [['stk','表情包'],['kao','颜文字'],['emo','Emoji']].forEach(([k,n])=>{const b=document.createElement('button');b.textContent=n;b.style.cssText='border:0;border-radius:999px;padding:6px 16px;font-size:13px;cursor:pointer;'+(kaoTab===k?'background:#111;color:#fff;font-weight:600':'background:rgba(127,127,127,.14);color:inherit');b.onclick=()=>{kaoTab=k;re()};bar.append(b)});
+ gridEl.append(bar);
+ if(kaoTab==='stk')return false;
+ const isKao=kaoTab==='kao',cats=isKao?KAO_CATS:EMO_CATS,store=isKao?'l_kaomoji_v1':'l_emoji_v1';
+ let cur=isKao?kaoCat:emoCat;if(!cats.some(c=>c[0]===cur))cur=cats[0][0];
+ const chips=document.createElement('div');chips.style.cssText='grid-column:1/-1;display:flex;gap:6px;overflow-x:auto;padding:0 2px 8px;scrollbar-width:none';
+ cats.forEach(([n])=>{const b=document.createElement('button');b.textContent=n;b.style.cssText='flex:none;border:0;border-radius:999px;padding:5px 13px;font-size:12.5px;cursor:pointer;'+(cur===n?'background:rgba(127,127,127,.32);font-weight:700;color:inherit':'background:rgba(127,127,127,.12);color:inherit');b.onclick=()=>{if(isKao)kaoCat=n;else emoCat=n;re()};chips.append(b)});
+ gridEl.append(chips);
+ const wrap=document.createElement('div');wrap.style.cssText='grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px;padding:0 2px 10px';
+ const preset=(cats.find(c=>c[0]===cur)||[[],[]])[1],own=kaoOwn(store),mine=Array.isArray(own[cur])?own[cur]:[];
+ preset.concat(mine).forEach((t,i)=>{const d=document.createElement('div');d.style.cssText='position:relative;border-radius:12px;padding:9px '+(isKao?'13px':'11px')+';background:rgba(127,127,127,.10);cursor:pointer;font-size:'+(isKao?'14px':'21px')+';line-height:1.25';d.textContent=t;d.onclick=()=>kaoInsert(t);
+  if(i>=preset.length){const x=document.createElement('span');x.textContent='✕';x.title='删除我加的这个';x.style.cssText='position:absolute;top:-6px;right:-6px;width:16px;height:16px;border-radius:50%;background:#999;color:#fff;font-size:10px;display:grid;place-items:center';x.onclick=e=>{e.stopPropagation();const o=kaoOwn(store);o[cur]=(o[cur]||[]).filter(v=>v!==t);lsSet(store,JSON.stringify(o));re()};d.append(x)}
+  wrap.append(d)});
+ const add=document.createElement('button');add.textContent='＋ 自己加';add.style.cssText='border:1px dashed rgba(127,127,127,.5);border-radius:12px;padding:9px 13px;background:none;color:inherit;font-size:13px;cursor:pointer';
+ add.onclick=()=>{const v=(prompt('把'+(isKao?'颜文字':'emoji')+'加到「'+cur+'」：')||'').trim();if(!v)return;const o=kaoOwn(store);o[cur]=Array.isArray(o[cur])?o[cur]:[];if(!o[cur].includes(v))o[cur].push(v);lsSet(store,JSON.stringify(o));re();toast('已加到「'+cur+'」')};
+ wrap.append(add);gridEl.append(wrap);
+ return true;
+}
+/* 字卡管理：颜文字大组（情绪小类，空组自己填字卡，不预置回复句） */
+function kaoSeedCats(){try{if(localStorage.getItem('l_kao_cats_v1'))return;let ch=false;KAO_CATS.forEach(([n])=>{const c='颜文字·'+n;if(!CL.cats.includes(c)){CL.cats.push(c);ch=true}});if(ch)saveLib();lsSet('l_kao_cats_v1','1')}catch(e){}}
+
+
+/* ===== 字卡管理顶部标签页：字卡 / 标点符号 / 颜文字 / emoji ===== */
+let cardTopTab='cards',kaoCardCat='开心',emoCardCat='开心';
+function kaoSeedEmoCats(){try{if(localStorage.getItem('l_emo_cats_v1'))return;let ch=false;EMO_CATS.forEach(([n])=>{const c='Emoji·'+n;if(!CL.cats.includes(c)){CL.cats.push(c);ch=true}});if(ch)saveLib();lsSet('l_emo_cats_v1','1')}catch(e){}}
+function cardTopRender(){
+ const bar=$('cardTopTabs');if(!bar)return;bar.replaceChildren();
+ bar.style.cssText='display:flex;gap:8px;padding:2px 2px 12px;position:sticky;top:0;z-index:5;overflow-x:auto;scrollbar-width:none';
+ [['cards','字卡'],['punct','标点符号'],['kao','颜文字'],['emo','emoji']].forEach(([k,n])=>{const b=document.createElement('button');b.textContent=n;b.className='set-tab'+(cardTopTab===k?' on':'');b.style.cssText='flex:1;padding:9px 4px;font-size:14px;border-radius:14px;cursor:pointer';b.onclick=()=>cardTopSet(k);bar.append(b)});
+}
+function cardTopSet(k){
+ cardTopTab=k;cardTopRender();
+ const lib=$('cardsPageLib'),imp=$('cardsPageImp'),pet=$('cardsPagePet');
+ if(k==='cards'){try{setCardTab(typeof cardTab!=='undefined'?cardTab:'lib')}catch(e){if(lib)lib.classList.remove('hidden')}}
+ else{[lib,imp,pet].forEach(e=>{if(e)e.classList.add('hidden')});try{renderSetRight()}catch(e){}}
+ const pg={punct:'cardsPagePunct',kao:'cardsPageKao',emo:'cardsPageEmo'};
+ Object.entries(pg).forEach(([kk,id])=>{const e=$(id);if(e)e.classList.toggle('hidden',k!==kk)});
+ if(k==='punct'){try{punctRender()}catch(e){}}
+ if(k==='kao')kaoCardRender('kao');
+ if(k==='emo')kaoCardRender('emo');
+ const body=document.querySelector('#settingsScreen .app-body');if(body)body.scrollTop=0;
+}
+let kaoOpenCat='开心',emoOpenCat='开心';
+function kaoCardRender(kind){
+ const isKao=kind==='kao',cats=isKao?KAO_CATS:EMO_CATS,prefix=isKao?'颜文字·':'Emoji·';
+ const open=isKao?kaoOpenCat:emoOpenCat;
+ const page=$(isKao?'cardsPageKao':'cardsPageEmo');if(!page)return;page.replaceChildren();
+ const note=document.createElement('p');note.className='subnote';note.style.cssText='padding:10px 6px 2px';note.textContent='按情绪小类管理，点一行展开。预置点一下加入字卡库，他回复时就可能发；也可以自己加。';page.append(note);
+ cats.forEach(([n,preset])=>{
+  const mine=CL.cards.filter(c=>c.c===prefix+n),isOpen=open===n;
+  const row=document.createElement('div');row.className='settings-card';row.style.cssText='padding:14px 16px;margin:0 2px 10px;cursor:pointer';
+  const head=document.createElement('div');head.style.cssText='display:flex;align-items:center;gap:8px';
+  const t=document.createElement('span');t.textContent=n;t.style.cssText='font-size:15px;font-weight:600;flex:1';
+  const cnt=document.createElement('span');cnt.className='subnote';cnt.textContent=mine.length?mine.length+' 张':'';
+  const chev=document.createElement('span');chev.textContent=isOpen?'⌄':'›';chev.style.cssText='opacity:.5;font-size:16px';
+  head.append(t,cnt,chev);row.append(head);
+  if(isOpen){
+   const body=document.createElement('div');body.style.cssText='margin-top:12px;cursor:default';body.onclick=e=>e.stopPropagation();
+   const mh=document.createElement('div');mh.className='subnote';mh.textContent='我的字卡（'+mine.length+' 张）';body.append(mh);
+   const mwrap=document.createElement('div');mwrap.style.cssText='display:flex;flex-wrap:wrap;gap:8px;padding:8px 0 12px';
+   if(!mine.length){const e=document.createElement('span');e.className='subnote';e.textContent='还没有，点下面预置加入，或自己加一张。';mwrap.append(e)}
+   mine.forEach(c=>{const d=document.createElement('div');d.style.cssText='position:relative;border-radius:12px;padding:9px 13px;background:rgba(127,127,127,.13);font-size:'+(isKao?'14px':'20px');d.textContent=c.t;
+    const x=document.createElement('span');x.textContent='✕';x.title='删除这张字卡';x.style.cssText='position:absolute;top:-6px;right:-6px;width:16px;height:16px;border-radius:50%;background:#999;color:#fff;font-size:10px;display:grid;place-items:center;cursor:pointer';
+    x.onclick=()=>{CL.cards=CL.cards.filter(k=>k.id!==c.id);saveLib();try{refreshCatSelects()}catch(e){}kaoCardRender(kind)};d.append(x);mwrap.append(d)});
+   body.append(mwrap);
+   const ph=document.createElement('div');ph.className='subnote';ph.textContent='预置（点一下加入「'+n+'」）';body.append(ph);
+   const pwrap=document.createElement('div');pwrap.style.cssText='display:flex;flex-wrap:wrap;gap:8px;padding:8px 0 12px';
+   preset.forEach(tx=>{const has=mine.some(c=>c.t===tx);const d=document.createElement('button');d.textContent=tx;d.style.cssText='border:0;border-radius:12px;padding:9px 13px;background:rgba(127,127,127,'+(has?'.22':'.10')+');color:inherit;cursor:pointer;font-size:'+(isKao?'14px':'20px')+(has?';opacity:.55':'');
+    d.onclick=()=>{if(CL.cards.some(c=>c.t===tx&&c.c===prefix+n))return toast('这张已经在「'+n+'」里了');CL.cards.push({id:uid(),t:tx,c:prefix+n});saveLib();try{refreshCatSelects()}catch(e){}kaoCardRender(kind);toast('已加入「'+prefix+n+'」')};pwrap.append(d)});
+   body.append(pwrap);
+   const r=document.createElement('div');r.className='row';
+   const inp=document.createElement('input');inp.placeholder='自己加一张到「'+n+'」';inp.style.flex='1';
+   const add=document.createElement('button');add.textContent='添加';add.style.flex='none';
+   add.onclick=()=>{const v=inp.value.trim();if(!v)return toast('先输入内容');if(CL.cards.some(c=>c.t===v&&c.c===prefix+n))return toast('这张已经有了');CL.cards.push({id:uid(),t:v,c:prefix+n});saveLib();try{refreshCatSelects()}catch(e){}kaoCardRender(kind);toast('已加入「'+prefix+n+'」')};
+   r.append(inp,add);body.append(r);row.append(body);
+  }
+  row.onclick=()=>{const v=isOpen?'':n;if(isKao)kaoOpenCat=v;else emoOpenCat=v;kaoCardRender(kind)};
+  page.append(row);
+ });
+}
+function cardTopInit(){
+ const sec=$('sec-cards');if(!sec||!$('cardTopTabs'))return;
+ /* 标点页：已有标点卡就搬进来；没有（私屿）就新建同款 */
+ const pg=$('cardsPagePunct');
+ const pl=$('punctList');
+ if(pl&&pg&&!pg.contains(pl)){const c=pl.closest('.settings-card');if(c)pg.append(c)}
+ else if(pg&&!pg.children.length){
+  pg.innerHTML='<div class="settings-card"><h3>标点字卡</h3><p>他回复文字字卡时，会按机率在句尾搭配一个标点，也可能单独发一条纯标点消息（例如只回一个「？」或「～」）。机率在「机率设置 → 通用 · 聊天回复」里调。</p><div class="pin-row"><span>启用标点字卡</span><label class="pin-sw"><input type="checkbox" id="punctOn"><i></i></label></div><div class="chips" id="punctList"></div><div class="row" style="margin-top:8px"><input id="punctNew" placeholder="新增标点，例如 ？！ 或 ^ ^" maxlength="8"><button id="punctAdd" style="flex:none">添加</button></div><div class="row" style="margin-top:8px"><button id="punctDef">恢复默认标点</button></div><div class="subnote">点标点右边的 ✕ 删除；删光标点或关掉开关，他就不会再搭配标点了。</div></div>';
+  try{punctBind()}catch(e){}
+ }
+ try{kaoSeedCats();kaoSeedEmoCats()}catch(e){}
+ cardTopRender();
+}
+setTimeout(()=>{try{cardTopInit()}catch(e){}},0);
+
 function renderStickerGridInto(gridEl,onPick){
 gridEl.replaceChildren();
+if(kaoHeader(gridEl,()=>renderStickerGridInto(gridEl,onPick)))return;
 const list=getStickers();
 if(!list.length){
 gridEl.innerHTML='<div class="empty-tip" style="padding:10px">还没有表情包，去「设置 → 表情包」导入吧</div>';
@@ -8960,8 +9066,8 @@ if(curSec==='probs'){curPG='';renderProbs()}
 if(curSec==='moments')renderMomentsSettings();
 if(curSec==='cards'){setCardTab('lib');try{punctRender()}catch(e){}}else renderSetRight();
 }
-function renderSetRight(){const r=$('setRight');if(!r)return;r.replaceChildren();if(curSec!=='cards')return;[['lib','字卡库'],['pet','L 加的字卡'],['imp','字卡导入']].forEach(([k,n])=>{const b=document.createElement('button');b.className='set-tab'+(cardTab===k?' on':'');b.textContent=n;b.onclick=()=>setCardTab(k);r.append(b)})}
-function setCardTab(t){cardTab=t;$('cardsPageLib').classList.toggle('hidden',t!=='lib');$('cardsPagePet').classList.toggle('hidden',t!=='pet');$('cardsPageImp').classList.toggle('hidden',t!=='imp');if(t==='pet')renderPetCards(true);renderSetRight();document.querySelector('#settingsScreen .app-body').scrollTop=0}
+function renderSetRight(){const r=$('setRight');if(!r)return;r.replaceChildren();if(curSec!=='cards'||(typeof cardTopTab!=='undefined'&&cardTopTab!=='cards'))return;[['lib','字卡库'],['pet','L 加的字卡'],['imp','字卡导入']].forEach(([k,n])=>{const b=document.createElement('button');b.className='set-tab'+(cardTab===k?' on':'');b.textContent=n;b.onclick=()=>setCardTab(k);r.append(b)})}
+function setCardTab(t){try{cardTopTab='cards';['cardsPagePunct','cardsPageKao','cardsPageEmo'].forEach(id=>{const e=$(id);if(e)e.classList.add('hidden')});cardTopRender()}catch(e){}cardTab=t;$('cardsPageLib').classList.toggle('hidden',t!=='lib');$('cardsPagePet').classList.toggle('hidden',t!=='pet');$('cardsPageImp').classList.toggle('hidden',t!=='imp');if(t==='pet')renderPetCards(true);renderSetRight();document.querySelector('#settingsScreen .app-body').scrollTop=0}
 function openSettings(sec){setScreen('settingsScreen');showSec(sec||'')}
 try{document.querySelectorAll('.nav-row').forEach(b=>b.onclick=()=>showSec(b.dataset.sec));
 }catch(__e){__rep(__e,1953)}
@@ -19868,7 +19974,7 @@ bd.addEventListener('selectstart',e=>{const n=e.target.nodeType===1?e.target:e.t
 bd.addEventListener('contextmenu',e=>{const el=e.target.closest('.ig-b,.im-sticker,.ig-scard,.ig-img,.chat-sys');if(!el)return;e.preventDefault();igMenu((el.closest('.ig-row')||el).dataset.id)});
 }
 function renderIgStk(){
-const g=$('igStkGrid');g.replaceChildren();
+const g=$('igStkGrid');g.replaceChildren();if(kaoHeader(g,()=>renderIgStk()))return;
 const l=getStickers();
 if(!l.length){g.append(mel('div','empty-tip','还没有表情包，去「设置 → 表情包」导入吧'));return}
 l.forEach(x=>{const d=mel('div','st');const im=mel('img');im.src=x.src;d.append(im);d.onclick=()=>{igSend(x.id)};g.append(d)});
@@ -27994,7 +28100,7 @@ var tries=0;
 </script>
 
 <script>try{document.addEventListener('contextmenu',e=>{if(!e.target.closest('input,textarea,select,[contenteditable]'))e.preventDefault()})}catch(e){}
-/*L_MAIN_END_20261225-15*/</script>
+/*L_MAIN_END_20261225-16*/</script>
 
 <style id="tap-reliability-css">
 /* 点击可靠性：提示/已退场通知不拦点击；行内子元素不抢点击；去掉双击缩放等待 */
