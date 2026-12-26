@@ -2,7 +2,7 @@
 <html lang="zh-Hans">
 <head>
 <meta charset="utf-8">
-<meta name="l-version" content="20261226-36">
+<meta name="l-version" content="20261226-37">
 <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#7d8087">
@@ -3978,7 +3978,7 @@ prefetchPin();
  * 锁屏/密码盘不挡更新（刷新后仍是锁屏，无数据丢失）；只有解锁后正在打字才短暂延后。
  * 发版一起 bump：sw.js VERSION、L_SW_VER、meta l-version＋L_VERSION、L_MAIN_END。 */
 (function(){
-var L_VERSION='20261226-36',L_SW_VER=128;
+var L_VERSION='20261226-37',L_SW_VER=129;
 var checking=false,pendingVer=null,pendingForce=false,updTimer=null,regRef=null,lastCheck=0,reloading=false,composing=false,busySince=0;
 var bootAt=Date.now(),hiddenAt=0,returnUntil=0,userTouched=false,lastTouchAt=0;function markTouchedL(){userTouched=true;lastTouchAt=Date.now()}['pointerdown','touchstart','keydown','wheel','scroll'].forEach(function(ev){document.addEventListener(ev,markTouchedL,{capture:true,passive:true})});function canApplyL(force){return true}
 function saveDrafts(key){try{var out=[];document.querySelectorAll('input,textarea,[contenteditable="true"]').forEach(function(el,i){var v=(el.value!=null?el.value:el.textContent)||'';if(!String(v).trim())return;if(el.tagName==='INPUT'&&['text','search','tel','url','email','number',''].indexOf(el.type||'')<0)return;out.push({id:el.id||'',i:i,v:String(v)})});if(out.length)sessionStorage.setItem(key,JSON.stringify(out));else sessionStorage.removeItem(key)}catch(e){}}
@@ -21764,10 +21764,13 @@ css+=bubWalk(src,A);
 if(a==='wx')css+=bubQuoteCss(src);/* 微信引用胶囊跟随自定义气泡底色/字色（半透明版） */
 /* 特殊氣泡守衛（在用戶 CSS 之後）：語音列/轉帳紅包/問卷卡/引用不被自訂 display/padding/高度拆成直排大方塊，border-image 照常顯示 */
 const sp=':is('+A.me+','+A.him+')';
-css+=sp+'.voice-b{display:flex!important;flex-direction:row!important;flex-wrap:wrap!important;align-items:center!important;height:auto!important;min-height:0!important;max-height:none!important;aspect-ratio:auto!important;width:fit-content!important;max-width:min(74vw,320px)!important;padding:4px 14px!important;box-sizing:border-box!important;text-align:left!important}\n';
-css+=sp+'.voice-b>.v-play{flex:none!important;flex-shrink:0!important;width:28px!important;height:28px!important;min-width:28px!important;min-height:28px!important;aspect-ratio:1/1!important;border-radius:50%!important;padding:0!important;box-sizing:border-box!important}\n';
+css+=sp+'.voice-b{display:flex!important;flex-direction:row!important;flex-wrap:wrap!important;align-items:center!important;height:auto!important;min-height:0!important;max-height:none!important;aspect-ratio:auto!important;width:fit-content!important;max-width:min(74vw,320px)!important;padding:4px 14px!important;box-sizing:border-box!important;text-align:left!important;justify-content:flex-start!important;gap:7px!important;margin:0!important;align-self:flex-start!important;position:relative!important;left:auto!important;right:auto!important;top:auto!important;bottom:auto!important;transform:none!important}\n';
+css+=sp+'.voice-b::before,'+sp+'.voice-b::after{content:none!important;display:none!important;width:0!important;height:0!important;margin:0!important;padding:0!important;border:0 none!important;background:none!important;box-shadow:none!important}\n';
+css+=sp+'.voice-b>.v-play{flex:none!important;flex-shrink:0!important;width:28px!important;height:28px!important;min-width:28px!important;min-height:28px!important;aspect-ratio:1/1!important;border-radius:50%!important;padding:0!important;margin:0!important;order:0!important;position:static!important;transform:none!important;box-sizing:border-box!important}\n';
 css+=sp+'.voice-b>.v-bars{flex:1 1 auto!important;min-width:8px!important;height:auto!important;min-height:0!important}'+sp+'.voice-b>.v-dur{flex:none!important;height:auto!important;min-height:0!important}\n';
 css+=sp+'.voice-b>.vl-tr{flex:1 1 100%!important;width:auto!important;height:auto!important;min-height:0!important;max-height:none!important}\n';
+css+=sp+' .chat-quote,'+sp+' .im-quote,'+sp+' .ig-qb,'+sp+' .moru-quote-b{width:auto!important;min-width:0!important;max-width:100%!important;height:auto!important;min-height:0!important;max-height:none!important;position:static!important;transform:none!important;text-align:left!important;box-sizing:border-box!important}\n';
+css+=sp+' img{max-width:100%!important;height:auto!important;position:static!important;transform:none!important}\n';
 css+=sp+'.moru-money-b,'+sp+'.moru-card-b,'+sp+'.ig-scard{height:auto!important;min-height:0!important;max-height:none!important;aspect-ratio:auto!important;width:fit-content!important;max-width:min(82vw,350px)!important;padding:8px!important;box-sizing:border-box!important}\n';
 css+=sp+'.moru-quote-b,'+sp+'.ig-qb{height:auto!important;min-height:0!important;max-height:none!important;aspect-ratio:auto!important}\n';
 if(a==='moru'){css+=sp+'{text-align:left!important}\n';css+='body .moru-money-b,body .moru-money-b .chat-money,body .chat-money .tfa,body .chat-money .tfs,body .chat-money .tft,body .chat-money .mn,body .chat-money .ma,body .chat-money .ms{text-align:left!important}\n'}
@@ -21921,7 +21924,7 @@ if(!ta.value.trim()){toast('先写点 CSS，或点上面的模板');return}
 bubSet(a,{on:true,css:ta.value});bubApplyAll();$('bubStatus').textContent='聊天里当前使用：自定义 CSS';toast('已应用到「'+A.n+'」聊天气泡');
 },'main'),
 btn('停用自定义',()=>{bubSet(a,{on:false});bubTab='preset';BUB_DRAFT=null;bubDrawEditor(a);bubApplyAll();toast('已切回预设气泡')}),
-btn('清空',()=>{ta.value='';ta.oninput()})
+btn('一键清除当前 CSS',()=>{if(!ta.value.trim()&&!bubSaved(a).css.trim()){toast('当前没有 CSS');return}if(!confirm('确定一键清除「'+A.n+'」当前的自定义 CSS？编辑框和已保存的都会删掉，聊天里立刻回默认气泡。'))return;ta.value='';bubSet(a,{on:false,css:''});BUB_DRAFT=null;bubDraftChar=null;bubApplyAll();const bs=$('bubStatus');if(bs)bs.textContent='聊天里当前使用：预设 · '+bubPresetName(a);toast('已清除当前 CSS，回默认气泡')})
 );
 card.append(row);
 ed.append(card);
@@ -22471,11 +22474,13 @@ const rs=':where('+A.me+','+A.him+')',sp=':is('+A.me+','+A.him+')';
 let css=rs+'::before,'+rs+'::after{content:none!important;position:static!important;display:inline!important;width:auto!important;height:auto!important;top:auto!important;left:auto!important;right:auto!important;bottom:auto!important;margin:0!important;padding:0!important;border:0 none!important;background:none!important;box-shadow:none!important;transform:none!important;opacity:1!important;filter:none!important}\n';
 let src=bubStrip(cfg.css);if(src.trim()&&!src.includes('{'))src='.all{'+src+'}';
 css+=bubWalk(src,A);
-css+=sp+'.voice-b{display:flex!important;flex-direction:row!important;flex-wrap:wrap!important;align-items:center!important;height:auto!important;min-height:0!important;max-height:none!important;aspect-ratio:auto!important;width:fit-content!important;max-width:min(74vw,320px)!important;padding:4px 14px!important;box-sizing:border-box!important;text-align:left!important}\n';
-css+=sp+'.voice-b>.v-play{flex:none!important;flex-shrink:0!important;width:28px!important;height:28px!important;min-width:28px!important;min-height:28px!important;aspect-ratio:1/1!important;border-radius:50%!important;padding:0!important;box-sizing:border-box!important}\n';
+css+=sp+'.voice-b{display:flex!important;flex-direction:row!important;flex-wrap:wrap!important;align-items:center!important;height:auto!important;min-height:0!important;max-height:none!important;aspect-ratio:auto!important;width:fit-content!important;max-width:min(74vw,320px)!important;padding:4px 14px!important;box-sizing:border-box!important;text-align:left!important;justify-content:flex-start!important;gap:7px!important;margin:0!important;align-self:flex-start!important;position:relative!important;left:auto!important;right:auto!important;top:auto!important;bottom:auto!important;transform:none!important}\n';
+css+=sp+'.voice-b::before,'+sp+'.voice-b::after{content:none!important;display:none!important;width:0!important;height:0!important;margin:0!important;padding:0!important;border:0 none!important;background:none!important;box-shadow:none!important}\n';
+css+=sp+'.voice-b>.v-play{flex:none!important;flex-shrink:0!important;width:28px!important;height:28px!important;min-width:28px!important;min-height:28px!important;aspect-ratio:1/1!important;border-radius:50%!important;padding:0!important;margin:0!important;order:0!important;position:static!important;transform:none!important;box-sizing:border-box!important}\n';
 css+=sp+'.voice-b>.v-bars{flex:1 1 auto!important;min-width:8px!important;height:auto!important;min-height:0!important}'+sp+'.voice-b>.v-dur{flex:none!important;height:auto!important;min-height:0!important}\n';
 css+=sp+'.voice-b>.vl-tr{flex:1 1 100%!important;width:auto!important;height:auto!important;min-height:0!important;max-height:none!important}\n';
-css+=sp+'.cx-quote{height:auto!important;min-height:0!important;max-height:none!important;aspect-ratio:auto!important}\n';
+css+=sp+'.cx-quote{height:auto!important;min-height:0!important;max-height:none!important;aspect-ratio:auto!important;width:fit-content!important;min-width:0!important;max-width:100%!important;margin:0 0 4px!important;position:static!important;transform:none!important;text-align:left!important;box-sizing:border-box!important}\n';
+css+=sp+' img{max-width:100%!important;height:auto!important;position:static!important;transform:none!important}\n';
 st.textContent=css;
 }
 function renderCx(){
@@ -22595,6 +22600,7 @@ const ta=mel('textarea');ta.value=cfg.css||'';ta.placeholder='.him{background:#f
 const tp=mel('div','bub-tpls');BUB_TPLS.forEach(t=>{const b=mel('button','',t.n);b.onclick=()=>{ta.value=t.css};tp.append(b)});sheet.append(tp);
 const ap=mel('button','cx-apply','应用气泡 CSS');ap.onclick=()=>{if(!ta.value.trim()){toast('先写点 CSS，或点上面的模板');return}cxCfgSave({css:ta.value,cssOn:true});toast('已应用')};sheet.append(ap);
 const off=mel('button','cx-apply','停用自定义（回默认气泡）');off.style.background='#f2f2f0';off.style.color='#555';off.onclick=()=>{cxCfgSave({cssOn:false});toast('已切回传讯默认气泡，CSS 还留在这里')};sheet.append(off);
+const clrCss=mel('button','cx-apply','一键清除当前 CSS');clrCss.style.background='#f2f2f0';clrCss.style.color='#c0392b';clrCss.onclick=()=>{if(!ta.value.trim()&&!(cxCfg().css||'').trim()){toast('当前没有 CSS');return}if(!confirm('确定一键清除传讯当前的自定义 CSS？编辑框和已保存的都会删掉，聊天里立刻回默认气泡。'))return;ta.value='';cxCfgSave({css:'',cssOn:false});toast('已清除当前 CSS，回默认气泡')};sheet.append(clrCss);
 const clr=mel('button','cx-apply','清空聊天记录');clr.style.background='#f2f2f0';clr.style.color='#c0392b';
 clr.onclick=()=>{if(confirm('确定清空这个聊天室的记录？')){CX=[];saveCx();renderCx();mask.classList.remove('show')}};
 sheet.append(clr);
@@ -28387,7 +28393,7 @@ var tries=0;
 </script>
 
 <script>try{document.addEventListener('contextmenu',e=>{if(!e.target.closest('input,textarea,select,[contenteditable]'))e.preventDefault()})}catch(e){}
-/*L_MAIN_END_20261226-36*/</script>
+/*L_MAIN_END_20261226-37*/</script>
 
 <style id="tap-reliability-css">
 /* 点击可靠性：提示/已退场通知不拦点击；行内子元素不抢点击；去掉双击缩放等待 */
