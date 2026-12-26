@@ -2,7 +2,7 @@
 <html lang="zh-Hans">
 <head>
 <meta charset="utf-8">
-<meta name="l-version" content="20261226-88">
+<meta name="l-version" content="20261226-89">
 <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#7d8087">
@@ -3999,7 +3999,7 @@ prefetchPin();
  * 锁屏/密码盘不挡更新（刷新后仍是锁屏，无数据丢失）；只有解锁后正在打字才短暂延后。
  * 发版一起 bump：sw.js VERSION、L_SW_VER、meta l-version＋L_VERSION、L_MAIN_END。 */
 (function(){
-var L_VERSION='20261226-88',L_SW_VER=180;
+var L_VERSION='20261226-89',L_SW_VER=181;
 var checking=false,pendingVer=null,pendingForce=false,updTimer=null,regRef=null,lastCheck=0,reloading=false,composing=false,busySince=0;
 var bootAt=Date.now(),hiddenAt=0,returnUntil=0,userTouched=false,lastTouchAt=0;function markTouchedL(){userTouched=true;lastTouchAt=Date.now()}['pointerdown','touchstart','keydown','wheel','scroll'].forEach(function(ev){document.addEventListener(ev,markTouchedL,{capture:true,passive:true})});function canApplyL(force){try{var _pe=document.getElementById('pinEntry');if(_pe&&!_pe.classList.contains('hidden'))return false;if(window.__earlyPin)return false;var _lk=document.getElementById('lockScreen');if(_lk&&!_lk.classList.contains('hidden')&&window.__lockTapQueued)return false}catch(e){}return true}
 function saveDrafts(key){try{var out=[];document.querySelectorAll('input,textarea,[contenteditable="true"]').forEach(function(el,i){var v=(el.value!=null?el.value:el.textContent)||'';if(!String(v).trim())return;if(el.tagName==='INPUT'&&['text','search','tel','url','email','number',''].indexOf(el.type||'')<0)return;out.push({id:el.id||'',i:i,v:String(v)})});if(out.length)sessionStorage.setItem(key,JSON.stringify(out));else sessionStorage.removeItem(key)}catch(e){}}
@@ -39818,7 +39818,7 @@ window.__na108Perf={standee:applyStandeeEarly,pinBusy:pinBusy,loc:refreshLocAvat
 })();
 </script>
 <!--NA108PERF-END-->
-<!--L_MAIN_END_20261226-88-->
+<!--L_MAIN_END_20261226-89-->
 </body>
 
 </html>

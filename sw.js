@@ -2,8 +2,9 @@
 /* L · Pocket Companion — Service Worker（离线优先 · 安全更新）
  * 改了 sw.js 本身或想强制所有设备换新缓存时，把 VERSION 加 1 即可。
  * 发版四件套一起 bump：本文件 VERSION、index 的 L_SW_VER、meta l-version＋L_VERSION、index 尾部 L_MAIN_END 标记。 */
-const VERSION='v180';
-const SHELL_VER='20261226-88'; /* 與 index meta l-version 一起 bump；安裝時核對，CDN 還沒同步到新 index 就不把舊外殼裝成新版 */
+const VERSION='v181';
+const SHELL_VER='20261226-89';
+const BAD_SHELLS=['20261226-87']; /* -87 開站即無限遞迴崩潰，絕不再餵給頁面，走救援頁直拉新殼 */ /* 與 index meta l-version 一起 bump；安裝時核對，CDN 還沒同步到新 index 就不把舊外殼裝成新版 */
 const CACHE='l-companion-'+VERSION;          // 程序外壳（随版本更换）
 const RUNTIME='l-companion-runtime';         // 运行时资源（图片、字体等，跨版本保留）
 const KEEP=[CACHE,RUNTIME];
@@ -23,38 +24,50 @@ return head.includes('L · Pocket Companion')||tail.includes('L_MAIN_END_')?(/L_
 function shellVerBuf(buf){try{const{head}=shellHeadTail(buf);const m=head.match(/l-version" content="([\d-]+)"/);return m?m[1]:null}catch(_){return null}}
 function verCmpSw(a,b){const pa=String(a).split('-'),pb=String(b).split('-');
 return pa[0]!==pb[0]?(pa[0]>pb[0]?1:-1):(Number(pa[1]||0)-Number(pb[1]||0))}
-async function fetchShellBuf(){const res=await fetch('./index.html?lfresh='+Date.now()+'-'+Math.random(),{cache:'no-store'});
+let __shellP=null;
+function fetchShellBuf(){if(!__shellP){__shellP=(async()=>{const res=await fetch('./index.html?lfresh='+Date.now()+'-'+Math.random(),{cache:'no-store'});
 if(!res.ok)throw new Error('shell HTTP '+res.status);const buf=await res.arrayBuffer();
-if(!shellCompleteBuf(buf))throw new Error('index.html 不完整');return buf}
+if(!shellCompleteBuf(buf))throw new Error('index.html 不完整');return buf})().finally(()=>{__shellP=null})}return __shellP}
+async function cacheShellBuf(buf,v){const cache=await caches.open(CACHE);
+await cache.put('./index.html',shellResponse(buf));
+try{await cache.put('./__l_shell_ver',new Response(JSON.stringify({ver:v,ok:1})))}catch(_){}
+try{const keys=await caches.keys();
+await Promise.all(keys.filter(k=>k.startsWith('l-companion-')&&!KEEP.includes(k)).map(k=>caches.delete(k)))}catch(_){}}
+async function cachedShellInfo(){
+ try{const own=await caches.open(CACHE);const hit=await own.match('./index.html');
+  if(hit){let v=null;try{const m=await own.match('./__l_shell_ver');if(m){const j=JSON.parse(await m.text());if(j&&j.ok)v=j.ver}}catch(_){}
+   if(!v){const buf=await hit.clone().arrayBuffer();v=shellVerBuf(buf);
+    if(v)try{await own.put('./__l_shell_ver',new Response(JSON.stringify({ver:v,ok:1})))}catch(_){}}
+   return{res:hit,ver:v,own:true}}}catch(_){}
+ try{const any=await caches.match('./index.html');
+  if(any){const buf=await any.clone().arrayBuffer();return{res:any,ver:shellVerBuf(buf),own:false}}}catch(_){}
+ return null}
+async function ensureShell(){try{const info=await cachedShellInfo();
+ if(info&&info.own&&info.ver===SHELL_VER)return;
+ const buf=await fetchShellBuf();const v=shellVerBuf(buf);
+ if(v!==SHELL_VER)return; /* Pages 未同步就等下次，絕不把舊殼裝成新版 */
+ await cacheShellBuf(buf,v);
+ const cs=await self.clients.matchAll({type:'window',includeUncontrolled:true});
+ cs.forEach(c=>c.postMessage({type:'SW_UPDATED',version:VERSION}));
+ if(info&&BAD_SHELLS.includes(info.ver)){for(const c of cs){try{await c.navigate(c.url)}catch(_){}}}
+}catch(_){}}
 function shellResponse(buf){return new Response(buf,{headers:{'Content-Type':'text/html;charset=utf-8'}})}
 const OFFLINE_HTML='<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>离线</title><body style="font-family:-apple-system,sans-serif;text-align:center;padding:40vh 24px 0;color:#555">您已离线，且没有缓存 APP；<br>请联网后重新打开 APP。</body>';
+const RESCUE_HTML='<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>载入中</title><body style="font-family:-apple-system,sans-serif;text-align:center;padding:34vh 24px 0;color:#555;background:#f6f7f9"><div id="m">正在载入新版…<br><span style="font-size:13px;color:#999">资料都在，不要清除网站数据。</span></div><script>var RUN=0;function ok(t){return t&&t.length>500000&&t.indexOf("mainApp")>0&&t.indexOf("__appReady")>0}function enter(t){if(t.indexOf("<base")<0)t=t.replace(/<head[^>]*>/i,"$&<base href=\""+location.origin+location.pathname.replace(/[^/]*$/,"")+"\">");document.open();document.write(t);document.close()}function go(){var m=document.getElementById("m"),run=++RUN,tries=0;function attempt(){if(run!==RUN)return;if(++tries>6){m.innerHTML="载入还没成功，网络可能不稳。<br><span style=\"font-size:13px;color:#999\">资料都在，不要清除网站数据。</span><br><br><button onclick=\"go()\" style=\"font-size:15px;padding:10px 26px;border-radius:20px;border:0;background:#555;color:#fff\">重新载入</button>";return}m.innerHTML="正在载入新版…"+(tries>1?"（第 "+tries+" 次）":"")+"<br><span style=\"font-size:13px;color:#999\">资料都在，不要清除网站数据。</span>";fetch("./index.html?__lrescue="+Date.now(),{cache:"no-store"}).then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(t){if(run!==RUN)return;if(!ok(t))throw 0;enter(t)}).catch(function(){if(run===RUN)setTimeout(attempt,1500)})}attempt()}go();<\/script></body>';
+function rescueRes(){return new Response(RESCUE_HTML,{status:200,headers:{'Content-Type':'text/html;charset=utf-8'}})}
 
 /* ---------- 安装：把新版本完整缓存好；失败则放弃本次更新，旧版本继续可用 ---------- */
 self.addEventListener('install',event=>{
-event.waitUntil((async()=>{
-try{
-const cache=await caches.open(CACHE);
-const buf=await fetchShellBuf();
-if(shellVerBuf(buf)!==SHELL_VER)throw new Error('CDN 外殼版本未同步，稍後重試安裝');
-await cache.put('./index.html',shellResponse(buf));
-/* 圖標/立繪不擋安裝，且優先從舊快取複製，不再每次更新把全部圖標重下載一遍跟外殼搶 4G */
-(async()=>{try{const c=await caches.open(CACHE);
-for(const f of CORE.slice(1).concat(ASSETS)){try{if(await c.match(f))continue;
-const hit=await caches.match(f,{ignoreSearch:true});
-if(hit)await c.put(f,hit);else await c.add(new Request(f,{cache:'reload'}))}catch(_){}}}catch(_){}})();
-}catch(err){
-try{await caches.delete(CACHE)}catch(_){}
-throw err;
-}
-await self.skipWaiting();
-})());
+/* 救殼：立刻激活。舊版 install 要先下完 4.7MB 外殼才 skipWaiting，
+   崩潰版頁面 1 秒多就被系統殺掉，安裝永遠完不成、新 SW 永遠接管不了。
+   外殼改走激活後背景 ensureShell + 導航救援頁，絕不拿激活等下載。 */
+event.waitUntil(self.skipWaiting());
 });
 
 /* ---------- 激活：新版缓存就绪后才清理旧缓存 ---------- */
 self.addEventListener('activate',event=>{
 event.waitUntil((async()=>{
-const keys=await caches.keys();
-await Promise.all(keys.filter(k=>k.startsWith('l-companion-')&&!KEEP.includes(k)).map(k=>caches.delete(k)));
+/* 舊快取等新殼寫入後才清（cacheShellBuf），激活當下不清，避免沒殼可用 */
 /* 清掉舊版誤快取的 sw.js 版本檢查回應（v16 病因：ignoreSearch 匹配到舊 sw.js） */
 try{const rt=await caches.open(RUNTIME);const reqs=await rt.keys();
 await Promise.all(reqs.filter(r=>{try{const u=new URL(r.url);return u.pathname.endsWith('/sw.js')||u.searchParams.has('__vcheck')}catch(_){return false}}).map(r=>rt.delete(r)))}catch(_){}
@@ -62,6 +75,7 @@ await self.clients.claim();
 const notify=async()=>{const cs=await self.clients.matchAll({type:'window',includeUncontrolled:true});
 cs.forEach(c=>c.postMessage({type:'SW_UPDATED',version:VERSION}))};
 await notify();
+ensureShell(); /* 背景下新殼，不擋激活 */
 })());
 });
 
@@ -79,6 +93,9 @@ if(req.method!=='GET')return;                       // POST（AI 请求等）一
 if(req.headers.has('range'))return;                 // 音视频分段请求交给浏览器
 const url=new URL(req.url);
 const sameOrigin=url.origin===self.location.origin;
+if(sameOrigin&&url.searchParams.has('__lrescue')){event.respondWith((async()=>{try{const buf=await fetchShellBuf();const v=shellVerBuf(buf);
+if(!v||BAD_SHELLS.includes(v))return new Response('',{status:503,statusText:'Rescue pending'});
+event.waitUntil(cacheShellBuf(buf,v));return shellResponse(buf)}catch(_){return new Response('',{status:503,statusText:'Rescue pending'})}})());return}
 if(sameOrigin&&(url.pathname.endsWith('/sw.js')||url.searchParams.has('__vcheck')))return; /* 版本檢查直通網路，絕不攔截/快取 */
 if(!sameOrigin&&!FONT_HOSTS.includes(url.hostname))return;   // 其他跨域（含 AI 服务）不拦截
 if(sameOrigin&&NO_CACHE.test(url.pathname))return;           // 同源接口不缓存
@@ -91,17 +108,18 @@ const isCore=url=>CORE.concat(ASSETS).some(f=>new URL(f,self.location).href===ur
 /* 打开页面：外壳优先读缓存，同时后台检查更新 */
 async function handleNavigate(event){
 const navUrl=new URL(event.request.url);
-const cached=await caches.match('./index.html');
+const info=await cachedShellInfo();
+if(info&&BAD_SHELLS.includes(info.ver)){event.waitUntil(ensureShell());return rescueRes()}
 if(navUrl.searchParams.has('lfresh')){
- /* 只有手動「点这里更新」才走這條硬抓；自動更新刷新不帶 lfresh，直接用已下載好的新外殼 */
  try{const buf=await fetchShellBuf();const v=shellVerBuf(buf);
- if(v&&verCmpSw(v,SHELL_VER)>=0){const cache=await caches.open(CACHE);
- await cache.put('./index.html',shellResponse(buf));return shellResponse(buf)}}catch(_){}
- if(cached)return cached;
+ if(v&&!BAD_SHELLS.includes(v)&&verCmpSw(v,SHELL_VER)>=0){await cacheShellBuf(buf,v);return shellResponse(buf)}}catch(_){}
+ if(info)return info.res;
+ return rescueRes();
 }
-if(cached)return cached; /* 入快取前已驗完整性，開站不再把 3.8MB 外殼整份讀出來驗一遍 */
-try{const buf=await fetchShellBuf();const cache=await caches.open(CACHE);
-await cache.put('./index.html',shellResponse(buf));return shellResponse(buf)}catch(_){
+if(info){event.waitUntil(ensureShell());return info.res}
+try{const buf=await fetchShellBuf();const v=shellVerBuf(buf);
+if(!v||BAD_SHELLS.includes(v))return rescueRes();
+await cacheShellBuf(buf,v);return shellResponse(buf)}catch(_){
 return new Response(OFFLINE_HTML,{status:200,headers:{'Content-Type':'text/html;charset=utf-8'}})}
 }
 
