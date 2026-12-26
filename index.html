@@ -2,7 +2,7 @@
 <html lang="zh-Hans">
 <head>
 <meta charset="utf-8">
-<meta name="l-version" content="20261226-38">
+<meta name="l-version" content="20261226-39">
 <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#7d8087">
@@ -3978,7 +3978,7 @@ prefetchPin();
  * 锁屏/密码盘不挡更新（刷新后仍是锁屏，无数据丢失）；只有解锁后正在打字才短暂延后。
  * 发版一起 bump：sw.js VERSION、L_SW_VER、meta l-version＋L_VERSION、L_MAIN_END。 */
 (function(){
-var L_VERSION='20261226-38',L_SW_VER=130;
+var L_VERSION='20261226-39',L_SW_VER=131;
 var checking=false,pendingVer=null,pendingForce=false,updTimer=null,regRef=null,lastCheck=0,reloading=false,composing=false,busySince=0;
 var bootAt=Date.now(),hiddenAt=0,returnUntil=0,userTouched=false,lastTouchAt=0;function markTouchedL(){userTouched=true;lastTouchAt=Date.now()}['pointerdown','touchstart','keydown','wheel','scroll'].forEach(function(ev){document.addEventListener(ev,markTouchedL,{capture:true,passive:true})});function canApplyL(force){return true}
 function saveDrafts(key){try{var out=[];document.querySelectorAll('input,textarea,[contenteditable="true"]').forEach(function(el,i){var v=(el.value!=null?el.value:el.textContent)||'';if(!String(v).trim())return;if(el.tagName==='INPUT'&&['text','search','tel','url','email','number',''].indexOf(el.type||'')<0)return;out.push({id:el.id||'',i:i,v:String(v)})});if(out.length)sessionStorage.setItem(key,JSON.stringify(out));else sessionStorage.removeItem(key)}catch(e){}}
@@ -4519,7 +4519,7 @@ setTimeout(function(){checkUpdate()},0)}).catch(function(){setTimeout(function()
 <div style="font-size:13px;margin-top:8px">检测间隔（分钟）</div>
 <input id="callInterval" type="number" min="0.5" step="0.5" max="10080" value="1" inputmode="decimal">
 <div class="range-line" style="margin-top:12px"><span style="font-size:13px">主动视讯通话概率</span><input id="vidProb" type="range" min="0" max="100" step="1" value="5"><b id="vidProbVal">5%</b></div>
-<div class="row" style="margin-top:8px"><button id="testCall">测试语音来电</button><button id="testVideo">测试视讯来电</button></div><div style="margin-top:14px;border-top:1px solid #eee;padding-top:12px"><div style="font-size:13px;font-weight:600">强制来电</div><label style="display:flex;align-items:center;gap:8px;font-size:13px;margin-top:8px"><input type="checkbox" id="callForce" checked> 来电直接弹全屏来电页，不处理就一直挂着</label><div style="font-size:13px;margin-top:10px">响铃时长（秒，0 = 一直响到接听/挂断）</div><input id="callRingSec" type="number" min="0" step="1" value="0" inputmode="numeric" style="width:120px;padding:8px;border-radius:8px;border:1px solid #ddd;margin-top:6px"><div id="callPermBox" style="font-size:12px;color:#888;line-height:1.7;margin-top:10px"></div><div class="row" style="margin-top:8px"><button id="callPermNotif">允许通知</button></div><div style="font-size:12px;color:#999;line-height:1.7;margin-top:8px">iPhone 要这样才弹得出来：1) Safari 打开本站 → 分享 → 加入主屏幕；2) 从主屏幕图标打开，点上面「允许通知」并允许；3) iPhone 设置 → 通知 → 本站，打开允许通知、横幅、锁定画面显示。站内/后台还没被系统关掉时，来电会全屏弹 + 发系统通知，点通知直接进来电页。网页被系统完全关掉后没有服务器推送，来电弹不出来，这是 iPhone 对网页的限制，不是没开好。</div></div>
+<div class="row" style="margin-top:8px"><button id="testCall">测试语音来电</button><button id="testVideo">测试视讯来电</button></div><div style="margin-top:14px;border-top:1px solid #eee;padding-top:12px"><div style="font-size:13px;font-weight:600">强制来电</div><label style="display:flex;align-items:center;gap:8px;font-size:13px;margin-top:8px"><input type="checkbox" id="callForce" checked> 来电直接弹全屏来电页，不处理就一直挂着</label><div style="font-size:13px;margin-top:10px">响铃时长（秒，0 = 一直响到接听/挂断）</div><input id="callRingSec" type="number" min="0" step="1" value="0" inputmode="numeric" style="width:120px;padding:8px;border-radius:8px;border:1px solid #ddd;margin-top:6px"><div id="callPermBox" style="font-size:12px;color:#888;line-height:1.7;margin-top:10px"></div><div style="margin-top:14px;border-top:1px solid #eee;padding-top:12px"><div style="font-size:13px;font-weight:600">服务器推送（网页关掉也能来电）</div><div id="syPushState" style="font-size:12px;color:#888;line-height:1.7;margin-top:6px">还没开启</div><div class="row" style="margin-top:8px;flex-wrap:wrap;gap:6px"><button id="syPushOn">开启推送</button><button id="syPushTest">发测试通知</button><button id="syPushOff">关闭推送</button></div><label style="display:flex;align-items:center;gap:8px;font-size:13px;margin-top:10px"><input type="checkbox" id="syPushQuiet" checked> 勿扰时段不推送</label><div class="row" style="margin-top:6px;gap:6px;align-items:center"><input id="syPushQuietStart" type="time" value="23:00" style="padding:6px;border-radius:8px;border:1px solid #ddd"><span style="font-size:13px">到</span><input id="syPushQuietEnd" type="time" value="08:00" style="padding:6px;border-radius:8px;border:1px solid #ddd"></div><div style="font-size:12px;color:#999;line-height:1.7;margin-top:8px">开启后按每位梦角的来电概率/检测间隔、主动消息概率/离线分钟，由服务器在网页关掉时推送；点通知直接进这一通来电。iPhone 要从主屏幕图标打开本站再开启。</div></div><div class="row" style="margin-top:8px"><button id="callPermNotif">允许通知</button></div><div style="font-size:12px;color:#999;line-height:1.7;margin-top:8px">iPhone 要这样才弹得出来：1) Safari 打开本站 → 分享 → 加入主屏幕；2) 从主屏幕图标打开，点上面「允许通知」并允许；3) iPhone 设置 → 通知 → 本站，打开允许通知、横幅、锁定画面显示。站内/后台还没被系统关掉时，来电会全屏弹 + 发系统通知，点通知直接进来电页。网页关掉后由下面服务器推送接手。</div></div>
 </div>
 </div>
 
@@ -8933,7 +8933,7 @@ connectCall();
 try{$('declineCall').onclick=()=>{
 if(callState!=='ringing')return;
 clearTimeout(ringTimeout);stopRingFx();
-hideInc();
+hideInc();try{window.__syPushAck&&window.__syPushAck('declined')}catch(e){}
 callState=null;
 logCall('declined',0);
 if(activeScreen==='callScreen')renderRecents();
@@ -9109,6 +9109,7 @@ else if(d)showIncoming('video');
 },5000);
 }
 
+window.__syPushHooks={characters:function(){return[{id:'load',name:(typeof petName==='function'?petName():'Load'),callProb:callProb(),callInterval:callInterval(),vidProb:cfg('vid'),proactive:cfg('proactive'),proactiveMin:cfg('proactiveMin'),apps:['wx','im','moru','cx','th','ig','wb']}]},showIncoming:function(kind){showIncoming(kind)}};
 try{if(navigator.serviceWorker)navigator.serviceWorker.addEventListener('message',e=>{const d=e.data||{};if(d.type==='SY_CALL_CLICK'&&callState==='ringing'){showOverlay('incBanner',false);showOverlay('incomingCall',true)}})}catch(__e){}
 try{$('testCall').onclick=()=>{
 if(callState)return toast('正在通话中');
@@ -28409,7 +28410,7 @@ var tries=0;
 </script>
 
 <script>try{document.addEventListener('contextmenu',e=>{if(!e.target.closest('input,textarea,select,[contenteditable]'))e.preventDefault()})}catch(e){}
-/*L_MAIN_END_20261226-38*/</script>
+/*L_MAIN_END_20261226-39*/</script>
 
 <style id="tap-reliability-css">
 /* 点击可靠性：提示/已退场通知不拦点击；行内子元素不抢点击；去掉双击缩放等待 */
@@ -28591,6 +28592,55 @@ try{new MutationObserver(sync).observe(document.body,{attributes:true,attributeF
 setInterval(sync,1500);
 })();
 </script>
-</body>
+<script>/* Web Push 订阅（私屿/自用共用后端 siyu-push，与家人站分开） */
+(function(){var SITE='self',PUB='BPs5oJ6N6RQH-z9iVtpMtLQZAoMx3nFq-j7nQGa2ypSCNH9Y1A_etGKDr0kT9ZfSY17VhHhvjcRWs-MjAiOqMRU',API='https://jkkeldipgggwvkzritdk.supabase.co/functions/v1/siyu-push',SBKEY='sb_publishable__0sxAzVLh41RvglQIHd7Hw_--i_DLdg';
+function ls(k){try{return localStorage.getItem(k)}catch(e){return null}}function set(k,v){try{localStorage.setItem(k,v)}catch(e){}}
+var deviceId=ls('sy_push_device');if(!deviceId){var a=new Uint8Array(18);crypto.getRandomValues(a);deviceId=Array.from(a).map(function(x){return x.toString(16).padStart(2,'0')}).join('');set('sy_push_device',deviceId)}
+function token(){try{var s=JSON.parse(ls('siyu_auth_session_v1')||'null');return s&&s.access_token||''}catch(e){return ''}}
+function post(body){var h={'Content-Type':'application/json',apikey:SBKEY};var t=token();if(t)h.Authorization='Bearer '+t;return fetch(API,{method:'POST',headers:h,body:JSON.stringify(body)}).then(function(r){return r.json().catch(function(){return{}}).then(function(j){j._status=r.status;return j})})}
+function b64(s){var p='='.repeat((4-s.length%4)%4);var raw=atob((s+p).replace(/-/g,'+').replace(/_/g,'/'));return Uint8Array.from(raw,function(c){return c.charCodeAt(0)})}
+function settings(){return{ringSec:Number(ls('l_call_ring_sec')||0)||0,quietOn:ls('sy_push_quiet')!=='0',quietStart:ls('sy_push_quiet_start')||'23:00',quietEnd:ls('sy_push_quiet_end')||'08:00'}}
+function chars(){try{return window.__syPushHooks&&window.__syPushHooks.characters()||[]}catch(e){return[]}}
+var curEvent=null;
+window.__syPushAck=function(status){if(!curEvent)return;var id=curEvent;curEvent=null;post({action:'ack',site:SITE,deviceId:deviceId,eventId:id,status:status}).catch(function(){})};
+function state(t){var e=document.getElementById('syPushState');if(e)e.textContent=t}
+async function subscribe(silent){try{
+ if(!('serviceWorker' in navigator)||!('PushManager' in window)){state('这个浏览器不支持推送，iPhone 请从主屏幕图标打开');return false}
+ var perm=await Notification.requestPermission();if(perm!=='granted'){state('通知未允许，去系统设置→通知里打开');return false}
+ var reg=await navigator.serviceWorker.ready;
+ var sub=await reg.pushManager.getSubscription();
+ if(sub){var k=sub.options&&sub.options.applicationServerKey;var want=b64(PUB);var ok=k&&new Uint8Array(k).length===want.length&&new Uint8Array(k).every(function(v,i){return v===want[i]});if(!ok){await sub.unsubscribe();sub=null}}
+ if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64(PUB)});
+ var j=await post({action:'subscribe',site:SITE,deviceId:deviceId,subscription:sub.toJSON(),tz:(Intl.DateTimeFormat().resolvedOptions().timeZone||'Asia/Taipei'),settings:settings(),characters:chars(),enabled:true});
+ if(j.ok){set('sy_push_on','1');state('已开启，网页关掉也能收到来电/主动消息推送');return true}
+ state('订阅失败：'+(j.message||j.reason||j._status)+'（后端还没部署好时会出现这个）');return false;
+}catch(e){state('订阅失败：'+(e&&e.message||e));return false}}
+async function sync(){if(ls('sy_push_on')!=='1')return;try{var reg=await navigator.serviceWorker.ready;var sub=await reg.pushManager.getSubscription();if(!sub)return;await post({action:'sync',site:SITE,deviceId:deviceId,subscription:sub.toJSON(),tz:(Intl.DateTimeFormat().resolvedOptions().timeZone||'Asia/Taipei'),settings:settings(),characters:chars(),enabled:true})}catch(e){}}
+function heartbeat(){if(ls('sy_push_on')==='1'&&!document.hidden)post({action:'heartbeat',site:SITE,deviceId:deviceId}).catch(function(){})}
+function bind(){var on=document.getElementById('syPushOn'),off=document.getElementById('syPushOff'),test=document.getElementById('syPushTest'),q=document.getElementById('syPushQuiet'),qs=document.getElementById('syPushQuietStart'),qe=document.getElementById('syPushQuietEnd');
+ if(q){q.checked=ls('sy_push_quiet')!=='0';q.onchange=function(){set('sy_push_quiet',q.checked?'1':'0');sync()}}
+ if(qs){qs.value=ls('sy_push_quiet_start')||'23:00';qs.onchange=function(){set('sy_push_quiet_start',qs.value);sync()}}
+ if(qe){qe.value=ls('sy_push_quiet_end')||'08:00';qe.onchange=function(){set('sy_push_quiet_end',qe.value);sync()}}
+ if(on)on.onclick=function(){subscribe()};
+ if(off)off.onclick=async function(){set('sy_push_on','0');await post({action:'unsubscribe',site:SITE,deviceId:deviceId}).catch(function(){});state('已关闭服务器推送')};
+ if(test)test.onclick=async function(){if(ls('sy_push_on')!=='1'){if(!await subscribe())return}var j=await post({action:'test',site:SITE,deviceId:deviceId});state(j.sent?'测试通知已发，看看通知栏':'测试失败：'+(j.message||j.reason||j._status))};
+ if(ls('sy_push_on')==='1')state('已开启，网页关掉也能收到来电/主动消息推送');
+}
+async function openFromUrl(){try{var q=new URLSearchParams(location.search);var push=q.get('push');if(!push)return;
+ history.replaceState(null,'',location.pathname);
+ for(var i=0;i<40&&!window.__appReady;i++)await new Promise(function(r){setTimeout(r,500)});
+ if(push==='call'){var ev=q.get('event');var j=await post({action:'event',site:SITE,deviceId:deviceId,eventId:ev});
+  if(j.status==='ringing'&&Date.parse(j.expiresAt)>Date.now()){curEvent=ev;if(window.__syPushHooks)window.__syPushHooks.showIncoming(q.get('kind')||'voice',q.get('char'))}
+  else state('这一通已经结束');}
+ if(push==='proactive'&&window.__syOpenNotice)window.__syOpenNotice(q.get('app'),q.get('char'));
+}catch(e){}}
+var tries=0;var iv=setInterval(function(){bind();if(document.getElementById('syPushOn')||++tries>20)clearInterval(iv)},1000);
+setInterval(heartbeat,60000);setInterval(sync,300000);
+document.addEventListener('visibilitychange',function(){if(!document.hidden){heartbeat();sync()}});
+setTimeout(function(){heartbeat();sync();openFromUrl()},3000);
+try{if(navigator.serviceWorker)navigator.serviceWorker.addEventListener('message',function(e){var d=e.data||{};if(d.type==='SY_PUSH_OPEN'&&d.url){try{history.replaceState(null,'',d.url)}catch(_){}openFromUrl()}})}catch(e){}
+window.__syPush={subscribe:subscribe,sync:sync,deviceId:deviceId};
+})();
+</script></body>
 
 </html>
