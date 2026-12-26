@@ -2,7 +2,7 @@
 <html lang="zh-Hans">
 <head>
 <meta charset="utf-8">
-<meta name="l-version" content="20261226-43">
+<meta name="l-version" content="20261226-44">
 <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#7d8087">
@@ -3919,10 +3919,13 @@ __lun='甲乙丙丁戊己庚辛壬癸'[(__y-4)%10]+'子丑寅卯辰巳午未申�
 __dt.textContent=__lun?__full+' · '+__lun:__full}}catch(e){}</script>
 <script>/* 鎖屏點擊立刻進：不等主程式/IndexedDB。密碼狀態由主程式鏡像到 localStorage(l_lock_pin_first)，點下即解鎖或彈密碼頁 */
 (function(){var l=document.getElementById('lockScreen');if(!l)return;
+/* 解鎖狀態存 session：更新重載/閃爍不重輸密碼；關閉分頁後 session 清除，下次開啟照常鎖 */
+try{var __ua=Number(sessionStorage.getItem('l_unlocked_at')||0);if(__ua&&Date.now()-__ua<30*60*1000){window.__earlyUnlocked=1;window.__earlyPin=0;l.classList.add('hidden');var __pe=document.getElementById('pinEntry');if(__pe)__pe.classList.add('hidden');document.body.classList.remove('locked');sessionStorage.setItem('l_unlocked_at',String(Date.now()))}}catch(e){}
+document.addEventListener('visibilitychange',function(){try{if(document.hidden&&l.classList.contains('hidden'))sessionStorage.setItem('l_unlocked_at',String(Date.now()))}catch(e){}});
 function mirror(){try{var v=localStorage.getItem('l_lock_pin_first');return v?JSON.parse(v):null}catch(e){return null}}
 function hash(pin){var h=2166136261;for(var i=0;i<pin.length;i++)h=Math.imul(h^pin.charCodeAt(i),16777619);return (h>>>0).toString(16)}
 function revealHome(){l.classList.add('hidden');document.body.classList.remove('locked')}
-function doUnlock(){window.__earlyUnlocked=1;window.__earlyPin=0;
+function doUnlock(){window.__earlyUnlocked=1;window.__earlyPin=0;try{sessionStorage.setItem('l_unlocked_at',String(Date.now()))}catch(e){}
 /* 主程式還沒把她的自訂桌面渲染完就掀鎖屏，會閃一幀靜態默認桌面（歡迎回來+立繪+emoji dock）。
    先留在鎖屏壁紙上排隊（__earlyUnlocked 已置位，主程式立刻跑），渲染完才掀開，直接是她的桌面。 */
 if(window.__appReady){revealHome();return}
@@ -3987,7 +3990,7 @@ prefetchPin();
  * 锁屏/密码盘不挡更新（刷新后仍是锁屏，无数据丢失）；只有解锁后正在打字才短暂延后。
  * 发版一起 bump：sw.js VERSION、L_SW_VER、meta l-version＋L_VERSION、L_MAIN_END。 */
 (function(){
-var L_VERSION='20261226-43',L_SW_VER=135;
+var L_VERSION='20261226-44',L_SW_VER=136;
 var checking=false,pendingVer=null,pendingForce=false,updTimer=null,regRef=null,lastCheck=0,reloading=false,composing=false,busySince=0;
 var bootAt=Date.now(),hiddenAt=0,returnUntil=0,userTouched=false,lastTouchAt=0;function markTouchedL(){userTouched=true;lastTouchAt=Date.now()}['pointerdown','touchstart','keydown','wheel','scroll'].forEach(function(ev){document.addEventListener(ev,markTouchedL,{capture:true,passive:true})});function canApplyL(force){return true}
 function saveDrafts(key){try{var out=[];document.querySelectorAll('input,textarea,[contenteditable="true"]').forEach(function(el,i){var v=(el.value!=null?el.value:el.textContent)||'';if(!String(v).trim())return;if(el.tagName==='INPUT'&&['text','search','tel','url','email','number',''].indexOf(el.type||'')<0)return;out.push({id:el.id||'',i:i,v:String(v)})});if(out.length)sessionStorage.setItem(key,JSON.stringify(out));else sessionStorage.removeItem(key)}catch(e){}}
@@ -3997,7 +4000,8 @@ var hadController=false;try{hadController=!!(navigator.serviceWorker&&navigator.
 document.addEventListener('compositionstart',function(){composing=true},true);
 document.addEventListener('compositionend',function(){composing=false},true);
 function lockVisible(){try{var l=document.getElementById('lockScreen');return !!(l&&!l.classList.contains('hidden'))}catch(e){return false}}
-function busy(){return composing}
+function lockBusy(){try{var l=document.getElementById('lockScreen');return !!(window.__earlyPin||(l&&!l.classList.contains('hidden')))}catch(e){return false}}
+function busy(){return composing||lockBusy()}
 var shownOnce={};function banner(txt,btn,onceKey){try{if(onceKey){if(shownOnce[onceKey])return;shownOnce[onceKey]=1}var el=document.getElementById('lUpdBanner');
 if(el&&el.style.display!=='none'&&el.__txt===txt&&el.__btn===!!btn)return;
 if(!el){el=document.createElement('div');el.id='lUpdBanner';
@@ -4019,7 +4023,7 @@ function isNewer(v){var m=/^sw(\d+)$/.exec(String(v||''));if(m)return Number(m[1
 m=/^web(\d{8}-\d+)$/.exec(String(v||''));if(m)return verCmp(m[1],L_VERSION)>0;return false}
 function forceReload(v,hard){var url=location.pathname+'?v='+encodeURIComponent(v)+(hard?'&lfresh='+Date.now()+'-'+Math.floor(Math.random()*1e9):'')+(location.hash||'');
 try{location.replace(url)}catch(e){try{location.reload()}catch(_){}}}
-function doReload(v,baseCount){if(reloading)return;reloading=true;guardSave(v,(baseCount||0)+1);
+function doReload(v,baseCount){if(reloading)return;reloading=true;try{var __l=document.getElementById('lockScreen');if(__l&&__l.classList.contains('hidden'))sessionStorage.setItem('l_unlocked_at',String(Date.now()))}catch(e){}guardSave(v,(baseCount||0)+1);
 banner('发现新版本，正在更新…');
 saveDrafts('l_upd_drafts');setTimeout(function(){forceReload(v)},80);
 setTimeout(function(){reloading=false;banner('更新还没刷过去',true)},9000)}
@@ -4031,6 +4035,7 @@ if(waitingVer===v&&!force)return;
 var g=guard(v),now=Date.now(),elapsed=now-(g.at||0);
 if(!force&&g.count>=2&&elapsed<3600000){banner('新版本还没刷过去',true,'stuck'+v);
 clearTimeout(updTimer);updTimer=setTimeout(function(){maybeReload(pendingVer,pendingForce)},600000);return}
+if(lockBusy()){clearTimeout(updTimer);updTimer=setTimeout(function(){maybeReload(pendingVer,pendingForce)},3000);return}
 if(busy()){if(!busySince)busySince=now;
 if(now-busySince<30000){clearTimeout(updTimer);updTimer=setTimeout(function(){maybeReload(pendingVer,pendingForce)},5000);return}}
 busySince=0;var baseCount=g.count;waitingVer=v;
@@ -4474,7 +4479,7 @@ setTimeout(function(){checkUpdate()},0)}).catch(function(){setTimeout(function()
 <div id="wgtMoreBox"></div>
 </div>
 <div class="set-sec hidden" id="sec-huohua"></div>
-<div class="set-sec hidden" id="sec-data"><div class="settings-card"><h3>数据管理与备份</h3><p>将所有 APP 数据、设置、图片素材及立绘一起备份为 JSON。备份可能包含个人聊天、账号设置等资料，请妥善保管。导入会替换当前 APP 数据，请先确认。</p><div class="backup-actions"><button class="pri" id="exportFullBackup">⬇ 导出完整备份</button><button id="chooseFullBackup">⬆ 导入备份</button><button id="mergeChatBackup">🔀 合并旧备份（补缺不覆盖）</button></div><input id="fullBackupInput" type="file" accept=".json,application/json" style="display:none"><input id="mergeChatInput" type="file" accept=".json,application/json" style="display:none"><p class="subnote" style="margin-top:8px">「合并旧备份」：把旧备份里缺少的聊天、商城订单（物流卡片）、转账/红包/亲属卡明细，以及聊天用到的图片、视频一起补回来；已有的记录和当前余额、设置都不会被覆盖。</p><div id="backupStatus" class="subnote" style="margin-top:10px">尚未执行备份操作</div></div><div class="settings-card" style="margin-top:12px"><h3>网络与本地数据状态</h3><div id="offStatus" class="subnote" style="white-space:pre-line">检测中…</div><div class="backup-actions"><button id="offPersist">申请持久化存储</button><button id="offCheck">检查本地数据</button></div></div><div class="settings-card" style="margin-top:12px"><h3>网站更新</h3><div class="subnote" id="lVerInfo">当前版本：20261226-43</div><div class="backup-actions"><button id="lCheckUpdate">检查更新</button></div><div class="subnote">打开网站和切回前台时会自动检查，停留时每 5 分钟也会检查；有新版下载好会自动刷新一次，不用自己反复刷新。不要清浏览器网站数据，会删掉聊天记录和语音库。</div></div></div>
+<div class="set-sec hidden" id="sec-data"><div class="settings-card"><h3>数据管理与备份</h3><p>将所有 APP 数据、设置、图片素材及立绘一起备份为 JSON。备份可能包含个人聊天、账号设置等资料，请妥善保管。导入会替换当前 APP 数据，请先确认。</p><div class="backup-actions"><button class="pri" id="exportFullBackup">⬇ 导出完整备份</button><button id="chooseFullBackup">⬆ 导入备份</button><button id="mergeChatBackup">🔀 合并旧备份（补缺不覆盖）</button></div><input id="fullBackupInput" type="file" accept=".json,application/json" style="display:none"><input id="mergeChatInput" type="file" accept=".json,application/json" style="display:none"><p class="subnote" style="margin-top:8px">「合并旧备份」：把旧备份里缺少的聊天、商城订单（物流卡片）、转账/红包/亲属卡明细，以及聊天用到的图片、视频一起补回来；已有的记录和当前余额、设置都不会被覆盖。</p><div id="backupStatus" class="subnote" style="margin-top:10px">尚未执行备份操作</div></div><div class="settings-card" style="margin-top:12px"><h3>网络与本地数据状态</h3><div id="offStatus" class="subnote" style="white-space:pre-line">检测中…</div><div class="backup-actions"><button id="offPersist">申请持久化存储</button><button id="offCheck">检查本地数据</button></div></div><div class="settings-card" style="margin-top:12px"><h3>网站更新</h3><div class="subnote" id="lVerInfo">当前版本：20261226-44</div><div class="backup-actions"><button id="lCheckUpdate">检查更新</button></div><div class="subnote">打开网站和切回前台时会自动检查，停留时每 5 分钟也会检查；有新版下载好会自动刷新一次，不用自己反复刷新。不要清浏览器网站数据，会删掉聊天记录和语音库。</div></div></div>
 <!-- 机率 -->
 <div class="set-sec hidden" id="sec-voicelib">
 <div class="settings-card">
@@ -8554,9 +8559,10 @@ for(const c of pin)h=Math.imul(h^c.charCodeAt(0),16777619);
 return(h>>>0).toString(16);
 }
 window.__s=1489;const hasPin=()=>!!ls('l_lock_pin_hash');
-function unlock(){$('lockScreen').classList.add('hidden');document.body.classList.remove('locked');try{if(window.__restoreChatScreen)window.__restoreChatScreen()}catch(e){}}
+function unlock(){$('lockScreen').classList.add('hidden');document.body.classList.remove('locked');window.__earlyUnlocked=1;window.__earlyPin=0;try{sessionStorage.setItem('l_unlocked_at',String(Date.now()))}catch(e){}try{if(window.__restoreChatScreen)window.__restoreChatScreen()}catch(e){}}
 /* ---- iOS 风格锁屏（v9，只改锁屏） ---- */
 function attemptUnlock(){
+try{var __ua2=Number(sessionStorage.getItem('l_unlocked_at')||0);if(window.__earlyUnlocked||(__ua2&&Date.now()-__ua2<30*60*1000)){$('pinEntry').classList.add('hidden');unlock();return}}catch(e){}
 if($('lockScreen').classList.contains('hidden'))return;
 if(!$('pinEntry').classList.contains('hidden'))return;
 if(hasPin()){pinBuf='';renderDots2();$('pinEntry').classList.remove('hidden')}
@@ -28467,7 +28473,7 @@ var tries=0;
 </script>
 
 <script>try{document.addEventListener('contextmenu',e=>{if(!e.target.closest('input,textarea,select,[contenteditable]'))e.preventDefault()})}catch(e){}
-/*L_MAIN_END_20261226-43*/</script>
+/*L_MAIN_END_20261226-44*/</script>
 
 <style id="tap-reliability-css">
 /* 点击可靠性：提示/已退场通知不拦点击；行内子元素不抢点击；去掉双击缩放等待 */
