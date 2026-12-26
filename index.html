@@ -2,7 +2,7 @@
 <html lang="zh-Hans">
 <head>
 <meta charset="utf-8">
-<meta name="l-version" content="20261226-44">
+<meta name="l-version" content="20261226-45">
 <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#7d8087">
@@ -3990,7 +3990,7 @@ prefetchPin();
  * 锁屏/密码盘不挡更新（刷新后仍是锁屏，无数据丢失）；只有解锁后正在打字才短暂延后。
  * 发版一起 bump：sw.js VERSION、L_SW_VER、meta l-version＋L_VERSION、L_MAIN_END。 */
 (function(){
-var L_VERSION='20261226-44',L_SW_VER=136;
+var L_VERSION='20261226-45',L_SW_VER=137;
 var checking=false,pendingVer=null,pendingForce=false,updTimer=null,regRef=null,lastCheck=0,reloading=false,composing=false,busySince=0;
 var bootAt=Date.now(),hiddenAt=0,returnUntil=0,userTouched=false,lastTouchAt=0;function markTouchedL(){userTouched=true;lastTouchAt=Date.now()}['pointerdown','touchstart','keydown','wheel','scroll'].forEach(function(ev){document.addEventListener(ev,markTouchedL,{capture:true,passive:true})});function canApplyL(force){return true}
 function saveDrafts(key){try{var out=[];document.querySelectorAll('input,textarea,[contenteditable="true"]').forEach(function(el,i){var v=(el.value!=null?el.value:el.textContent)||'';if(!String(v).trim())return;if(el.tagName==='INPUT'&&['text','search','tel','url','email','number',''].indexOf(el.type||'')<0)return;out.push({id:el.id||'',i:i,v:String(v)})});if(out.length)sessionStorage.setItem(key,JSON.stringify(out));else sessionStorage.removeItem(key)}catch(e){}}
@@ -4479,7 +4479,7 @@ setTimeout(function(){checkUpdate()},0)}).catch(function(){setTimeout(function()
 <div id="wgtMoreBox"></div>
 </div>
 <div class="set-sec hidden" id="sec-huohua"></div>
-<div class="set-sec hidden" id="sec-data"><div class="settings-card"><h3>数据管理与备份</h3><p>将所有 APP 数据、设置、图片素材及立绘一起备份为 JSON。备份可能包含个人聊天、账号设置等资料，请妥善保管。导入会替换当前 APP 数据，请先确认。</p><div class="backup-actions"><button class="pri" id="exportFullBackup">⬇ 导出完整备份</button><button id="chooseFullBackup">⬆ 导入备份</button><button id="mergeChatBackup">🔀 合并旧备份（补缺不覆盖）</button></div><input id="fullBackupInput" type="file" accept=".json,application/json" style="display:none"><input id="mergeChatInput" type="file" accept=".json,application/json" style="display:none"><p class="subnote" style="margin-top:8px">「合并旧备份」：把旧备份里缺少的聊天、商城订单（物流卡片）、转账/红包/亲属卡明细，以及聊天用到的图片、视频一起补回来；已有的记录和当前余额、设置都不会被覆盖。</p><div id="backupStatus" class="subnote" style="margin-top:10px">尚未执行备份操作</div></div><div class="settings-card" style="margin-top:12px"><h3>网络与本地数据状态</h3><div id="offStatus" class="subnote" style="white-space:pre-line">检测中…</div><div class="backup-actions"><button id="offPersist">申请持久化存储</button><button id="offCheck">检查本地数据</button></div></div><div class="settings-card" style="margin-top:12px"><h3>网站更新</h3><div class="subnote" id="lVerInfo">当前版本：20261226-44</div><div class="backup-actions"><button id="lCheckUpdate">检查更新</button></div><div class="subnote">打开网站和切回前台时会自动检查，停留时每 5 分钟也会检查；有新版下载好会自动刷新一次，不用自己反复刷新。不要清浏览器网站数据，会删掉聊天记录和语音库。</div></div></div>
+<div class="set-sec hidden" id="sec-data"><div class="settings-card"><h3>数据管理与备份</h3><p>将所有 APP 数据、设置、图片素材及立绘一起备份为 JSON。备份可能包含个人聊天、账号设置等资料，请妥善保管。导入会替换当前 APP 数据，请先确认。</p><div class="backup-actions"><button class="pri" id="exportFullBackup">⬇ 导出完整备份</button><button id="chooseFullBackup">⬆ 导入备份</button><button id="mergeChatBackup">🔀 合并旧备份（补缺不覆盖）</button></div><input id="fullBackupInput" type="file" accept=".json,application/json" style="display:none"><input id="mergeChatInput" type="file" accept=".json,application/json" style="display:none"><p class="subnote" style="margin-top:8px">「合并旧备份」：把旧备份里缺少的聊天、商城订单（物流卡片）、转账/红包/亲属卡明细，以及聊天用到的图片、视频一起补回来；已有的记录和当前余额、设置都不会被覆盖。</p><div id="backupStatus" class="subnote" style="margin-top:10px">尚未执行备份操作</div></div><div class="settings-card" style="margin-top:12px"><h3>网络与本地数据状态</h3><div id="offStatus" class="subnote" style="white-space:pre-line">检测中…</div><div class="backup-actions"><button id="offPersist">申请持久化存储</button><button id="offCheck">检查本地数据</button></div></div><div class="settings-card" style="margin-top:12px"><h3>网站更新</h3><div class="subnote" id="lVerInfo">当前版本：20261226-45</div><div class="backup-actions"><button id="lCheckUpdate">检查更新</button></div><div class="subnote">打开网站和切回前台时会自动检查，停留时每 5 分钟也会检查；有新版下载好会自动刷新一次，不用自己反复刷新。不要清浏览器网站数据，会删掉聊天记录和语音库。</div></div></div>
 <!-- 机率 -->
 <div class="set-sec hidden" id="sec-voicelib">
 <div class="settings-card">
@@ -5545,7 +5545,7 @@ body.app-active[data-screen="tongpinScreen"] .phone,body.app-active[data-screen=
 <img class="ic-av" id="callAvatar" src="./cute.png?v=9" alt="">
 <div class="ic-grid">
 <div class="ic-b"><button data-t="1" aria-label="音讯" aria-pressed="false"><svg class="ic-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5H4z" fill="currentColor" stroke="none"/><path d="M15.5 9.2a4 4 0 0 1 0 5.6"/><path d="M18 6.8a7.4 7.4 0 0 1 0 10.4"/></svg></button><span>音讯</span></div>
-<div class="ic-b"><button id="switchVideoCall" aria-label="切换视讯">🎥</button><span>FaceTime</span></div>
+<div class="ic-b"><button id="switchVideoCall" aria-label="切换视讯">🎥</button><span>切视频</span></div>
 <div class="ic-b"><button data-t="1" class="mic-btn" aria-label="静音" aria-pressed="false"><svg class="ic-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0"/><path d="M12 18v3"/><path class="mic-slash" d="M4.5 4.5l15 15"/></svg></button><span>静音</span></div>
 <div class="ic-b"><button>⋯</button><span>更多</span></div>
 <div class="ic-b"><button class="red" id="hangupCall">✆</button><span id="hangText">结束</span></div>
@@ -5560,7 +5560,7 @@ body.app-active[data-screen="tongpinScreen"] .phone,body.app-active[data-screen=
 
 <!-- 视讯通话 -->
 <div class="vcall hidden" id="videoCall">
-<div class="vc-top"><span style="width:52px"></span><div class="vc-top-mid"><b class="cname">L</b><div class="vc-clock" id="vcClock">正在呼叫…</div></div><button class="vc-min-btn" id="minimizeVideoCall">⤢ 缩小</button></div>
+<div class="vc-top"><button class="vc-min-btn" id="vcSwitchVoice">切语音</button><div class="vc-top-mid"><b class="cname">L</b><div class="vc-clock" id="vcClock">正在呼叫…</div></div><button class="vc-min-btn" id="minimizeVideoCall">⤢ 缩小</button></div>
 <div class="vc-stage"><img id="vcPortrait" src="" alt="立绘"></div><div class="vc-self hidden" id="vcSelf"><video id="vcSelfVideo" autoplay playsinline muted></video><div class="vc-self-off hidden" id="vcSelfOff">镜头已关</div></div><div class="vc-cam-btns hidden" id="vcCamBtns"><button id="vcCamToggle">关镜头</button><button id="vcCamFlip">翻转</button></div>
 <div class="vc-box" id="vcPet"><span class="vc-tag cname">L</span><div class="vc-msgs" id="vcPetMsgs"></div></div>
 <div class="vc-box me" id="vcMe"><span class="vc-tag">你</span><div class="vc-msgs" id="vcMeMsgs"></div></div>
@@ -9029,6 +9029,7 @@ return true;
 restoreActiveCall();let _rcTries=0;const _rcIv=setInterval(()=>{if((callState==='active'&&!$('miniCall').classList.contains('hidden'))||++_rcTries>20){clearInterval(_rcIv);return}restoreActiveCall()},500);
 try{document.addEventListener('visibilitychange',()=>{if(callState==='active'){saveActiveCall();if(document.visibilityState==='visible'){syncMiniMeta();if(callKind==='video'&&!$('videoCall').classList.contains('hidden'))startCam()}else stopCam()}});window.addEventListener('pagehide',()=>{if(callState==='active')saveActiveCall()})}catch(e){}
 try{$('switchVideoCall').onclick=()=>switchCallKind('video')}catch(e){}
+try{$('vcSwitchVoice').onclick=()=>switchCallKind('voice')}catch(e){}
 try{$('vcCamToggle').onclick=()=>{camOn=!camOn;if(camOn){$('vcSelfOff').classList.add('hidden');startCam()}else{stopCam();$('vcSelf').classList.remove('hidden');$('vcSelfOff').classList.remove('hidden');$('vcSelfOff').textContent='镜头已关';$('vcCamToggle').textContent='开镜头'}}}catch(e){}
 try{$('vcCamFlip').onclick=()=>{camFacing=camFacing==='user'?'environment':'user';stopCam();camOn=true;startCam()}}catch(e){}
 try{$('callContactL').onclick=()=>startOutgoing('voice');
@@ -28473,7 +28474,7 @@ var tries=0;
 </script>
 
 <script>try{document.addEventListener('contextmenu',e=>{if(!e.target.closest('input,textarea,select,[contenteditable]'))e.preventDefault()})}catch(e){}
-/*L_MAIN_END_20261226-44*/</script>
+/*L_MAIN_END_20261226-45*/</script>
 
 <style id="tap-reliability-css">
 /* 点击可靠性：提示/已退场通知不拦点击；行内子元素不抢点击；去掉双击缩放等待 */
