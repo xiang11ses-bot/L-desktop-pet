@@ -2,7 +2,7 @@
 <html lang="zh-Hans">
 <head>
 <meta charset="utf-8">
-<meta name="l-version" content="20261226-45">
+<meta name="l-version" content="20261226-46">
 <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#7d8087">
@@ -3990,7 +3990,7 @@ prefetchPin();
  * 锁屏/密码盘不挡更新（刷新后仍是锁屏，无数据丢失）；只有解锁后正在打字才短暂延后。
  * 发版一起 bump：sw.js VERSION、L_SW_VER、meta l-version＋L_VERSION、L_MAIN_END。 */
 (function(){
-var L_VERSION='20261226-45',L_SW_VER=137;
+var L_VERSION='20261226-46',L_SW_VER=138;
 var checking=false,pendingVer=null,pendingForce=false,updTimer=null,regRef=null,lastCheck=0,reloading=false,composing=false,busySince=0;
 var bootAt=Date.now(),hiddenAt=0,returnUntil=0,userTouched=false,lastTouchAt=0;function markTouchedL(){userTouched=true;lastTouchAt=Date.now()}['pointerdown','touchstart','keydown','wheel','scroll'].forEach(function(ev){document.addEventListener(ev,markTouchedL,{capture:true,passive:true})});function canApplyL(force){return true}
 function saveDrafts(key){try{var out=[];document.querySelectorAll('input,textarea,[contenteditable="true"]').forEach(function(el,i){var v=(el.value!=null?el.value:el.textContent)||'';if(!String(v).trim())return;if(el.tagName==='INPUT'&&['text','search','tel','url','email','number',''].indexOf(el.type||'')<0)return;out.push({id:el.id||'',i:i,v:String(v)})});if(out.length)sessionStorage.setItem(key,JSON.stringify(out));else sessionStorage.removeItem(key)}catch(e){}}
@@ -4479,7 +4479,7 @@ setTimeout(function(){checkUpdate()},0)}).catch(function(){setTimeout(function()
 <div id="wgtMoreBox"></div>
 </div>
 <div class="set-sec hidden" id="sec-huohua"></div>
-<div class="set-sec hidden" id="sec-data"><div class="settings-card"><h3>数据管理与备份</h3><p>将所有 APP 数据、设置、图片素材及立绘一起备份为 JSON。备份可能包含个人聊天、账号设置等资料，请妥善保管。导入会替换当前 APP 数据，请先确认。</p><div class="backup-actions"><button class="pri" id="exportFullBackup">⬇ 导出完整备份</button><button id="chooseFullBackup">⬆ 导入备份</button><button id="mergeChatBackup">🔀 合并旧备份（补缺不覆盖）</button></div><input id="fullBackupInput" type="file" accept=".json,application/json" style="display:none"><input id="mergeChatInput" type="file" accept=".json,application/json" style="display:none"><p class="subnote" style="margin-top:8px">「合并旧备份」：把旧备份里缺少的聊天、商城订单（物流卡片）、转账/红包/亲属卡明细，以及聊天用到的图片、视频一起补回来；已有的记录和当前余额、设置都不会被覆盖。</p><div id="backupStatus" class="subnote" style="margin-top:10px">尚未执行备份操作</div></div><div class="settings-card" style="margin-top:12px"><h3>网络与本地数据状态</h3><div id="offStatus" class="subnote" style="white-space:pre-line">检测中…</div><div class="backup-actions"><button id="offPersist">申请持久化存储</button><button id="offCheck">检查本地数据</button></div></div><div class="settings-card" style="margin-top:12px"><h3>网站更新</h3><div class="subnote" id="lVerInfo">当前版本：20261226-45</div><div class="backup-actions"><button id="lCheckUpdate">检查更新</button></div><div class="subnote">打开网站和切回前台时会自动检查，停留时每 5 分钟也会检查；有新版下载好会自动刷新一次，不用自己反复刷新。不要清浏览器网站数据，会删掉聊天记录和语音库。</div></div></div>
+<div class="set-sec hidden" id="sec-data"><div class="settings-card"><h3>数据管理与备份</h3><p>将所有 APP 数据、设置、图片素材及立绘一起备份为 JSON。备份可能包含个人聊天、账号设置等资料，请妥善保管。导入会替换当前 APP 数据，请先确认。</p><div class="backup-actions"><button class="pri" id="exportFullBackup">⬇ 导出完整备份</button><button id="chooseFullBackup">⬆ 导入备份</button><button id="mergeChatBackup">🔀 合并旧备份（补缺不覆盖）</button></div><input id="fullBackupInput" type="file" accept=".json,application/json" style="display:none"><input id="mergeChatInput" type="file" accept=".json,application/json" style="display:none"><p class="subnote" style="margin-top:8px">「合并旧备份」：把旧备份里缺少的聊天、商城订单（物流卡片）、转账/红包/亲属卡明细，以及聊天用到的图片、视频一起补回来；已有的记录和当前余额、设置都不会被覆盖。</p><div id="backupStatus" class="subnote" style="margin-top:10px">尚未执行备份操作</div></div><div class="settings-card" style="margin-top:12px"><h3>网络与本地数据状态</h3><div id="offStatus" class="subnote" style="white-space:pre-line">检测中…</div><div class="backup-actions"><button id="offPersist">申请持久化存储</button><button id="offCheck">检查本地数据</button></div></div><div class="settings-card" style="margin-top:12px"><h3>网站更新</h3><div class="subnote" id="lVerInfo">当前版本：20261226-46</div><div class="backup-actions"><button id="lCheckUpdate">检查更新</button></div><div class="subnote">打开网站和切回前台时会自动检查，停留时每 5 分钟也会检查；有新版下载好会自动刷新一次，不用自己反复刷新。不要清浏览器网站数据，会删掉聊天记录和语音库。</div></div></div>
 <!-- 机率 -->
 <div class="set-sec hidden" id="sec-voicelib">
 <div class="settings-card">
@@ -17817,26 +17817,30 @@ function voiceUiStop(){__voiceApp=null;__voiceCancel=false;__voiceLatched=false;
 function voiceUiTick(sec){__voiceSec=sec;voiceRecShow(sec);const mt=$('moruRecTime');if(mt)mt.textContent=fmtVoiceSec(sec);const it=$('igRecTime');if(it)it.textContent=fmtVoiceSec(sec)}
 function voiceUiCancelArm(on){__voiceCancel=!!on;const wh=$('wxHoldBtn');if(wh&&__voiceApp==='wx')wh.textContent=__voiceCancel?'松开 取消':'松开 发送';const mb=document.querySelector('.moru-rec-bar');if(mb)mb.classList.toggle('cancel',__voiceCancel);const ib=document.querySelector('.ig-rec-bar');if(ib)ib.classList.toggle('cancel',__voiceCancel);voiceRecShow(__voiceSec)}
 function voiceCancelArmed(){return __voiceCancel}
+let __voiceMicStream=null,__voiceMicIdle=null;
+function voiceReleaseMic(st){const t=st||__voiceMicStream;if(!t)return;try{t.getTracks().forEach(x=>{try{x.enabled=false}catch(e){}})}catch(e){}clearTimeout(__voiceMicIdle);__voiceMicIdle=setTimeout(()=>{try{t.getTracks().forEach(x=>{try{x.stop()}catch(e){}})}catch(e){}if(__voiceMicStream===t)__voiceMicStream=null},600000)}
+try{document.addEventListener('visibilitychange',()=>{if(document.hidden&&__voiceMicStream){try{__voiceMicStream.getTracks().forEach(x=>{try{x.stop()}catch(e){}})}catch(e){}__voiceMicStream=null}});window.addEventListener('pagehide',()=>{if(__voiceMicStream){try{__voiceMicStream.getTracks().forEach(x=>{try{x.stop()}catch(e){}})}catch(e){}__voiceMicStream=null}})}catch(e){}
+async function voiceGetMic(){if(__voiceMicStream&&__voiceMicStream.getAudioTracks&&__voiceMicStream.getAudioTracks().some(t=>t.readyState==='live')){clearTimeout(__voiceMicIdle);try{__voiceMicStream.getTracks().forEach(t=>{try{t.enabled=true}catch(e){}})}catch(e){}return __voiceMicStream}__voiceMicStream=null;const st=await navigator.mediaDevices.getUserMedia({audio:true});__voiceMicStream=st;try{localStorage.setItem('l_mic_granted','1')}catch(e){}return st}
 function voiceStart(onDone,app){
 if(__voiceRec)return;
 if(window.isSecureContext===false){__voiceDown=false;toast('录音需要安全连接，请用 https 打开');return}
 if(!voiceSupported()){__voiceDown=false;toast('这个浏览器不支持录音，请用 Safari 或 Chrome 打开');return}
 __voiceOnDone=onDone||null;__voiceDiscard=false;__voiceSec=0;
 voiceUiStart(app||'moru');
-navigator.mediaDevices.getUserMedia({audio:true}).then(stream=>{
-if(__voiceCancel){stream.getTracks().forEach(t=>{try{t.stop()}catch(e){}});__voiceOnDone=null;__voiceDown=false;voiceUiStop();toast('已取消发送');return}
-if(!__voiceDown&&Date.now()-__voiceDownAt<600){stream.getTracks().forEach(t=>{try{t.stop()}catch(e){}});__voiceOnDone=null;voiceUiStop();toast('按住说话，松开发送');return}
+voiceGetMic().then(stream=>{
+if(__voiceCancel){voiceReleaseMic(stream);__voiceOnDone=null;__voiceDown=false;voiceUiStop();toast('已取消发送');return}
+if(!__voiceDown&&Date.now()-__voiceDownAt<600){voiceReleaseMic(stream);__voiceOnDone=null;voiceUiStop();toast('按住说话，松开发送');return}
 /* 等麦克风权限时已经松手(iOS 首次授权最常见):改为锁存录音,点一下发送,不再把这条语音丢掉 */
 if(!__voiceDown){__voiceLatched=true;voiceRecShow(0)}
-if(__voiceRec){stream.getTracks().forEach(t=>{try{t.stop()}catch(e){}});return}
-let rec;try{rec=voiceMakeRecorder(stream)}catch(e){stream.getTracks().forEach(t=>{try{t.stop()}catch(_){}});__voiceOnDone=null;__voiceDown=false;voiceUiStop();toast('这个浏览器不支持录音，请用 Safari 或 Chrome 打开');return}
+if(__voiceRec){voiceReleaseMic(stream);return}
+let rec;try{rec=voiceMakeRecorder(stream)}catch(e){voiceReleaseMic(stream);__voiceOnDone=null;__voiceDown=false;voiceUiStop();toast('这个浏览器不支持录音，请用 Safari 或 Chrome 打开');return}
 const chunks=[];const t0=Date.now();
 const tick=setInterval(()=>voiceUiTick(Math.floor((Date.now()-t0)/1000)),300);
 rec.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
 rec.onerror=()=>{toast('录音出错，请再试一次')};
-rec.onstop=()=>{clearInterval(tick);stream.getTracks().forEach(t=>{try{t.stop()}catch(e){}});const dur=(Date.now()-t0)/1000;if(__voiceDiscard){voiceFinishRecording(dur,null);return}const blob=new Blob(chunks,{type:rec.mimeType||voiceBlobType()});if(!blob.size){__voiceOnDone=null;voiceUiStop();toast('没有录到声音，请再试一次');return}if(dur<0.6){__voiceOnDone=null;voiceUiStop();toast('说话时间太短');return}const rd=new FileReader();rd.onload=()=>voiceFinishRecording(Math.max(1,Math.round(dur)),rd.result);rd.onerror=()=>{__voiceOnDone=null;voiceUiStop();toast('语音保存失败，请再试一次')};rd.readAsDataURL(blob)};
+rec.onstop=()=>{clearInterval(tick);voiceReleaseMic(stream);const dur=(Date.now()-t0)/1000;if(__voiceDiscard){voiceFinishRecording(dur,null);return}const blob=new Blob(chunks,{type:rec.mimeType||voiceBlobType()});if(!blob.size){__voiceOnDone=null;voiceUiStop();toast('没有录到声音，请再试一次');return}if(dur<0.6){__voiceOnDone=null;voiceUiStop();toast('说话时间太短');return}const rd=new FileReader();rd.onload=()=>voiceFinishRecording(Math.max(1,Math.round(dur)),rd.result);rd.onerror=()=>{__voiceOnDone=null;voiceUiStop();toast('语音保存失败，请再试一次')};rd.readAsDataURL(blob)};
 /* iOS Safari 带 timeslice 录出的 mp4 分片拼起来常播不了;不带分片,停录时一次拿到完整文件 */
-try{rec.start()}catch(e){clearInterval(tick);stream.getTracks().forEach(t=>{try{t.stop()}catch(_){}});__voiceOnDone=null;__voiceDown=false;voiceUiStop();toast('无法开始录音，请再试一次');return}
+try{rec.start()}catch(e){clearInterval(tick);voiceReleaseMic(stream);__voiceOnDone=null;__voiceDown=false;voiceUiStop();toast('无法开始录音，请再试一次');return}
 __voiceRec={rec,timer:setTimeout(()=>voiceStop(),60000)};
 voiceUiTick(0);
 }).catch(err=>{__voiceOnDone=null;__voiceDown=false;voiceUiStop();toast(voiceErrText(err))});
@@ -28474,7 +28478,7 @@ var tries=0;
 </script>
 
 <script>try{document.addEventListener('contextmenu',e=>{if(!e.target.closest('input,textarea,select,[contenteditable]'))e.preventDefault()})}catch(e){}
-/*L_MAIN_END_20261226-45*/</script>
+/*L_MAIN_END_20261226-46*/</script>
 
 <style id="tap-reliability-css">
 /* 点击可靠性：提示/已退场通知不拦点击；行内子元素不抢点击；去掉双击缩放等待 */
@@ -28705,6 +28709,42 @@ setTimeout(function(){heartbeat();sync();openFromUrl()},3000);
 try{if(navigator.serviceWorker)navigator.serviceWorker.addEventListener('message',function(e){var d=e.data||{};if(d.type==='SY_PUSH_OPEN'&&d.url){try{history.replaceState(null,'',d.url)}catch(_){}openFromUrl()}})}catch(e){}
 window.__syPush={subscribe:subscribe,sync:sync,deviceId:deviceId};
 })();
-</script></body>
+</script>
+<style id="syComposeV71">
+.chat-compose,.im-compose,.moru-compose,.cx-inputbar,.th-compose,.dm-bar,.grp-compose{background:#f2f2f2!important;border-top:1px solid #e6e6e6!important;display:flex!important;align-items:center!important;gap:8px!important;padding:8px 10px calc(8px + env(safe-area-inset-bottom))!important}
+.chat-compose textarea,.im-compose textarea,.moru-compose textarea,.cx-inputbar textarea,.th-compose textarea,.dm-bar textarea,.grp-compose textarea,.ig-bar textarea{background:#fff!important;border:0!important;border-radius:12px!important;min-height:42px!important;padding:10px 14px!important;box-shadow:none!important;color:#222!important;flex:1!important;min-width:0!important}
+.chat-compose textarea::placeholder,.im-compose textarea::placeholder,.moru-compose textarea::placeholder,.cx-inputbar textarea::placeholder,.th-compose textarea::placeholder,.dm-bar textarea::placeholder,.grp-compose textarea::placeholder{color:#9a9a9a!important}
+.moru-input-pill,.ig-bar{background:transparent!important;border:0!important;box-shadow:none!important;display:flex!important;align-items:center!important;gap:8px!important;flex:1!important;min-width:0!important;padding:0!important}
+.sy-cbtn{flex:none!important;width:36px!important;height:36px!important;min-width:36px!important;border-radius:50%!important;border:1.6px solid #222!important;background:transparent!important;color:#222!important;display:grid!important;place-items:center!important;padding:0!important;font-size:18px!important;line-height:1!important}
+.sy-cbtn svg{width:21px!important;height:21px!important;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.sy-cbtn svg .f{fill:currentColor;stroke:none}
+#chatScreen.wx-dark .chat-compose,#groupChatScreen.wx-dark .chat-compose{background:#1a1a1a!important}
+#chatScreen.wx-dark .chat-compose textarea,#groupChatScreen.wx-dark .chat-compose textarea{background:#2a2a2a!important;color:#eee!important}
+#chatScreen.wx-dark .sy-cbtn,#groupChatScreen.wx-dark .sy-cbtn{border-color:#ddd!important;color:#ddd!important}
+</style>
+<script>
+(function(){var SM='<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.9"/><path d="M7.5 13.2c.8 2.6 2.4 3.9 4.5 3.9s3.7-1.3 4.5-3.9z"/><circle class="f" cx="9" cy="9.7" r="1.1"/><circle class="f" cx="15" cy="9.7" r="1.1"/></svg>';
+var VO='<svg viewBox="0 0 24 24"><circle class="f" cx="7" cy="12" r="1.6"/><path d="M11 8.5a5 5 0 0 1 0 7M14.5 6a8.5 8.5 0 0 1 0 12"/></svg>';
+var PL='<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.9"/><path d="M12 7.6v8.8M7.6 12h8.8"/></svg>';
+function norm(){document.querySelectorAll('.chat-compose,.im-compose,.moru-compose,.cx-inputbar,.th-compose,.dm-bar,.grp-compose').forEach(function(c){
+ c.querySelectorAll('textarea').forEach(function(t){if(t.placeholder&&!/按住|转文字/.test(t.placeholder)&&t.placeholder!=='发送消息...')t.placeholder='发送消息...'});
+ c.querySelectorAll('button').forEach(function(b){var ti=(b.title||'')+(b.getAttribute('aria-label')||''),tx=(b.textContent||'').trim();
+  if(/发送|发布|↑|按住|松开/.test(tx)||b.classList.contains('hidden')&&/Send|send/.test(b.id))return;
+  var kind=null;
+  if(/语音|麦克风/.test(ti)||b.id==='moruWaveBtn'||/mic|Mic|Wave/.test(b.id))kind='v';
+  else if(/表情/.test(ti)||tx==='☺'||b.id==='cxEmojiBtn'||b.id==='imEmojiBtn')kind='e';
+  else if(/更多/.test(ti)||tx==='＋'||tx==='+'||/Plus|plus/.test(b.id))kind='p';
+  else if(b.classList.contains('poke-btn'))kind='k';
+  if(!kind)return;b.classList.add('sy-cbtn');
+  b.style.order=kind==='v'?'-1':kind==='e'?'2':kind==='p'?'3':'5';
+  if(kind==='e'&&!b.querySelector('svg'))b.innerHTML=SM;
+  if(kind==='p'&&!b.querySelector('svg'))b.innerHTML=PL;
+  if(kind==='v'&&b.dataset.syVo!=='1'){b.dataset.syVo='1';b.innerHTML=VO}
+ });});}
+var t=null;function soon(){clearTimeout(t);t=setTimeout(norm,60)}
+try{new MutationObserver(soon).observe(document.body,{childList:true,subtree:true})}catch(e){}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',norm);else norm();setTimeout(norm,800);setTimeout(norm,2500);})();
+</script>
+</body>
 
 </html>
