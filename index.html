@@ -2,7 +2,7 @@
 <html lang="zh-Hans">
 <head>
 <meta charset="utf-8">
-<meta name="l-version" content="20261226-75">
+<meta name="l-version" content="20261226-76">
 <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#7d8087">
@@ -3998,7 +3998,7 @@ prefetchPin();
  * 锁屏/密码盘不挡更新（刷新后仍是锁屏，无数据丢失）；只有解锁后正在打字才短暂延后。
  * 发版一起 bump：sw.js VERSION、L_SW_VER、meta l-version＋L_VERSION、L_MAIN_END。 */
 (function(){
-var L_VERSION='20261226-75',L_SW_VER=167;
+var L_VERSION='20261226-76',L_SW_VER=168;
 var checking=false,pendingVer=null,pendingForce=false,updTimer=null,regRef=null,lastCheck=0,reloading=false,composing=false,busySince=0;
 var bootAt=Date.now(),hiddenAt=0,returnUntil=0,userTouched=false,lastTouchAt=0;function markTouchedL(){userTouched=true;lastTouchAt=Date.now()}['pointerdown','touchstart','keydown','wheel','scroll'].forEach(function(ev){document.addEventListener(ev,markTouchedL,{capture:true,passive:true})});function canApplyL(force){return true}
 function saveDrafts(key){try{var out=[];document.querySelectorAll('input,textarea,[contenteditable="true"]').forEach(function(el,i){var v=(el.value!=null?el.value:el.textContent)||'';if(!String(v).trim())return;if(el.tagName==='INPUT'&&['text','search','tel','url','email','number',''].indexOf(el.type||'')<0)return;out.push({id:el.id||'',i:i,v:String(v)})});if(out.length)sessionStorage.setItem(key,JSON.stringify(out));else sessionStorage.removeItem(key)}catch(e){}}
@@ -6389,12 +6389,13 @@ function freeLoad(){
  }
  if(saved&&Array.isArray(saved.pages)&&saved.pages.length>=3){
   /* 布局保全：更新绝不重排。原样保留页/位置（含空位），不收紧不去重叠不挤页，只补缺新图标 */
-  __free={standee:saved.standee===0?0:1,v12:1,pages:saved.pages.map(pg=>Array.isArray(pg)?pg.filter(it=>it&&typeof it.k==='string'&&!WG_REMOVED.includes(wgBaseKey(it.k))).map(it=>{const[w,h]=freeSize(it.k);return{k:it.k,x:Math.max(0,Math.min(4-w,it.x|0)),y:Math.max(0,it.y|0),w,h}}):[])};
+  const __seen76=new Set();
+  __free={standee:saved.standee===0?0:1,v12:1,pages:saved.pages.map(pg=>Array.isArray(pg)?pg.filter(it=>it&&typeof it.k==='string'&&!WG_REMOVED.includes(wgBaseKey(it.k))&&!__seen76.has(it.k)&&(__seen76.add(it.k),true)).map(it=>{const[w,h]=freeSize(it.k);return{k:it.k,x:Math.max(0,Math.min(4-w,it.x|0)),y:Math.max(0,it.y|0),w,h}}):[])};
   const seen=new Set();__free.pages.forEach(pg=>pg.forEach(it=>seen.add(it.k)));
   let added=false;
   Object.keys(APPS).forEach(id=>{if(!seen.has('app:'+id)&&(!id.startsWith('na')||id==='nastore'||(window.__na98HostInstalled&&window.__na98HostInstalled(id)))){freeInsert(1,{k:'app:'+id,x:0,y:99,w:1,h:1});added=true}});
   ['home:date','home:status'].forEach((k,i)=>{if(!seen.has(k)){freeInsert(0,{k,x:i*2,y:0,w:2,h:1});added=true}});
-  if(added||!saved.v12)freePersist();
+  /* -76 布局只認用戶拖放: 載入/更新/雲同步只在記憶體補缺與去重, 不寫存檔、不搬任何既有圖標 */
  }else{__free=freeDefault();deoverlapLayout();normalizeOverflow();freePersist()}
  return __free;
 }
@@ -6491,12 +6492,24 @@ function freeInsert(pg,it){
  }
 }
 function freeFind(k){for(let pg=0;pg<__free.pages.length;pg++){const it=__free.pages[pg].find(i=>i.k===k);if(it)return{pg,it}}return null}
-function freePlace(pg,it,x,y){
+function freeNearestSpot(pg,o,avoid,origin){
+ const cands=[];
+ for(let y=0;y<=deskRows()-o.h;y++)for(let x=0;x<=4-o.w;x++){
+  const cand={...o,x,y};
+  if(avoid&&freeOverlap(cand,avoid))continue;
+  if(__free.pages[pg].some(q=>q!==o&&freeOverlap(cand,q)))continue;
+  const d0=origin?Math.abs(x-origin.x)+Math.abs(y-origin.y):99;
+  cands.push({x,y,d:Math.abs(x-o.x)+Math.abs(y-o.y),d0});
+ }
+ cands.sort((a,b)=>a.d0-b.d0||a.d-b.d||a.y-b.y||a.x-b.x);
+ return cands[0]||null;
+}
+function freePlace(pg,it,x,y,origin){
  x=Math.max(0,Math.min(4-it.w,x));y=Math.max(0,Math.min(deskRows()-it.h,y));
  it.x=x;it.y=y;
  __free.pages[pg].filter(o=>o!==it&&freeOverlap(it,o)).forEach(o=>{
-  const s=freeSpot(pg,o,it);
-  if(s){o.x=s.x;o.y=s.y}
+  const sp=freeNearestSpot(pg,o,it,origin&&origin.pg===pg?origin:null);
+  if(sp){o.x=sp.x;o.y=sp.y}
   else{__free.pages[pg]=__free.pages[pg].filter(i=>i!==o);freeInsert(pg+1,o)}
  });
 }
@@ -6543,10 +6556,12 @@ function addWidgetDelButtons(){
   slot.append(b);
  });
 }
+let __renderPagerDeferred76=false;
 function renderPager(){
+try{if(drag&&!drag.ending){__renderPagerDeferred76=true;return}}catch(e){}
 freeLoad();measureDeskRows();
-const __before=JSON.stringify(__free.pages);normalizeOverflow();
-if(JSON.stringify(__free.pages)!==__before)freePersist();
+const __keepPage76=(typeof pager!=='undefined'&&pager&&pager.clientWidth)?Math.round(pager.scrollLeft/Math.max(1,pager.clientWidth)):0;
+/* -76 渲染不改布局: 不 normalize、不去重疊搬頁、不寫存檔; 位置/頁面/尺寸原樣 */
 applyStandeeClass();
 try{
 const p1wg=standeeOn()?(__free.pages[0]||[]).filter(it=>isWgKey(it.k)):[];
@@ -6606,6 +6621,7 @@ if(free&&pg>0&&items.reduce((m,it)=>Math.max(m,it.y+it.h),0)<deskRows()&&!items.
 }
 page.append(grid);pager.append(page);
 });
+try{const __kp=Math.max(0,Math.min(__free.pages.length-1,__keepPage76));if(Math.abs(pager.scrollLeft-__kp*pager.clientWidth)>2)pager.scrollLeft=__kp*pager.clientWidth}catch(e){}
 renderDots();
 badges();
 if(typeof renderWgt==='function')renderWgt();
@@ -6674,6 +6690,7 @@ $('homeScreen').classList.remove('editing');
 $('editBar').classList.add('hidden');$('homeDuo').classList.remove('hidden');
 $('homeTitle').classList.remove('hidden');
 saveLayout();
+try{if(window.__na98&&window.__na98.reconcile)setTimeout(()=>window.__na98.reconcile(true),60)}catch(e){}
 }
 try{$('doneEdit').onclick=exitEdit;
 }catch(__e){__rep(__e,413)}
@@ -6717,6 +6734,8 @@ press={ic,x,y,pid,timer:setTimeout(()=>{const p=press;press=null;if(!p)return;en
 }
 function dragGrid(pg){return pager.children[pg]&&pager.children[pg].querySelector('.app-grid')}
 function beginDrag(ic,x,y,pid){
+if(drag)return;
+document.querySelectorAll('body>.ghost,.drag-ph').forEach(el=>el.remove());
 const f=ic.dataset.free?freeFind(ic.dataset.free):null;
 if(!f)return;
 const r0=ic.getBoundingClientRect();
@@ -6728,7 +6747,7 @@ document.body.append(g);
 ic.classList.add('dragging');
 $('homeScreen').classList.add('desk-dragging');
 try{if(pid!=null)ic.setPointerCapture(pid)}catch(e){}
-drag={ic,ghost:g,edge:0,gx:x-r0.left,gy:y-r0.top,x,y,raf:0,pg:f.pg,tx:f.it.x,ty:f.it.y,ph:null,preview:[],pid};
+drag={ic,ghost:g,edge:0,gx:x-r0.left,gy:y-r0.top,x,y,raf:0,pg:f.pg,tx:f.it.x,ty:f.it.y,ph:null,preview:[],pid,origin:{pg:f.pg,x:f.it.x,y:f.it.y},madePage:false};
 moveDrag(x,y);
 }
 function dragItem(){return drag&&drag.ic.dataset.free?freeFind(drag.ic.dataset.free):null}
@@ -6776,11 +6795,12 @@ function planPreview(pg,tx,ty){
  const displaced=items.filter(o=>freeOverlap(target,o));
  const occ=[target,...items.filter(o=>!displaced.includes(o))];
  displaced.forEach(o=>{
-  let spot=null;
-  for(let yy=0;yy<=deskRows()-o.h&&!spot;yy++)for(let xx=0;xx<=4-o.w;xx++){
+  let spot=null;const cands=[];
+  for(let yy=0;yy<=deskRows()-o.h;yy++)for(let xx=0;xx<=4-o.w;xx++){
    const c={...o,x:xx,y:yy};
-   if(!occ.some(q=>freeOverlap(c,q))){spot={x:xx,y:yy};break}
+   if(!occ.some(q=>freeOverlap(c,q)))cands.push({x:xx,y:yy,d:Math.abs(xx-o.x)+Math.abs(yy-o.y),d0:(drag.origin&&drag.origin.pg===pg)?Math.abs(xx-drag.origin.x)+Math.abs(yy-drag.origin.y):99});
   }
+  cands.sort((a,b)=>a.d0-b.d0||a.d-b.d||a.y-b.y||a.x-b.x);spot=cands[0]||null;
   const el=grid.querySelector('[data-free="'+o.k+'"]');if(!el)return;
   if(spot){occ.push({...o,x:spot.x,y:spot.y});
    el.style.transform='translate3d('+((spot.x-o.x)*cellW)+'px,'+((spot.y-o.y)*cellH)+'px,0)';
@@ -6796,7 +6816,7 @@ function scheduleEdgeTurn(){
   if(p<0){drag.edge=0;edgeHint(0);return}
   const f=dragItem();if(!f)return;
   if(p===0&&standeeOn()&&!f.it.k.startsWith('app:')){drag.edge=0;edgeHint(0);return}
-  if(p>=deskPageCount()){__free.pages.push([]);const keepGhost=drag.ghost;renderPager();updateDeskPageInfo();
+  if(p>=deskPageCount()){if(drag.madePage){drag.edge=0;edgeHint(0);return}drag.madePage=true;clearPreview();__free.pages.push([]);const __d76=drag;drag=null;renderPager();drag=__d76;updateDeskPageInfo();
    const el=pager.querySelector('[data-free="'+f.it.k+'"]');if(el){drag.ic=el;el.classList.add('dragging')}}
   goPage(p,false);updateDots();
   drag.pg=p;
@@ -6821,7 +6841,7 @@ function dragFrame(){
  }
  clearTimeout(edgeT);drag.edge=0;edgeHint(0);
  const f=dragItem();if(!f)return;
- const pg=Math.min(curPage(),pager.children.length-1);if(pg<0)return;
+ const pg=Math.min(drag.pg,pager.children.length-1);if(pg<0)return; /* -76 頁面只由邊緣翻頁改, 捲動取整不串頁 */
  const grid=dragGrid(pg);if(!grid)return;
  const gr=grid.getBoundingClientRect();
  const cellW=(gr.width||390)/4;
@@ -6855,17 +6875,18 @@ function endDrag(cancel){
   d.ic.classList.remove('dragging');
   $('homeScreen').classList.remove('desk-dragging');
   drag=null;dragJustEndedAt=Date.now();
+  try{
   if(!cancel&&f){
    const it=f.it;
    __free.pages[f.pg]=__free.pages[f.pg].filter(i=>i!==it);
    while(__free.pages.length<=d.pg)__free.pages.push([]);
    __free.pages[d.pg].push(it);
-   freePlace(d.pg,it,d.tx,d.ty);
-   if(d.pg===0&&standeeOn())normalizePage1();
-   deoverlapLayout();normalizeOverflow();
-   freeCfgFromDrag(it.k,freeFind(it.k).pg);
+   freePlace(d.pg,it,d.tx,d.ty,d.origin);
+   /* -76 落下只動被拖的與被擠的鄰居: 不全域去重疊、不溢出搬頁、不收緊第一頁 */
+   const __landed=freeFind(it.k);if(__landed)freeCfgFromDrag(it.k,__landed.pg);
    saveLayout();renderPager();goPage(Math.min(d.pg,deskPageCount()-1),false);updateDots();
-  }
+  }else if(__renderPagerDeferred76){__renderPagerDeferred76=false;renderPager()}
+  }finally{document.querySelectorAll('body>.ghost,.drag-ph').forEach(el=>el.remove())}
  };
  /* snap 動畫：ghost 滑到佔位格再落下 */
  let snapped=false;
@@ -28514,7 +28535,7 @@ var tries=0;
 </script>
 
 <script>try{document.addEventListener('contextmenu',e=>{if(!e.target.closest('input,textarea,select,[contenteditable]'))e.preventDefault()})}catch(e){}
-/*L_MAIN_END_20261226-75*/</script>
+/*L_MAIN_END_20261226-76*/</script>
 
 <style id="tap-reliability-css">
 /* 点击可靠性：提示/已退场通知不拦点击；行内子元素不抢点击；去掉双击缩放等待 */
@@ -28832,11 +28853,11 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 .bubble:not(.voice-b) *,.chat-bubble:not(.voice-b) *,.cx-bubble:not(.voice-b) *,.ig-b:not(.voice-b) *,.grp-bub:not(.voice-b) *,.dm-row .t *,.wb-dm-thread .t *{
  writing-mode:horizontal-tb!important;-webkit-writing-mode:horizontal-tb!important;text-orientation:mixed!important;word-break:normal!important}
 </style>
-<!--L_MAIN_END_20261226-75-->
-<!--L_MAIN_END_20261226-75-->
-<!--L_MAIN_END_20261226-75-->
-<!--L_MAIN_END_20261226-75-->
-<!--L_MAIN_END_20261226-75-->
+<!--L_MAIN_END_20261226-76-->
+<!--L_MAIN_END_20261226-76-->
+<!--L_MAIN_END_20261226-76-->
+<!--L_MAIN_END_20261226-76-->
+<!--L_MAIN_END_20261226-76-->
 <!--NA-BEGIN-->
 
 <style id="naIconFix">
@@ -28924,6 +28945,7 @@ function naRegister(){
     })};
   naPaintIcons();setInterval(naPaintIcons,5000);
   window.NA_HOST.ensureDesktop=function(){try{
+    if((typeof editing!=='undefined'&&editing)||(typeof drag!=='undefined'&&drag))return;
     if(typeof freeLoad!=='function')return;var fl=freeLoad(),un=naUninstalled(),seen={},changed=false;
     fl.pages.forEach(function(pg){pg.forEach(function(it){seen[it.k]=1})});
     NA_APPS.forEach(function(a){if(un.indexOf(a[0])<0&&(typeof window.__na98HostInstalled!=='function'||window.__na98HostInstalled(a[0]))&&!seen['app:'+a[0]]&&typeof freeInsert==='function'){freeInsert(1,{k:'app:'+a[0],x:0,y:99,w:1,h:1});changed=true}});
@@ -35657,7 +35679,7 @@ na_boot();
 
 </script>
 <!--NA-END-->
-<!--L_MAIN_END_20261226-75-->
+<!--L_MAIN_END_20261226-76-->
 <style id="naScaleFix">
 /* 真小红书/抖音比例：整体缩小，不像老人机 */
 .na-root .xhs-top{padding:10px 13px 7px;gap:10px}
@@ -36796,6 +36818,7 @@ syncUninstalled();
 /* 桌面：只移除没下载的新 APP 图标、只补已下载缺失的；已有图标位置/页/壁纸/小组件全不动 */
 function fixDesktop(){
  try{
+  if((typeof editing!=='undefined'&&editing)||(typeof drag!=='undefined'&&drag))return; /* -76 編輯/拖動中不對帳 */
   if(typeof freeLoad!=='function')return;
   var fl=freeLoad(),changed=false,seen={};
   fl.pages.forEach(function(pg,i){
@@ -37286,6 +37309,7 @@ function _recSigNow(){return [lsGet('l_installed_apps_v3'),lsGet('l_installed_ap
  lsGet('l_uninstalled_apps'),lsGet('l_free_layout_v1')].join('|')}
 function reconcile(force){
  try{
+  if((typeof editing!=='undefined'&&editing)||(typeof drag!=='undefined'&&drag))return; /* -76 編輯/拖動中對帳不插不刪不重渲染, 結束後再對 */
   if(!force&&_recSig!==null&&_recSigNow()===_recSig)return;
   persistAll();
   if(typeof freeLoad==='function'){
@@ -37443,7 +37467,8 @@ window.__na99={lockWidgets:lockWidgets,measure:lockWidgets};
 })();
 </script>
 <style id="naFix99Css">.pager .page .free-item>.wg,.pager .page .free-item>.hb-card,.pager .page .free-item>.widget{overflow:hidden!important}.pager .page .free-item .hb-in{height:100%!important;max-height:100%!important;overflow:hidden!important;box-sizing:border-box!important}</style>
-<!--L_MAIN_END_20261226-75-->
+<style id="naFix76Css">/* -76 編輯拖動不串頁不殘影 */.editing .app-icon,.editing .free-item{touch-action:none!important}.desk-dragging #pager{scroll-snap-type:none!important;overflow-x:hidden!important}body>.ghost{pointer-events:none!important}.drag-ph{pointer-events:none!important}</style>
+<!--L_MAIN_END_20261226-76-->
 </body>
 
 </html>
