@@ -2,7 +2,8 @@
 /* L · Pocket Companion — Service Worker（离线优先 · 安全更新）
  * 改了 sw.js 本身或想强制所有设备换新缓存时，把 VERSION 加 1 即可。
  * 发版四件套一起 bump：本文件 VERSION、index 的 L_SW_VER、meta l-version＋L_VERSION、index 尾部 L_MAIN_END 标记。 */
-const VERSION='v125';
+const VERSION='v126';
+const SHELL_VER='20261226-34'; /* 與 index meta l-version 一起 bump；安裝時核對，CDN 還沒同步到新 index 就不把舊外殼裝成新版 */
 const CACHE='l-companion-'+VERSION;          // 程序外壳（随版本更换）
 const RUNTIME='l-companion-runtime';         // 运行时资源（图片、字体等，跨版本保留）
 const KEEP=[CACHE,RUNTIME];
@@ -15,8 +16,17 @@ const FONT_HOSTS=['fonts.googleapis.com','fonts.gstatic.com'];
 /* 同源下的 AI / 接口路径：永远不缓存、不拦截，避免旧缓存伪装成功 */
 const NO_CACHE=/^\/(api|v1|ai|chat|completions?)(\/|$)/i;
 /* 完整性校验：截断的 index.html 绝不写进缓存（旧缓存继续可用） */
-function shellComplete(t){return typeof t==='string'&&t.length>500000&&t.includes('L · Pocket Companion')&&/L_MAIN_END_\d{8}/.test(t)&&/<\/html>\s*$/.test(t)}
-async function validShell(res){try{return shellComplete(await res.clone().text())}catch(_){return false}}
+function shellHeadTail(buf){const dec=new TextDecoder();const head=dec.decode(buf.slice(0,8192));
+const tail=dec.decode(buf.slice(Math.max(0,buf.byteLength-32768)));return{head,tail}}
+function shellCompleteBuf(buf){if(!buf||buf.byteLength<500000)return false;const{head,tail}=shellHeadTail(buf);
+return head.includes('L · Pocket Companion')||tail.includes('L_MAIN_END_')?(/L_MAIN_END_\d{8}/.test(tail)&&/<\/html>\s*$/.test(tail.trimEnd())):false}
+function shellVerBuf(buf){try{const{head}=shellHeadTail(buf);const m=head.match(/l-version" content="([\d-]+)"/);return m?m[1]:null}catch(_){return null}}
+function verCmpSw(a,b){const pa=String(a).split('-'),pb=String(b).split('-');
+return pa[0]!==pb[0]?(pa[0]>pb[0]?1:-1):(Number(pa[1]||0)-Number(pb[1]||0))}
+async function fetchShellBuf(){const res=await fetch('./index.html?lfresh='+Date.now()+'-'+Math.random(),{cache:'no-store'});
+if(!res.ok)throw new Error('shell HTTP '+res.status);const buf=await res.arrayBuffer();
+if(!shellCompleteBuf(buf))throw new Error('index.html 不完整');return buf}
+function shellResponse(buf){return new Response(buf,{headers:{'Content-Type':'text/html;charset=utf-8'}})}
 const OFFLINE_HTML='<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>离线</title><body style="font-family:-apple-system,sans-serif;text-align:center;padding:40vh 24px 0;color:#555">您已离线，且没有缓存 APP；<br>请联网后重新打开 APP。</body>';
 
 /* ---------- 安装：把新版本完整缓存好；失败则放弃本次更新，旧版本继续可用 ---------- */
@@ -24,19 +34,19 @@ self.addEventListener('install',event=>{
 event.waitUntil((async()=>{
 try{
 const cache=await caches.open(CACHE);
-const res=await fetch('./index.html?lfresh='+Date.now()+'-'+Math.random(),{cache:'no-store'});
-if(!res.ok||!(await validShell(res)))throw new Error('index.html 预缓存不完整，放弃本次更新');
-await cache.put('./index.html',res.clone());
-await cache.put('./',res);
-/* 圖標/立繪不擋安裝：逐個抓完才 skipWaiting 會讓更新在 4G 上拖很久、頁面先刷回舊版。
-   外殼就緒立刻接管，資源背景補（失敗也沒關係，運行時快取會填） */
+const buf=await fetchShellBuf();
+if(shellVerBuf(buf)!==SHELL_VER)throw new Error('CDN 外殼版本未同步，稍後重試安裝');
+await cache.put('./index.html',shellResponse(buf));
+/* 圖標/立繪不擋安裝，且優先從舊快取複製，不再每次更新把全部圖標重下載一遍跟外殼搶 4G */
 (async()=>{try{const c=await caches.open(CACHE);
-for(const f of CORE.slice(1).concat(ASSETS)){try{if(!(await c.match(f)))await c.add(new Request(f,{cache:'reload'}))}catch(_){}}}catch(_){}})();
+for(const f of CORE.slice(1).concat(ASSETS)){try{if(await c.match(f))continue;
+const hit=await caches.match(f,{ignoreSearch:true});
+if(hit)await c.put(f,hit);else await c.add(new Request(f,{cache:'reload'}))}catch(_){}}}catch(_){}})();
 }catch(err){
 try{await caches.delete(CACHE)}catch(_){}
-throw err; // 安装失败 → 浏览器继续使用旧版 Service Worker，不影响现有使用
+throw err;
 }
-await self.skipWaiting(); /* 新版缓存就绪立即接管，页面收到通知后自动刷新一次（打字中延后） */
+await self.skipWaiting();
 })());
 });
 
@@ -81,58 +91,18 @@ const isCore=url=>CORE.concat(ASSETS).some(f=>new URL(f,self.location).href===ur
 /* 打开页面：外壳优先读缓存，同时后台检查更新 */
 async function handleNavigate(event){
 const navUrl=new URL(event.request.url);
-if(navUrl.searchParams.has('lfresh')||navUrl.searchParams.has('v')){
- try{const res=await fetch('./index.html?lfresh='+Date.now()+'-'+Math.random(),{cache:'no-store'});
- if(res&&res.ok&&(await validShell(res))){const cache=await caches.open(CACHE);
- await cache.put('./index.html',res.clone());await cache.put('./',res.clone());return res}}catch(_){}
+const cached=await caches.match('./index.html');
+if(navUrl.searchParams.has('lfresh')){
+ /* 只有手動「点这里更新」才走這條硬抓；自動更新刷新不帶 lfresh，直接用已下載好的新外殼 */
+ try{const buf=await fetchShellBuf();const v=shellVerBuf(buf);
+ if(v&&verCmpSw(v,SHELL_VER)>=0){const cache=await caches.open(CACHE);
+ await cache.put('./index.html',shellResponse(buf));return shellResponse(buf)}}catch(_){}
+ if(cached)return cached;
 }
-const cached=(await caches.match('./index.html'))||(await caches.match('./'));
-if(cached&&(await validShell(cached)))return cached /* 不再每次開站背景下載 3.7MB 外殼跟鎖屏搶網路/CPU；新版由頁面更新檢查+SW 安裝接管 */
-/* 无缓存 / 缓存已被截断污染：绕过 HTTP 缓存抓一份完整的并修复缓存 */
-try{
-const res=await fetch('./index.html?lfresh='+Date.now(),{cache:'no-store'});
-if(res&&res.ok&&(await validShell(res))){
- const cache=await caches.open(CACHE);
- await cache.put('./index.html',res.clone());await cache.put('./',res.clone());
- return res;
-}
-if(cached)return cached;
-if(res&&res.ok)return res;
-throw new Error('shell fetch failed');
-}catch(_){
-if(cached)return cached;
-return new Response(OFFLINE_HTML,{status:200,headers:{'Content-Type':'text/html;charset=utf-8'}});
-}
-}
-
-/* 后台更新外壳；内容真的变了才通知页面「新版本已下载」 */
-async function updateShell(){
-try{
-const res=await fetch('./index.html?lfresh='+Date.now()+'-'+Math.random(),{cache:'no-store'});
-if(!res.ok||!(res.headers.get('content-type')||'').includes('text/html'))return;
-const cache=await caches.open(CACHE);
-const oldRes=await cache.match('./index.html');
-/* ETag 沒變就不用把 3.7MB 外殼整份讀出來驗完整性+算 SHA-256（每次開站都跑會跟鎖屏搶 CPU/網路） */
-const etag=res.headers.get('etag'),oldEtag=oldRes&&oldRes.headers.get('etag');
-if(etag&&oldEtag&&etag===oldEtag)return;
-if(!(await validShell(res)))return;   // 截断文件不进缓存，旧版继续可用   // 防止把断网认证页等写进缓存
-const [nb,ob]=await Promise.all([res.clone().arrayBuffer(),oldRes?oldRes.arrayBuffer():Promise.resolve(null)]);
-let changed=!ob;
-if(ob){
-const h=async b=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',b))).join(',');
-changed=(await h(nb))!==(await h(ob));
-}
-if(!changed)return;
-const verOf=async r=>{try{const m=(await r.clone().text()).match(/l-version" content="([\d-]+)"/);return m?m[1]:null}catch(_){return null}};
-const newVer=await verOf(res),oldVer=oldRes?await verOf(oldRes):null;
-const cmp=(a,b)=>{const pa=a.split('-'),pb=b.split('-');return pa[0]!==pb[0]?(pa[0]>pb[0]?1:-1):(Number(pa[1]||0)-Number(pb[1]||0))};
-const newer=!oldVer||!newVer||cmp(newVer,oldVer)>0;
-await cache.put('./index.html',res.clone());
-await cache.put('./',res);
-if(!newer||!newVer)return; /* 同版內容差異（CDN 抖動）不通知、不重載 */
-const cs=await self.clients.matchAll({type:'window',includeUncontrolled:true});
-cs.forEach(c=>c.postMessage({type:'SHELL_UPDATED',version:VERSION,shellVersion:newVer}));
-}catch(_){/* 网络不可用：保持现有缓存 */}
+if(cached)return cached; /* 入快取前已驗完整性，開站不再把 3.8MB 外殼整份讀出來驗一遍 */
+try{const buf=await fetchShellBuf();const cache=await caches.open(CACHE);
+await cache.put('./index.html',shellResponse(buf));return shellResponse(buf)}catch(_){
+return new Response(OFFLINE_HTML,{status:200,headers:{'Content-Type':'text/html;charset=utf-8'}})}
 }
 
 /* 其他资源：优先缓存，同时后台刷新（stale-while-revalidate） */
