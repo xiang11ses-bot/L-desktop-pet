@@ -2,7 +2,7 @@
 <html lang="zh-Hans">
 <head>
 <meta charset="utf-8">
-<meta name="l-version" content="20261226-51">
+<meta name="l-version" content="20261226-52">
 <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#7d8087">
@@ -3865,7 +3865,15 @@ textarea.cx-input{height:auto;min-height:42px;padding-top:10px;padding-bottom:10
 .qsv-foot{display:flex;gap:9px;margin-top:16px}
 .qsv-foot button{flex:1;border-radius:999px;padding:10px;font-size:13px;cursor:pointer}
 </style>
-<style id="sy-sticker-grid-fix">.sticker-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(62px,1fr));gap:8px}.sticker-grid>.st{width:auto;height:auto;aspect-ratio:1}.sticker-grid>.st img{max-width:90%;max-height:90%}.sticker-grid>.empty-tip{grid-column:1/-1}</style><style id="stk-stable-css">.cx-sticker{width:min(130px,38vw)!important;height:auto!important;aspect-ratio:1/1;object-fit:contain;display:block}.chat-sticker img{width:112px!important;height:112px!important;object-fit:contain}.im-sticker{width:112px!important;height:112px!important;object-fit:contain}</style></head>
+<style id="sy-sticker-grid-fix">.sticker-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(62px,1fr));gap:8px}.sticker-grid>.st{width:auto;height:auto;aspect-ratio:1}.sticker-grid>.st img{max-width:90%;max-height:90%}.sticker-grid>.empty-tip{grid-column:1/-1}</style><style id="stk-stable-css">.cx-sticker{width:min(130px,38vw)!important;height:auto!important;aspect-ratio:1/1;object-fit:contain;display:block}.chat-sticker img{width:112px!important;height:112px!important;object-fit:contain}.im-sticker{width:112px!important;height:112px!important;object-fit:contain}</style><style id="syStickerCapV77">
+/* 表情包尺寸守卫：聊天容器 img{max-width:100%} 與自訂 CSS 不能把表情包撐大。
+   传讯(cx) 130px，其餘聊天 App 112px；保持比例，GIF 照常動。 */
+.cx-row img.cx-sticker,.cx-col img.cx-sticker,img.cx-sticker{width:auto!important;height:auto!important;max-width:min(130px,38vw)!important;max-height:130px!important;object-fit:contain!important;flex:none!important}
+.chat-sticker img,.im-row img.im-sticker,.ig-row img.im-sticker,.dm-row img.im-sticker,.moru-row img.moru-sticker,img.im-sticker,img.moru-sticker,img.th-sticker{width:auto!important;height:auto!important;max-width:min(112px,34vw)!important;max-height:112px!important;object-fit:contain!important;flex:none!important}
+.chat-sticker,.im-stkcol,.dm-stkcol{max-width:min(112px,34vw)!important}
+.cx-col:has(>img.cx-sticker){max-width:min(130px,38vw)!important}
+</style>
+</head>
 <body class="locked"><div id="iosTopEdge" aria-hidden="true"></div>
 <!-- 锁屏 -->
 <section id="lockScreen" class="lock-screen booting">
@@ -3990,7 +3998,7 @@ prefetchPin();
  * 锁屏/密码盘不挡更新（刷新后仍是锁屏，无数据丢失）；只有解锁后正在打字才短暂延后。
  * 发版一起 bump：sw.js VERSION、L_SW_VER、meta l-version＋L_VERSION、L_MAIN_END。 */
 (function(){
-var L_VERSION='20261226-51',L_SW_VER=143;
+var L_VERSION='20261226-52',L_SW_VER=144;
 var checking=false,pendingVer=null,pendingForce=false,updTimer=null,regRef=null,lastCheck=0,reloading=false,composing=false,busySince=0;
 var bootAt=Date.now(),hiddenAt=0,returnUntil=0,userTouched=false,lastTouchAt=0;function markTouchedL(){userTouched=true;lastTouchAt=Date.now()}['pointerdown','touchstart','keydown','wheel','scroll'].forEach(function(ev){document.addEventListener(ev,markTouchedL,{capture:true,passive:true})});function canApplyL(force){return true}
 function saveDrafts(key){try{var out=[];document.querySelectorAll('input,textarea,[contenteditable="true"]').forEach(function(el,i){var v=(el.value!=null?el.value:el.textContent)||'';if(!String(v).trim())return;if(el.tagName==='INPUT'&&['text','search','tel','url','email','number',''].indexOf(el.type||'')<0)return;out.push({id:el.id||'',i:i,v:String(v)})});if(out.length)sessionStorage.setItem(key,JSON.stringify(out));else sessionStorage.removeItem(key)}catch(e){}}
@@ -28489,7 +28497,7 @@ var tries=0;
 </script>
 
 <script>try{document.addEventListener('contextmenu',e=>{if(!e.target.closest('input,textarea,select,[contenteditable]'))e.preventDefault()})}catch(e){}
-/*L_MAIN_END_20261226-51*/</script>
+/*L_MAIN_END_20261226-52*/</script>
 
 <style id="tap-reliability-css">
 /* 点击可靠性：提示/已退场通知不拦点击；行内子元素不抢点击；去掉双击缩放等待 */
