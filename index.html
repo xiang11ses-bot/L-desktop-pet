@@ -2,7 +2,7 @@
 <html lang="zh-Hans">
 <head>
 <meta charset="utf-8">
-<meta name="l-version" content="20261226-93">
+<meta name="l-version" content="20261226-94">
 <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#7d8087">
@@ -3999,7 +3999,7 @@ prefetchPin();
  * 锁屏/密码盘不挡更新（刷新后仍是锁屏，无数据丢失）；只有解锁后正在打字才短暂延后。
  * 发版一起 bump：sw.js VERSION、L_SW_VER、meta l-version＋L_VERSION、L_MAIN_END。 */
 (function(){
-var L_VERSION='20261226-93',L_SW_VER=185;
+var L_VERSION='20261226-94',L_SW_VER=186;
 var checking=false,pendingVer=null,pendingForce=false,updTimer=null,regRef=null,lastCheck=0,reloading=false,composing=false,busySince=0;
 var bootAt=Date.now(),hiddenAt=0,returnUntil=0,userTouched=false,lastTouchAt=0;function markTouchedL(){userTouched=true;lastTouchAt=Date.now()}['pointerdown','touchstart','keydown','wheel','scroll'].forEach(function(ev){document.addEventListener(ev,markTouchedL,{capture:true,passive:true})});function canApplyL(force){try{var _pe=document.getElementById('pinEntry');if(_pe&&!_pe.classList.contains('hidden'))return false;if(window.__earlyPin)return false;var _lk=document.getElementById('lockScreen');if(_lk&&!_lk.classList.contains('hidden')&&window.__lockTapQueued)return false}catch(e){}return true}
 function saveDrafts(key){try{var out=[];document.querySelectorAll('input,textarea,[contenteditable="true"]').forEach(function(el,i){var v=(el.value!=null?el.value:el.textContent)||'';if(!String(v).trim())return;if(el.tagName==='INPUT'&&['text','search','tel','url','email','number',''].indexOf(el.type||'')<0)return;out.push({id:el.id||'',i:i,v:String(v)})});if(out.length)sessionStorage.setItem(key,JSON.stringify(out));else sessionStorage.removeItem(key)}catch(e){}}
@@ -40447,7 +40447,87 @@ window.__na114={realLines:realLines114,syncHis:syncHis114,purgeFake:purgeFake114
 })();
 </script>
 <!--NA114-END-->
-<!--L_MAIN_END_20261226-93-->
+<!--NA115-BEGIN-->
+<script id="naFix115">
+(function(){
+/* 商城更新只提示真更新的 APP：網站整站更新不再讓全部 APP 重新更新。
+   根因：舊機制每 APP 最新版寫死 1.1、已裝預設 1.0，且版本記錄只放在
+   l_newapps_v1 裡，雲端同步/舊快照覆寫或存檔沒寫完就全變回 1.0，
+   每次整站更新後商城就把全部 APP 列成可用更新。
+   修：版本記錄改存獨立鍵 l_app_vers_v1（LSX+localStorage 立即寫）；
+   首次進新版把現有 APP 靜默對齊到目前版本（功能本來就已隨整站更新進站），
+   之後只有某個 APP 的版本被明確調高（真有新功能/修復）才提示那一個，
+   其餘不提示、不列入可用更新、桌面紅點只算真更新。 */
+var LATEST={chat:'1.1',douyin:'1.1',na_xhs:'1.1',loc:'1.1',wx:'1.1',check:'1.1',emo:'1.1',cook:'1.1',mix:'1.1',album:'1.1',food:'1.1',settings:'1.1',tarot:'1.1',cinema:'1.1',netease:'1.1',calendar:'1.1',insync:'1.1',letter:'1.1',wechat:'1.1',ig:'1.1',desktop:'1.1',storeapp:'1.1'};
+function lsGet(k){try{var v=(window.LSX&&LSX.getItem(k));if(v!=null)return v}catch(e){}try{return localStorage.getItem(k)}catch(e){return null}}
+function lsSet(k,v){try{if(window.LSX)LSX.setItem(k,v)}catch(e){}try{localStorage.setItem(k,v)}catch(e){}}
+function cmp(a,b){var x=String(a||'0').split('.'),y=String(b||'0').split('.');for(var i=0;i<Math.max(x.length,y.length);i++){var d=(parseInt(x[i],10)||0)-(parseInt(y[i],10)||0);if(d)return d}return 0}
+var rec=null;
+try{rec=JSON.parse(lsGet('l_app_vers_v1')||'null')}catch(e){rec=null}
+if(!rec||typeof rec!=='object')rec={vers:{},base:0};
+if(!rec.vers||typeof rec.vers!=='object')rec.vers={};
+function persist(){
+ lsSet('l_app_vers_v1',JSON.stringify(rec));
+ try{if(window.na_state){if(!na_state.appVers)na_state.appVers={};
+  Object.keys(rec.vers).forEach(function(k){na_state.appVers[k]=rec.vers[k]});
+  if(typeof na_save==='function')na_save();}}catch(e){}
+}
+function mergeState(){
+ try{if(window.na_state&&na_state.appVers){
+  Object.keys(na_state.appVers).forEach(function(k){
+   if(!rec.vers[k]||cmp(na_state.appVers[k],rec.vers[k])>0)rec.vers[k]=na_state.appVers[k];});
+ }}catch(e){}
+}
+mergeState();
+if(!rec.base){
+ /* 一次性靜默對齊：已裝的 APP 功能已在站內，不再叫人全部重新更新 */
+ Object.keys(LATEST).forEach(function(k){if(!rec.vers[k]||cmp(rec.vers[k],LATEST[k])<0)rec.vers[k]=LATEST[k]});
+ rec.base=1;persist();
+}
+function latest(a){return LATEST[a&&a.id]||rec.vers[a&&a.id]||'1.1'}
+function ver(a){mergeState();return rec.vers[a&&a.id]||latest(a)}
+window.na_appLatest=latest;
+window.na_appVer=ver;
+window.na_appHasUpdate=function(a){return !!(a&&a.na_installed)&&cmp(ver(a),latest(a))<0};
+window.na_updateCount=function(){try{return na_STORE_APPS.filter(window.na_appHasUpdate).length}catch(e){return 0}};
+var updating={};
+window.na_appUpdate=function(i){
+ var a=(window.na_STORE_APPS||[])[i];if(!a||!window.na_appHasUpdate(a)||updating[a.id])return;
+ updating[a.id]=true;var p=0;
+ var iv=setInterval(function(){
+  p=Math.min(100,p+Math.ceil(Math.random()*16)+8);
+  document.querySelectorAll('[data-na-upd="'+a.id+'"]').forEach(function(b){b.textContent='更新中 '+p+'%';b.disabled=true});
+  if(p>=100){clearInterval(iv);delete updating[a.id];
+   rec.vers[a.id]=latest(a);persist();
+   if(typeof na_renderStore==='function')na_renderStore();
+   if(window.NA_HOST&&NA_HOST.storeBadge)NA_HOST.storeBadge(window.na_updateCount());
+   if(typeof na_toast==='function')na_toast('storeToast',a.na_name+' 已更新到 '+latest(a)+'，资料都在');}
+ },110);
+};
+window.na_updateAll=function(){(window.na_STORE_APPS||[]).forEach(function(a,i){if(window.na_appHasUpdate(a))window.na_appUpdate(i)})};
+window.na_runAutoUpdate=window.na_updateAll;
+/* 新裝/裝回直接是該 APP 目前版本，不再多一次更新提示 */
+var prevGet=window.na_getApp;
+if(prevGet)window.na_getApp=function(i){
+ prevGet(i);var a=(window.na_STORE_APPS||[])[i];if(!a)return;var n=0;
+ var iv=setInterval(function(){n++;
+  if(a.na_installed){clearInterval(iv);rec.vers[a.id]=latest(a);persist();
+   if(window.NA_HOST&&NA_HOST.storeBadge)NA_HOST.storeBadge(window.na_updateCount())}
+  else if(n>200)clearInterval(iv);
+ },300);
+};
+/* 開商城前先合併舊記錄，紅點只算真更新 */
+var prevRender=window.na_renderStore;
+if(prevRender)window.na_renderStore=function(){mergeState();prevRender()};
+setTimeout(function(){try{
+ mergeState();persist();
+ if(window.NA_HOST&&NA_HOST.storeBadge)NA_HOST.storeBadge(window.na_updateCount());
+}catch(e){}},1600);
+window.__na115={vers:function(){return rec.vers},latest:latest,cmp:cmp};
+})();
+</script>
+<!--NA115-END-->
+<!--L_MAIN_END_20261226-94-->
 </body>
 
 </html>
