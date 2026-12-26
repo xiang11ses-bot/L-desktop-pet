@@ -2,7 +2,7 @@
 <html lang="zh-Hans">
 <head>
 <meta charset="utf-8">
-<meta name="l-version" content="20261226-34">
+<meta name="l-version" content="20261226-35">
 <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#7d8087">
@@ -27,6 +27,8 @@ body.locked .phone{pointer-events:none}#iosTopEdge{position:fixed;top:0;left:0;r
 .ico-pv{color:#3c3f46}
 .ico-pv .ins-ic{width:27px;height:27px;vertical-align:0}
 .cx-plus-panel .ins-ic{width:20px;height:20px}
+.nav-row,.nb-set-row{gap:13px}
+.nav-row .i,.nb-set-row .i{width:34px;height:34px}
 </style>
 <script>/* 开屏第一帧：壁纸本体在 IndexedDB 读不到同步值，改读 applyWalls 鏡像到 localStorage 的縮圖，第一幀就套上；底色用鏡像時存的壁紙平均色 */
 try{var __ok=function(v){return v&&(v.indexOf("data:image")===0||v.indexOf("http")===0)&&v.indexOf('"')<0&&(v.indexOf("data:")!==0||v.length>500)};
@@ -3976,7 +3978,7 @@ prefetchPin();
  * 锁屏/密码盘不挡更新（刷新后仍是锁屏，无数据丢失）；只有解锁后正在打字才短暂延后。
  * 发版一起 bump：sw.js VERSION、L_SW_VER、meta l-version＋L_VERSION、L_MAIN_END。 */
 (function(){
-var L_VERSION='20261226-34',L_SW_VER=126;
+var L_VERSION='20261226-35',L_SW_VER=127;
 var checking=false,pendingVer=null,pendingForce=false,updTimer=null,regRef=null,lastCheck=0,reloading=false,composing=false,busySince=0;
 var bootAt=Date.now(),hiddenAt=0,returnUntil=0,userTouched=false,lastTouchAt=0;function markTouchedL(){userTouched=true;lastTouchAt=Date.now()}['pointerdown','touchstart','keydown','wheel','scroll'].forEach(function(ev){document.addEventListener(ev,markTouchedL,{capture:true,passive:true})});function canApplyL(force){return true}
 function saveDrafts(key){try{var out=[];document.querySelectorAll('input,textarea,[contenteditable="true"]').forEach(function(el,i){var v=(el.value!=null?el.value:el.textContent)||'';if(!String(v).trim())return;if(el.tagName==='INPUT'&&['text','search','tel','url','email','number',''].indexOf(el.type||'')<0)return;out.push({id:el.id||'',i:i,v:String(v)})});if(out.length)sessionStorage.setItem(key,JSON.stringify(out));else sessionStorage.removeItem(key)}catch(e){}}
@@ -28369,7 +28371,7 @@ var tries=0;
 </script>
 
 <script>try{document.addEventListener('contextmenu',e=>{if(!e.target.closest('input,textarea,select,[contenteditable]'))e.preventDefault()})}catch(e){}
-/*L_MAIN_END_20261226-34*/</script>
+/*L_MAIN_END_20261226-35*/</script>
 
 <style id="tap-reliability-css">
 /* 点击可靠性：提示/已退场通知不拦点击；行内子元素不抢点击；去掉双击缩放等待 */
