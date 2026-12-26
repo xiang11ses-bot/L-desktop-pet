@@ -2,8 +2,8 @@
 /* L · Pocket Companion — Service Worker（离线优先 · 安全更新）
  * 改了 sw.js 本身或想强制所有设备换新缓存时，把 VERSION 加 1 即可。
  * 发版四件套一起 bump：本文件 VERSION、index 的 L_SW_VER、meta l-version＋L_VERSION、index 尾部 L_MAIN_END 标记。 */
-const VERSION='v130';
-const SHELL_VER='20261226-34'; /* 與 index meta l-version 一起 bump；安裝時核對，CDN 還沒同步到新 index 就不把舊外殼裝成新版 */
+const VERSION='v131';
+const SHELL_VER='20261226-39'; /* 與 index meta l-version 一起 bump；安裝時核對，CDN 還沒同步到新 index 就不把舊外殼裝成新版 */
 const CACHE='l-companion-'+VERSION;          // 程序外壳（随版本更换）
 const RUNTIME='l-companion-runtime';         // 运行时资源（图片、字体等，跨版本保留）
 const KEEP=[CACHE,RUNTIME];
@@ -136,7 +136,16 @@ event.notification.close();
 const d=event.notification.data||{};
 event.waitUntil((async()=>{
 const cs=await self.clients.matchAll({type:'window',includeUncontrolled:true});
-for(const c of cs){try{await c.focus();if(d.call)c.postMessage({type:'SY_CALL_CLICK',callId:d.callId});return}catch(_){}}
-await self.clients.openWindow('./');
+for(const c of cs){try{await c.focus();if(d.push)c.postMessage({type:'SY_PUSH_OPEN',url:d.url});else if(d.call)c.postMessage({type:'SY_CALL_CLICK',callId:d.callId});return}catch(_){}}
+await self.clients.openWindow(d.url||'./');
 })());
+});
+
+self.addEventListener('push',event=>{
+ let d={};try{d=event.data?event.data.json():{}}catch(_){d={title:'私屿',body:event.data?event.data.text():''}}
+ const data=d.data||{};
+ event.waitUntil(self.registration.showNotification(d.title||'私屿',{body:d.body||'',icon:'./avatar.png',badge:'./avatar.png',tag:d.tag||'sy-push',requireInteraction:!!d.requireInteraction,renotify:true,vibrate:[400,250,400],data:{...data,url:data.url||'./'}}));
+});
+self.addEventListener('pushsubscriptionchange',event=>{
+ event.waitUntil((async()=>{try{const key=event.oldSubscription&&event.oldSubscription.options.applicationServerKey;if(key)await self.registration.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:key})}catch(_){}})());
 });
