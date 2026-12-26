@@ -2,7 +2,7 @@
 <html lang="zh-Hans">
 <head>
 <meta charset="utf-8">
-<meta name="l-version" content="20261226-74">
+<meta name="l-version" content="20261226-75">
 <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#7d8087">
@@ -3998,7 +3998,7 @@ prefetchPin();
  * 锁屏/密码盘不挡更新（刷新后仍是锁屏，无数据丢失）；只有解锁后正在打字才短暂延后。
  * 发版一起 bump：sw.js VERSION、L_SW_VER、meta l-version＋L_VERSION、L_MAIN_END。 */
 (function(){
-var L_VERSION='20261226-74',L_SW_VER=166;
+var L_VERSION='20261226-75',L_SW_VER=167;
 var checking=false,pendingVer=null,pendingForce=false,updTimer=null,regRef=null,lastCheck=0,reloading=false,composing=false,busySince=0;
 var bootAt=Date.now(),hiddenAt=0,returnUntil=0,userTouched=false,lastTouchAt=0;function markTouchedL(){userTouched=true;lastTouchAt=Date.now()}['pointerdown','touchstart','keydown','wheel','scroll'].forEach(function(ev){document.addEventListener(ev,markTouchedL,{capture:true,passive:true})});function canApplyL(force){return true}
 function saveDrafts(key){try{var out=[];document.querySelectorAll('input,textarea,[contenteditable="true"]').forEach(function(el,i){var v=(el.value!=null?el.value:el.textContent)||'';if(!String(v).trim())return;if(el.tagName==='INPUT'&&['text','search','tel','url','email','number',''].indexOf(el.type||'')<0)return;out.push({id:el.id||'',i:i,v:String(v)})});if(out.length)sessionStorage.setItem(key,JSON.stringify(out));else sessionStorage.removeItem(key)}catch(e){}}
@@ -4019,7 +4019,7 @@ el.style.top='auto';el.style.bottom='calc(env(safe-area-inset-bottom) + 104px)';
 if(btn){var b=document.createElement('button');b.textContent='点这里更新';
 b.style.cssText='border:0;background:#fff;color:#222;border-radius:999px;padding:4px 10px;font-size:12px;white-space:nowrap;flex:none';
 b.onclick=function(){if(lockBusy()){banner('解锁后自动更新，不打断输密码');clearTimeout(updTimer);updTimer=setTimeout(function(){checkUpdate(true)},3000);return}forceReload(pendingVer||'manual',true)};el.appendChild(b)}
-el.__txt=txt;el.__btn=!!btn;el.style.display='flex';clearTimeout(el.__hideT);el.__hideT=setTimeout(function(){el.style.display='none';el.__txt='';el.innerHTML=''},btn?10000:3000)}catch(e){}}
+el.__txt=txt;el.__btn=!!btn;el.style.display='flex';clearTimeout(el.__hideT);if(!btn)el.__hideT=setTimeout(function(){el.style.display='none';el.__txt='';el.innerHTML=''},3000)}catch(e){}}
 function guard(v){try{var m=JSON.parse(localStorage.getItem('l_reloaded_versions')||'{}')||{};var g=m[v];
 return g?{count:Number(g.count||0),at:Number(g.at||0)}:{count:0,at:0}}catch(e){return{count:0,at:0}}}
 function guardSave(v,count){try{var m=JSON.parse(localStorage.getItem('l_reloaded_versions')||'{}')||{};
@@ -4093,7 +4093,7 @@ if(manual)banner(v?'已经是最新版了':'检查更新失败，读不到服务
 return v}).catch(function(e){return fail(e&&e.message?e.message:String(e||'网络异常'))})}
 window.__lUpdate={version:L_VERSION,swVer:L_SW_VER,check:checkUpdate,maybeReload:maybeReload,busy:busy,lockVisible:lockVisible,pending:function(){return pendingVer},isNewer:isNewer,guard:guard};
 document.addEventListener('DOMContentLoaded',function(){try{var e=document.getElementById('lVerInfo');if(e)e.textContent='当前版本：'+L_VERSION}catch(_){}});
-document.addEventListener('visibilitychange',function(){if(document.hidden){hiddenAt=Date.now();return}if(hiddenAt&&Date.now()-hiddenAt>=45000){userTouched=false;lastTouchAt=0;returnUntil=Date.now()+20000}hiddenAt=0;checkUpdate()});
+document.addEventListener('visibilitychange',function(){if(document.hidden){hiddenAt=Date.now();return}if(hiddenAt&&Date.now()-hiddenAt>=45000){userTouched=false;lastTouchAt=0;returnUntil=Date.now()+20000}hiddenAt=0;if(pendingVer&&isNewer(pendingVer)){shownOnce={};banner('新版本已下好',true,'upd'+pendingVer)}checkUpdate()});
 window.addEventListener('pageshow',function(){checkUpdate()});
 window.addEventListener('focus',function(){checkUpdate()});
 window.addEventListener('online',function(){checkUpdate()});
@@ -28514,7 +28514,7 @@ var tries=0;
 </script>
 
 <script>try{document.addEventListener('contextmenu',e=>{if(!e.target.closest('input,textarea,select,[contenteditable]'))e.preventDefault()})}catch(e){}
-/*L_MAIN_END_20261226-74*/</script>
+/*L_MAIN_END_20261226-75*/</script>
 
 <style id="tap-reliability-css">
 /* 点击可靠性：提示/已退场通知不拦点击；行内子元素不抢点击；去掉双击缩放等待 */
@@ -28832,11 +28832,11 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 .bubble:not(.voice-b) *,.chat-bubble:not(.voice-b) *,.cx-bubble:not(.voice-b) *,.ig-b:not(.voice-b) *,.grp-bub:not(.voice-b) *,.dm-row .t *,.wb-dm-thread .t *{
  writing-mode:horizontal-tb!important;-webkit-writing-mode:horizontal-tb!important;text-orientation:mixed!important;word-break:normal!important}
 </style>
-<!--L_MAIN_END_20261226-74-->
-<!--L_MAIN_END_20261226-74-->
-<!--L_MAIN_END_20261226-74-->
-<!--L_MAIN_END_20261226-74-->
-<!--L_MAIN_END_20261226-74-->
+<!--L_MAIN_END_20261226-75-->
+<!--L_MAIN_END_20261226-75-->
+<!--L_MAIN_END_20261226-75-->
+<!--L_MAIN_END_20261226-75-->
+<!--L_MAIN_END_20261226-75-->
 <!--NA-BEGIN-->
 
 <style id="naIconFix">
@@ -35657,7 +35657,7 @@ na_boot();
 
 </script>
 <!--NA-END-->
-<!--L_MAIN_END_20261226-74-->
+<!--L_MAIN_END_20261226-75-->
 <style id="naScaleFix">
 /* 真小红书/抖音比例：整体缩小，不像老人机 */
 .na-root .xhs-top{padding:10px 13px 7px;gap:10px}
@@ -37443,6 +37443,7 @@ window.__na99={lockWidgets:lockWidgets,measure:lockWidgets};
 })();
 </script>
 <style id="naFix99Css">.pager .page .free-item>.wg,.pager .page .free-item>.hb-card,.pager .page .free-item>.widget{overflow:hidden!important}.pager .page .free-item .hb-in{height:100%!important;max-height:100%!important;overflow:hidden!important;box-sizing:border-box!important}</style>
+<!--L_MAIN_END_20261226-75-->
 </body>
 
 </html>
