@@ -2,7 +2,7 @@
 <html lang="zh-Hans">
 <head>
 <meta charset="utf-8">
-<meta name="l-version" content="20261226-76">
+<meta name="l-version" content="20261226-77">
 <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#7d8087">
@@ -3998,7 +3998,7 @@ prefetchPin();
  * 锁屏/密码盘不挡更新（刷新后仍是锁屏，无数据丢失）；只有解锁后正在打字才短暂延后。
  * 发版一起 bump：sw.js VERSION、L_SW_VER、meta l-version＋L_VERSION、L_MAIN_END。 */
 (function(){
-var L_VERSION='20261226-76',L_SW_VER=168;
+var L_VERSION='20261226-77',L_SW_VER=169;
 var checking=false,pendingVer=null,pendingForce=false,updTimer=null,regRef=null,lastCheck=0,reloading=false,composing=false,busySince=0;
 var bootAt=Date.now(),hiddenAt=0,returnUntil=0,userTouched=false,lastTouchAt=0;function markTouchedL(){userTouched=true;lastTouchAt=Date.now()}['pointerdown','touchstart','keydown','wheel','scroll'].forEach(function(ev){document.addEventListener(ev,markTouchedL,{capture:true,passive:true})});function canApplyL(force){return true}
 function saveDrafts(key){try{var out=[];document.querySelectorAll('input,textarea,[contenteditable="true"]').forEach(function(el,i){var v=(el.value!=null?el.value:el.textContent)||'';if(!String(v).trim())return;if(el.tagName==='INPUT'&&['text','search','tel','url','email','number',''].indexOf(el.type||'')<0)return;out.push({id:el.id||'',i:i,v:String(v)})});if(out.length)sessionStorage.setItem(key,JSON.stringify(out));else sessionStorage.removeItem(key)}catch(e){}}
@@ -6083,17 +6083,17 @@ edgeSwipe=null;
 }
 
 document.addEventListener('touchstart',e=>{
-if(e.touches.length!==1)return;
-if(activeScreen==='homeScreen')return;
-if(!$('lockScreen').classList.contains('hidden'))return;
-if(!$('modal').classList.contains('hidden'))return;
-if(!$('fullCall').classList.contains('hidden'))return;
-if(!$('incomingCall').classList.contains('hidden'))return;
-if(!$('videoCall').classList.contains('hidden'))return;
+if(e.touches.length!==1){resetEdgeVisual();return}
+if(activeScreen==='homeScreen'){resetEdgeVisual();return}
+if(!$('lockScreen').classList.contains('hidden')){resetEdgeVisual();return}
+if(!$('modal').classList.contains('hidden')){resetEdgeVisual();return}
+if(!$('fullCall').classList.contains('hidden')){resetEdgeVisual();return}
+if(!$('incomingCall').classList.contains('hidden')){resetEdgeVisual();return}
+if(!$('videoCall').classList.contains('hidden')){resetEdgeVisual();return}
 const t=e.touches[0];
 const phoneRect=$('phone').getBoundingClientRect();
 const relX=t.clientX-phoneRect.left;
-if(relX<0||relX>EDGE_PX)return;
+if(relX<0||relX>EDGE_PX){resetEdgeVisual();return}
 const curScreen=document.querySelector('.screen.active');
 edgeSwipe={
 startX:t.clientX,
@@ -6142,6 +6142,8 @@ if(shouldGo)triggerSwipeBack();
 
 document.addEventListener('touchend',finishEdgeSwipe);
 document.addEventListener('touchcancel',resetEdgeVisual);
+window.addEventListener('blur',resetEdgeVisual);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)resetEdgeVisual()});
 /* 主页是最底层：第一页再往右拖/最后一页再往左拖不许露出上一画面或整页位移，橡皮筋归位 */
 let homeEdge=null;
 document.addEventListener('touchstart',e=>{
@@ -37468,7 +37470,17 @@ window.__na99={lockWidgets:lockWidgets,measure:lockWidgets};
 </script>
 <style id="naFix99Css">.pager .page .free-item>.wg,.pager .page .free-item>.hb-card,.pager .page .free-item>.widget{overflow:hidden!important}.pager .page .free-item .hb-in{height:100%!important;max-height:100%!important;overflow:hidden!important;box-sizing:border-box!important}</style>
 <style id="naFix76Css">/* -76 編輯拖動不串頁不殘影 */.editing .app-icon,.editing .free-item{touch-action:none!important}.desk-dragging #pager{scroll-snap-type:none!important;overflow-x:hidden!important}body>.ghost{pointer-events:none!important}.drag-ph{pointer-events:none!important}</style>
-<!--L_MAIN_END_20261226-76-->
+<script id="naFix77">/* -77 右滑黑條不卡桌面：桌面/無觸摸時強制隱藏 */
+(function(){function hide(){var i=document.getElementById('edgeBackIndicator');if(i&&(i.style.opacity!=='0'||i.style.transform.indexOf('-100%')<0)){i.style.opacity='0';i.style.transform='translate3d(-100%,-50%,0)'}}
+var touching=0;
+document.addEventListener('touchstart',function(e){touching=e.touches?e.touches.length:1;var h=document.getElementById('homeScreen');if(h&&h.classList.contains('active'))hide()},{passive:true,capture:true});
+function end(e){touching=e.touches?e.touches.length:0;if(!touching)setTimeout(hide,0)}
+document.addEventListener('touchend',end,{passive:true,capture:true});
+document.addEventListener('touchcancel',end,{passive:true,capture:true});
+setInterval(function(){var h=document.getElementById('homeScreen');if(!touching||(h&&h.classList.contains('active')))hide()},700);
+hide();})();
+</script>
+<!--L_MAIN_END_20261226-77-->
 </body>
 
 </html>
