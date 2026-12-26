@@ -2,7 +2,7 @@
 <html lang="zh-Hans">
 <head>
 <meta charset="utf-8">
-<meta name="l-version" content="20261226-79">
+<meta name="l-version" content="20261226-80">
 <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#7d8087">
@@ -3998,7 +3998,7 @@ prefetchPin();
  * 锁屏/密码盘不挡更新（刷新后仍是锁屏，无数据丢失）；只有解锁后正在打字才短暂延后。
  * 发版一起 bump：sw.js VERSION、L_SW_VER、meta l-version＋L_VERSION、L_MAIN_END。 */
 (function(){
-var L_VERSION='20261226-79',L_SW_VER=171;
+var L_VERSION='20261226-80',L_SW_VER=172;
 var checking=false,pendingVer=null,pendingForce=false,updTimer=null,regRef=null,lastCheck=0,reloading=false,composing=false,busySince=0;
 var bootAt=Date.now(),hiddenAt=0,returnUntil=0,userTouched=false,lastTouchAt=0;function markTouchedL(){userTouched=true;lastTouchAt=Date.now()}['pointerdown','touchstart','keydown','wheel','scroll'].forEach(function(ev){document.addEventListener(ev,markTouchedL,{capture:true,passive:true})});function canApplyL(force){return true}
 function saveDrafts(key){try{var out=[];document.querySelectorAll('input,textarea,[contenteditable="true"]').forEach(function(el,i){var v=(el.value!=null?el.value:el.textContent)||'';if(!String(v).trim())return;if(el.tagName==='INPUT'&&['text','search','tel','url','email','number',''].indexOf(el.type||'')<0)return;out.push({id:el.id||'',i:i,v:String(v)})});if(out.length)sessionStorage.setItem(key,JSON.stringify(out));else sessionStorage.removeItem(key)}catch(e){}}
@@ -37570,7 +37570,39 @@ setTimeout(all,300);setTimeout(all,1200);
 window.__na79={sync:all};
 })();
 </script>
-<!--L_MAIN_END_20261226-79-->
+<style id="naFix80Css">
+/* -80 長句氣泡字號統一換行不溢出；加號一律右邊；iMessage三個點改加號同款 */
+.bubble,.chat-bubble,.wx-bubble,.cx-bubble,.ig-b,.msg-bubble,.cnm-bubble,.dm-row .t,.wb-dm-thread .t,.grp-msg .bubble,.th-post .t{
+ font-size:15px!important;line-height:1.45!important;letter-spacing:normal!important;text-indent:0!important;
+ max-width:min(76%,calc(100vw - 96px))!important;width:fit-content!important;min-width:0!important;
+ white-space:pre-wrap!important;overflow-wrap:anywhere!important;word-break:break-word!important;
+ overflow-x:hidden!important;box-sizing:border-box!important;transform:none!important}
+.bubble *:not(.chat-quote,.chat-quote *,.cx-quote,.cx-quote *,.im-quote,.im-quote *,.moru-quote,.moru-quote *,.moru-quote-b,.moru-quote-b *,.ig-qb,.ig-qb *,.th-quote,.th-quote *,.quote-block,.quote-block *),
+.chat-bubble *:not(.chat-quote,.chat-quote *,.quote-block,.quote-block *),
+.cx-bubble *:not(.cx-quote,.cx-quote *,.quote-block,.quote-block *),
+.ig-b *:not(.ig-qb,.ig-qb *,.quote-block,.quote-block *),
+.msg-bubble *,.cnm-bubble *{font-size:inherit!important;line-height:inherit!important;white-space:pre-wrap!important;overflow-wrap:anywhere!important;word-break:break-word!important;max-width:100%!important}
+.l79-bar .l79-plus,#moruPlusBtn.l79-plus{order:3!important}
+#imPokeBtn.l79-poke{order:3!important;border:0!important;background:transparent!important}
+</style>
+<script id="naFix80">
+(function(){
+var PL='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.9"/><path d="M12 7.6v8.8M7.6 12h8.8"/></svg>';
+function fix(){var b=document.getElementById('imPokeBtn');if(!b)return;
+ b.classList.add('l79-btn','l79-plus');
+ if(b.dataset.l80!=='p'){b.dataset.l80='p';b.innerHTML=PL}
+ var bar=b.closest('.im-compose'),inp=bar&&bar.querySelector('textarea,input');
+ if(inp)b.classList.toggle('hidden',!!(inp.value||'').trim());}
+var t=null;function soon(){clearTimeout(t);t=setTimeout(fix,40)}
+try{new MutationObserver(soon).observe(document.body,{childList:true,subtree:true})}catch(e){}
+document.addEventListener('input',soon,true);
+setInterval(fix,900);
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',fix);else fix();
+setTimeout(fix,300);setTimeout(fix,1200);
+window.__na80={sync:fix};
+})();
+</script>
+<!--L_MAIN_END_20261226-80-->
 </body>
 
 </html>
