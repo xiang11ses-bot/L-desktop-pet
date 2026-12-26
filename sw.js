@@ -2,8 +2,8 @@
 /* L · Pocket Companion — Service Worker（离线优先 · 安全更新）
  * 改了 sw.js 本身或想强制所有设备换新缓存时，把 VERSION 加 1 即可。
  * 发版四件套一起 bump：本文件 VERSION、index 的 L_SW_VER、meta l-version＋L_VERSION、index 尾部 L_MAIN_END 标记。 */
-const VERSION='v181';
-const SHELL_VER='20261226-89';
+const VERSION='v182';
+const SHELL_VER='20261226-90';
 const BAD_SHELLS=['20261226-87']; /* -87 開站即無限遞迴崩潰，絕不再餵給頁面，走救援頁直拉新殼 */ /* 與 index meta l-version 一起 bump；安裝時核對，CDN 還沒同步到新 index 就不把舊外殼裝成新版 */
 const CACHE='l-companion-'+VERSION;          // 程序外壳（随版本更换）
 const RUNTIME='l-companion-runtime';         // 运行时资源（图片、字体等，跨版本保留）
@@ -35,9 +35,9 @@ try{const keys=await caches.keys();
 await Promise.all(keys.filter(k=>k.startsWith('l-companion-')&&!KEEP.includes(k)).map(k=>caches.delete(k)))}catch(_){}}
 async function cachedShellInfo(){
  try{const own=await caches.open(CACHE);const hit=await own.match('./index.html');
-  if(hit){let v=null;try{const m=await own.match('./__l_shell_ver');if(m){const j=JSON.parse(await m.text());if(j&&j.ok)v=j.ver}}catch(_){}
-   if(!v){const buf=await hit.clone().arrayBuffer();v=shellVerBuf(buf);
-    if(v)try{await own.put('./__l_shell_ver',new Response(JSON.stringify({ver:v,ok:1})))}catch(_){}}
+  if(hit){let v=null;try{const buf=await hit.clone().arrayBuffer();v=shellVerBuf(buf)}catch(_){}
+   if(!v){try{const m=await own.match('./__l_shell_ver');if(m){const j=JSON.parse(await m.text());if(j&&j.ok)v=j.ver}}catch(_){}}
+   if(v)try{await own.put('./__l_shell_ver',new Response(JSON.stringify({ver:v,ok:1})))}catch(_){}
    return{res:hit,ver:v,own:true}}}catch(_){}
  try{const any=await caches.match('./index.html');
   if(any){const buf=await any.clone().arrayBuffer();return{res:any,ver:shellVerBuf(buf),own:false}}}catch(_){}
