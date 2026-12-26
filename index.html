@@ -2,7 +2,7 @@
 <html lang="zh-Hans">
 <head>
 <meta charset="utf-8">
-<meta name="l-version" content="20261226-31">
+<meta name="l-version" content="20261226-32">
 <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#7d8087">
@@ -3961,7 +3961,7 @@ prefetchPin();
  * 锁屏/密码盘不挡更新（刷新后仍是锁屏，无数据丢失）；只有解锁后正在打字才短暂延后。
  * 发版一起 bump：sw.js VERSION、L_SW_VER、meta l-version＋L_VERSION、L_MAIN_END。 */
 (function(){
-var L_VERSION='20261226-31',L_SW_VER=123;
+var L_VERSION='20261226-32',L_SW_VER=124;
 var checking=false,pendingVer=null,pendingForce=false,updTimer=null,regRef=null,lastCheck=0,reloading=false,composing=false,busySince=0;
 var bootAt=Date.now(),hiddenAt=0,returnUntil=0,userTouched=false,lastTouchAt=0;function markTouchedL(){userTouched=true;lastTouchAt=Date.now()}['pointerdown','touchstart','keydown','wheel','scroll'].forEach(function(ev){document.addEventListener(ev,markTouchedL,{capture:true,passive:true})});function canApplyL(force){return true}
 function saveDrafts(key){try{var out=[];document.querySelectorAll('input,textarea,[contenteditable="true"]').forEach(function(el,i){var v=(el.value!=null?el.value:el.textContent)||'';if(!String(v).trim())return;if(el.tagName==='INPUT'&&['text','search','tel','url','email','number',''].indexOf(el.type||'')<0)return;out.push({id:el.id||'',i:i,v:String(v)})});if(out.length)sessionStorage.setItem(key,JSON.stringify(out));else sessionStorage.removeItem(key)}catch(e){}}
@@ -8421,9 +8421,9 @@ toast('聊天记录已清空');
 }catch(__e){__rep(__e,1460)}
 try{$('clearIm').onclick=()=>{if(!confirm('确定清空 iMessage 聊天记录？'))return;IM=[];saveIm();renderIm();toast('iMessage 记录已清空')};
 }catch(__e){__rep(__e,1465)}
-try{$('patUser').onchange=()=>{lsSet('l_pat_user',$('patUser').value.replace(/\r/g,'').split('\n').map(s=>s.trim()).filter(Boolean).join('\n'))};
+try{$('patUser').oninput=$('patUser').onchange=()=>{lsSet('l_pat_user',$('patUser').value.replace(/\r/g,'').split('\n').map(s=>s.trim()).filter(Boolean).join('\n'))};
 }catch(__e){__rep(__e,1466)}
-try{$('patL').onchange=()=>{lsSet('l_pat_l',$('patL').value)};
+try{$('patL').oninput=$('patL').onchange=()=>{lsSet('l_pat_l',$('patL').value)};
 }catch(__e){__rep(__e,1467)}
 
 function touchActive(){lsSet('l_last_active',String(Date.now()))}
@@ -9172,10 +9172,10 @@ $('callProb').value=callProb();
 $('callProbVal').textContent=callProb()+'%';
 $('callInterval').value=String(callInterval()/60);
 $('swapAvatars').checked=ls('l_swap_avatars')==='1';
-$('patUser').value=ls('l_pat_user')||'';
+if(document.activeElement!==$('patUser'))$('patUser').value=ls('l_pat_user')||'';
 $('nameUser').value=ls('l_name_user')||'';$('nameL').value=ls('l_name_pet')||'';$('nameWx').value=ls('l_name_wechat')||'';$('nameIm').value=ls('l_name_imsg')||'';
 $('vidProb').value=cfg('vid');$('vidProbVal').textContent=cfg('vid')+'%';
-$('patL').value=ls('l_pat_l')||'';
+if(document.activeElement!==$('patL'))$('patL').value=ls('l_pat_l')||'';
 const tw=$('chatWallTone');if(tw)tw.value=ls('l_chat_wall_tone')||'auto';
 const dc=$('defaultChatSel');if(dc)dc.value=ls('l_default_chat')||'wx';
 renderPreviews();
@@ -9208,6 +9208,7 @@ LSX.setItem('l_swap_avatars',$('swapAvatars').checked?'1':'0');
 const mInp=document.querySelector('#sec-probs input[type="text"]');
 if(mInp)setMeaningfulRaw(mInp.value);
 }catch{fail=true}
+try{lsSet('l_pat_user',$('patUser').value.replace(/\r/g,'').split('\n').map(x=>x.trim()).filter(Boolean).join('\n'));lsSet('l_pat_l',$('patL').value)}catch(e){}
 applyStored();
 scheduleIncoming();
 fillSettings();
@@ -28303,7 +28304,7 @@ var tries=0;
 </script>
 
 <script>try{document.addEventListener('contextmenu',e=>{if(!e.target.closest('input,textarea,select,[contenteditable]'))e.preventDefault()})}catch(e){}
-/*L_MAIN_END_20261226-31*/</script>
+/*L_MAIN_END_20261226-32*/</script>
 
 <style id="tap-reliability-css">
 /* 点击可靠性：提示/已退场通知不拦点击；行内子元素不抢点击；去掉双击缩放等待 */
