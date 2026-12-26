@@ -2,7 +2,7 @@
 <html lang="zh-Hans">
 <head>
 <meta charset="utf-8">
-<meta name="l-version" content="20261226-77">
+<meta name="l-version" content="20261226-78">
 <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#7d8087">
@@ -3998,7 +3998,7 @@ prefetchPin();
  * 锁屏/密码盘不挡更新（刷新后仍是锁屏，无数据丢失）；只有解锁后正在打字才短暂延后。
  * 发版一起 bump：sw.js VERSION、L_SW_VER、meta l-version＋L_VERSION、L_MAIN_END。 */
 (function(){
-var L_VERSION='20261226-77',L_SW_VER=169;
+var L_VERSION='20261226-78',L_SW_VER=170;
 var checking=false,pendingVer=null,pendingForce=false,updTimer=null,regRef=null,lastCheck=0,reloading=false,composing=false,busySince=0;
 var bootAt=Date.now(),hiddenAt=0,returnUntil=0,userTouched=false,lastTouchAt=0;function markTouchedL(){userTouched=true;lastTouchAt=Date.now()}['pointerdown','touchstart','keydown','wheel','scroll'].forEach(function(ev){document.addEventListener(ev,markTouchedL,{capture:true,passive:true})});function canApplyL(force){return true}
 function saveDrafts(key){try{var out=[];document.querySelectorAll('input,textarea,[contenteditable="true"]').forEach(function(el,i){var v=(el.value!=null?el.value:el.textContent)||'';if(!String(v).trim())return;if(el.tagName==='INPUT'&&['text','search','tel','url','email','number',''].indexOf(el.type||'')<0)return;out.push({id:el.id||'',i:i,v:String(v)})});if(out.length)sessionStorage.setItem(key,JSON.stringify(out));else sessionStorage.removeItem(key)}catch(e){}}
@@ -6288,8 +6288,12 @@ function measureDeskRows(){
  try{
   const hs=$('homeScreen'),dock=hs&&hs.querySelector('.dock'),dots=$('dots'),top=hs&&hs.querySelector('.home-top');
   if(hs&&dock&&hs.clientHeight>300){
-   const avail=dock.getBoundingClientRect().top-(top?top.getBoundingClientRect().bottom:hs.getBoundingClientRect().top)-(dots?dots.offsetHeight+8:24);
-   if(avail>300)__deskRows=Math.max(4,Math.min(7,Math.floor((avail-22+10)/90)));
+   /* -78 編輯列變高(兩排按鈕)不能把最底一排量沒: 頂部固定按非編輯高度算 */
+   const hsTop=hs.getBoundingClientRect().top;
+   const topBottom=top?Math.min(top.getBoundingClientRect().bottom,hsTop+75):hsTop+75;
+   const avail=dock.getBoundingClientRect().top-topBottom-(dots?dots.offsetHeight+8:24);
+   if(avail>300){const __rows78=Math.max(4,Math.min(7,Math.floor((avail-22+10)/90)));
+    __deskRows=(typeof editing!=='undefined'&&editing)?Math.max(__deskRows,__rows78):__rows78}
   }
  }catch(e){}
  return __deskRows;
@@ -6788,7 +6792,7 @@ function planPreview(pg,tx,ty){
  const f=dragItem();if(!f)return;
  const grid=dragGrid(pg);if(!grid||!grid.classList.contains('free'))return;
  const gr=grid.getBoundingClientRect();
- const cellW=(gr.width||390)/4,cellH=(gr.height||560)/Math.max(1,deskRows());
+ const cellW=(gr.width||390)/4,cellH=90; /* -78 實際行距80+10, 不用格高/行數(底部空白會讓落點永遠到不了最後一排) */
  const ph=document.createElement('div');ph.className='drag-ph';
  ph.style.gridColumn=(tx+1)+' / span '+f.it.w;ph.style.gridRow=(ty+1)+' / span '+f.it.h;
  grid.append(ph);drag.ph=ph;
@@ -6854,9 +6858,10 @@ function dragFrame(){
   ty=Math.max(1,Math.min(2,Math.round((y-drag.gy-gr.top-12)/94)+1));
  }else{
   if(!grid.classList.contains('free'))return;
-  const cellH=(gr.height||560)/Math.max(1,deskRows());
+  const cellH=90; /* -78 實際行距 */
   tx=Math.max(0,Math.min(4-f.it.w,Math.round((x-drag.gx-gr.left)/cellW)));
   ty=Math.max(0,Math.min(deskRows()-f.it.h,Math.round((y-drag.gy-gr.top-10)/cellH)));
+  if(y-drag.gy+drag.ghost.offsetHeight>=gr.bottom-6)ty=deskRows()-f.it.h; /* 拖到格底=最後一排 */
  }
  if(pg!==drag.pg||tx!==drag.tx||ty!==drag.ty){drag.pg=pg;drag.tx=tx;drag.ty=ty;planPreview(pg,tx,ty)}
 }
@@ -37480,7 +37485,8 @@ document.addEventListener('touchcancel',end,{passive:true,capture:true});
 setInterval(function(){var h=document.getElementById('homeScreen');if(!touching||(h&&h.classList.contains('active')))hide()},700);
 hide();})();
 </script>
-<!--L_MAIN_END_20261226-77-->
+<style id="naFix78Css">/* -78 編輯列單排不擠桌面: 進編輯pager高度不變,最底一排看得見放得進 */.home-screen.editing .edit-bar{flex-wrap:nowrap!important;gap:5px!important}.home-screen.editing .edit-bar button{font-size:11px!important;padding:6px 8px!important;white-space:nowrap!important}</style>
+<!--L_MAIN_END_20261226-78-->
 </body>
 
 </html>
