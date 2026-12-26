@@ -2,7 +2,7 @@
 <html lang="zh-Hans">
 <head>
 <meta charset="utf-8">
-<meta name="l-version" content="20261226-78">
+<meta name="l-version" content="20261226-79">
 <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#7d8087">
@@ -3998,7 +3998,7 @@ prefetchPin();
  * 锁屏/密码盘不挡更新（刷新后仍是锁屏，无数据丢失）；只有解锁后正在打字才短暂延后。
  * 发版一起 bump：sw.js VERSION、L_SW_VER、meta l-version＋L_VERSION、L_MAIN_END。 */
 (function(){
-var L_VERSION='20261226-78',L_SW_VER=170;
+var L_VERSION='20261226-79',L_SW_VER=171;
 var checking=false,pendingVer=null,pendingForce=false,updTimer=null,regRef=null,lastCheck=0,reloading=false,composing=false,busySince=0;
 var bootAt=Date.now(),hiddenAt=0,returnUntil=0,userTouched=false,lastTouchAt=0;function markTouchedL(){userTouched=true;lastTouchAt=Date.now()}['pointerdown','touchstart','keydown','wheel','scroll'].forEach(function(ev){document.addEventListener(ev,markTouchedL,{capture:true,passive:true})});function canApplyL(force){return true}
 function saveDrafts(key){try{var out=[];document.querySelectorAll('input,textarea,[contenteditable="true"]').forEach(function(el,i){var v=(el.value!=null?el.value:el.textContent)||'';if(!String(v).trim())return;if(el.tagName==='INPUT'&&['text','search','tel','url','email','number',''].indexOf(el.type||'')<0)return;out.push({id:el.id||'',i:i,v:String(v)})});if(out.length)sessionStorage.setItem(key,JSON.stringify(out));else sessionStorage.removeItem(key)}catch(e){}}
@@ -21892,7 +21892,7 @@ return css;
 function bubCssText(){
 let css='';
 Object.keys(BUB_APPS).forEach(a=>{try{const e=bubEff(a);
-if(bubSaved(a).quoteFollow===false){const QS={wx:'.chat-message .chat-quote',im:'.im-row .im-quote',wb:'.dm-row .im-quote,.dm-row .quote-block',ig:'.ig-row .ig-qb,.ig-row .im-quote',moru:'.moru-row .moru-quote-b,.moru-row .moru-quote'}[a];
+if(bubSaved(a).quoteFollow===false){const QS={wx:'body .chat-message .chat-quote.chat-quote',im:'body .im-row .im-quote.im-quote',wb:'body .dm-row .im-quote.im-quote,body .dm-row .quote-block.quote-block',ig:'body .ig-row .ig-qb.ig-qb,body .ig-row .im-quote.im-quote',moru:'body .moru-row .moru-quote-b.moru-quote-b,body .moru-row .moru-quote.moru-quote'}[a];
 if(QS)css+=QS+'{background:transparent!important;background-image:none!important;box-shadow:none!important;border-color:transparent!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;color:inherit!important}\n';}
 if(e.on&&e.css.trim()){const A=BUB_APPS[a],rs=':where('+A.me+','+A.him+')';
 css+=rs+'::before,'+rs+'::after{content:none!important;position:static!important;display:inline!important;width:auto!important;height:auto!important;top:auto!important;left:auto!important;right:auto!important;bottom:auto!important;margin:0!important;padding:0!important;border:0 none!important;background:none!important;box-shadow:none!important;transform:none!important;opacity:1!important;filter:none!important}\n';
@@ -22611,9 +22611,9 @@ function cxApplyCss(){
    解析/守卫（方向分开、gallery 类名折叠、版面属性不拉坏气泡），
    修的是一贴就字和气泡消失，不改变它的独立入口。 */
 let st=$('cxCustomCss');
-if(!st){st=document.createElement('style');st.id='cxCustomCss';document.head.append(st)}
+if(!st){st=document.createElement('style');st.id='cxCustomCss';(document.body||document.head).append(st)}
 const cfg=cxCfg();
-if(cfg.cssOn===false||!(cfg.css||'').trim()){st.textContent=cfg.quoteFollow===false?'.cx-row .cx-quote{background:transparent!important;background-image:none!important;box-shadow:none!important;border-color:transparent!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;color:inherit!important}':'';return}
+if(cfg.cssOn===false||!(cfg.css||'').trim()){st.textContent=cfg.quoteFollow===false?'body .cx-row .cx-quote.cx-quote{background:transparent!important;background-image:none!important;box-shadow:none!important;border-color:transparent!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;color:inherit!important}':'';return}
 const A={me:'.cx-row.mine .cx-bubble,.cx-row .cx-quote.cx-q-me',him:'.cx-row:not(.mine) .cx-bubble,.cx-row .cx-quote.cx-q-pet'};
 const rs=':where('+A.me+','+A.him+')',sp=':is('+A.me+','+A.him+')';
 let css=rs+'::before,'+rs+'::after{content:none!important;position:static!important;display:inline!important;width:auto!important;height:auto!important;top:auto!important;left:auto!important;right:auto!important;bottom:auto!important;margin:0!important;padding:0!important;border:0 none!important;background:none!important;box-shadow:none!important;transform:none!important;opacity:1!important;filter:none!important}\n';
@@ -22625,7 +22625,7 @@ css+=sp+'.voice-b>.v-play{flex:none!important;flex-shrink:0!important;width:28px
 css+=sp+'.voice-b>.v-bars{flex:1 1 auto!important;min-width:8px!important;height:auto!important;min-height:0!important}'+sp+'.voice-b>.v-dur{flex:none!important;height:auto!important;min-height:0!important}\n';
 css+=sp+'.voice-b>.vl-tr{flex:1 1 100%!important;width:auto!important;height:auto!important;min-height:0!important;max-height:none!important}\n';
 css+=sp+'.cx-quote{height:auto!important;min-height:0!important;max-height:none!important;aspect-ratio:auto!important;width:fit-content!important;min-width:0!important;max-width:100%!important;margin:0 0 4px!important;position:static!important;transform:none!important;text-align:left!important;box-sizing:border-box!important}\n';
-if(cfg.quoteFollow===false)css+='.cx-row .cx-quote{background:transparent!important;background-image:none!important;box-shadow:none!important;border-color:transparent!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;color:inherit!important}\n';
+if(cfg.quoteFollow===false)css+='body .cx-row .cx-quote.cx-quote{background:transparent!important;background-image:none!important;box-shadow:none!important;border-color:transparent!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;color:inherit!important}\n';
 css+=sp+' img{max-width:100%!important;height:auto!important;position:static!important;transform:none!important}\n';
 st.textContent=css;
 }
@@ -36963,7 +36963,7 @@ document.addEventListener('touchend',function(e){
 })();
 </script>
 <style id="naFix96Css">
-/* 小组件尺寸回原设定：自由格子行高固定 80px（同私屿），不许 1fr 拉伸把小组件撑大；
+/* 小组件尺寸回原设定：自由格子行高固定 80px（同另一版），不许 1fr 拉伸把小组件撑大；
    新 APP 的 CSS 不许污染桌面格子。布局位置/页/壁纸全不动，只回尺寸。 */
 .pager .page .app-grid.free{grid-template-rows:repeat(var(--desk-rows,7),80px)!important;grid-auto-rows:80px!important;align-content:start!important}
 </style>
@@ -37486,7 +37486,7 @@ setInterval(function(){var h=document.getElementById('homeScreen');if(!touching|
 hide();})();
 </script>
 <style id="naFix78Css">/* -78 編輯列單排不擠桌面: 進編輯pager高度不變,最底一排看得見放得進 */.home-screen.editing .edit-bar{flex-wrap:nowrap!important;gap:5px!important}.home-screen.editing .edit-bar button{font-size:11px!important;padding:6px 8px!important;white-space:nowrap!important}</style>
-<!--L_MAIN_END_20261226-78-->
+<!--L_MAIN_END_20261226-79-->
 </body>
 
 </html>
