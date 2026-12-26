@@ -2,7 +2,7 @@
 <html lang="zh-Hans">
 <head>
 <meta charset="utf-8">
-<meta name="l-version" content="20261226-99">
+<meta name="l-version" content="20261226-100">
 <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#7d8087">
@@ -3999,7 +3999,7 @@ prefetchPin();
  * 锁屏/密码盘不挡更新（刷新后仍是锁屏，无数据丢失）；只有解锁后正在打字才短暂延后。
  * 发版一起 bump：sw.js VERSION、L_SW_VER、meta l-version＋L_VERSION、L_MAIN_END。 */
 (function(){
-var L_VERSION='20261226-99',L_SW_VER=191;
+var L_VERSION='20261226-100',L_SW_VER=192;
 var checking=false,pendingVer=null,pendingForce=false,updTimer=null,regRef=null,lastCheck=0,reloading=false,composing=false,busySince=0;
 var bootAt=Date.now(),hiddenAt=0,returnUntil=0,userTouched=false,lastTouchAt=0;function markTouchedL(){userTouched=true;lastTouchAt=Date.now()}['pointerdown','touchstart','keydown','wheel','scroll'].forEach(function(ev){document.addEventListener(ev,markTouchedL,{capture:true,passive:true})});function canApplyL(force){try{var _pe=document.getElementById('pinEntry');if(_pe&&!_pe.classList.contains('hidden'))return false;if(window.__earlyPin)return false;var _lk=document.getElementById('lockScreen');if(_lk&&!_lk.classList.contains('hidden')&&window.__lockTapQueued)return false}catch(e){}return true}
 function saveDrafts(key){try{var out=[];document.querySelectorAll('input,textarea,[contenteditable="true"]').forEach(function(el,i){var v=(el.value!=null?el.value:el.textContent)||'';if(!String(v).trim())return;if(el.tagName==='INPUT'&&['text','search','tel','url','email','number',''].indexOf(el.type||'')<0)return;out.push({id:el.id||'',i:i,v:String(v)})});if(out.length)sessionStorage.setItem(key,JSON.stringify(out));else sessionStorage.removeItem(key)}catch(e){}}
@@ -41409,7 +41409,82 @@ window.__na120={fixMap:fixMap,pos:pos,get curP(){return curP}};
 })();
 </script>
 <!--NA120-END-->
-<!--L_MAIN_END_20261226-99-->
+
+<style id="naFix121Css">
+/* 传讯等聊天语音转文字：文字行把气泡撑宽时，第一行波形不跟着拉伸。
+   波形容器与每根细条都锁死尺寸，自定义气泡 CSS 也改不动；转文字只占第二行。 */
+.voice-b:not(.vl-gone){justify-content:flex-start!important}
+.voice-b:not(.vl-gone)>.v-play{flex:none!important;flex-shrink:0!important}
+.voice-b:not(.vl-gone)>.v-bars{flex:0 0 auto!important;flex-grow:0!important;flex-shrink:0!important;display:flex!important;align-items:center!important;justify-content:flex-start!important;gap:2px!important;overflow:hidden!important;min-width:0!important;max-width:none!important}
+.voice-b:not(.vl-gone)>.v-bars>i{flex:0 0 2px!important;flex-grow:0!important;flex-shrink:0!important;width:2px!important;min-width:2px!important;max-width:2px!important}
+.voice-b:not(.vl-gone)>.v-dur{flex:none!important;flex-shrink:0!important;white-space:nowrap!important}
+.voice-b:not(.vl-gone)>.vl-tr{flex:1 1 100%!important;min-width:0!important;text-align:left!important}
+</style>
+<script id="naFix121">
+(function(){
+/* 根因：自用 .v-bars 是 flex:1 填滿氣泡、細條 flex:1 跟著長；轉文字後氣泡變寬，
+   波形就被橫向拉成粗塊。私屿雖有固定寬，遇自訂氣泡 CSS 也可能被覆寫。
+   這裡把每條語音的波形寬度按原尺寸寫死 inline !important，轉文字前後一模一樣。 */
+function fixOne(bub){
+ try{
+  if(!bub||bub.classList.contains('vl-gone'))return;
+  var bars=bub.querySelector(':scope>.v-bars');if(!bars)return;
+  if(!bars.querySelector('i'))return;
+  var w;
+  if(bub.dataset&&bub.dataset.vw){
+   var vw=Number(bub.dataset.vw)||98;
+   w=Math.max(30,Math.min(68,vw-64))+'px';
+  }else if(bub.style&&bub.style.getPropertyValue('--sy-vw')){
+   w='var(--sy-vw)';
+  }else{
+   w='54px';
+  }
+  bars.style.setProperty('flex','0 0 auto','important');
+  bars.style.setProperty('flex-grow','0','important');
+  bars.style.setProperty('flex-shrink','0','important');
+  bars.style.setProperty('width',w,'important');
+  bars.style.setProperty('min-width','0','important');
+  bars.style.setProperty('max-width',w,'important');
+  bars.style.setProperty('justify-content','flex-start','important');
+  var items=bars.querySelectorAll('i');
+  for(var i=0;i<items.length;i++){
+   items[i].style.setProperty('flex','0 0 2px','important');
+   items[i].style.setProperty('flex-grow','0','important');
+   items[i].style.setProperty('flex-shrink','0','important');
+   items[i].style.setProperty('width','2px','important');
+   items[i].style.setProperty('min-width','2px','important');
+   items[i].style.setProperty('max-width','2px','important');
+  }
+ }catch(e){}
+}
+function scan(root){
+ try{
+  var scope=root&&root.querySelectorAll?root:document;
+  if(scope.classList&&scope.classList.contains('voice-b'))fixOne(scope);
+  var list=scope.querySelectorAll('.voice-b:not(.vl-gone)');
+  for(var i=0;i<list.length;i++)fixOne(list[i]);
+ }catch(e){}
+}
+var queued=false;
+function queue(){
+ if(queued)return;queued=true;
+ setTimeout(function(){queued=false;scan(document)},30);
+}
+try{
+ var mo=new MutationObserver(function(muts){
+  for(var i=0;i<muts.length;i++){
+   if(muts[i].addedNodes&&muts[i].addedNodes.length){queue();return}
+  }
+ });
+ mo.observe(document.body,{childList:true,subtree:true});
+}catch(e){}
+scan(document);
+var tries=0,t=setInterval(function(){tries++;scan(document);if(tries>20)clearInterval(t)},700);
+window.__na121={scan:scan,fixOne:fixOne};
+})();
+</script>
+<!--NA121-END-->
+<!--L_MAIN_END_20261226-100-->
 </body>
 
 </html>
