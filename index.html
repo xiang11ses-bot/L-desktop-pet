@@ -2,7 +2,7 @@
 <html lang="zh-Hans">
 <head>
 <meta charset="utf-8">
-<meta name="l-version" content="20261226-37">
+<meta name="l-version" content="20261226-38">
 <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#7d8087">
@@ -3978,7 +3978,7 @@ prefetchPin();
  * 锁屏/密码盘不挡更新（刷新后仍是锁屏，无数据丢失）；只有解锁后正在打字才短暂延后。
  * 发版一起 bump：sw.js VERSION、L_SW_VER、meta l-version＋L_VERSION、L_MAIN_END。 */
 (function(){
-var L_VERSION='20261226-37',L_SW_VER=129;
+var L_VERSION='20261226-38',L_SW_VER=130;
 var checking=false,pendingVer=null,pendingForce=false,updTimer=null,regRef=null,lastCheck=0,reloading=false,composing=false,busySince=0;
 var bootAt=Date.now(),hiddenAt=0,returnUntil=0,userTouched=false,lastTouchAt=0;function markTouchedL(){userTouched=true;lastTouchAt=Date.now()}['pointerdown','touchstart','keydown','wheel','scroll'].forEach(function(ev){document.addEventListener(ev,markTouchedL,{capture:true,passive:true})});function canApplyL(force){return true}
 function saveDrafts(key){try{var out=[];document.querySelectorAll('input,textarea,[contenteditable="true"]').forEach(function(el,i){var v=(el.value!=null?el.value:el.textContent)||'';if(!String(v).trim())return;if(el.tagName==='INPUT'&&['text','search','tel','url','email','number',''].indexOf(el.type||'')<0)return;out.push({id:el.id||'',i:i,v:String(v)})});if(out.length)sessionStorage.setItem(key,JSON.stringify(out));else sessionStorage.removeItem(key)}catch(e){}}
@@ -4519,7 +4519,7 @@ setTimeout(function(){checkUpdate()},0)}).catch(function(){setTimeout(function()
 <div style="font-size:13px;margin-top:8px">检测间隔（分钟）</div>
 <input id="callInterval" type="number" min="0.5" step="0.5" max="10080" value="1" inputmode="decimal">
 <div class="range-line" style="margin-top:12px"><span style="font-size:13px">主动视讯通话概率</span><input id="vidProb" type="range" min="0" max="100" step="1" value="5"><b id="vidProbVal">5%</b></div>
-<div class="row" style="margin-top:8px"><button id="testCall">测试语音来电</button><button id="testVideo">测试视讯来电</button></div>
+<div class="row" style="margin-top:8px"><button id="testCall">测试语音来电</button><button id="testVideo">测试视讯来电</button></div><div style="margin-top:14px;border-top:1px solid #eee;padding-top:12px"><div style="font-size:13px;font-weight:600">强制来电</div><label style="display:flex;align-items:center;gap:8px;font-size:13px;margin-top:8px"><input type="checkbox" id="callForce" checked> 来电直接弹全屏来电页，不处理就一直挂着</label><div style="font-size:13px;margin-top:10px">响铃时长（秒，0 = 一直响到接听/挂断）</div><input id="callRingSec" type="number" min="0" step="1" value="0" inputmode="numeric" style="width:120px;padding:8px;border-radius:8px;border:1px solid #ddd;margin-top:6px"><div id="callPermBox" style="font-size:12px;color:#888;line-height:1.7;margin-top:10px"></div><div class="row" style="margin-top:8px"><button id="callPermNotif">允许通知</button></div><div style="font-size:12px;color:#999;line-height:1.7;margin-top:8px">iPhone 要这样才弹得出来：1) Safari 打开本站 → 分享 → 加入主屏幕；2) 从主屏幕图标打开，点上面「允许通知」并允许；3) iPhone 设置 → 通知 → 本站，打开允许通知、横幅、锁定画面显示。站内/后台还没被系统关掉时，来电会全屏弹 + 发系统通知，点通知直接进来电页。网页被系统完全关掉后没有服务器推送，来电弹不出来，这是 iPhone 对网页的限制，不是没开好。</div></div>
 </div>
 </div>
 
@@ -8880,6 +8880,12 @@ $('minWrap').classList.remove('hidden');
 }
 startTimer();
 }
+
+let ringVibrateTimer=null,ringCallId='';
+function callForceOn(){try{return ls('l_call_force')!=='0'}catch(e){return true}}
+function callRingSec(){const v=Number(ls('l_call_ring_sec'));return ls('l_call_ring_sec')===null||isNaN(v)||v<0?0:v}
+function stopRingFx(){clearInterval(ringVibrateTimer);ringVibrateTimer=null;try{navigator.vibrate&&navigator.vibrate(0)}catch(e){}try{window.SiyuNative&&SiyuNative.stopIncomingCall&&SiyuNative.stopIncomingCall(ringCallId)}catch(e){}try{navigator.serviceWorker&&navigator.serviceWorker.ready.then(r=>r.getNotifications&&r.getNotifications({tag:'sy-incoming-call'})).then(ns=>ns&&ns.forEach(n=>n.close())).catch(()=>{})}catch(e){}}
+window.__syCallAction=function(act,id){if(id&&ringCallId&&id!==ringCallId)return;if(callState!=='ringing')return;if(act==='accept')$('acceptCall').onclick();else if(act==='decline')$('declineCall').onclick();else if(act==='missed'){clearTimeout(ringTimeout);stopRingFx();hideInc();callState=null;logCall('missed',0);toast(petName()+' 的未接来电');if(activeScreen==='callScreen')renderRecents()}};
 function showIncoming(kind='voice'){
 if(callState)return;
 callKind=kind;
@@ -8888,19 +8894,23 @@ applyCallSkin();
 $('incStatus').textContent=kind==='video'?callNm()+' 正在呼叫你':'来电中…';
 $('incKind').textContent=kind==='video'?'视讯通话':'语音通话';
 $('ibKind').textContent=kind==='video'?'视讯通话':'语音通话';
-showOverlay('incBanner',true);
-if(navigator.vibrate)navigator.vibrate([300,200,300,200,300]);
+ringCallId='c'+Date.now();
+if(callForceOn()){showOverlay('incBanner',false);showOverlay('incomingCall',true)}else showOverlay('incBanner',true);
+if(navigator.vibrate)navigator.vibrate([400,250,400,250,400]);
+clearInterval(ringVibrateTimer);ringVibrateTimer=setInterval(()=>{if(callState!=='ringing'){stopRingFx();return}try{navigator.vibrate&&navigator.vibrate([400,250,400])}catch(e){}},3000);
 if(document.hidden&&'Notification'in window&&Notification.permission==='granted'){
-new Notification(petName()+(kind==='video'?' 视讯来电':' 来电'),{body:petName()+' 正在呼叫你',icon:'./avatar.png'});
+(async()=>{const o={body:petName()+' 正在呼叫你，点一下接听',icon:'./avatar.png',tag:'sy-incoming-call',requireInteraction:true,renotify:true,vibrate:[400,250,400],data:{call:1,callId:ringCallId}};try{const r=navigator.serviceWorker&&await navigator.serviceWorker.ready;if(r&&r.showNotification){await r.showNotification(petName()+(kind==='video'?' 视讯来电':' 来电'),o);return}}catch(e){}try{new Notification(petName()+(kind==='video'?' 视讯来电':' 来电'),o)}catch(e){}})();
 }
-ringTimeout=setTimeout(()=>{
+clearTimeout(ringTimeout);
+if(callRingSec()>0)ringTimeout=setTimeout(()=>{
 if(callState!=='ringing')return;
+stopRingFx();
 hideInc();
 callState=null;
 logCall('missed',0);
 toast(petName()+' 的未接来电');
 if(activeScreen==='callScreen')renderRecents();
-},30000);
+},callRingSec()*1000);
 }
 function hideInc(){showOverlay('incomingCall',false);showOverlay('incBanner',false)}
 try{$('ibTap').onclick=()=>{showOverlay('incBanner',false);showOverlay('incomingCall',true)};
@@ -8913,7 +8923,7 @@ try{document.querySelectorAll('#fullCall .ic-b button[data-t]').forEach(b=>b.onc
 }catch(__e){__rep(__e,1751)}
 try{$('acceptCall').onclick=()=>{
 if(callState!=='ringing')return;
-clearTimeout(ringTimeout);
+clearTimeout(ringTimeout);stopRingFx();
 hideInc();
 callDir='in';
 if(callKind!=='video'){applyCallSkin();showOverlay('fullCall',true)}
@@ -8922,7 +8932,7 @@ connectCall();
 }catch(__e){__rep(__e,1752)}
 try{$('declineCall').onclick=()=>{
 if(callState!=='ringing')return;
-clearTimeout(ringTimeout);
+clearTimeout(ringTimeout);stopRingFx();
 hideInc();
 callState=null;
 logCall('declined',0);
@@ -9098,6 +9108,8 @@ else if(v)showIncoming('voice');
 else if(d)showIncoming('video');
 },5000);
 }
+
+try{if(navigator.serviceWorker)navigator.serviceWorker.addEventListener('message',e=>{const d=e.data||{};if(d.type==='SY_CALL_CLICK'&&callState==='ringing'){showOverlay('incBanner',false);showOverlay('incomingCall',true)}})}catch(__e){}
 try{$('testCall').onclick=()=>{
 if(callState)return toast('正在通话中');
 setScreen('homeScreen');
@@ -9110,6 +9122,10 @@ setScreen('homeScreen');
 setTimeout(()=>showIncoming('video'),600);
 };
 }catch(__e){__rep(__e,1902)}
+
+try{const cf=$('callForce'),cr=$('callRingSec');if(cf){cf.checked=callForceOn();cf.onchange=()=>lsSet('l_call_force',cf.checked?'1':'0')}if(cr){cr.value=String(callRingSec());cr.onchange=()=>{let v=Math.max(0,Math.floor(Number(cr.value)||0));cr.value=String(v);lsSet('l_call_ring_sec',String(v))}}
+const nb=$('callPermNotif');if(nb)nb.onclick=async()=>{if(!('Notification'in window))return toast('这个浏览器不支持通知，要从主屏幕图标打开');const p=await Notification.requestPermission();toast(p==='granted'?'通知已允许':'通知未允许，去 iPhone 设置→通知里打开');const pb=$('callPermBox');if(pb)pb.textContent='当前状态：通知 '+(Notification.permission==='granted'?'已允许':Notification.permission==='denied'?'已拒绝':'还没允许')};
+const pb=$('callPermBox');if(pb&&'Notification'in window)pb.textContent='当前状态：通知 '+(Notification.permission==='granted'?'已允许':Notification.permission==='denied'?'已拒绝，去 iPhone 设置→通知打开':'还没问，点「允许通知」')}catch(__e){}
 try{$('callProb').oninput=()=>{$('callProbVal').textContent=$('callProb').value+'%'};
 }catch(__e){__rep(__e,1907)}
 try{$('vidProb').oninput=()=>{$('vidProbVal').textContent=$('vidProb').value+'%';setCfg('vid',Number($('vidProb').value))};
@@ -28393,7 +28409,7 @@ var tries=0;
 </script>
 
 <script>try{document.addEventListener('contextmenu',e=>{if(!e.target.closest('input,textarea,select,[contenteditable]'))e.preventDefault()})}catch(e){}
-/*L_MAIN_END_20261226-37*/</script>
+/*L_MAIN_END_20261226-38*/</script>
 
 <style id="tap-reliability-css">
 /* 点击可靠性：提示/已退场通知不拦点击；行内子元素不抢点击；去掉双击缩放等待 */
