@@ -2,7 +2,7 @@
 <html lang="zh-Hans">
 <head>
 <meta charset="utf-8">
-<meta name="l-version" content="20261226-117">
+<meta name="l-version" content="20261226-118">
 <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#7d8087">
@@ -4015,7 +4015,7 @@ prefetchPin();
  * 锁屏/密码盘不挡更新（刷新后仍是锁屏，无数据丢失）；只有解锁后正在打字才短暂延后。
  * 发版一起 bump：sw.js VERSION、L_SW_VER、meta l-version＋L_VERSION、L_MAIN_END。 */
 (function(){
-var L_VERSION='20261226-117',L_SW_VER=209;
+var L_VERSION='20261226-118',L_SW_VER=210;
 var checking=false,pendingVer=null,pendingForce=false,updTimer=null,regRef=null,lastCheck=0,reloading=false,composing=false,busySince=0;
 var bootAt=Date.now(),hiddenAt=0,returnUntil=0,userTouched=false,lastTouchAt=0;function markTouchedL(){userTouched=true;lastTouchAt=Date.now()}['pointerdown','touchstart','keydown','wheel','scroll'].forEach(function(ev){document.addEventListener(ev,markTouchedL,{capture:true,passive:true})});function canApplyL(force){try{var _pe=document.getElementById('pinEntry');if(_pe&&!_pe.classList.contains('hidden'))return false;if(window.__earlyPin)return false;var _lk=document.getElementById('lockScreen');if(_lk&&!_lk.classList.contains('hidden')&&window.__lockTapQueued)return false}catch(e){}return true}
 function saveDrafts(key){try{var out=[];document.querySelectorAll('input,textarea,[contenteditable="true"]').forEach(function(el,i){var v=(el.value!=null?el.value:el.textContent)||'';if(!String(v).trim())return;if(el.tagName==='INPUT'&&['text','search','tel','url','email','number',''].indexOf(el.type||'')<0)return;out.push({id:el.id||'',i:i,v:String(v)})});if(out.length)sessionStorage.setItem(key,JSON.stringify(out));else sessionStorage.removeItem(key)}catch(e){}}
@@ -4524,7 +4524,7 @@ setTimeout(function(){checkUpdate()},0)}).catch(function(){setTimeout(function()
 <h3>表情包</h3>
 <p>在这里统一管理表情包，微信 / iMessage / moru / Instagram / Threads / 传讯 / 微博私信共用同一份，点选就能发送，他也会随机发这里的表情包给你。可以一次选很多张批量导入，支持 GIF / WebP 动图（单个不超过 3MB，导入后聊天里会动）；点一张可以预览和删除，点「多选」可以勾选后批量删除。</p>
 <div class="row" style="margin-top:10px"><button id="stkSetImport">＋ 批量导入表情包</button></div>
-<input type="file" id="stkSetFile" accept="image/*,.gif,.webp,.png,.jpg,.jpeg,image/gif,image/webp" multiple style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none">
+<input type="file" id="stkSetFile" accept="image/*" multiple style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none">
 <div class="stkset-status" id="stkSetStatus"></div>
 </div>
 <div class="settings-card">
@@ -44093,7 +44093,42 @@ window.__na138={repairDesk:repairDesk138,repairSurvey:repairSurvey138,cleanSur:c
 }catch(e){}})();
 </script>
 <!--NA138-END-->
-<!--L_MAIN_END_20261226-117-->
+<!--NA139-START-->
+<script id="naFix139">
+/* naFix139 表情包点「文件」空白:
+   根因:表情包 input 的 accept 混写 image/* + .gif/.webp 等扩展名 + 重复 MIME,
+   部分安卓文件管理器(DocumentsUI)按扩展名过滤后显示空白,相机入口却正常。
+   修:表情包选图统一只用 image/*(GIF/WebP 本来就包含在内),不带扩展名、
+   不带 capture;导入按钮点击前先修正,动态生成的表情包框也一起修正。 */
+(function(){try{
+function fix139(inp){
+ if(!inp||inp.type!=='file')return;
+ var id=inp.id||'';
+ var acc=inp.getAttribute('accept')||'';
+ var isStk=(id==='stkLibFile'||id==='stkSetFile'||id==='thStFile')||acc.indexOf('.gif')>=0;
+ if(!isStk)return;
+ if(acc!=='image/*')inp.setAttribute('accept','image/*');
+ inp.removeAttribute('capture');
+ inp.classList.remove('hidden');
+ if(inp.style.display==='none')inp.style.display='';
+}
+function fixAll139(){
+ ['stkLibFile','stkSetFile','thStFile'].forEach(function(id){fix139(document.getElementById(id))});
+ var list=document.querySelectorAll('input[type="file"][accept*=".gif"]');
+ for(var i=0;i<list.length;i++)fix139(list[i]);
+}
+document.addEventListener('click',function(e){
+ var t=e.target;
+ if(t&&t.closest&&t.closest('#stkLibImport,#stkSetImport'))fixAll139();
+},true);
+fixAll139();
+setTimeout(fixAll139,600);setTimeout(fixAll139,1500);setTimeout(fixAll139,3000);
+setInterval(fixAll139,2500);
+window.__na139={fixAll:fixAll139};
+}catch(e){}})();
+</script>
+<!--NA139-END-->
+<!--L_MAIN_END_20261226-118-->
 </body>
 
 </html>
