@@ -2,7 +2,7 @@
 <html lang="zh-Hans">
 <head>
 <meta charset="utf-8">
-<meta name="l-version" content="20261226-149">
+<meta name="l-version" content="20261226-150">
 <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#7d8087">
@@ -962,6 +962,23 @@ html,body{background:#e9eaec var(--wallpaper,linear-gradient(150deg,#f5f6f8,#c8c
 }catch(e){}})();
 </script>
 <!--NA170-END-->
+<!--NA171-START-->
+<script>/* na171 單一進站救援權威:舊 na156/158/159 三套各自建「进不去」按鈕,
+   鎖屏同時出現兩個。na156/158 按鈕已停建,只留 na159 一個;
+   本模組兜底清掉任何殘留/重複,數據不動。 */
+(function(){try{
+ function clean(){try{
+  document.querySelectorAll('#na156Rescue,#na158Rescue').forEach(function(e){e.remove()});
+  var bs=document.querySelectorAll('#na159Rescue');
+  for(var i=1;i<bs.length;i++)bs[i].remove();
+ }catch(e){}}
+ clean();setInterval(clean,1000);
+ try{new MutationObserver(clean).observe(document.documentElement,{childList:true,subtree:true})}catch(e){}
+ window.__na171={clean:clean};
+}catch(e){}})();
+</script>
+<!--NA171-END-->
+
 
 
 
@@ -4966,7 +4983,7 @@ prefetchPin();
  * 锁屏/密码盘不挡更新（刷新后仍是锁屏，无数据丢失）；只有解锁后正在打字才短暂延后。
  * 发版一起 bump：sw.js VERSION、L_SW_VER、meta l-version＋L_VERSION、L_MAIN_END。 */
 (function(){
-var L_VERSION='20261226-149',L_SW_VER=241;
+var L_VERSION='20261226-150',L_SW_VER=242;
 var checking=false,pendingVer=null,pendingForce=false,updTimer=null,regRef=null,lastCheck=0,reloading=false,composing=false,busySince=0;
 var bootAt=Date.now(),hiddenAt=0,returnUntil=0,userTouched=false,lastTouchAt=0;
 function autoUpd153(){try{return localStorage.getItem('auto_update_pref_v1')!=='0'}catch(e){return true}} /* -153 自動更新開關，預設開 */function markTouchedL(){userTouched=true;lastTouchAt=Date.now()}['pointerdown','touchstart','keydown','wheel','scroll'].forEach(function(ev){document.addEventListener(ev,markTouchedL,{capture:true,passive:true})});function canApplyL(force){try{var _pe=document.getElementById('pinEntry');if(_pe&&!_pe.classList.contains('hidden'))return false;if(window.__earlyPin)return false;var _lk=document.getElementById('lockScreen');if(_lk&&!_lk.classList.contains('hidden')&&window.__lockTapQueued)return false}catch(e){}return true}
@@ -51111,7 +51128,7 @@ function watchdog(){
    rescueBtn.addEventListener('click',function(e){e.stopPropagation();retryEnter()});
    l.appendChild(rescueBtn);
   }
-  rescueBtn.style.display='';
+  rescueBtn.style.display='none';/*171 dup rescue off*/
  }catch(e){}
 }
 setInterval(watchdog,2000);watchdog(); /*166 降頻*/
@@ -51349,7 +51366,7 @@ function lockWatch(){
    rescueBtn.addEventListener('click',function(e){e.stopPropagation();rescueUnlock()});
    l.appendChild(rescueBtn);
   }
-  rescueBtn.style.display='';
+  rescueBtn.style.display='none';/*171 dup rescue off*/
  }catch(e){}
 }
 
@@ -51407,7 +51424,7 @@ window.__na158={clearBlockers:clearBlockers,rescueUnlock:rescueUnlock,
 }catch(e){try{console.error('na158',e)}catch(_){}}})();
 </script>
 <!--NA158-END-->
-<!--L_MAIN_END_20261226-149-->
+<!--L_MAIN_END_20261226-150-->
 </body>
 
 </html>
