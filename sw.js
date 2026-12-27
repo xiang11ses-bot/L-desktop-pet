@@ -2,8 +2,8 @@
 /* L · Pocket Companion — Service Worker（离线优先 · 安全更新）
  * 改了 sw.js 本身或想强制所有设备换新缓存时，把 VERSION 加 1 即可。
  * 发版四件套一起 bump：本文件 VERSION、index 的 L_SW_VER、meta l-version＋L_VERSION、index 尾部 L_MAIN_END 标记。 */
-const VERSION='v211';
-const SHELL_VER='20261226-119';
+const VERSION='v212';
+const SHELL_VER='20261226-120';
 const BAD_SHELLS=['20261226-87']; /* -87 開站即無限遞迴崩潰，絕不再餵給頁面，走救援頁直拉新殼 */ /* 與 index meta l-version 一起 bump；安裝時核對，CDN 還沒同步到新 index 就不把舊外殼裝成新版 */
 const CACHE='l-companion-'+VERSION;          // 程序外壳（随版本更换）
 const RUNTIME='l-companion-runtime';         // 运行时资源（图片、字体等，跨版本保留）
@@ -172,10 +172,30 @@ await self.clients.openWindow(d.url||'./');
 })());
 });
 
+/* 通話中不再來電通知:頁面把忙線狀態寫進 Cache + postMessage,SW 推播先查 */
+let syCallBusy141=false;
+self.addEventListener('message',event=>{
+ const d=event.data||{};
+ if(d.type==='SY_CALL_BUSY')syCallBusy141=!!d.busy;
+});
+async function syCallBusyCheck141(){
+ if(syCallBusy141)return true;
+ try{
+  const c=await caches.open('sy-call-state');
+  const r=await c.match('./__sy_call_busy');
+  if(r&&(await r.text())==='1')return true;
+ }catch(_){}
+ return false;
+}
 self.addEventListener('push',event=>{
  let d={};try{d=event.data?event.data.json():{}}catch(_){d={title:'私屿',body:event.data?event.data.text():''}}
  const data=d.data||{};
- event.waitUntil(self.registration.showNotification(d.title||'私屿',{body:d.body||'',icon:'./avatar.png',badge:'./avatar.png',tag:d.tag||'sy-push',requireInteraction:!!d.requireInteraction,renotify:true,vibrate:[400,250,400],data:{...data,url:data.url||'./'}}));
+ const isCall=!!data.call||String(d.tag||'').indexOf('incoming-call')>=0
+  ||String(d.title||'').indexOf('来电')>=0||String(d.body||'').indexOf('正在呼叫')>=0;
+ event.waitUntil((async()=>{
+  if(isCall&&await syCallBusyCheck141())return; /* 通話中:不發來電通知 */
+  await self.registration.showNotification(d.title||'私屿',{body:d.body||'',icon:'./avatar.png',badge:'./avatar.png',tag:d.tag||'sy-push',requireInteraction:!!d.requireInteraction,renotify:true,vibrate:[400,250,400],data:{...data,url:data.url||'./'}});
+ })());
 });
 self.addEventListener('pushsubscriptionchange',event=>{
  event.waitUntil((async()=>{try{const key=event.oldSubscription&&event.oldSubscription.options.applicationServerKey;if(key)await self.registration.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:key})}catch(_){}})());
