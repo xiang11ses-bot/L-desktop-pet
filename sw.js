@@ -2,10 +2,10 @@
 /* L · Pocket Companion — Service Worker（离线优先 · 安全更新）
  * 改了 sw.js 本身或想强制所有设备换新缓存时，把 VERSION 加 1 即可。
  * 发版四件套一起 bump：本文件 VERSION、index 的 L_SW_VER、meta l-version＋L_VERSION、index 尾部 L_MAIN_END 标记。 */
-const VERSION='v233';
-const SHELL_VER='20261226-141';
+const VERSION='v234';
+const SHELL_VER='20261226-142';
 const BAD_SHELLS=['20261226-87'];
-const STUCK_VER='20261226-140'; /* <=138 鎖屏卡住更新套不上,導航救援直拉新殼 */ /* -87 開站即無限遞迴崩潰，絕不再餵給頁面，走救援頁直拉新殼 */ /* 與 index meta l-version 一起 bump；安裝時核對，CDN 還沒同步到新 index 就不把舊外殼裝成新版 */
+const STUCK_VER='20261226-141'; /* <=138 鎖屏卡住更新套不上,導航救援直拉新殼 */ /* -87 開站即無限遞迴崩潰，絕不再餵給頁面，走救援頁直拉新殼 */ /* 與 index meta l-version 一起 bump；安裝時核對，CDN 還沒同步到新 index 就不把舊外殼裝成新版 */
 const CACHE='l-companion-'+VERSION;          // 程序外壳（随版本更换）
 const RUNTIME='l-companion-runtime';         // 运行时资源（图片、字体等，跨版本保留）
 const KEEP=[CACHE,RUNTIME];
@@ -57,19 +57,21 @@ async function cachedShellInfo(){
    return{res:best.res,ver:best.ver,own:best.own}}}catch(_){}
  return null}
 async function autoUpd153(){try{const c=await caches.open('sy-update-pref153');const r=await c.match('./__auto_update');if(!r)return true;return (await r.text())!=='0'}catch(_){return true}}
-async function ensureShell(){try{const info=await cachedShellInfo();
+let ensure163At=0,rescueNav163At=0;
+async function ensureShell(){if(Date.now()-ensure163At<60000)return;ensure163At=Date.now(); /*163 降頻不搶解析*/
+try{const info=await cachedShellInfo();
 if(info&&info.ver&&verCmpSw(info.ver,STUCK_VER)>0&&!BAD_SHELLS.includes(info.ver)&&!(await autoUpd153()))return; /* -153 關自動更新：不背景換殼，壞殼救援除外 */
  if(info&&info.ver&&verCmpSw(info.ver,SHELL_VER)>=0)return;
  const buf=await fetchShellBuf();const v=shellVerBuf(buf);
  if(!v||verCmpSw(v,SHELL_VER)<0)return; /* Pages 未同步就等下次；比自己新也收，不卡等號 */
- try{await cacheShellBuf(buf,v)}catch(_){/* 存儲滿寫不進也導航,救援頁直拉進站 */}
+ try{await cacheShellBuf(buf,v)}catch(_){return} /*163 寫殼失敗不導航重載,留在當前頁*/
  const cs=await self.clients.matchAll({type:'window',includeUncontrolled:true});
  cs.forEach(c=>c.postMessage({type:'SW_UPDATED',version:VERSION}));
- if(info&&(BAD_SHELLS.includes(info.ver)||verCmpSw(info.ver,STUCK_VER)<=0)){for(const c of cs){try{await c.navigate(c.url)}catch(_){}}}
+ if(info&&(BAD_SHELLS.includes(info.ver)||verCmpSw(info.ver,STUCK_VER)<=0)&&Date.now()-rescueNav163At>=120000){rescueNav163At=Date.now();for(const c of cs){try{await c.navigate(c.url)}catch(_){}}} /*163 救援導航限一次*/
 }catch(_){}}
 function shellResponse(buf){return new Response(buf,{headers:{'Content-Type':'text/html;charset=utf-8'}})}
 const OFFLINE_HTML='<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>离线</title><body style="font-family:-apple-system,sans-serif;text-align:center;padding:40vh 24px 0;color:#555">您已离线，且没有缓存 APP；<br>请联网后重新打开 APP。</body>';
-const RESCUE_HTML='<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>载入中</title><body style="font-family:-apple-system,sans-serif;text-align:center;padding:34vh 24px 0;color:#4a4066;background:#f6f7f9"><div>正在载入载入中…<br><span style="font-size:13px;color:#8a81a3">资料都在，不要清除网站数据。</span></div><br><button onclick="location.reload()" style="font-size:15px;padding:10px 26px;border-radius:20px;border:0;background:#4a4066;color:#fff">重新载入</button><script>setTimeout(function(){try{var n=+(sessionStorage.getItem("l162r")||0);if(n<3){sessionStorage.setItem("l162r",n+1);location.reload()}}catch(e){}},8000)<\/script></body>';
+const RESCUE_HTML='<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>载入中</title><body style="font-family:-apple-system,sans-serif;text-align:center;padding:34vh 24px 0;color:#4a4066;background:#f6f7f9"><div>正在载入载入中…<br><span style="font-size:13px;color:#8a81a3">资料都在，不要清除网站数据。</span></div><br><button onclick="location.reload()" style="font-size:15px;padding:10px 26px;border-radius:20px;border:0;background:#4a4066;color:#fff">重新载入</button><script>setTimeout(function(){try{var n=+(sessionStorage.getItem("l163r")||0);if(n<3){sessionStorage.setItem("l163r",n+1);location.reload()}}catch(e){}},8000)<\/script></body>';
 function rescueRes(){return new Response(RESCUE_HTML,{status:200,headers:{'Content-Type':'text/html;charset=utf-8'}})}
 
 /* ---------- 安装：把新版本完整缓存好；失败则放弃本次更新，旧版本继续可用 ---------- */
