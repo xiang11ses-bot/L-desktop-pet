@@ -2,7 +2,7 @@
 <html lang="zh-Hans">
 <head>
 <meta charset="utf-8">
-<meta name="l-version" content="20261226-142">
+<meta name="l-version" content="20261226-143">
 <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#7d8087">
@@ -458,6 +458,54 @@ window.__na159={rescue:rescue,enter:enter,tick:tick,readHash:readHash};
 }catch(e){}})();
 </script>
 <!--NA163-END-->
+<!--NA164-START-->
+<script>/* na164 離線也能用、不是離線才能用(頁面側,head 最早)。
+   痛吻别關掉網路反而進去了:連網才觸發的三件事把進站擋住——
+   開機檢查發現新版就在封面期自動重載(發版密+CDN滯後=反覆重載永遠解析不完)、
+   SW 背景下 5.7MB 新殼搶解析、Google 字體 CSS 擋渲染(大陸慢/被擋)。
+   164 原則:有殼/有本地登入先進站,一切網路(更新檢查/下殼/登入復核/字體)
+   退到進站之後背景跑,連網不比斷網慢。定點補丁見 patch164。
+   本模組只記開機時刻+心跳+久載重載條,不自動重載、不擋畫面。 */
+(function(){try{
+ var t0=Date.now(),err='',bar=null;
+ window.__syBoot164=t0;
+ try{window.addEventListener('error',function(e){if(!window.__appReady&&!err)err=String((e&&e.message)||'error').slice(0,80)},true)}catch(e){}
+ function vis(id){try{var e=document.getElementById(id);if(!e)return false;
+  var c=getComputedStyle(e),r=e.getBoundingClientRect();
+  return r.width>50&&r.height>50&&c.display!=='none'&&c.visibility!=='hidden'&&parseFloat(c.opacity)>0.05}catch(e){return false}}
+ function realUI(){return vis('syGate')||vis('lockScreen')||vis('homeScreen')}
+ function rmBar(){try{if(bar&&bar.parentNode)bar.parentNode.removeChild(bar)}catch(e){}bar=null}
+ function mkBar(){try{
+  if(bar||!document.body)return;
+  bar=document.createElement('div');bar.id='syBoot164Bar';
+  bar.setAttribute('style','position:fixed;left:16px;right:16px;bottom:calc(20px + env(safe-area-inset-bottom,0px));z-index:99999;'
+   +'background:rgba(255,255,255,.97);color:#4a4066;border-radius:16px;padding:14px 16px;'
+   +'box-shadow:0 8px 28px rgba(0,0,0,.22);font-family:-apple-system,sans-serif;text-align:center');
+  bar.innerHTML='<div style="font-size:15px;font-weight:600">载入比平时久，资料都在，不要清除网站数据。</div>'
+   +(err?'<div style="font-size:12px;color:#8a81a3;margin-top:4px">'+err.replace(/</g,'&lt;')+'</div>':'')
+   +'<button id="syBoot164Retry" style="margin-top:10px;font-size:15px;padding:10px 28px;border-radius:999px;border:0;background:#4a4066;color:#fff">重新载入</button>';
+  document.body.appendChild(bar);
+  var b=document.getElementById('syBoot164Retry');
+  if(b)b.onclick=function(){try{location.reload()}catch(e){}};
+ }catch(e){}}
+ function tick(){try{
+  try{console.log('SIYU_CMD:bootAlive164:1')}catch(e){}
+  if(window.__appReady||realUI()){
+   rmBar();
+   try{var sp=document.getElementById('sySplash');
+    if(sp&&realUI()&&sp.style.display!=='none'){sp.classList.add('sy-fade');sp.style.pointerEvents='none';
+     setTimeout(function(){try{if(realUI())sp.style.display='none'}catch(e){}},400)}}catch(e){}
+   if(window.__appReady){clearInterval(iv);return}
+   return;
+  }
+  if(Date.now()-t0>25000)mkBar();
+ }catch(e){}}
+ var iv=setInterval(tick,2000);tick();
+ window.__na164={tick:tick,realUI:realUI};
+}catch(e){}})();
+</script>
+<!--NA164-END-->
+
 
 
 
@@ -4455,7 +4503,7 @@ prefetchPin();
  * 锁屏/密码盘不挡更新（刷新后仍是锁屏，无数据丢失）；只有解锁后正在打字才短暂延后。
  * 发版一起 bump：sw.js VERSION、L_SW_VER、meta l-version＋L_VERSION、L_MAIN_END。 */
 (function(){
-var L_VERSION='20261226-142',L_SW_VER=234;
+var L_VERSION='20261226-143',L_SW_VER=235;
 var checking=false,pendingVer=null,pendingForce=false,updTimer=null,regRef=null,lastCheck=0,reloading=false,composing=false,busySince=0;
 var bootAt=Date.now(),hiddenAt=0,returnUntil=0,userTouched=false,lastTouchAt=0;
 function autoUpd153(){try{return localStorage.getItem('auto_update_pref_v1')!=='0'}catch(e){return true}} /* -153 自動更新開關，預設開 */function markTouchedL(){userTouched=true;lastTouchAt=Date.now()}['pointerdown','touchstart','keydown','wheel','scroll'].forEach(function(ev){document.addEventListener(ev,markTouchedL,{capture:true,passive:true})});function canApplyL(force){try{var _pe=document.getElementById('pinEntry');if(_pe&&!_pe.classList.contains('hidden'))return false;if(window.__earlyPin)return false;var _lk=document.getElementById('lockScreen');if(_lk&&!_lk.classList.contains('hidden')&&window.__lockTapQueued)return false}catch(e){}return true}
@@ -4495,7 +4543,7 @@ saveDrafts('l_upd_drafts');setTimeout(function(){forceReload(v)},80);
 setTimeout(function(){reloading=false;banner('更新还没刷过去',true)},9000)}
 var waitingVer=null,stallTimer=null;
 function callActiveL(){try{var d=JSON.parse(localStorage.getItem('l_call_active')||'null');if(d&&d.started)return true;var ids=['fullCall','videoCall','miniCall','incomingCall'];for(var i=0;i<ids.length;i++){var e=document.getElementById(ids[i]);if(e&&!e.classList.contains('hidden'))return true}}catch(e){}return false}
-function maybeReload(v,force){if(!v||reloading||!isNewer(v))return;pendingVer=v;if(!force&&!autoUpd153())return; /* -153 不彈條不刷新 */if(force)pendingForce=true;if(!force&&userTouched){banner('新版本已下好',true,'upd'+v);return}
+function maybeReload(v,force){if(!v||reloading||!isNewer(v))return;pendingVer=v;if(!force&&!autoUpd153())return; /* -153 不彈條不刷新 */if(force)pendingForce=true;if(!force&&(!window.__appReady||Date.now()-(window.__syBoot164||0)<90000)){clearTimeout(updTimer);updTimer=setTimeout(function(){maybeReload(pendingVer,pendingForce)},30000);return} /*164 進站優先,開機期不重載*/if(!force&&userTouched){banner('新版本已下好',true,'upd'+v);return}
 if(!force&&callActiveL()){clearTimeout(updTimer);updTimer=setTimeout(function(){maybeReload(pendingVer,pendingForce)},15000);return}
 if(waitingVer===v&&!force)return;
 var g=guard(v),now=Date.now(),elapsed=now-(g.at||0);
@@ -4558,7 +4606,7 @@ window.addEventListener('focus',function(){checkUpdate()});
 window.addEventListener('online',function(){checkUpdate()});
 document.addEventListener('click',function(e){if(e.target&&e.target.closest&&e.target.closest('#lCheckUpdate'))checkUpdate(true)},true);
 setInterval(function(){if(!document.hidden)checkUpdate()},300000);
-if(!('serviceWorker' in navigator)||!/^https?:$/.test(location.protocol)){setTimeout(function(){checkUpdate()},0);return}
+if(!('serviceWorker' in navigator)||!/^https?:$/.test(location.protocol)){setTimeout(function(){checkUpdate()},45000);return}
 navigator.serviceWorker.addEventListener('message',function(e){var d=e.data||{};
 var mv=d.version?Number(String(d.version).replace(/\D/g,'')):null;
 if(d.type==='SW_UPDATED'&&mv&&mv>L_SW_VER)maybeReload('sw'+mv);
@@ -4570,7 +4618,7 @@ if(autoUpd153()){try{r.update()}catch(_){}}
 if(r.waiting&&autoUpd153()){try{r.waiting.postMessage({type:'SKIP_WAITING'})}catch(_){}}
 r.addEventListener('updatefound',function(){var w=r.installing;
 if(w)w.addEventListener('statechange',function(){if(w.state==='installed'&&navigator.serviceWorker.controller)checkUpdate()})});
-setTimeout(function(){checkUpdate()},0)}).catch(function(){setTimeout(function(){checkUpdate()},0)});
+setTimeout(function(){checkUpdate()},45000)}).catch(function(){setTimeout(function(){checkUpdate()},45000)});
 })();</script>
 <main class="phone" id="phone"><div class="statusbar" aria-hidden="true"></div>
 
@@ -50895,7 +50943,7 @@ window.__na158={clearBlockers:clearBlockers,rescueUnlock:rescueUnlock,
 }catch(e){try{console.error('na158',e)}catch(_){}}})();
 </script>
 <!--NA158-END-->
-<!--L_MAIN_END_20261226-142-->
+<!--L_MAIN_END_20261226-143-->
 </body>
 
 </html>
