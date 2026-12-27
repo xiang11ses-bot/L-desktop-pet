@@ -2,10 +2,10 @@
 /* L · Pocket Companion — Service Worker（离线优先 · 安全更新）
  * 改了 sw.js 本身或想强制所有设备换新缓存时，把 VERSION 加 1 即可。
  * 发版四件套一起 bump：本文件 VERSION、index 的 L_SW_VER、meta l-version＋L_VERSION、index 尾部 L_MAIN_END 标记。 */
-const VERSION='v232';
-const SHELL_VER='20261226-140';
+const VERSION='v233';
+const SHELL_VER='20261226-141';
 const BAD_SHELLS=['20261226-87'];
-const STUCK_VER='20261226-139'; /* <=138 鎖屏卡住更新套不上,導航救援直拉新殼 */ /* -87 開站即無限遞迴崩潰，絕不再餵給頁面，走救援頁直拉新殼 */ /* 與 index meta l-version 一起 bump；安裝時核對，CDN 還沒同步到新 index 就不把舊外殼裝成新版 */
+const STUCK_VER='20261226-140'; /* <=138 鎖屏卡住更新套不上,導航救援直拉新殼 */ /* -87 開站即無限遞迴崩潰，絕不再餵給頁面，走救援頁直拉新殼 */ /* 與 index meta l-version 一起 bump；安裝時核對，CDN 還沒同步到新 index 就不把舊外殼裝成新版 */
 const CACHE='l-companion-'+VERSION;          // 程序外壳（随版本更换）
 const RUNTIME='l-companion-runtime';         // 运行时资源（图片、字体等，跨版本保留）
 const KEEP=[CACHE,RUNTIME];
@@ -69,7 +69,7 @@ if(info&&info.ver&&verCmpSw(info.ver,STUCK_VER)>0&&!BAD_SHELLS.includes(info.ver
 }catch(_){}}
 function shellResponse(buf){return new Response(buf,{headers:{'Content-Type':'text/html;charset=utf-8'}})}
 const OFFLINE_HTML='<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>离线</title><body style="font-family:-apple-system,sans-serif;text-align:center;padding:40vh 24px 0;color:#555">您已离线，且没有缓存 APP；<br>请联网后重新打开 APP。</body>';
-const RESCUE_HTML='<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>载入中</title><body style="font-family:-apple-system,sans-serif;text-align:center;padding:34vh 24px 0;color:#555;background:#f6f7f9"><div id="m">正在载入新版…<br><span style="font-size:13px;color:#999">资料都在，不要清除网站数据。</span></div><script>var RUN=0;function ok(t){return t&&t.length>500000&&t.indexOf("mainApp")>0&&t.indexOf("__appReady")>0}function enter(t){if(t.indexOf("<base")<0)t=t.replace(/<head[^>]*>/i,"$&<base href=\""+location.origin+location.pathname.replace(/[^/]*$/,"")+"\">");document.open();document.write(t);document.close()}function go(){var m=document.getElementById("m"),run=++RUN,tries=0;function attempt(){if(run!==RUN)return;if(++tries>6){m.innerHTML="载入还没成功，网络可能不稳。<br><span style=\"font-size:13px;color:#999\">资料都在，不要清除网站数据。</span><br><br><a href=\"?__syold161=1\" style=\"font-size:14px;color:#555\">先进入旧版</a><br><br><button onclick=\"go()\" style=\"font-size:15px;padding:10px 26px;border-radius:20px;border:0;background:#555;color:#fff\">重新载入</button>";return}m.innerHTML="正在载入新版…"+(tries>1?"（第 "+tries+" 次）":"")+"<br><span style=\"font-size:13px;color:#999\">资料都在，不要清除网站数据。</span>";fetch("./index.html?__lrescue="+Date.now(),{cache:"no-store"}).then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(t){if(run!==RUN)return;if(!ok(t))throw 0;enter(t)}).catch(function(){if(run===RUN)setTimeout(attempt,1500)})}attempt()}go();<\/script></body>';
+const RESCUE_HTML='<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>载入中</title><body style="font-family:-apple-system,sans-serif;text-align:center;padding:34vh 24px 0;color:#4a4066;background:#f6f7f9"><div>正在载入载入中…<br><span style="font-size:13px;color:#8a81a3">资料都在，不要清除网站数据。</span></div><br><button onclick="location.reload()" style="font-size:15px;padding:10px 26px;border-radius:20px;border:0;background:#4a4066;color:#fff">重新载入</button><script>setTimeout(function(){try{var n=+(sessionStorage.getItem("l162r")||0);if(n<3){sessionStorage.setItem("l162r",n+1);location.reload()}}catch(e){}},8000)<\/script></body>';
 function rescueRes(){return new Response(RESCUE_HTML,{status:200,headers:{'Content-Type':'text/html;charset=utf-8'}})}
 
 /* ---------- 安装：把新版本完整缓存好；失败则放弃本次更新，旧版本继续可用 ---------- */
@@ -125,7 +125,7 @@ const isCore=url=>CORE.concat(ASSETS).some(f=>new URL(f,self.location).href===ur
 async function handleNavigate(event){
 const navUrl=new URL(event.request.url);
 const info=await cachedShellInfo();
-if(info&&(BAD_SHELLS.includes(info.ver)||(verCmpSw(info.ver,STUCK_VER)<=0&&!navUrl.searchParams.has('__syold161')))){event.waitUntil(ensureShell());return rescueRes()}
+if(info&&BAD_SHELLS.includes(info.ver)){event.waitUntil(ensureShell());return rescueRes()} /*162 有殼先進站*/
 if(navUrl.searchParams.has('lfresh')){
  try{const buf=await fetchShellBuf();const v=shellVerBuf(buf);
  if(v&&!BAD_SHELLS.includes(v)&&verCmpSw(v,SHELL_VER)>=0){await cacheShellBuf(buf,v);return shellResponse(buf)}}catch(_){}
