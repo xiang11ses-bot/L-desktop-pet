@@ -2,7 +2,7 @@
 <html lang="zh-Hans">
 <head>
 <meta charset="utf-8">
-<meta name="l-version" content="20261226-145">
+<meta name="l-version" content="20261226-146">
 <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#7d8087">
@@ -46,6 +46,7 @@ function uiVisible(){
  try{var ss=document.querySelectorAll('.screen,[id$="Screen"],.nb-overlay');for(var i=0;i<ss.length;i++){if(ss[i].id!=='lockScreen'&&vis(ss[i]))return true}}catch(e){}
  return false}
 function showCover(){
+ if(window.__appReady&&window.__syBooted)return; /*167 已進站封面不回來,防封面桌面互閃*/
  try{document.documentElement.classList.remove('sy-ready')}catch(e){}
  var sp=el('sySplash');
  if(sp){sp.style.display='';sp.classList.remove('sy-fade');sp.style.pointerEvents='';window.__xzSplashPending=true;return}
@@ -53,7 +54,7 @@ function showCover(){
 function hideCover(){
  var sp=el('sySplash');if(!sp||sp.style.display==='none')return;
  sp.classList.add('sy-fade');sp.style.pointerEvents='none';
- setTimeout(function(){if(uiVisible()){sp.style.display='none';window.__xzSplashPending=false}else showCover()},520)}
+ setTimeout(function(){if(uiVisible()||(window.__appReady&&window.__syBooted)){sp.style.display='none';window.__xzSplashPending=false}else showCover()},520)} /*167*/
 function ensureUI(){
  /* 主程式說就緒卻沒界面：多半鎖屏還掛 booting、桌面被 na129 藏住或沒 active。
     只救界面可見性，不動資料/布局。 */
@@ -74,7 +75,7 @@ function repairOnce(){
  var key='na154_repair_'+(window.SY_VERSION||window.L_VERSION||'');
  try{if(sessionStorage.getItem(key)==='1'){hint('载入还没成功，点封面重新载入');var sp=el('sySplash');if(sp)sp.onclick=function(){try{sessionStorage.removeItem(key)}catch(e){}repaired=false;repairOnce()};return}
  sessionStorage.setItem(key,'1')}catch(e){}
- showCover();hint('正在重新载入私屿…');
+ showCover();hint('正在重新载入…');
  if(typeof window.__syRepairLoad==='function'){window.__syRepairLoad();return}
  /* 自用：無直拉修復，封面（鎖屏）留著，點任意處手動重開一次，不自動循環刷新 */
  hint('载入还没成功，点封面重新载入');
@@ -355,7 +356,7 @@ window.__na159={rescue:rescue,enter:enter,tick:tick,readHash:readHash};
   d.setAttribute('style','position:fixed;inset:0;z-index:9998;background:#f6f7f9;color:#4a4066;'
    +'display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;'
    +'font-family:-apple-system,sans-serif;pointer-events:none;text-align:center;padding:24px');
-  d.innerHTML='<div style="font-size:17px">私屿正在载入…</div>'
+  d.innerHTML='<div style="font-size:17px">正在载入…</div>'
    +'<div style="font-size:13px;color:#8a81a3">网络慢时要等一会儿，资料不会丢，不要清除网站数据。</div>';
   document.body.appendChild(d);
  }catch(e){}}
@@ -750,13 +751,68 @@ window.__na159={rescue:rescue,enter:enter,tick:tick,readHash:readHash};
     throw new Error('照片读取失败');
    });
  };
- var iv=setInterval(tick,600);tick();
+ var iv=setInterval(tick,1500);tick(); /*167 降頻防閃*/
  setTimeout(function(){clearInterval(iv);setInterval(tick,3000)},90000);
  window.__na166={tick:tick,dismissSplash:dismissSplash,fixScreens:fixScreens,
   readImage:window.__readImage166};
 }catch(e){}})();
 </script>
 <!--NA166-END-->
+<!--NA167-START-->
+<style id="na167Css">
+/*167 登入門點不動輸不了:登入門置於一切覆蓋層之上,輸入/按鈕強制可點可輸;
+  登入門在時封面/密碼盤/更新條不許蓋它。*/
+#syGate{z-index:2147483000!important;pointer-events:auto!important}
+#syGate .sy-gate-card,#syGate input,#syGate button{pointer-events:auto!important;touch-action:manipulation}
+#syGate input{font-size:16px!important;-webkit-user-select:text!important;user-select:text!important}
+body:has(#syGate:not(.sy-gate-hide)) #sySplash,
+body:has(#syGate:not(.sy-gate-hide)) #pinEntry,
+body:has(#syGate:not(.sy-gate-hide)) #syApkUpdateBar{display:none!important}
+</style>
+<script>/* na167 卡註冊登入頁點不動輸不了+雲同步無效+閃屏/封面桌面互閃(頁面側,head最早)。
+   登入門:z-index只100000,更新條/面板z高它百倍,封面/密碼盤也可能蓋;
+     本模組CSS置頂+登入門在時撤封面/密碼盤/更新條,點輸入框強制聚焦,
+     提交卡住25秒自動解鎖可重試。表單被重刷清空由定點補丁保留已輸入。
+   封面桌面互閃:na154 tick在uiVisible瞬間誤判false時把封面拉回,
+     下一tick又撤,封面/桌面互閃。進站成功後封面永久退場,本模組守住。
+   聊天閃:尾部十幾個模組250-900ms永久掃DOM,定點補丁降頻到1.5-4秒。
+   雲同步無效:syncNow在雲端沒變時直接回「已同步」不看本地改動,
+     定點補丁改本地有改動先上傳;防抖60秒->6秒,寫入即標髒。 */
+(function(){try{
+ var busySince=0;
+ function $(id){return document.getElementById(id)}
+ function gateOn(){var g=$('syGate');return !!(g&&!g.classList.contains('sy-gate-hide')&&g.style.display!=='none')}
+ function tick(){try{
+  try{console.log('SIYU_CMD:bootAlive167:1')}catch(e){}
+  if(gateOn()){
+   var sp=$('sySplash');if(sp&&sp.style.display!=='none'){sp.style.display='none';sp.style.pointerEvents='none'}
+   var p=$('pinEntry');if(p&&!p.classList.contains('hidden')){p.classList.add('hidden');p.style.pointerEvents='none'}
+   var bar=$('syApkUpdateBar');if(bar)bar.style.display='none';
+   var btn=$('syGateSubmit');
+   if(btn&&btn.disabled){if(!busySince)busySince=Date.now();
+    else if(Date.now()-busySince>25000){btn.disabled=false;busySince=0;
+     var m=$('syGateMsg');if(m)m.textContent='等太久了，检查一下网络再点一次';}}
+   else busySince=0;
+  }else if(window.__appReady&&window.__syBooted){
+   /* 已進站:封面永久退場,不許任何看門狗再拉回來互閃 */
+   var sp2=$('sySplash');
+   if(sp2&&sp2.style.display!=='none'){sp2.classList.add('sy-fade');sp2.style.pointerEvents='none';sp2.style.display='none';window.__xzSplashPending=false}
+  }
+ }catch(e){}}
+ document.addEventListener('pointerdown',function(e){try{
+  if(!gateOn())return;
+  var t=e.target;
+  if(t&&t.tagName==='INPUT'&&t.closest&&t.closest('#syGate')){
+   if(document.activeElement!==t)setTimeout(function(){try{t.focus()}catch(_){}},0);
+  }
+ }catch(_){}},true);
+ var iv=setInterval(tick,1000);tick();
+ setTimeout(function(){clearInterval(iv);setInterval(tick,3000)},120000);
+ window.__na167={tick:tick,gateOn:gateOn};
+}catch(e){}})();
+</script>
+<!--NA167-END-->
+
 
 
 
@@ -4757,7 +4813,7 @@ prefetchPin();
  * 锁屏/密码盘不挡更新（刷新后仍是锁屏，无数据丢失）；只有解锁后正在打字才短暂延后。
  * 发版一起 bump：sw.js VERSION、L_SW_VER、meta l-version＋L_VERSION、L_MAIN_END。 */
 (function(){
-var L_VERSION='20261226-145',L_SW_VER=237;
+var L_VERSION='20261226-146',L_SW_VER=238;
 var checking=false,pendingVer=null,pendingForce=false,updTimer=null,regRef=null,lastCheck=0,reloading=false,composing=false,busySince=0;
 var bootAt=Date.now(),hiddenAt=0,returnUntil=0,userTouched=false,lastTouchAt=0;
 function autoUpd153(){try{return localStorage.getItem('auto_update_pref_v1')!=='0'}catch(e){return true}} /* -153 自動更新開關，預設開 */function markTouchedL(){userTouched=true;lastTouchAt=Date.now()}['pointerdown','touchstart','keydown','wheel','scroll'].forEach(function(ev){document.addEventListener(ev,markTouchedL,{capture:true,passive:true})});function canApplyL(force){try{var _pe=document.getElementById('pinEntry');if(_pe&&!_pe.classList.contains('hidden'))return false;if(window.__earlyPin)return false;var _lk=document.getElementById('lockScreen');if(_lk&&!_lk.classList.contains('hidden')&&window.__lockTapQueued)return false}catch(e){}return true}
@@ -28169,7 +28225,7 @@ plus.onclick=()=>openLinkSheet();nav.append(plus);
 scr.append(nav);
 const syncNav=()=>{Object.entries(navBtns).forEach(([k,b])=>b.classList.toggle('on',k===page));
   nav.style.display=C.view()==='player'?'none':''};
-setInterval(syncNav,600);
+setInterval(syncNav,2000) /*167 降頻防閃*/;
 
 /* 貼連結彈窗（＋ 與我的四宮格第一格共用） */
 const sheetOv=el('div','cb-sheetov hidden');sheetOv.id='cbLinkOv';
@@ -38663,7 +38719,7 @@ var t=null;function soon(){clearTimeout(t);t=setTimeout(all,40)}
 try{new MutationObserver(soon).observe(document.body,{childList:true,subtree:true})}catch(e){}
 document.addEventListener('input',soon,true);
 document.addEventListener('click',function(){setTimeout(all,30);setTimeout(all,180)},true);
-setInterval(all,900);
+setInterval(all,4000) /*167 降頻防閃*/;
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',all);else all();
 setTimeout(all,300);setTimeout(all,1200);
 window.__na79={sync:all};
@@ -38695,7 +38751,7 @@ function fix(){var b=document.getElementById('imPokeBtn');if(!b)return;
 var t=null;function soon(){clearTimeout(t);t=setTimeout(fix,40)}
 try{new MutationObserver(soon).observe(document.body,{childList:true,subtree:true})}catch(e){}
 document.addEventListener('input',soon,true);
-setInterval(fix,900);
+setInterval(fix,4000) /*167 降頻防閃*/;
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',fix);else fix();
 setTimeout(fix,300);setTimeout(fix,1200);
 window.__na80={sync:fix};
@@ -41674,7 +41730,7 @@ function init(){
 }
 init();
 var n=0,iv=setInterval(function(){n++;init();if(n>30)clearInterval(iv)},500);
-setInterval(refresh,900);
+setInterval(refresh,3000) /*167 降頻防閃*/;
 document.addEventListener('click',function(){setTimeout(refresh,40)},true);
 window.__na116q={refresh:refresh};
 })();
@@ -42959,7 +43015,7 @@ function inject(){
  mins.onchange=function(){var v=setCfg(cid,{mins:+mins.value});mins.value=v.mins;card.dataset.sig=''};
  max.onchange=function(){var v=setCfg(cid,{max:+max.value});max.value=v.max;card.dataset.sig=''};
 }
-setInterval(inject,900);inject();
+setInterval(inject,3000) /*167 降頻防閃*/;inject();
 window.__na124={cfg:cfgOf,setCfg:setCfg,due:dueCount,process:process,
  state:function(){return ST},cardText:cardText,targets:targets};
 }catch(e){}})();
@@ -43047,7 +43103,7 @@ function tick(){try{
   if(pc&&pl)pc.insertBefore(sel,pl);
  }
 }catch(e){}}
-setInterval(tick,250);tick();
+setInterval(tick,1500);tick();
 window.__na125={open:openSub,tick:tick,groups:function(){return added}};
 }catch(e){}})();
 </script>
@@ -43136,7 +43192,7 @@ function tick(){try{
   labelled=true;
  }
 }catch(e){}}
-setInterval(tick,250);tick();
+setInterval(tick,1500);tick();
 window.__na126={cfg:derived,tick:tick};
 }catch(e){}})();
 </script>
@@ -43175,7 +43231,7 @@ function fix(){
    bar.style.cssText=want;bar.dataset.na129=want}
  }catch(e){}
 }
-setInterval(fix,300);fix();
+setInterval(fix,2000) /*167 降頻防閃*/;fix();
 window.__na129={fix:fix};
 }catch(e){}})();
 </script>
@@ -43207,7 +43263,7 @@ html:not(.na131-custom) #chatScreen.wx-dark .chat-message:not(.mine) .chat-bubbl
 html:not(.na131-custom) #chatScreen.wx-dark .chat-message.mine .chat-bubble::before{border-left-color:#3eb575!important}
 </style>
 <script id="na131-wx-tail-js">
-(function(){function f(){try{var on=(typeof bubOn==='function')&&bubOn('wx');document.documentElement.classList.toggle('na131-custom',!!on)}catch(e){}}f();setInterval(f,600);document.addEventListener('click',function(){setTimeout(f,60)},true);window.__na131={fix:f}})();
+(function(){function f(){try{var on=(typeof bubOn==='function')&&bubOn('wx');document.documentElement.classList.toggle('na131-custom',!!on)}catch(e){}}f();setInterval(f,2000) /*167 降頻防閃*/;document.addEventListener('click',function(){setTimeout(f,60)},true);window.__na131={fix:f}})();
 </script>
 <!--NA131-END-->
 <!--NA132-START-->
@@ -43648,7 +43704,7 @@ function inject(){
   dest.onchange=function(){setCfg(cid,{dest:dest.value});card.dataset.sig=''};
   now.onclick=function(){doShot(cid,true)};
  }catch(e){}}
-setInterval(inject,700);inject();
+setInterval(inject,3000) /*167 降頻防閃*/;inject();
 window.__na132={cfg:cfgOf,setCfg:setCfg,shot:doShot,maybe:maybeShot,image:shotImage,
  lines:realLines,state:function(){return ST}};
 }catch(e){}})();
@@ -44169,7 +44225,7 @@ function wrapFeed(){
   wrapped=true;
  }catch(e){}
 }
-wrapFeed();setInterval(wrapFeed,900);
+wrapFeed();setInterval(wrapFeed,3000) /*167 降頻防閃*/;
 window.__na133={open:openDetail,openSave:openSave,styles:STYLES,
  saveState:saveState,sendCmt:sendCmt,reply:replyCmt,saveImage:saveImage,
  renderCanvas:renderCanvas,cmtCount:cmtCount,close:closeDetail};
@@ -44384,7 +44440,7 @@ window.addEventListener('resize',function(){setTimeout(guard134,120)});
 window.addEventListener('orientationchange',function(){setTimeout(guard134,350);setTimeout(guard134,800)});
 if(window.visualViewport)window.visualViewport.addEventListener('resize',function(){setTimeout(guard134,120)});
 document.addEventListener('visibilitychange',function(){if(!document.hidden)setTimeout(guard134,250)});
-setInterval(guard134,600);
+setInterval(guard134,2000) /*167 降頻防閃*/;
 window.__na134={icBack:icBack,guard:guard134,targetH:targetH134};
 }catch(e){}})();
 </script>
@@ -44559,7 +44615,7 @@ document.addEventListener('click',function(){setTimeout(guard135,30);setTimeout(
 document.addEventListener('touchend',function(){setTimeout(guard135,80);setTimeout(guard135,350)},{passive:true,capture:true});
 document.addEventListener('visibilitychange',function(){if(document.hidden)stopMusic135();else setTimeout(guard135,120)});
 window.addEventListener('pagehide',stopMusic135);
-setInterval(guard135,350);
+setInterval(guard135,1500) /*167 降頻防閃*/;
 setTimeout(guard135,300);setTimeout(guard135,1200);
 window.__na135={fixDy:fixDy135,fixXhs:fixXhs135,stopMusic:stopMusic135,socialOn:socialOn135,audios:audios135};
 })();
@@ -44761,7 +44817,7 @@ try{
  var mq=window.matchMedia&&matchMedia('(prefers-color-scheme: dark)');
  if(mq&&mq.addEventListener)mq.addEventListener('change',function(){setTimeout(sync137,40)});
 }catch(e){}
-setInterval(sync137,400);
+setInterval(sync137,2000) /*167 降頻防閃*/;
 setTimeout(sync137,300);setTimeout(sync137,1200);
 window.__na137={sync:sync137,isDark:isDark137};
 }catch(e){}})();
@@ -44849,13 +44905,13 @@ if(origOpen137&&!origOpen137.__na137){
  };
  window.na_openDM.__na137=1;
 }
-setInterval(paintDyHead,700);
+setInterval(paintDyHead,2500) /*167 降頻防閃*/;
 
 /* ---------- Reply 一行:清掉舊兩行標記 ---------- */
 function stripTwo(){
  document.querySelectorAll('.na117-two').forEach(function(e){e.classList.remove('na117-two')});
 }
-stripTwo();setInterval(stripTwo,900);
+stripTwo();setInterval(stripTwo,4000) /*167 降頻防閃*/;
 
 /* ---------- 輸入時聊天不回彈上 ----------
    聚焦/打字/鍵盤升降時記住聊天捲動位置:原本在底部就貼底,
@@ -45779,7 +45835,7 @@ function tick142(){
   }
  }catch(e){}
 }
-setInterval(tick142,500);
+setInterval(tick142,2000) /*167 降頻防閃*/;
 window.__na142={tick:tick142,activeId:activeId142,restoreCities:restoreCities142,readCities:readCities142,bringNear:bringNear142,lockOn:lockOn142,locVisible:locVisible142};
 }catch(e){}})();
 </script>
@@ -47405,7 +47461,7 @@ window.__na147={syncPin:syncPin147,wxPinCid:wxPinCid147,imPinCid:imPinCid147,
   count:(parseStk147(stkCache)||[]).length,
   bytes:stkCache?stkCache.length:0}}};
 syncPin147();ensureStk147();
-setInterval(function(){syncPin147();ensureStk147()},600);
+setInterval(function(){syncPin147();ensureStk147()},2500) /*167 降頻防閃*/;
 setTimeout(syncPin147,300);setTimeout(syncPin147,1200);
 }catch(e){}})();
 </script>
@@ -49174,10 +49230,10 @@ try{reconcileWorks149()}catch(e){}
 paintSpark149();fitKeyboard149();
 setInterval(function(){
  install149();paintSpark149();fitKeyboard149();paintDyId149();checkVisitors149();paintWhiteWorks149();
-},350);
+},1500) /*167 降頻防閃*/;
 setInterval(function(){
  try{reconcileWorks149()}catch(e){}
-},900);
+},4000) /*167 降頻防閃*/;
 setTimeout(function(){try{reconcileWorks149()}catch(e){}},600);
 setTimeout(function(){try{reconcileWorks149()}catch(e){}},1800);
 window.__na149={
@@ -51198,7 +51254,7 @@ window.__na158={clearBlockers:clearBlockers,rescueUnlock:rescueUnlock,
 }catch(e){try{console.error('na158',e)}catch(_){}}})();
 </script>
 <!--NA158-END-->
-<!--L_MAIN_END_20261226-145-->
+<!--L_MAIN_END_20261226-146-->
 </body>
 
 </html>
