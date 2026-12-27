@@ -2,7 +2,7 @@
 <html lang="zh-Hans">
 <head>
 <meta charset="utf-8">
-<meta name="l-version" content="20261226-121">
+<meta name="l-version" content="20261226-122">
 <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#7d8087">
@@ -4015,7 +4015,7 @@ prefetchPin();
  * 锁屏/密码盘不挡更新（刷新后仍是锁屏，无数据丢失）；只有解锁后正在打字才短暂延后。
  * 发版一起 bump：sw.js VERSION、L_SW_VER、meta l-version＋L_VERSION、L_MAIN_END。 */
 (function(){
-var L_VERSION='20261226-121',L_SW_VER=213;
+var L_VERSION='20261226-122',L_SW_VER=214;
 var checking=false,pendingVer=null,pendingForce=false,updTimer=null,regRef=null,lastCheck=0,reloading=false,composing=false,busySince=0;
 var bootAt=Date.now(),hiddenAt=0,returnUntil=0,userTouched=false,lastTouchAt=0;function markTouchedL(){userTouched=true;lastTouchAt=Date.now()}['pointerdown','touchstart','keydown','wheel','scroll'].forEach(function(ev){document.addEventListener(ev,markTouchedL,{capture:true,passive:true})});function canApplyL(force){try{var _pe=document.getElementById('pinEntry');if(_pe&&!_pe.classList.contains('hidden'))return false;if(window.__earlyPin)return false;var _lk=document.getElementById('lockScreen');if(_lk&&!_lk.classList.contains('hidden')&&window.__lockTapQueued)return false}catch(e){}return true}
 function saveDrafts(key){try{var out=[];document.querySelectorAll('input,textarea,[contenteditable="true"]').forEach(function(el,i){var v=(el.value!=null?el.value:el.textContent)||'';if(!String(v).trim())return;if(el.tagName==='INPUT'&&['text','search','tel','url','email','number',''].indexOf(el.type||'')<0)return;out.push({id:el.id||'',i:i,v:String(v)})});if(out.length)sessionStorage.setItem(key,JSON.stringify(out));else sessionStorage.removeItem(key)}catch(e){}}
@@ -4617,7 +4617,7 @@ setTimeout(function(){checkUpdate()},0)}).catch(function(){setTimeout(function()
 <div class="subnote" style="margin-top:8px">导入到分类</div>
 <select id="batchCat"></select>
 <div class="row" style="margin-top:8px"><button id="batchImport">批量导入</button></div>
-<div class="subnote" id="batchTip">空行会自动忽略，重复的字卡会自动跳过。</div>
+<div class="subnote" id="batchTip">一行一张，空行只忽略、不会把几行并成一张；长字卡每张都用空行隔开时才一段一张。重复的字卡会自动跳过。</div>
 </div>
 <div class="settings-card">
 <h3>新增字卡（单张）</h3>
@@ -7368,8 +7368,76 @@ saveLib();refreshCatSelects();renderCards();toast('分类「'+n+'」已创建，
 };
 }catch(__e){__rep(__e,754)}
 window.__s=761;let cardTab='lib';
+function cleanImportedCardText(v){
+  let t=String(v??'').replace(/^\uFEFF/,'').trim();
+  for(let n=0;n<4;n++){
+    const before=t;
+    t=t.replace(/(["”＂])\s*[,，;；]\s*$/,'$1').trim();
+    const pairs=[['"','"'],['“','”'],['＂','＂'],['„','“']];
+    for(const [a,b] of pairs){
+      if(t.length>=2&&t.startsWith(a)&&t.endsWith(b)){t=t.slice(a.length,t.length-b.length).trim();break}
+    }
+    t=t.replace(/\\"/g,'"').replace(/\\n/g,'\n').replace(/\\r/g,'\r').replace(/\\t/g,'\t').trim();
+    if(t===before)break;
+  }
+  return t;
+}
+function parseImportedCardLines(text){
+  const out=[];
+  let src=String(text??'').replace(/^\uFEFF/,'')
+    .replace(/\r\n?/g,'\n').replace(/[\u2028\u2029\v\f]/g,'\n');
+  /* 有些文件把换行存成字面 \n（整份没有真换行）：还原成真换行再一行一张，
+     不然整份会被识别成一张粘在一起。 */
+  if(!/\n/.test(src.trim())&&(src.match(/\\n/g)||[]).length>=2){
+    src=src.replace(/\\r\\n|\\n|\\r/g,'\n');
+  }
+  src=src.replace(/^\n+/,'').replace(/\n+$/,'');
+  const paras=src.split(/\n[ \t]*\n+/)
+    .map(p=>p.split('\n').map(x=>x.trim()).filter(Boolean))
+    .filter(lines=>lines.length&&!lines.every(l=>['[',']','{','}'].includes(l)));
+  const totalLines=paras.reduce((n,p)=>n+p.length,0);
+  const maxLines=paras.reduce((n,p)=>Math.max(n,p.length),0);
+  const multiParas=paras.filter(p=>p.length>1).length;
+  const avgLen=totalLines?paras.flat().reduce((n,l)=>n+l.length,0)/totalLines:0;
+  /* 一行一张是准：文件里只要偶尔有一个空行，绝不能把空行前后整段并成一张
+     （旧版就是这样粘的）。只有空行规律地隔开每一张、且段内是长句时，
+     才按长字卡「一段一张」；短句列表即使空行分了组也一行一张。 */
+  const paraMode=paras.length>=2&&multiParas>0&&(
+    (paras.length-1>=2&&(paras.length-1)>=totalLines*0.25&&!(avgLen<=12&&maxLines>=3))
+    ||(paras.length===2&&multiParas===2&&avgLen>15)
+  );
+  const pushLine=line=>{
+    if(!line||line==='['||line===']'||line==='{'||line==='}')return;
+    if(/^"(?:\\.|[^"\\])+"\s*(?:,\s*"(?:\\.|[^"\\])+"\s*)+,?$/.test(line)){
+      out.push(...[...line.matchAll(/"((?:\\.|[^"\\])*)"/g)].map(m=>cleanImportedCardText(m[1])).filter(Boolean));return;
+    }
+    const t=cleanImportedCardText(line);
+    if(t)out.push(t);
+  };
+  if(paraMode){
+    paras.forEach(lines=>{
+      if(lines.length===1){pushLine(lines[0]);return}
+      const t=cleanImportedCardText(lines.join('\n'));
+      if(t)out.push(t);
+    });
+    return out;
+  }
+  let lines=paras.flat();
+  /* 编号/圆点列表（大多数行都带）剥掉序号，免得序号进字卡；普通字卡不动。 */
+  const numbered=lines.filter(l=>/^\d{1,4}[.、)]\s*\S/.test(l)).length;
+  if(lines.length>=3&&numbered>=lines.length*0.7){
+    lines=lines.map(l=>l.replace(/^\d{1,4}[.、)]\s*/,''));
+  }else{
+    const bulleted=lines.filter(l=>/^[-•·*]\s+\S/.test(l)).length;
+    if(lines.length>=3&&bulleted>=lines.length*0.7){
+      lines=lines.map(l=>l.replace(/^[-•·*]\s+/,''));
+    }
+  }
+  lines.forEach(pushLine);
+  return out;
+}
 try{$('batchImport').onclick=()=>{
-const lines=$('batchText').value.split(/\r?\n/).map(t=>t.trim()).filter(Boolean);
+const lines=parseImportedCardLines($('batchText').value);
 if(!lines.length)return toast('请先输入字卡，一行一张');
 const target=($('batchCat')?$('batchCat').value:$('importCat').value);
 if($('importReplace').checked){if(!confirm('将先清空现有全部字卡再导入，确定吗？'))return;CL.cards=[]}
@@ -7404,7 +7472,7 @@ if(!Array.isArray(arr))throw Error('JSON 请使用数组，或含 cards / replie
 if(Array.isArray(p.categories))cats=p.categories.map(String);
 items=arr.map(v=>typeof v==='string'?{t:v,c:''}:{t:String(v?.text??v?.t??''),c:String(v?.cat??v?.c??v?.category??'')});
 }else{
-items=text.split(/\r?\n/).map(s=>({t:s,c:''}));
+items=parseImportedCardLines(text).map(t=>({t,c:''}));
 }
 const target=$('importCat').value;
 items=items.map(i=>({t:i.t.trim(),c:(i.c&&i.c!=='未分组')?i.c:target})).filter(i=>i.t);
@@ -45026,7 +45094,7 @@ window.__na142b={applyWall:applyWall142,pinsRead:pinsRead142,pinsWrite:pinsWrite
 <!--NA142-END-->
 
 
-<!--L_MAIN_END_20261226-121-->
+<!--L_MAIN_END_20261226-122-->
 </body>
 
 </html>
