@@ -2,7 +2,7 @@
 <html lang="zh-Hans">
 <head>
 <meta charset="utf-8">
-<meta name="l-version" content="20261226-116">
+<meta name="l-version" content="20261226-117">
 <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#7d8087">
@@ -4015,7 +4015,7 @@ prefetchPin();
  * 锁屏/密码盘不挡更新（刷新后仍是锁屏，无数据丢失）；只有解锁后正在打字才短暂延后。
  * 发版一起 bump：sw.js VERSION、L_SW_VER、meta l-version＋L_VERSION、L_MAIN_END。 */
 (function(){
-var L_VERSION='20261226-116',L_SW_VER=208;
+var L_VERSION='20261226-117',L_SW_VER=209;
 var checking=false,pendingVer=null,pendingForce=false,updTimer=null,regRef=null,lastCheck=0,reloading=false,composing=false,busySince=0;
 var bootAt=Date.now(),hiddenAt=0,returnUntil=0,userTouched=false,lastTouchAt=0;function markTouchedL(){userTouched=true;lastTouchAt=Date.now()}['pointerdown','touchstart','keydown','wheel','scroll'].forEach(function(ev){document.addEventListener(ev,markTouchedL,{capture:true,passive:true})});function canApplyL(force){try{var _pe=document.getElementById('pinEntry');if(_pe&&!_pe.classList.contains('hidden'))return false;if(window.__earlyPin)return false;var _lk=document.getElementById('lockScreen');if(_lk&&!_lk.classList.contains('hidden')&&window.__lockTapQueued)return false}catch(e){}return true}
 function saveDrafts(key){try{var out=[];document.querySelectorAll('input,textarea,[contenteditable="true"]').forEach(function(el,i){var v=(el.value!=null?el.value:el.textContent)||'';if(!String(v).trim())return;if(el.tagName==='INPUT'&&['text','search','tel','url','email','number',''].indexOf(el.type||'')<0)return;out.push({id:el.id||'',i:i,v:String(v)})});if(out.length)sessionStorage.setItem(key,JSON.stringify(out));else sessionStorage.removeItem(key)}catch(e){}}
@@ -4524,7 +4524,7 @@ setTimeout(function(){checkUpdate()},0)}).catch(function(){setTimeout(function()
 <h3>表情包</h3>
 <p>在这里统一管理表情包，微信 / iMessage / moru / Instagram / Threads / 传讯 / 微博私信共用同一份，点选就能发送，他也会随机发这里的表情包给你。可以一次选很多张批量导入，支持 GIF / WebP 动图（单个不超过 3MB，导入后聊天里会动）；点一张可以预览和删除，点「多选」可以勾选后批量删除。</p>
 <div class="row" style="margin-top:10px"><button id="stkSetImport">＋ 批量导入表情包</button></div>
-<input type="file" id="stkSetFile" accept="image/*,.gif,.webp,image/gif,image/webp" multiple class="hidden">
+<input type="file" id="stkSetFile" accept="image/*,.gif,.webp,.png,.jpg,.jpeg,image/gif,image/webp" multiple style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none">
 <div class="stkset-status" id="stkSetStatus"></div>
 </div>
 <div class="settings-card">
@@ -6413,7 +6413,7 @@ function freeLoad(){
  if(saved&&Array.isArray(saved.pages)&&saved.pages.length>=3){
   /* 布局保全：更新绝不重排。原样保留页/位置（含空位），不收紧不去重叠不挤页，只补缺新图标 */
   const __seen76=new Set();
-  __free={standee:saved.standee===0?0:1,v12:1,pages:saved.pages.map(pg=>Array.isArray(pg)?pg.filter(it=>it&&typeof it.k==='string'&&!WG_REMOVED.includes(wgBaseKey(it.k))&&!__seen76.has(it.k)&&(__seen76.add(it.k),true)).map(it=>{const[w,h]=freeSize(it.k);return{k:it.k,x:Math.max(0,Math.min(4-w,it.x|0)),y:Math.max(0,it.y|0),w,h}}):[])};
+  __free={standee:saved.standee===0?0:1,v12:1,pages:saved.pages.map(pg=>Array.isArray(pg)?pg.filter(it=>it&&typeof it.k==='string'&&!WG_REMOVED.includes(wgBaseKey(it.k))&&!__seen76.has(it.k)&&(__seen76.add(it.k),true)).map(it=>{const[w,h]=freeSize(it.k);return{k:it.k,x:Math.max(0,Math.min(4-w,it.x|0)),y:Math.max(0,Math.min(20,it.y|0)),w,h}}):[])};
   const seen=new Set();__free.pages.forEach(pg=>pg.forEach(it=>seen.add(it.k)));
   let added=false;
   Object.keys(APPS).forEach(id=>{if(!seen.has('app:'+id)&&(!id.startsWith('na')||id==='nastore'||(window.__na98HostInstalled&&window.__na98HostInstalled(id)))){freeInsert(1,{k:'app:'+id,x:0,y:99,w:1,h:1});added=true}});
@@ -6614,7 +6614,7 @@ const grid=document.createElement('div');
 const free=pg>0||!standeeOn();
 grid.className='app-grid'+(free?' free':'');
 const sorted=[...items].sort((a,b)=>a.y-b.y||a.x-b.x);
-sorted.forEach(it=>{
+sorted.forEach(it=>{try{
  if(it.k.startsWith('app:')){
   const id=it.k.slice(4);if(!APPS[id])return;
   const b=document.createElement('button');
@@ -6632,7 +6632,7 @@ sorted.forEach(it=>{
   else{w.style.gridColumn='span '+it.w;w.style.gridRow='span '+it.h}
   grid.append(w);
  }
-});
+}catch(e){}});
 if(free&&pg>0&&items.reduce((m,it)=>Math.max(m,it.y+it.h),0)<deskRows()&&!items.some(it=>isWgKey(it.k))){
  const e=document.createElement('div');e.className='wg-empty free-item';e.dataset.free='empty:'+pg;
  e.textContent='还没有小组件 ♡\n点这里去挑几个放上来';
@@ -7723,7 +7723,7 @@ box.append(w);
 }
 
 /* ================= 表情包（统一在「设置 → 表情包」管理，各聊天 APP 纯使用） ================= */
-window.__s=1040;const getStickers=()=>J('l_stickers',[]);
+window.__s=1040;const getStickers=()=>{const v=J('l_stickers',[]);return Array.isArray(v)?v.filter(x=>x&&typeof x==='object'&&typeof x.src==='string'&&x.src):[]};
 window.__s=1041;const stickerById=id=>getStickers().find(s=>s.id===id);
 let stkReturn='';
 
@@ -7872,7 +7872,7 @@ src=await readFileDataUrl(f);
 const ext=/\.webp$/i.test(f.name||'')||/webp/i.test(f.type||'')?'webp':'gif';
 if(!/^data:image\/(gif|webp);/i.test(src))src=src.replace(/^data:[^;,]*/,'data:image/'+ext);
 }else{
-src=await readImage(f,200,true);
+try{src=await readImage(f,200,true)}catch(e){if(f.size>3*1024*1024)throw e;src=await readFileDataUrl(f);if(!/^data:image\//i.test(src))src=String(src).replace(/^data:[^;,]*/,'data:image/png')}
 }
 list.push({id:uid(),src});ok++;
 }catch{fail++}
@@ -12604,7 +12604,7 @@ hd.append(btn('‹ '+(back==='homeScreen'?'主屏幕':(back||'微信')),()=>setS
 const bd=mel('div','app-body');bd.style.padding='0';
 s.append(hd,bd);
 $('phone').append(s);
-RENDER[id]=()=>{bd.replaceChildren();fn(bd)};
+RENDER[id]=()=>{bd.replaceChildren();try{fn(bd)}catch(e){bd.replaceChildren();const w=mel('div','qsv-wrap');w.append(mel('div','qsv-empty','页面打开失败，点下面重新打开'));const r=mel('div','qsv-actions');r.append(btn('重新打开',()=>RENDER[id](),'qsv-pri'),btn('回主屏幕',()=>setScreen('homeScreen'),'qsv-ghost'));w.append(r);bd.append(w)}};
 }
 function goSub(w){
 if(w==='shop')setScreen('shopScreen');
@@ -14626,6 +14626,8 @@ try{setInterval(checkPendingLetters,5000);
 let SUR;try{SUR=J('l_sur',[])
 }catch(__e){__rep(__e,6493)}
 window.__s=6494;if(!Array.isArray(SUR))SUR=[];
+/* na138 問卷存檔清洗:壞條目(null/字串/qs非陣列)不再讓問卷頁白屏 */
+SUR=SUR.filter(s=>s&&typeof s==='object'&&!Array.isArray(s)).map(s=>{s.id=s.id||uid();s.title=typeof s.title==='string'&&s.title?s.title:'未命名问卷';if(!Array.isArray(s.qs))s.qs=[];s.qs=s.qs.filter(q=>q&&typeof q==='object').map(q=>({q:String(q.q||''),type:q.type||'card',options:Array.isArray(q.options)?q.options.map(String):[],required:q.required!==false}));if(!['draft','sent','completed'].includes(s.status))s.status='draft';if(s.answers&&!Array.isArray(s.answers))s.answers=null;return s});
 window.__s=6495;
 /* ===== 问卷小卡片（20261225）：回答以 Ins 风小卡片进聊天室，长按删除 ===== */
 function qsvName(cid){try{return petName()}catch(e){return ''}}
@@ -20925,7 +20927,7 @@ if(ch)badges();
 }catch(__e){__rep(__e,10760)}
 /* ===== 自定义图标 ===== */
 function iconMap(){const m=J('l_app_icons',{});return m&&typeof m==='object'&&!Array.isArray(m)?m:{}}
-function iconGet(id){return iconMap()[id]||''}
+function iconGet(id){const v=iconMap()[id];return typeof v==='string'?v:''}
 function iconSave(m){S('l_app_icons',m)}
 function applyDockIcons(){
 document.querySelectorAll('.dock button[data-app]').forEach(b=>{
@@ -42329,7 +42331,7 @@ function realLines(cid){
    if(wb2&&wb2.pet)addArr(wb2.pet)}catch(e){}
  }
  out.sort(function(a,b){return (a.ts-b.ts)||(a.seq-b.seq)});
- return out.slice(-6);
+ return out.slice(-40);
 }
 function cardText(cid){
  try{
@@ -42360,8 +42362,9 @@ function shotLoadImg(src){
   setTimeout(function(){fin(im.complete&&im.naturalWidth?im:null)},1400);
  });
 }
+function shotBg(cid){try{if(isSiyu()){var v=lsGet('l_chat_wall_'+cid);if(v)return v}}catch(e){}return lsGet('l_chat_wall')||''}
 function shotImage(cid,lines){
- return Promise.all([shotLoadImg(shotUserAv()),shotLoadImg(shotHisAv(cid))]).then(function(avs){
+ return Promise.all([shotLoadImg(shotUserAv()),shotLoadImg(shotHisAv(cid)),shotLoadImg(shotBg(cid))]).then(function(avs){
  try{
   var W=750,H=1624;
   var cv=document.createElement('canvas');cv.width=W;cv.height=H;
@@ -42397,10 +42400,22 @@ function shotImage(cid,lines){
    if(total<=avail)break;
    blocks.shift();
   }
+  /* na138 消息填滿全屏:不夠就拉開間距並貼底,不留大片空白 */
+  var total138=44;blocks.forEach(function(b){total138+=Math.max(84,b.h)+30});
+  var gap138=30;
+  if(blocks.length>1&&total138<avail)gap138=30+Math.min(140,Math.floor((avail-total138)/blocks.length));
+  var fill138=44;blocks.forEach(function(b){fill138+=Math.max(84,b.h)+gap138});
   /* 聊天底 */
   g.fillStyle='#ededed';g.fillRect(0,0,W,H);
+  /* na138 背景圖保留:聊天背景鋪滿全屏(cover) */
+  var bg138=avs[2];
+  if(bg138&&bg138.naturalWidth){
+   var bsc=Math.max(W/bg138.naturalWidth,H/bg138.naturalHeight);
+   var bw=bg138.naturalWidth*bsc,bh=bg138.naturalHeight*bsc;
+   g.drawImage(bg138,(W-bw)/2,(H-bh)/2,bw,bh);
+  }
   /* 状态栏 */
-  g.fillStyle='#f7f7f7';g.fillRect(0,0,W,184);
+  g.fillStyle='rgba(247,247,247,0.94)';g.fillRect(0,0,W,184);
   var now=new Date(),pad=function(n){return String(n).padStart(2,'0')};
   g.fillStyle='#111';g.font='600 31px sans-serif';g.textAlign='left';
   g.fillText(now.getHours()+':'+pad(now.getMinutes()),54,58);
@@ -42437,7 +42452,7 @@ function shotImage(cid,lines){
    if(same(d,y))return'昨天 '+hm;
    return (d.getMonth()+1)+'月'+d.getDate()+'日 '+hm;
   }
-  var y=topY;
+  var y=Math.max(topY,bottomY-(fill138-gap138));
   var div=blocks.length?fmtDiv(blocks[0].ts):'';
   if(div){
    g.fillStyle='#b2b2b2';g.font='24px sans-serif';g.textAlign='center';
@@ -42470,11 +42485,11 @@ function shotImage(cid,lines){
    g.closePath();g.fill();
    g.fillStyle='#111';g.font='30px sans-serif';
    b.rows.forEach(function(r,i){g.fillText(r,x+22,y+43+i*42)});
-   y+=Math.max(84,b.h)+30;
+   y+=Math.max(84,b.h)+gap138;
   });
   /* 底部输入栏 */
   var barY=H-150;
-  g.fillStyle='#f7f7f7';g.fillRect(0,barY,W,150);
+  g.fillStyle='rgba(247,247,247,0.94)';g.fillRect(0,barY,W,150);
   g.fillStyle='#e2e2e2';g.fillRect(0,barY,W,1);
   g.strokeStyle='#222';g.lineWidth=4;
   g.beginPath();g.arc(58,barY+56,27,0,Math.PI*2);g.stroke();
@@ -43945,7 +43960,140 @@ window.__na137b={paintDyHead:paintDyHead,dyTyping:function(){return dyTyping},re
 }catch(e){}})();
 </script>
 <!--NA137-END-->
-<!--L_MAIN_END_20261226-116-->
+<!--NA138-START-->
+<style id="naFix138Css">
+/* na138 問卷標題置中 */
+#surveyScreen .appbar,#qsvEdit .appbar{display:grid!important;grid-template-columns:1fr auto 1fr;align-items:center}
+#surveyScreen .appbar strong,#qsvEdit .appbar strong{text-align:center;justify-self:center}
+#surveyScreen .appbar>:first-child,#qsvEdit .appbar>:first-child{justify-self:start}
+</style>
+<script id="naFix138">
+/* naFix138:
+   1) 桌面第一頁空白(圖標全在後面頁/第一頁一個APP都沒有)自動修復:
+      把後面頁的APP按原順序搬回第一頁,不動其他頁的相對順序;
+      pager 有圖標卻被位移/透明/高度壓沒時歸位。編輯/拖動中不動。
+   2) 問卷頁白屏兜底:問卷頁開著卻沒有內容時,用清洗過的存檔重建列表,
+      新建/查看/編輯都能點,不再只剩頂欄一片白。 */
+(function(){try{
+var touching138=0,repaired138='';
+document.addEventListener('touchstart',function(e){touching138=e.touches?e.touches.length:1},{passive:true});
+document.addEventListener('touchend',function(e){touching138=e.touches?e.touches.length:0},{passive:true});
+document.addEventListener('touchcancel',function(){touching138=0},{passive:true});
+function homeActive138(){var h=document.getElementById('homeScreen');return !!(h&&h.classList.contains('active'))}
+function repairDesk138(){
+ try{
+  if(!homeActive138()||touching138>0)return;
+  if(document.querySelector('.editing'))return;
+  var pager=document.getElementById('pager');if(!pager)return;
+  /* pager 被位移/透明殘留藏起來:歸位 */
+  if(pager.style.transform)pager.style.transform='';
+  if(pager.style.opacity==='0')pager.style.opacity='';
+  var icons=pager.querySelectorAll('.app-icon').length;
+  var pages=pager.querySelectorAll('.page');
+  var firstIcons=pages.length?pages[0].querySelectorAll('.app-icon').length:0;
+  if(typeof freeLoad!=='function')return;
+  var free=freeLoad();if(!free||!Array.isArray(free.pages)||!free.pages.length)return;
+  var layoutApps=0;free.pages.forEach(function(pg){(pg||[]).forEach(function(it){if(it&&typeof it.k==='string'&&it.k.indexOf('app:')===0)layoutApps++})});
+  if(!layoutApps)return;
+  if(icons===0){
+   /* 佈局裡有APP但DOM一個都沒畫出來:重畫一次 */
+   if(typeof renderPager==='function'){try{renderPager()}catch(e){}}
+   icons=pager.querySelectorAll('.app-icon').length;
+   if(icons===0&&pager.clientHeight<50){pager.style.setProperty('flex','1 1 auto','important');pager.style.setProperty('min-height','200px','important')}
+   return;
+  }
+  if(firstIcons>0)return;
+  var p0=free.pages[0]||[];
+  var p0Widgets=p0.some(function(it){return it&&typeof it.k==='string'&&(it.k.indexOf('wg:')===0||it.k.indexOf('hb')===0)});
+  if(p0Widgets)return; /* 第一頁是小組件頁,不搬 */
+  var sig=free.pages.map(function(pg){return (pg||[]).length}).join(',');
+  if(repaired138===sig)return;
+  /* 第一頁一個APP都沒有:從後面頁按順序搬最多8個回來 */
+  var moved=[],hasHome=p0.some(function(it){return it&&typeof it.k==='string'&&it.k.indexOf('home:')===0});
+  for(var pg=1;pg<free.pages.length&&moved.length<8;pg++){
+   var items=free.pages[pg]||[],keep=[];
+   items.forEach(function(it){
+    if(moved.length<8&&it&&typeof it.k==='string'&&it.k.indexOf('app:')===0)moved.push(it);
+    else keep.push(it);
+   });
+   free.pages[pg]=keep;
+  }
+  if(!moved.length)return;
+  moved.forEach(function(it,i){it.x=i%4;it.y=(hasHome?1:0)+Math.floor(i/4);it.w=1;it.h=1;free.pages[0].push(it)});
+  repaired138=free.pages.map(function(pg){return (pg||[]).length}).join(',');
+  if(typeof freePersist==='function')freePersist();
+  if(typeof renderPager==='function')renderPager();
+  if(typeof goPage==='function')try{goPage(0,false)}catch(e){}
+ }catch(e){}
+}
+/* ---------- 問卷白屏兜底 ---------- */
+function lsGet138(k){try{var v=(window.LSX&&LSX.getItem(k));if(v!=null)return v}catch(e){}try{return localStorage.getItem(k)}catch(e){return null}}
+function cleanSur138(){
+ var a=null;try{a=JSON.parse(lsGet138('l_sur')||'null')}catch(e){a=null}
+ if(!Array.isArray(a))return[];
+ return a.filter(function(s){return s&&typeof s==='object'&&!Array.isArray(s)}).map(function(s){
+  return{id:s.id||'',title:typeof s.title==='string'&&s.title?s.title:'未命名问卷',
+   qs:Array.isArray(s.qs)?s.qs:[],status:['draft','sent','completed'].indexOf(s.status)>=0?s.status:'draft',
+   ts:s.ts||0,sentAt:s.sentAt||0,completedAt:s.completedAt||0};
+ });
+}
+function repairSurvey138(){
+ try{
+  var sc=document.getElementById('surveyScreen');
+  if(!sc||!sc.classList.contains('active'))return;
+  if(sc.querySelector('.qsv-wrap'))return;
+  var bd=sc.querySelector('.app-body');if(!bd)return;
+  bd.replaceChildren();
+  var wrap=document.createElement('div');wrap.className='qsv-wrap';
+  var nb=document.createElement('button');nb.className='qsv-new';nb.textContent='＋ 新建问卷';
+  nb.onclick=function(){try{openSurveyForm()}catch(e){}};
+  wrap.appendChild(nb);
+  var list=cleanSur138().sort(function(a,z){return (z.ts||0)-(a.ts||0)});
+  if(!list.length){
+   var em=document.createElement('div');em.className='qsv-empty';
+   em.textContent='还没有问卷，点上方「＋ 新建问卷」创建';wrap.appendChild(em);
+  }
+  list.forEach(function(s){
+   var c=document.createElement('div');c.className='qsv-card';
+   var t=document.createElement('div');t.className='qsv-title';t.textContent=s.title;c.appendChild(t);
+   var m=document.createElement('div');m.className='qsv-meta';
+   m.textContent=(s.qs||[]).length+' 道题 · '+(s.status==='completed'?'已完成':s.status==='sent'?'等待填写':'草稿');
+   c.appendChild(m);
+   var r=document.createElement('div');r.className='qsv-actions';
+   var b=document.createElement('button');b.className='qsv-pri';
+   b.textContent=s.status==='draft'?'编辑问卷':s.status==='completed'?'查看结果':'查看进度';
+   b.onclick=function(){try{if(s.status==='draft')openSurveyForm(s.id);else openSurvey(s.id)}catch(e){}};
+   r.appendChild(b);c.appendChild(r);wrap.appendChild(c);
+  });
+  bd.appendChild(wrap);
+ }catch(e){}
+}
+
+/* 問卷圖標點擊直達問卷頁,不被陪伴空間/立繪層攔截或串台 */
+document.addEventListener('click',function(e){
+ var ic=e.target&&e.target.closest?e.target.closest('.app-icon[data-app="survey"]'):null;
+ if(!ic)return;
+ if(document.querySelector('.editing'))return;
+ e.preventDefault();e.stopPropagation();
+ if(typeof setScreen==='function')setScreen('surveyScreen');
+ setTimeout(repairSurvey138,60);
+},true);
+/* 表情包檔案框不能 display:none(部分 WebView 點了打不開選圖) */
+function fixStkInput138(){
+ ['stkLibFile','stkSetFile'].forEach(function(id){
+  var inp=document.getElementById(id);if(!inp)return;
+  inp.classList.remove('hidden');
+  inp.style.cssText='position:absolute;width:1px;height:1px;opacity:0;pointer-events:none';
+ });
+}
+function tick138(){repairDesk138();repairSurvey138();fixStkInput138()}
+setTimeout(tick138,600);setTimeout(tick138,1500);setTimeout(tick138,3000);
+setInterval(tick138,2000);
+window.__na138={repairDesk:repairDesk138,repairSurvey:repairSurvey138,cleanSur:cleanSur138};
+}catch(e){}})();
+</script>
+<!--NA138-END-->
+<!--L_MAIN_END_20261226-117-->
 </body>
 
 </html>
