@@ -2,7 +2,7 @@
 <html lang="zh-Hans">
 <head>
 <meta charset="utf-8">
-<meta name="l-version" content="20261226-139">
+<meta name="l-version" content="20261226-140">
 <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#7d8087">
@@ -327,6 +327,46 @@ window.__na159={rescue:rescue,enter:enter,tick:tick,readHash:readHash};
 }catch(e){}})();
 </script>
 <!--NA160-END-->
+<!--NA161-START-->
+<script>/* na161 小米17沒能載入根除(頁面側)。
+   主程式大、解析慢時,原生看門狗等不到就緒信號就誤判載入失敗、
+   自動重載把解析打回重來,永遠載不完卡在「没能载入」頁。
+   本模組在 head 最早發心跳給原生(還活著、正在載,別誤殺別重載),
+   body 一出現先給一層不擋點擊的載入封面,真界面/就緒後自己撤。 */
+(function(){try{
+ window.__syBoot161=Date.now();window.__syBootBeat161=Date.now();
+ function beat(){try{window.__syBootBeat161=Date.now();
+  if(window.__appReady){clearInterval(iv);rmCover();return}
+  try{console.log('SIYU_CMD:bootAlive161:1')}catch(e){}
+  mkCover();
+ }catch(e){}}
+ function rmCover(){try{var c=document.getElementById('syBoot161');if(c&&c.parentNode)c.parentNode.removeChild(c)}catch(e){}}
+ function uiUp(){try{
+  if(window.__appReady)return true;
+  var ids=['sySplash','syGate','lockScreen','homeScreen'];
+  for(var i=0;i<ids.length;i++){var e=document.getElementById(ids[i]);if(!e)continue;
+   var r=e.getBoundingClientRect(),c=getComputedStyle(e);
+   if(r.width>50&&r.height>50&&c.display!=='none'&&c.visibility!=='hidden'&&parseFloat(c.opacity)>0.05)return true}
+ }catch(e){}return false}
+ function mkCover(){try{
+  if(!document.body||uiUp()){if(uiUp())rmCover();return}
+  if(document.getElementById('syBoot161'))return;
+  var d=document.createElement('div');d.id='syBoot161';
+  d.setAttribute('style','position:fixed;inset:0;z-index:9998;background:#f6f7f9;color:#4a4066;'
+   +'display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;'
+   +'font-family:-apple-system,sans-serif;pointer-events:none;text-align:center;padding:24px');
+  d.innerHTML='<div style="font-size:17px">私屿正在载入…</div>'
+   +'<div style="font-size:13px;color:#8a81a3">网络慢时要等一会儿，资料不会丢，不要清除网站数据。</div>';
+  document.body.appendChild(d);
+ }catch(e){}}
+ var iv=setInterval(beat,2000);beat();
+ try{var mo=new MutationObserver(function(){mkCover();if(window.__appReady){rmCover();mo.disconnect()}});
+  mo.observe(document.documentElement,{childList:true,subtree:false});
+  setTimeout(function(){try{mo.disconnect()}catch(e){}},60000);}catch(e){}
+ window.__na161={beat:beat,rmCover:rmCover,uiUp:uiUp};
+}catch(e){}})();
+</script>
+<!--NA161-END-->
 
 
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -4322,7 +4362,7 @@ prefetchPin();
  * 锁屏/密码盘不挡更新（刷新后仍是锁屏，无数据丢失）；只有解锁后正在打字才短暂延后。
  * 发版一起 bump：sw.js VERSION、L_SW_VER、meta l-version＋L_VERSION、L_MAIN_END。 */
 (function(){
-var L_VERSION='20261226-139',L_SW_VER=231;
+var L_VERSION='20261226-140',L_SW_VER=232;
 var checking=false,pendingVer=null,pendingForce=false,updTimer=null,regRef=null,lastCheck=0,reloading=false,composing=false,busySince=0;
 var bootAt=Date.now(),hiddenAt=0,returnUntil=0,userTouched=false,lastTouchAt=0;
 function autoUpd153(){try{return localStorage.getItem('auto_update_pref_v1')!=='0'}catch(e){return true}} /* -153 自動更新開關，預設開 */function markTouchedL(){userTouched=true;lastTouchAt=Date.now()}['pointerdown','touchstart','keydown','wheel','scroll'].forEach(function(ev){document.addEventListener(ev,markTouchedL,{capture:true,passive:true})});function canApplyL(force){try{var _pe=document.getElementById('pinEntry');if(_pe&&!_pe.classList.contains('hidden'))return false;if(window.__earlyPin)return false;var _lk=document.getElementById('lockScreen');if(_lk&&!_lk.classList.contains('hidden')&&window.__lockTapQueued)return false}catch(e){}return true}
@@ -50762,7 +50802,7 @@ window.__na158={clearBlockers:clearBlockers,rescueUnlock:rescueUnlock,
 }catch(e){try{console.error('na158',e)}catch(_){}}})();
 </script>
 <!--NA158-END-->
-<!--L_MAIN_END_20261226-139-->
+<!--L_MAIN_END_20261226-140-->
 </body>
 
 </html>
