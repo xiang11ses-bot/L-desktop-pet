@@ -2,8 +2,8 @@
 /* L · Pocket Companion — Service Worker（离线优先 · 安全更新）
  * 改了 sw.js 本身或想强制所有设备换新缓存时，把 VERSION 加 1 即可。
  * 发版四件套一起 bump：本文件 VERSION、index 的 L_SW_VER、meta l-version＋L_VERSION、index 尾部 L_MAIN_END 标记。 */
-const VERSION='v206';
-const SHELL_VER='20261226-114';
+const VERSION='v207';
+const SHELL_VER='20261226-115';
 const BAD_SHELLS=['20261226-87']; /* -87 開站即無限遞迴崩潰，絕不再餵給頁面，走救援頁直拉新殼 */ /* 與 index meta l-version 一起 bump；安裝時核對，CDN 還沒同步到新 index 就不把舊外殼裝成新版 */
 const CACHE='l-companion-'+VERSION;          // 程序外壳（随版本更换）
 const RUNTIME='l-companion-runtime';         // 运行时资源（图片、字体等，跨版本保留）
@@ -25,27 +25,40 @@ function shellVerBuf(buf){try{const{head}=shellHeadTail(buf);const m=head.match(
 function verCmpSw(a,b){const pa=String(a).split('-'),pb=String(b).split('-');
 return pa[0]!==pb[0]?(pa[0]>pb[0]?1:-1):(Number(pa[1]||0)-Number(pb[1]||0))}
 let __shellP=null;
-function fetchShellBuf(){if(!__shellP){__shellP=(async()=>{const res=await fetch('./index.html?lfresh='+Date.now()+'-'+Math.random(),{cache:'no-store'});
-if(!res.ok)throw new Error('shell HTTP '+res.status);const buf=await res.arrayBuffer();
-if(!shellCompleteBuf(buf))throw new Error('index.html 不完整');return buf})().finally(()=>{__shellP=null})}return __shellP}
+function fetchShellBuf(){if(!__shellP){__shellP=(async()=>{
+/* -115: 停滯逾時串流下載。舊版 arrayBuffer 總量等，慢網路卡住導航不放行、更新沒反應。 */
+const ctl=(()=>{try{return new AbortController()}catch(_){return null}})();
+let stall=null;const arm=()=>{if(stall)clearTimeout(stall);stall=setTimeout(()=>{try{ctl&&ctl.abort()}catch(_){}},20000)};
+try{arm();const res=await fetch('./index.html?lfresh='+Date.now()+'-'+Math.random(),{cache:'no-store',signal:ctl?ctl.signal:undefined});
+if(!res.ok)throw new Error('shell HTTP '+res.status);
+let buf;
+if(res.body&&res.body.getReader){const rd=res.body.getReader(),parts=[];let total=0;
+for(;;){const x=await rd.read();if(x.done)break;arm();parts.push(x.value);total+=x.value.length}
+buf=new Uint8Array(total);let off=0;for(const p of parts){buf.set(p,off);off+=p.length}buf=buf.buffer;
+}else buf=await res.arrayBuffer();
+if(!shellCompleteBuf(buf))throw new Error('index.html 不完整');return buf}
+finally{if(stall)clearTimeout(stall)}
+})().finally(()=>{__shellP=null})}return __shellP}
 async function cacheShellBuf(buf,v){const cache=await caches.open(CACHE);
 await cache.put('./index.html',shellResponse(buf));
 try{await cache.put('./__l_shell_ver',new Response(JSON.stringify({ver:v,ok:1})))}catch(_){}
 try{const keys=await caches.keys();
 await Promise.all(keys.filter(k=>k.startsWith('l-companion-')&&!KEEP.includes(k)).map(k=>caches.delete(k)))}catch(_){}}
 async function cachedShellInfo(){
- try{const own=await caches.open(CACHE);const hit=await own.match('./index.html');
-  if(hit){let v=null;try{const buf=await hit.clone().arrayBuffer();v=shellVerBuf(buf)}catch(_){}
-   if(!v){try{const m=await own.match('./__l_shell_ver');if(m){const j=JSON.parse(await m.text());if(j&&j.ok)v=j.ver}}catch(_){}}
-   if(v)try{await own.put('./__l_shell_ver',new Response(JSON.stringify({ver:v,ok:1})))}catch(_){}
-   return{res:hit,ver:v,own:true}}}catch(_){}
- try{const any=await caches.match('./index.html');
-  if(any){const buf=await any.clone().arrayBuffer();return{res:any,ver:shellVerBuf(buf),own:false}}}catch(_){}
+ /* -115: 所有外殼快取取實測版本最高者。舊版只認自己快取，新殼在別的快取也被舊殼蓋住、更新循環。 */
+ try{const keys=await caches.keys();let best=null;
+  for(const k of keys){if(!k.startsWith('l-companion-')||k.endsWith('-runtime'))continue;
+   const c=await caches.open(k);const hit=await c.match('./index.html');if(!hit)continue;
+   let v=null;try{const buf=await hit.clone().arrayBuffer();v=shellVerBuf(buf)}catch(_){}
+   if(!v){try{const m=await c.match('./__l_shell_ver');if(m){const j=JSON.parse(await m.text());if(j&&j.ok)v=j.ver}}catch(_){}}
+   if(v&&(!best||verCmpSw(v,best.ver)>0))best={res:hit,ver:v,own:k===CACHE,cache:c}}
+  if(best){try{await best.cache.put('./__l_shell_ver',new Response(JSON.stringify({ver:best.ver,ok:1})))}catch(_){}
+   return{res:best.res,ver:best.ver,own:best.own}}}catch(_){}
  return null}
 async function ensureShell(){try{const info=await cachedShellInfo();
- if(info&&info.own&&info.ver===SHELL_VER)return;
+ if(info&&info.ver&&verCmpSw(info.ver,SHELL_VER)>=0)return;
  const buf=await fetchShellBuf();const v=shellVerBuf(buf);
- if(v!==SHELL_VER)return; /* Pages 未同步就等下次，絕不把舊殼裝成新版 */
+ if(!v||verCmpSw(v,SHELL_VER)<0)return; /* Pages 未同步就等下次；比自己新也收，不卡等號 */
  await cacheShellBuf(buf,v);
  const cs=await self.clients.matchAll({type:'window',includeUncontrolled:true});
  cs.forEach(c=>c.postMessage({type:'SW_UPDATED',version:VERSION}));
