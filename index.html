@@ -2,7 +2,7 @@
 <html lang="zh-Hans">
 <head>
 <meta charset="utf-8">
-<meta name="l-version" content="20261226-109">
+<meta name="l-version" content="20261226-110">
 <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#7d8087">
@@ -4015,7 +4015,7 @@ prefetchPin();
  * 锁屏/密码盘不挡更新（刷新后仍是锁屏，无数据丢失）；只有解锁后正在打字才短暂延后。
  * 发版一起 bump：sw.js VERSION、L_SW_VER、meta l-version＋L_VERSION、L_MAIN_END。 */
 (function(){
-var L_VERSION='20261226-109',L_SW_VER=201;
+var L_VERSION='20261226-110',L_SW_VER=202;
 var checking=false,pendingVer=null,pendingForce=false,updTimer=null,regRef=null,lastCheck=0,reloading=false,composing=false,busySince=0;
 var bootAt=Date.now(),hiddenAt=0,returnUntil=0,userTouched=false,lastTouchAt=0;function markTouchedL(){userTouched=true;lastTouchAt=Date.now()}['pointerdown','touchstart','keydown','wheel','scroll'].forEach(function(ev){document.addEventListener(ev,markTouchedL,{capture:true,passive:true})});function canApplyL(force){try{var _pe=document.getElementById('pinEntry');if(_pe&&!_pe.classList.contains('hidden'))return false;if(window.__earlyPin)return false;var _lk=document.getElementById('lockScreen');if(_lk&&!_lk.classList.contains('hidden')&&window.__lockTapQueued)return false}catch(e){}return true}
 function saveDrafts(key){try{var out=[];document.querySelectorAll('input,textarea,[contenteditable="true"]').forEach(function(el,i){var v=(el.value!=null?el.value:el.textContent)||'';if(!String(v).trim())return;if(el.tagName==='INPUT'&&['text','search','tel','url','email','number',''].indexOf(el.type||'')<0)return;out.push({id:el.id||'',i:i,v:String(v)})});if(out.length)sessionStorage.setItem(key,JSON.stringify(out));else sessionStorage.removeItem(key)}catch(e){}}
@@ -42144,7 +42144,28 @@ window.__na129={fix:fix};
 .dy-msg-head,.xhs-msg-head{background:#ffffff!important}
 </style>
 <!--NA130-END-->
-<!--L_MAIN_END_20261226-109-->
+<style id="na131-wx-tail">
+/* NA131: WeChat classic bubble tail back (preview + chat), bubble top aligned with avatar.
+   Only classic preset: html.na131-custom (wx custom CSS on / drafting) keeps custom look. */
+.chat-message{align-items:flex-start!important}
+.chat-message>img.av{margin-top:0!important;align-self:flex-start!important}
+.chat-message>div{display:flex;flex-direction:column;min-width:0}
+.chat-message:not(.mine)>div{align-items:flex-start}
+.chat-message.mine>div{align-items:flex-end}
+.chat-message>div>.chat-bubble:first-child{margin-top:0!important}
+/* quote/name sits above bubble in preview: drop avatar to bubble top, not quote top */
+.chat-message:has(>div>:first-child:not(.chat-bubble))>img.av{margin-top:26px!important}
+html:not(.na131-custom) .chat-message .chat-bubble{position:relative!important;overflow:visible!important}
+html:not(.na131-custom) .chat-message:not(.mine) .chat-bubble::before{content:""!important;display:block!important;position:absolute!important;top:12px!important;left:-7px!important;right:auto!important;width:0!important;height:0!important;border:7px solid transparent!important;border-left:0!important;border-right-color:#fff!important;background:none!important;box-shadow:none!important;transform:none!important;opacity:1!important;z-index:1!important}
+html:not(.na131-custom) .chat-message.mine .chat-bubble::before{content:""!important;display:block!important;position:absolute!important;top:12px!important;right:-7px!important;left:auto!important;width:0!important;height:0!important;border:7px solid transparent!important;border-right:0!important;border-left-color:#95ec69!important;background:none!important;box-shadow:none!important;transform:none!important;opacity:1!important;z-index:1!important}
+html:not(.na131-custom) #chatScreen.wx-dark .chat-message:not(.mine) .chat-bubble::before{border-right-color:#2c2c2c!important}
+html:not(.na131-custom) #chatScreen.wx-dark .chat-message.mine .chat-bubble::before{border-left-color:#3eb575!important}
+</style>
+<script id="na131-wx-tail-js">
+(function(){function f(){try{var on=(typeof bubOn==='function')&&bubOn('wx');document.documentElement.classList.toggle('na131-custom',!!on)}catch(e){}}f();setInterval(f,600);document.addEventListener('click',function(){setTimeout(f,60)},true);window.__na131={fix:f}})();
+</script>
+<!--NA131-END-->
+<!--L_MAIN_END_20261226-110-->
 </body>
 
 </html>
