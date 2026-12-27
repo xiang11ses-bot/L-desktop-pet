@@ -2,10 +2,26 @@
 <html lang="zh-Hans">
 <head>
 <meta charset="utf-8">
-<meta name="l-version" content="20261226-107">
+<meta name="l-version" content="20261226-108">
 <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#7d8087">
+<style id="na129BootCss">html.na129boot #homeScreen{visibility:hidden!important}</style>
+<script id="na129Boot">
+/* na129 進站:主程式渲染完前藏靜態舊桌面(不閃舊界面),渲染完兩幀後才露。 */
+(function(){try{
+document.documentElement.classList.add('na129boot');
+var t0=Date.now();
+var iv=setInterval(function(){
+ if(window.__appReady){clearInterval(iv);
+  requestAnimationFrame(function(){requestAnimationFrame(function(){
+   document.documentElement.classList.remove('na129boot')})})}
+ else if(Date.now()-t0>15000){clearInterval(iv);
+  document.documentElement.classList.remove('na129boot')}
+},50);
+window.__na129boot=1;
+}catch(e){}})();
+</script>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <style>/* 開屏關鍵 CSS 放最前：載入第一幀就是壁紙同色底，不閃白 */
@@ -3999,7 +4015,7 @@ prefetchPin();
  * 锁屏/密码盘不挡更新（刷新后仍是锁屏，无数据丢失）；只有解锁后正在打字才短暂延后。
  * 发版一起 bump：sw.js VERSION、L_SW_VER、meta l-version＋L_VERSION、L_MAIN_END。 */
 (function(){
-var L_VERSION='20261226-107',L_SW_VER=199;
+var L_VERSION='20261226-108',L_SW_VER=200;
 var checking=false,pendingVer=null,pendingForce=false,updTimer=null,regRef=null,lastCheck=0,reloading=false,composing=false,busySince=0;
 var bootAt=Date.now(),hiddenAt=0,returnUntil=0,userTouched=false,lastTouchAt=0;function markTouchedL(){userTouched=true;lastTouchAt=Date.now()}['pointerdown','touchstart','keydown','wheel','scroll'].forEach(function(ev){document.addEventListener(ev,markTouchedL,{capture:true,passive:true})});function canApplyL(force){try{var _pe=document.getElementById('pinEntry');if(_pe&&!_pe.classList.contains('hidden'))return false;if(window.__earlyPin)return false;var _lk=document.getElementById('lockScreen');if(_lk&&!_lk.classList.contains('hidden')&&window.__lockTapQueued)return false}catch(e){}return true}
 function saveDrafts(key){try{var out=[];document.querySelectorAll('input,textarea,[contenteditable="true"]').forEach(function(el,i){var v=(el.value!=null?el.value:el.textContent)||'';if(!String(v).trim())return;if(el.tagName==='INPUT'&&['text','search','tel','url','email','number',''].indexOf(el.type||'')<0)return;out.push({id:el.id||'',i:i,v:String(v)})});if(out.length)sessionStorage.setItem(key,JSON.stringify(out));else sessionStorage.removeItem(key)}catch(e){}}
@@ -42035,7 +42051,45 @@ window.__na126={cfg:derived,tick:tick};
 </script>
 <!--NA126-END-->
 
-<!--L_MAIN_END_20261226-107-->
+<!--NA129-START-->
+<style id="naFix129Css">
+#cardTopTabs{position:sticky!important;z-index:30!important;background:#f7f8fa!important;box-shadow:0 1px 0 rgba(0,0,0,.05)}
+</style>
+<script id="naFix129">
+/* naFix129 字卡管理顶部标签排固定:
+   原 bar 虽 position:sticky;top:0,但无底色、按钮间隙与下 padding 全透明,
+   且 sticky 的 top 以滚动容器 content box 为准,app-body 上 padding 那条带
+   内容会从按钮上方透出来,看起来像漂浮遮内容。
+   修:实底色(取设置页背景)+ top 顶到滚动容器 padding 之上(-paddingTop),
+   左右负 margin 铺满容器宽,padding 补回;bar 仍在流内,静止时不遮内容,
+   滚动时内容从实底下过。cardTopRender 每次重写 cssText,故定时兜底重套。 */
+(function(){try{
+function fix(){
+ try{
+  var bar=document.getElementById('cardTopTabs');if(!bar)return;
+  var bd=document.querySelector('#settingsScreen .app-body');
+  var pt=14,pl=14,pr=14;
+  if(bd){var cs=getComputedStyle(bd);
+   pt=parseFloat(cs.paddingTop)||0;pl=parseFloat(cs.paddingLeft)||0;pr=parseFloat(cs.paddingRight)||0;}
+  var bg='#f7f8fa';
+  var scr=document.getElementById('settingsScreen');
+  if(scr){var b=getComputedStyle(scr).backgroundColor;
+   if(b&&b!=='rgba(0, 0, 0, 0)'&&b!=='transparent')bg=b;}
+  var want='display:flex;gap:8px;position:sticky;top:'+(-pt)+'px;z-index:30;'+
+   'margin:0 '+(-pr)+'px 0 '+(-pl)+'px;'+
+   'padding:10px '+(pr+2)+'px 10px '+(pl+2)+'px;'+
+   'background:'+bg+';box-shadow:0 1px 0 rgba(0,0,0,.05);'+
+   'overflow-x:auto;scrollbar-width:none;box-sizing:border-box';
+  if(bar.dataset.na129!==want||bar.style.top!==(-pt)+'px'||bar.style.zIndex!=='30'||!bar.style.backgroundColor){
+   bar.style.cssText=want;bar.dataset.na129=want}
+ }catch(e){}
+}
+setInterval(fix,300);fix();
+window.__na129={fix:fix};
+}catch(e){}})();
+</script>
+<!--NA129-END-->
+<!--L_MAIN_END_20261226-108-->
 </body>
 
 </html>
