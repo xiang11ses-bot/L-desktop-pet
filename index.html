@@ -2,7 +2,7 @@
 <html lang="zh-Hans">
 <head>
 <meta charset="utf-8">
-<meta name="l-version" content="20261226-138">
+<meta name="l-version" content="20261226-139">
 <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#7d8087">
@@ -292,6 +292,41 @@ window.__na159={rescue:rescue,enter:enter,tick:tick,readHash:readHash};
 }catch(e){try{console.error('na159',e)}catch(_){}}})();
 </script>
 <!--NA159-END-->
+<!--NA160-START-->
+<script>/* na160 舊版進不去無法更新根除(頁面側)。
+   死結:更新套用被鎖屏擋(canApply 看到 lockScreen 就只彈藥丸),
+   鎖屏卡住的人新版下載好也永遠換不上;存儲被舊外殼快取吃滿時
+   本地存儲寫入失敗、寫新殼也失敗,一起卡死。
+   本模組:開站清掉舊版外殼快取只留當前版(騰存儲,不碰用戶資料);
+   鎖屏久卡且有待更新藥丸就直接點它套用,不等進站。 */
+(function(){try{
+ function purgeOldShells160(){try{
+  if(!window.caches||!caches.keys)return;
+  var keepV='v'+(window.SY_SW_VER||window.L_SW_VER||'');
+  caches.keys().then(function(keys){(keys||[]).forEach(function(k){
+   if(!/^(pocket-companion|l-companion)-v\d+$/.test(k))return;
+   if(k.slice(k.lastIndexOf('-')+1)===keepV)return;
+   caches.delete(k).catch(function(){});
+  })}).catch(function(){});
+ }catch(e){}}
+ if(document.readyState==='complete')setTimeout(purgeOldShells160,1500);
+ else window.addEventListener('load',function(){setTimeout(purgeOldShells160,1500)});
+ var lockSince160=0;
+ setInterval(function(){try{
+  var lk=document.getElementById('lockScreen');
+  var locked=lk&&!lk.classList.contains('hidden');
+  if(!locked){lockSince160=0;return}
+  if(!lockSince160)lockSince160=Date.now();
+  if(Date.now()-lockSince160<10000)return;
+  var pe=document.getElementById('pinEntry');
+  if(pe&&!pe.classList.contains('hidden'))return; /* 正在輸密碼不打斷 */
+  var pill=document.getElementById('syUpdPill')||document.querySelector('[id*="UpdPill"],[class*="upd-pill"]');
+  if(pill&&!pill.disabled&&pill.offsetParent!==null){lockSince160=Date.now();pill.click()}
+ }catch(e){}},2000);
+ window.__na160={purge:purgeOldShells160};
+}catch(e){}})();
+</script>
+<!--NA160-END-->
 
 
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -4287,7 +4322,7 @@ prefetchPin();
  * 锁屏/密码盘不挡更新（刷新后仍是锁屏，无数据丢失）；只有解锁后正在打字才短暂延后。
  * 发版一起 bump：sw.js VERSION、L_SW_VER、meta l-version＋L_VERSION、L_MAIN_END。 */
 (function(){
-var L_VERSION='20261226-138',L_SW_VER=230;
+var L_VERSION='20261226-139',L_SW_VER=231;
 var checking=false,pendingVer=null,pendingForce=false,updTimer=null,regRef=null,lastCheck=0,reloading=false,composing=false,busySince=0;
 var bootAt=Date.now(),hiddenAt=0,returnUntil=0,userTouched=false,lastTouchAt=0;
 function autoUpd153(){try{return localStorage.getItem('auto_update_pref_v1')!=='0'}catch(e){return true}} /* -153 自動更新開關，預設開 */function markTouchedL(){userTouched=true;lastTouchAt=Date.now()}['pointerdown','touchstart','keydown','wheel','scroll'].forEach(function(ev){document.addEventListener(ev,markTouchedL,{capture:true,passive:true})});function canApplyL(force){try{var _pe=document.getElementById('pinEntry');if(_pe&&!_pe.classList.contains('hidden'))return false;if(window.__earlyPin)return false;var _lk=document.getElementById('lockScreen');if(_lk&&!_lk.classList.contains('hidden')&&window.__lockTapQueued)return false}catch(e){}return true}
@@ -50727,7 +50762,7 @@ window.__na158={clearBlockers:clearBlockers,rescueUnlock:rescueUnlock,
 }catch(e){try{console.error('na158',e)}catch(_){}}})();
 </script>
 <!--NA158-END-->
-<!--L_MAIN_END_20261226-138-->
+<!--L_MAIN_END_20261226-139-->
 </body>
 
 </html>
