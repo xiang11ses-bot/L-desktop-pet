@@ -2,7 +2,7 @@
 <html lang="zh-Hans">
 <head>
 <meta charset="utf-8">
-<meta name="l-version" content="20261226-132">
+<meta name="l-version" content="20261226-133">
 <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#7d8087">
@@ -22,6 +22,90 @@ var iv=setInterval(function(){
 window.__na129boot=1;
 }catch(e){}})();
 </script>
+<style id="na154SwitchCss">
+/* -154 自動更新開關可見可點：原 .switch 樣式只在 #periodScreen 內，設定頁開關沒尺寸沒圓鈕看不見 */
+#autoUpdRow153{display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--bg,#f6f7f9);border-radius:16px;padding:10px 10px 10px 16px;margin:10px 0}
+#autoUpdRow153 .t{font-size:14.5px;font-weight:600}
+#autoUpdRow153 .d{font-size:12px;color:var(--sub,#8a8f98);margin-top:2px;line-height:1.5}
+#autoUpdSwitch153{width:52px;height:32px;min-width:52px;border:0;border-radius:999px;background:#d8dbe0;position:relative;flex:none;padding:0;cursor:pointer;pointer-events:auto;-webkit-tap-highlight-color:transparent;transition:background .2s}
+#autoUpdSwitch153::after{content:"";position:absolute;top:3px;left:3px;width:26px;height:26px;border-radius:50%;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.18);transition:left .2s}
+#autoUpdSwitch153[aria-checked="true"]{background:#7d6ba3}
+#autoUpdSwitch153[aria-checked="true"]::after{left:23px}
+</style>
+<script id="na154Boot">
+/* na154 進站卡58%/白屏根除：封面只在真界面（登入門/鎖屏/任一Screen）可見後才撤；
+   主程式已就緒但界面被藏住時救回鎖屏/桌面；封面被提前撤掉而無界面時立刻拉回封面，
+   絕不裸白。修復拉取每版最多自動一次，之後停在可點封面手動重試，不循環。 */
+(function(){
+var t0=Date.now(),repaired=false,entered=false;
+function el(id){return document.getElementById(id)}
+function vis(x){if(!x)return false;try{var cs=getComputedStyle(x);if(cs.display==='none'||cs.visibility==='hidden'||cs.opacity==='0')return false;var r=x.getBoundingClientRect();return r.width>0&&r.height>0}catch(e){return false}}
+function uiVisible(){
+ var g=el('syGate');if(vis(g)&&!g.classList.contains('sy-gate-hide'))return true;
+ var l=el('lockScreen');if(vis(l)&&!l.classList.contains('hidden'))return true;
+ try{var ss=document.querySelectorAll('.screen,[id$="Screen"],.nb-overlay');for(var i=0;i<ss.length;i++){if(ss[i].id!=='lockScreen'&&vis(ss[i]))return true}}catch(e){}
+ return false}
+function showCover(){
+ try{document.documentElement.classList.remove('sy-ready')}catch(e){}
+ var sp=el('sySplash');
+ if(sp){sp.style.display='';sp.classList.remove('sy-fade');sp.style.pointerEvents='';window.__xzSplashPending=true;return}
+ var l=el('lockScreen');if(l){l.classList.remove('hidden');l.classList.remove('booting')}}
+function hideCover(){
+ var sp=el('sySplash');if(!sp||sp.style.display==='none')return;
+ sp.classList.add('sy-fade');sp.style.pointerEvents='none';
+ setTimeout(function(){if(uiVisible()){sp.style.display='none';window.__xzSplashPending=false}else showCover()},520)}
+function ensureUI(){
+ /* 主程式說就緒卻沒界面：多半鎖屏還掛 booting、桌面被 na129 藏住或沒 active。
+    只救界面可見性，不動資料/布局。 */
+ try{document.documentElement.classList.remove('na129boot')}catch(e){}
+ var g=el('syGate');
+ if(g&&!window.__syGatePassed&&g.classList.contains('sy-gate-hide')){g.classList.remove('sy-gate-hide');if(uiVisible())return true}
+ var l=el('lockScreen');
+ if(l&&!l.classList.contains('hidden')){l.classList.remove('booting');if(uiVisible())return true}
+ var h=el('homeScreen');
+ if(h){
+  if(typeof window.setScreen==='function'){try{window.setScreen('homeScreen')}catch(e){}}
+  if(!uiVisible()){h.classList.add('active');try{if(getComputedStyle(h).display==='none')h.style.display='flex'}catch(e){}h.style.visibility='visible'}
+ }
+ return uiVisible()}
+function hint(t){var h=el('syLoadHint');if(h){window.__syHintLock=1;h.textContent=t}}
+function repairOnce(){
+ if(repaired||uiVisible())return;repaired=true;
+ var key='na154_repair_'+(window.SY_VERSION||window.L_VERSION||'');
+ try{if(sessionStorage.getItem(key)==='1'){hint('载入还没成功，点封面重新载入');var sp=el('sySplash');if(sp)sp.onclick=function(){try{sessionStorage.removeItem(key)}catch(e){}repaired=false;repairOnce()};return}
+ sessionStorage.setItem(key,'1')}catch(e){}
+ showCover();hint('正在重新载入私屿…');
+ if(typeof window.__syRepairLoad==='function'){window.__syRepairLoad();return}
+ /* 自用：無直拉修復，封面（鎖屏）留著，點任意處手動重開一次，不自動循環刷新 */
+ hint('载入还没成功，点封面重新载入');
+ var l=el('lockScreen');if(l)l.onclick=function(){try{sessionStorage.removeItem(key)}catch(e){}location.reload()}}
+function tick(){
+ try{
+  if(window.__na153&&!document.getElementById('autoUpdSwitch153'))window.__na153.install(); /* -154 開關被重繪掉就裝回 */
+  if(uiVisible()){
+   entered=true;window.__syBooted=1;
+   try{document.documentElement.classList.add('sy-ready')}catch(e){}
+   var sp=el('sySplash');
+   if(sp&&sp.style.display!=='none'&&(window.__syEnterPending||window.__appReady||el('syGate')&&vis(el('syGate')))){window.__syEnterPending=0;hideCover()}
+   return}
+  /* 無真界面：封面必須在，絕不裸白 */
+  var sp2=el('sySplash');
+  if(sp2&&(sp2.style.display==='none'||sp2.classList.contains('sy-fade')))showCover();
+  if(window.__appReady){
+   if(ensureUI()){entered=true;window.__syBooted=1;if(window.__syEnterPending){window.__syEnterPending=0;hideCover()}return}
+   showCover();
+   if(Date.now()-t0>9000)repairOnce();
+   return}
+  if(Date.now()-t0>7000)hint('正在载入，请稍候…');
+  if(Date.now()-t0>18000)repairOnce();
+ }catch(e){}
+}
+window.__na154={uiVisible:uiVisible,ensureUI:ensureUI,showCover:showCover,tick:tick};
+setInterval(tick,400);tick();
+})();
+</script>
+<!--NA154-END-->
+
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <style>/* 開屏關鍵 CSS 放最前：載入第一幀就是壁紙同色底，不閃白 */
@@ -4015,7 +4099,7 @@ prefetchPin();
  * 锁屏/密码盘不挡更新（刷新后仍是锁屏，无数据丢失）；只有解锁后正在打字才短暂延后。
  * 发版一起 bump：sw.js VERSION、L_SW_VER、meta l-version＋L_VERSION、L_MAIN_END。 */
 (function(){
-var L_VERSION='20261226-132',L_SW_VER=224;
+var L_VERSION='20261226-133',L_SW_VER=225;
 var checking=false,pendingVer=null,pendingForce=false,updTimer=null,regRef=null,lastCheck=0,reloading=false,composing=false,busySince=0;
 var bootAt=Date.now(),hiddenAt=0,returnUntil=0,userTouched=false,lastTouchAt=0;
 function autoUpd153(){try{return localStorage.getItem('auto_update_pref_v1')!=='0'}catch(e){return true}} /* -153 自動更新開關，預設開 */function markTouchedL(){userTouched=true;lastTouchAt=Date.now()}['pointerdown','touchstart','keydown','wheel','scroll'].forEach(function(ev){document.addEventListener(ev,markTouchedL,{capture:true,passive:true})});function canApplyL(force){try{var _pe=document.getElementById('pinEntry');if(_pe&&!_pe.classList.contains('hidden'))return false;if(window.__earlyPin)return false;var _lk=document.getElementById('lockScreen');if(_lk&&!_lk.classList.contains('hidden')&&window.__lockTapQueued)return false}catch(e){}return true}
@@ -49701,7 +49785,7 @@ window.__na153={get:get153,set:set153,install:install153,sync:syncCache153};
 
 
 
-<!--L_MAIN_END_20261226-132-->
+<!--L_MAIN_END_20261226-133-->
 </body>
 
 </html>
