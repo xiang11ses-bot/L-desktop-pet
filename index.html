@@ -2,7 +2,7 @@
 <html lang="zh-Hans">
 <head>
 <meta charset="utf-8">
-<meta name="l-version" content="20261226-131">
+<meta name="l-version" content="20261226-132">
 <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#7d8087">
@@ -4015,9 +4015,10 @@ prefetchPin();
  * 锁屏/密码盘不挡更新（刷新后仍是锁屏，无数据丢失）；只有解锁后正在打字才短暂延后。
  * 发版一起 bump：sw.js VERSION、L_SW_VER、meta l-version＋L_VERSION、L_MAIN_END。 */
 (function(){
-var L_VERSION='20261226-131',L_SW_VER=223;
+var L_VERSION='20261226-132',L_SW_VER=224;
 var checking=false,pendingVer=null,pendingForce=false,updTimer=null,regRef=null,lastCheck=0,reloading=false,composing=false,busySince=0;
-var bootAt=Date.now(),hiddenAt=0,returnUntil=0,userTouched=false,lastTouchAt=0;function markTouchedL(){userTouched=true;lastTouchAt=Date.now()}['pointerdown','touchstart','keydown','wheel','scroll'].forEach(function(ev){document.addEventListener(ev,markTouchedL,{capture:true,passive:true})});function canApplyL(force){try{var _pe=document.getElementById('pinEntry');if(_pe&&!_pe.classList.contains('hidden'))return false;if(window.__earlyPin)return false;var _lk=document.getElementById('lockScreen');if(_lk&&!_lk.classList.contains('hidden')&&window.__lockTapQueued)return false}catch(e){}return true}
+var bootAt=Date.now(),hiddenAt=0,returnUntil=0,userTouched=false,lastTouchAt=0;
+function autoUpd153(){try{return localStorage.getItem('auto_update_pref_v1')!=='0'}catch(e){return true}} /* -153 自動更新開關，預設開 */function markTouchedL(){userTouched=true;lastTouchAt=Date.now()}['pointerdown','touchstart','keydown','wheel','scroll'].forEach(function(ev){document.addEventListener(ev,markTouchedL,{capture:true,passive:true})});function canApplyL(force){try{var _pe=document.getElementById('pinEntry');if(_pe&&!_pe.classList.contains('hidden'))return false;if(window.__earlyPin)return false;var _lk=document.getElementById('lockScreen');if(_lk&&!_lk.classList.contains('hidden')&&window.__lockTapQueued)return false}catch(e){}return true}
 function saveDrafts(key){try{var out=[];document.querySelectorAll('input,textarea,[contenteditable="true"]').forEach(function(el,i){var v=(el.value!=null?el.value:el.textContent)||'';if(!String(v).trim())return;if(el.tagName==='INPUT'&&['text','search','tel','url','email','number',''].indexOf(el.type||'')<0)return;out.push({id:el.id||'',i:i,v:String(v)})});if(out.length)sessionStorage.setItem(key,JSON.stringify(out));else sessionStorage.removeItem(key)}catch(e){}}
 function restoreDrafts(key){try{var out=JSON.parse(sessionStorage.getItem(key)||'[]');if(!out.length)return;var tries=0;var iv=setInterval(function(){tries++;var els=document.querySelectorAll('input,textarea,[contenteditable="true"]');var left=0;out.forEach(function(d){var el=(d.id&&document.getElementById(d.id))||els[d.i];if(!el)return;var cur=(el.value!=null?el.value:el.textContent)||'';if(!String(cur).trim()){if(el.value!=null)el.value=d.v;else el.textContent=d.v;try{el.dispatchEvent(new Event('input',{bubbles:true}))}catch(e){}}else if(cur!==d.v)left++});if(tries>=10||!left){clearInterval(iv);sessionStorage.removeItem(key)}},400)}catch(e){}}
 restoreDrafts('l_upd_drafts');
@@ -4054,7 +4055,7 @@ saveDrafts('l_upd_drafts');setTimeout(function(){forceReload(v)},80);
 setTimeout(function(){reloading=false;banner('更新还没刷过去',true)},9000)}
 var waitingVer=null,stallTimer=null;
 function callActiveL(){try{var d=JSON.parse(localStorage.getItem('l_call_active')||'null');if(d&&d.started)return true;var ids=['fullCall','videoCall','miniCall','incomingCall'];for(var i=0;i<ids.length;i++){var e=document.getElementById(ids[i]);if(e&&!e.classList.contains('hidden'))return true}}catch(e){}return false}
-function maybeReload(v,force){if(!v||reloading||!isNewer(v))return;pendingVer=v;if(force)pendingForce=true;if(!force&&userTouched){banner('新版本已下好',true,'upd'+v);return}
+function maybeReload(v,force){if(!v||reloading||!isNewer(v))return;pendingVer=v;if(!force&&!autoUpd153())return; /* -153 不彈條不刷新 */if(force)pendingForce=true;if(!force&&userTouched){banner('新版本已下好',true,'upd'+v);return}
 if(!force&&callActiveL()){clearTimeout(updTimer);updTimer=setTimeout(function(){maybeReload(pendingVer,pendingForce)},15000);return}
 if(waitingVer===v&&!force)return;
 var g=guard(v),now=Date.now(),elapsed=now-(g.at||0);
@@ -4090,6 +4091,7 @@ var step=function(){return rd.read().then(function(x){if(x.done||buf.length>2048
 buf+=dec?dec.decode(x.value,{stream:true}):String.fromCharCode.apply(null,x.value);return step()})};return step()}
 return r.text().then(function(t){return t.slice(0,2048)})})}
 function checkUpdate(manual,retry){
+if(!manual&&!autoUpd153())return Promise.resolve(null); /* -153 不自動檢查 */
 if(typeof fetch==='undefined'||!/^https?:$/.test(location.protocol))return Promise.resolve(null);
 if(document.hidden&&!manual)return Promise.resolve(null);
 var now=Date.now();if(checking){if(manual)banner('正在检查更新…');return Promise.resolve(null)}
@@ -4110,7 +4112,7 @@ if(manual)banner(v?'已经是最新版了':'检查更新失败，读不到服务
 return v}).catch(function(e){return fail(e&&e.message?e.message:String(e||'网络异常'))})}
 window.__lUpdate={version:L_VERSION,swVer:L_SW_VER,check:checkUpdate,maybeReload:maybeReload,busy:busy,lockVisible:lockVisible,pending:function(){return pendingVer},isNewer:isNewer,guard:guard};
 document.addEventListener('DOMContentLoaded',function(){try{var e=document.getElementById('lVerInfo');if(e)e.textContent='当前版本：'+L_VERSION}catch(_){}});
-document.addEventListener('visibilitychange',function(){if(document.hidden){hiddenAt=Date.now();return}if(hiddenAt&&Date.now()-hiddenAt>=45000){userTouched=false;lastTouchAt=0;returnUntil=Date.now()+20000}hiddenAt=0;if(pendingVer&&isNewer(pendingVer)){banner('新版本已下好',true,'upd'+pendingVer)}checkUpdate()});
+document.addEventListener('visibilitychange',function(){if(document.hidden){hiddenAt=Date.now();return}if(hiddenAt&&Date.now()-hiddenAt>=45000){userTouched=false;lastTouchAt=0;returnUntil=Date.now()+20000}hiddenAt=0;if(pendingVer&&isNewer(pendingVer)&&autoUpd153()){banner('新版本已下好',true,'upd'+pendingVer)}checkUpdate()});
 window.addEventListener('pageshow',function(){checkUpdate()});
 window.addEventListener('focus',function(){checkUpdate()});
 window.addEventListener('online',function(){checkUpdate()});
@@ -4124,8 +4126,8 @@ else if(d.type==='SHELL_UPDATED'&&d.shellVersion)maybeReload('web'+d.shellVersio
 navigator.serviceWorker.addEventListener('controllerchange',function(){
 if(hadController){if(pendingVer&&isNewer(pendingVer))maybeReload(pendingVer,pendingForce);else checkUpdate()}hadController=true});
 navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).then(function(r){regRef=r;
-try{r.update()}catch(_){}
-if(r.waiting){try{r.waiting.postMessage({type:'SKIP_WAITING'})}catch(_){}}
+if(autoUpd153()){try{r.update()}catch(_){}}
+if(r.waiting&&autoUpd153()){try{r.waiting.postMessage({type:'SKIP_WAITING'})}catch(_){}}
 r.addEventListener('updatefound',function(){var w=r.installing;
 if(w)w.addEventListener('statechange',function(){if(w.state==='installed'&&navigator.serviceWorker.controller)checkUpdate()})});
 setTimeout(function(){checkUpdate()},0)}).catch(function(){setTimeout(function(){checkUpdate()},0)});
@@ -4505,7 +4507,7 @@ setTimeout(function(){checkUpdate()},0)}).catch(function(){setTimeout(function()
 <div id="wgtMoreBox"></div>
 </div>
 <div class="set-sec hidden" id="sec-huohua"></div>
-<div class="set-sec hidden" id="sec-data"><div class="settings-card"><h3>数据管理与备份</h3><p>将所有 APP 数据、设置、图片素材及立绘一起备份为 JSON。备份可能包含个人聊天、账号设置等资料，请妥善保管。导入会替换当前 APP 数据，请先确认。</p><div class="backup-actions"><button class="pri" id="exportFullBackup">⬇ 导出完整备份</button><button id="chooseFullBackup">⬆ 导入备份</button><button id="mergeChatBackup">🔀 合并旧备份（补缺不覆盖）</button></div><input id="fullBackupInput" type="file" accept=".json,application/json" style="display:none"><input id="mergeChatInput" type="file" accept=".json,application/json" style="display:none"><p class="subnote" style="margin-top:8px">「合并旧备份」：把旧备份里缺少的聊天、商城订单（物流卡片）、转账/红包/亲属卡明细，以及聊天用到的图片、视频一起补回来；已有的记录和当前余额、设置都不会被覆盖。</p><div id="backupStatus" class="subnote" style="margin-top:10px">尚未执行备份操作</div></div><div class="settings-card" style="margin-top:12px"><h3>网络与本地数据状态</h3><div id="offStatus" class="subnote" style="white-space:pre-line">检测中…</div><div class="backup-actions"><button id="offPersist">申请持久化存储</button><button id="offCheck">检查本地数据</button></div></div><div class="settings-card" style="margin-top:12px"><h3>网站更新</h3><div class="subnote" id="lVerInfo">当前版本：20261226-60</div><div class="backup-actions"><button id="lCheckUpdate">检查更新</button></div><div class="subnote">打开网站和切回前台时会自动检查，停留时每 5 分钟也会检查；有新版下载好会自动刷新一次，不用自己反复刷新。不要清浏览器网站数据，会删掉聊天记录和语音库。</div></div></div>
+<div class="set-sec hidden" id="sec-data"><div class="settings-card"><h3>数据管理与备份</h3><p>将所有 APP 数据、设置、图片素材及立绘一起备份为 JSON。备份可能包含个人聊天、账号设置等资料，请妥善保管。导入会替换当前 APP 数据，请先确认。</p><div class="backup-actions"><button class="pri" id="exportFullBackup">⬇ 导出完整备份</button><button id="chooseFullBackup">⬆ 导入备份</button><button id="mergeChatBackup">🔀 合并旧备份（补缺不覆盖）</button></div><input id="fullBackupInput" type="file" accept=".json,application/json" style="display:none"><input id="mergeChatInput" type="file" accept=".json,application/json" style="display:none"><p class="subnote" style="margin-top:8px">「合并旧备份」：把旧备份里缺少的聊天、商城订单（物流卡片）、转账/红包/亲属卡明细，以及聊天用到的图片、视频一起补回来；已有的记录和当前余额、设置都不会被覆盖。</p><div id="backupStatus" class="subnote" style="margin-top:10px">尚未执行备份操作</div></div><div class="settings-card" style="margin-top:12px"><h3>网络与本地数据状态</h3><div id="offStatus" class="subnote" style="white-space:pre-line">检测中…</div><div class="backup-actions"><button id="offPersist">申请持久化存储</button><button id="offCheck">检查本地数据</button></div></div><div class="settings-card" style="margin-top:12px"><h3>网站更新</h3><div class="subnote" id="lVerInfo">当前版本：20261226-60</div><div class="backup-actions"><button id="lCheckUpdate">检查更新</button></div><div class="subnote">自动更新打开时，有新版会自动下载并提示；关掉后不会自己弹出、不会中途刷新，想更新时自己点上面的「检查更新」。不要清浏览器网站数据，会删掉聊天记录和语音库。</div></div></div>
 <!-- 机率 -->
 <div class="set-sec hidden" id="sec-voicelib">
 <div class="settings-card">
@@ -49626,6 +49628,67 @@ window.__na152={cgCamera:cg152Camera,enforce:enforce152,
 }catch(e){try{console.error('na152',e)}catch(_){}}})();
 </script>
 <!--NA152-END-->
+<script>
+/* na153 自動更新開關：預設開。關閉後不自動彈更新條/藥丸、不自動刷新、不背景換殼；
+   使用者自己到 設定→網站更新 按「检查更新」才更新（手動路徑不受開關影響）。
+   偏好存 localStorage（頁面早期更新腳本讀）+ Cache（SW 讀，擋背景換殼）。 */
+(function(){try{
+var KEY='auto_update_pref_v1';
+function get153(){try{return localStorage.getItem(KEY)!=='0'}catch(e){return true}}
+function syncCache153(on){
+ try{
+  if(!window.caches)return Promise.resolve(false);
+  return caches.open('sy-update-pref153').then(function(c){
+   return c.put('./__auto_update',new Response(on?'1':'0',{headers:{'Content-Type':'text/plain'}}));
+  }).then(function(){return true}).catch(function(){return false});
+ }catch(e){return Promise.resolve(false)}
+}
+function set153(on){
+ try{localStorage.setItem(KEY,on?'1':'0')}catch(e){}
+ syncCache153(on);
+ if(!on){
+  ['syUpdPill','syApkUpdateBar'].forEach(function(id){var el=document.getElementById(id);if(el)el.remove()});
+  var b=document.getElementById('lUpdBanner');if(b)b.style.display='none';
+ }
+ render153();
+ return on;
+}
+function render153(){
+ var sw=document.getElementById('autoUpdSwitch153');
+ if(sw)sw.setAttribute('aria-checked',get153()?'true':'false');
+ var note=document.getElementById('autoUpdNote153');
+ if(note)note.textContent=get153()
+  ?'有新版时会自动下载并提示更新。'
+  :'已关闭自动更新：不会自己弹出更新、不会中途刷新。想更新时到这里点「检查更新」。';
+}
+function install153(){
+ var btn=document.getElementById('syCheckUpdate')||document.getElementById('lCheckUpdate');
+ if(!btn)return false;
+ if(document.getElementById('autoUpdSwitch153')){render153();return true}
+ var card=btn.closest?btn.closest('.settings-card'):null;
+ if(!card)return false;
+ var row=document.createElement('div');
+ row.className='switch-row';row.id='autoUpdRow153';row.style.margin='10px 0';
+ row.innerHTML='<div><div class="t">自动更新</div><div class="d" id="autoUpdNote153"></div></div>'+
+  '<button type="button" class="switch" id="autoUpdSwitch153" role="switch" aria-checked="true" aria-label="自动更新"></button>';
+ var actions=btn.closest?btn.closest('.backup-actions'):null;
+ if(actions&&actions.parentNode===card)card.insertBefore(row,actions);
+ else card.appendChild(row);
+ document.getElementById('autoUpdSwitch153').addEventListener('click',function(){
+  var on=set153(!get153());
+  try{if(typeof toast==='function')toast(on?'自动更新已打开':'自动更新已关闭，想更新时到设置点检查更新')}catch(e){}
+ });
+ render153();
+ return true;
+}
+syncCache153(get153());
+if(!install153()){
+ var tries=0,iv=setInterval(function(){tries++;if(install153()||tries>40)clearInterval(iv)},500);
+}
+window.__na153={get:get153,set:set153,install:install153,sync:syncCache153};
+}catch(e){try{console.error('na153',e)}catch(_){}}})();
+</script>
+<!--NA153-END-->
 
 
 
@@ -49638,7 +49701,7 @@ window.__na152={cgCamera:cg152Camera,enforce:enforce152,
 
 
 
-<!--L_MAIN_END_20261226-131-->
+<!--L_MAIN_END_20261226-132-->
 </body>
 
 </html>

@@ -2,8 +2,8 @@
 /* L · Pocket Companion — Service Worker（离线优先 · 安全更新）
  * 改了 sw.js 本身或想强制所有设备换新缓存时，把 VERSION 加 1 即可。
  * 发版四件套一起 bump：本文件 VERSION、index 的 L_SW_VER、meta l-version＋L_VERSION、index 尾部 L_MAIN_END 标记。 */
-const VERSION='v223';
-const SHELL_VER='20261226-131';
+const VERSION='v224';
+const SHELL_VER='20261226-132';
 const BAD_SHELLS=['20261226-87']; /* -87 開站即無限遞迴崩潰，絕不再餵給頁面，走救援頁直拉新殼 */ /* 與 index meta l-version 一起 bump；安裝時核對，CDN 還沒同步到新 index 就不把舊外殼裝成新版 */
 const CACHE='l-companion-'+VERSION;          // 程序外壳（随版本更换）
 const RUNTIME='l-companion-runtime';         // 运行时资源（图片、字体等，跨版本保留）
@@ -55,7 +55,9 @@ async function cachedShellInfo(){
   if(best){try{await best.cache.put('./__l_shell_ver',new Response(JSON.stringify({ver:best.ver,ok:1})))}catch(_){}
    return{res:best.res,ver:best.ver,own:best.own}}}catch(_){}
  return null}
+async function autoUpd153(){try{const c=await caches.open('sy-update-pref153');const r=await c.match('./__auto_update');if(!r)return true;return (await r.text())!=='0'}catch(_){return true}}
 async function ensureShell(){try{const info=await cachedShellInfo();
+if(info&&info.ver&&!BAD_SHELLS.includes(info.ver)&&!(await autoUpd153()))return; /* -153 關自動更新：不背景換殼，壞殼救援除外 */
  if(info&&info.ver&&verCmpSw(info.ver,SHELL_VER)>=0)return;
  const buf=await fetchShellBuf();const v=shellVerBuf(buf);
  if(!v||verCmpSw(v,SHELL_VER)<0)return; /* Pages 未同步就等下次；比自己新也收，不卡等號 */
