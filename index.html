@@ -2,7 +2,7 @@
 <html lang="zh-Hans">
 <head>
 <meta charset="utf-8">
-<meta name="l-version" content="20261226-172">
+<meta name="l-version" content="20261226-173">
 <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#7d8087">
@@ -825,7 +825,7 @@ html,body{background:#e9eaec var(--wallpaper,linear-gradient(150deg,#f5f6f8,#c8c
   for(var i=1;i<bs.length;i++)bs[i].remove();
  }catch(e){}}
  function tick(){try{
-  try{console.log('SIYU_CMD:bootAlive193:1')}catch(e){}
+  try{console.log('SIYU_CMD:bootAlive194:1')}catch(e){}
   if(latched&&window.__appReady&&Date.now()-t0>30000)return; /*184 entered+ready: no DOM scans in chat*/
   var sp=$('sySplash');
   if(window.__syEntered175)latched=1; /*175*/
@@ -4771,6 +4771,91 @@ textarea.cx-input{height:auto;min-height:42px;padding-top:10px;padding-bottom:10
 .cx-col:has(>img.cx-sticker){max-width:min(130px,38vw)!important}
 </style>
 <script>/*108-early-standee*/(function(){try{var off=false;var m=localStorage.getItem('l_home_standee');if(m==='0')off=true;else if(m!=='1'){var r=localStorage.getItem('l_free_layout_v1');if(r){var o=JSON.parse(r);if(o&&o.standee===0)off=true}}if(off)document.documentElement.classList.add('na-standee-off-early')}catch(e){}})();</script>
+
+<script id="syDeferred194">
+/*194 結構:功能模組延後載入單一權威。進站表面(開屏/門/鎖屏/桌面)先可點可打,
+  功能模組(text/plain)進站後空閒分片依原順序執行;點桌面APP先補齊全部,
+  功能不缺席;單模組拋錯隔離,不殺進站不擋後面模組。*/
+(function(){
+var queue=null,idx=0,startedAt=0,enteredAt=0,errors=[];
+window.__d194={errors:errors,get done(){return !!queue&&idx>=queue.length},get total(){return queue?queue.length:0},get ran(){return idx}};
+function collect(){if(queue)return;if(document.readyState==='loading')return;
+ queue=[].slice.call(document.querySelectorAll('script[type="text/plain"][data-d194]'));}
+function entered(){return !!(window.__syEntered175||window.__earlyUnlocked||window.__syGatePassed)}
+function gateUp(){var g=document.getElementById('syGate');
+ return !!(g&&!g.classList.contains('sy-gate-hide')&&g.style.display!=='none')}
+function pinUp(){var p=document.getElementById('pinEntry'),l=document.getElementById('lockScreen');
+ return !!(p&&l&&!p.classList.contains('hidden')&&!l.classList.contains('hidden'))}
+function typing(){var a=document.activeElement;
+ return !!(a&&(a.tagName==='INPUT'||a.tagName==='TEXTAREA'||a.isContentEditable))}
+function runOne(el){
+ try{var sc=document.createElement('script');sc.textContent=el.textContent;
+  (document.body||document.documentElement).appendChild(sc);sc.remove();}
+ catch(e){errors.push((el.id||el.getAttribute('data-d194')||'?')+':'+(e&&e.message||e))}
+}
+window.addEventListener('error',function(e){
+ if(window.__d194Running)errors.push(window.__d194Running+':'+(e.message||'error'));},true);
+function runSlice(){
+ collect();if(!queue||idx>=queue.length)return;
+ if(gateUp()||pinUp()||typing()){setTimeout(runSlice,300);return}
+ var t0=Date.now();
+ while(idx<queue.length){
+  var el=queue[idx++];window.__d194Running=el.id||el.getAttribute('data-d194');
+  runOne(el);window.__d194Running=null;
+  if(el.textContent.length>100000)break; /*大模組一個一片*/
+  if(Date.now()-t0>=40)break;
+ }
+ if(idx<queue.length){
+  if(window.requestIdleCallback)requestIdleCallback(function(){runSlice()},{timeout:600});
+  else setTimeout(runSlice,30);
+ }
+}
+window.__flushDeferred194=function(){
+ collect();if(!queue)return 0;var n=0;
+ while(idx<queue.length){var el=queue[idx++];window.__d194Running=el.id||el.getAttribute('data-d194');
+  runOne(el);window.__d194Running=null;n++}
+ return n;
+};
+document.addEventListener('pointerdown',function(e){
+ if(!entered())return;
+ var t=e.target;if(!t||!t.closest)return;
+ if(t.closest('#syGate,#pinEntry,#lockScreen,input,textarea,select'))return;
+ if(t.closest('[data-app]'))window.__flushDeferred194();
+},true);
+/*194 預設桌面:主程式未就緒時露的是靜態桌面,給真按鈕踢主程式,絕不存預設*/
+function kickPill(){
+ if(window.__appReady||!entered()||gateUp())return;
+ if(document.getElementById('syKick194'))return;
+ var d=document.createElement('button');d.id='syKick194';d.type='button';
+ d.textContent='正在载入你的界面…点这里进入';
+ d.style.cssText='position:fixed;left:50%;bottom:calc(28px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:2147483646;background:rgba(74,64,102,.94);color:#fff;font-size:14px;padding:11px 20px;border:0;border-radius:999px;white-space:nowrap;box-shadow:0 6px 24px rgba(0,0,0,.25)';
+ d.onclick=function(){
+  d.textContent='正在进入…';
+  var kicked=false;
+  try{if(window.__syKickMain187)kicked=window.__syKickMain187()}catch(_){}
+  setTimeout(function(){
+   if(window.__appReady){try{d.remove()}catch(_){}return}
+   d.textContent='还没好，点这里重试';
+   d.onclick=function(){try{sessionStorage.setItem('sy_kick194','1')}catch(_){}location.reload()};
+  },6000);
+ };
+ (document.body||document.documentElement).appendChild(d);
+ var iv=setInterval(function(){if(window.__appReady){clearInterval(iv);try{d.remove()}catch(_){}}},400);
+ setTimeout(function(){clearInterval(iv)},90000);
+}
+var poll=setInterval(function(){
+ collect();
+ if(entered()&&!enteredAt)enteredAt=Date.now();
+ if(entered()&&!window.__appReady&&enteredAt&&Date.now()-enteredAt>2500)kickPill();
+ if(queue&&entered()&&(window.__appReady||(enteredAt&&Date.now()-enteredAt>8000))){
+  clearInterval(poll);startedAt=Date.now();
+  if(window.requestIdleCallback)requestIdleCallback(function(){runSlice()},{timeout:1200});
+  else setTimeout(runSlice,200);
+ }
+},250);
+setTimeout(function(){clearInterval(poll)},180000);
+})();
+</script>
 </head>
 <body class="locked"><div id="iosTopEdge" aria-hidden="true"></div>
 <!-- 锁屏 -->
@@ -4894,7 +4979,7 @@ prefetchPin();
  * 锁屏/密码盘不挡更新（刷新后仍是锁屏，无数据丢失）；只有解锁后正在打字才短暂延后。
  * 发版一起 bump：sw.js VERSION、L_SW_VER、meta l-version＋L_VERSION、L_MAIN_END。 */
 (function(){
-var L_VERSION='20261226-172',L_SW_VER=264;
+var L_VERSION='20261226-173',L_SW_VER=265;
 var checking=false,pendingVer=null,pendingForce=false,updTimer=null,regRef=null,lastCheck=0,reloading=false,composing=false,busySince=0;
 var bootAt=Date.now(),hiddenAt=0,returnUntil=0,userTouched=false,lastTouchAt=0;
 function autoUpd153(){try{return localStorage.getItem('auto_update_pref_v1')!=='0'}catch(e){return true}} /* -153 自動更新開關，預設開 */function markTouchedL(){userTouched=true;lastTouchAt=Date.now()}['pointerdown','touchstart','keydown','wheel','scroll'].forEach(function(ev){document.addEventListener(ev,markTouchedL,{capture:true,passive:true})});function canApplyL(force){try{var _pe=document.getElementById('pinEntry');if(_pe&&!_pe.classList.contains('hidden'))return false;if(window.__earlyPin)return false;var _lk=document.getElementById('lockScreen');if(_lk&&!_lk.classList.contains('hidden')&&window.__lockTapQueued)return false}catch(e){}return true}
@@ -31955,7 +32040,7 @@ var naTries=0;var naIv=setInterval(function(){naTries++;if(naRegister()||naTries
 </style>
 <div class="na-root" id="naRoot" style="display:none"><div class="na_phone" id="na_phone"></div><button class="na-back" onclick="NA.close()" aria-label="返回桌面"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg></button></div>
 <script async src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script><!--192 地圖庫異步,unpkg慢/擋不許凍開屏鎖屏-->
-<script id="naModule">
+<script type="text/plain" data-d194="1" id="naModule">
 
 var na_APPS=[["home","全部预览","十一个"],["douyin","仿抖音","全屏影片"],["na_xhs","仿小红书","双列瀑布流"],["loc","地点","真地图"],["wx","天气","真天气"],["check","双向查岗","图片＋地点"],["emo","情绪条","横线往右涨"],["cook","一起下厨","他做给我吃"],["mix","一起调色","两个人玩"],["album","相簿","按日期存截图"],["food","外卖","他帮你点"],["store","站内商城","获取新APP"]];
 var na_menu=document.getElementById('na_menu'),na_phone=document.getElementById('na_phone');
@@ -37268,7 +37353,7 @@ na_boot();
 .na-root .dy-act,.na-root .dt-act{pointer-events:auto;cursor:pointer}
 #naDM{z-index:2147483000!important}
 </style>
-<script id="naFix88">
+<script type="text/plain" data-d194="1" id="naFix88">
 (function(){
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 window.na_openDM=function(app,cid){
@@ -37332,7 +37417,7 @@ window.na_xhsFolToggle=function(el){origXhsFol(el);var f=document.querySelector(
 #naDM button{cursor:pointer}
 .na-css-gear{position:absolute;top:calc(8px + env(safe-area-inset-top,0px));right:10px;z-index:60;width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.85);backdrop-filter:blur(8px);display:grid;place-items:center;font-size:17px;color:#555;box-shadow:0 2px 10px rgba(0,0,0,.12)}
 </style>
-<script id="naFix89">
+<script type="text/plain" data-d194="1" id="naFix89">
 (function(){
 function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 function toast(t){var e=document.createElement('div');e.textContent=t;e.style.cssText='position:absolute;left:50%;bottom:110px;transform:translateX(-50%);background:rgba(0,0,0,.78);color:#fff;padding:9px 16px;border-radius:999px;font-size:13px;z-index:2147483005;white-space:nowrap';(document.querySelector('.na-root')||document.body).appendChild(e);setTimeout(function(){e.remove()},2200)}
@@ -37594,7 +37679,7 @@ window.na_openDM=function(app,cid){
 })();
 </script>
 
-<script id="naFix89b">
+<script type="text/plain" data-d194="1" id="naFix89b">
 (function(){
 function cfg(app){try{if(typeof na_state!=='undefined'&&na_state){if(!na_state.dmCfg)na_state.dmCfg={};if(!na_state.dmCfg[app])na_state.dmCfg[app]={delayMin:3,delayMax:12,prob:85,burst:2};return na_state.dmCfg[app]}}catch(e){}return{delayMin:3,delayMax:12,prob:85,burst:2}}
 window.na_dmCfg=cfg;
@@ -37688,7 +37773,7 @@ setInterval(injectCfgRows,2500);
 })();
 </script>
 
-<script id="naFix89c">
+<script type="text/plain" data-d194="1" id="naFix89c">
 (function(){
 var sx=0,sy=0,tracking=false;
 function back(){
@@ -37733,7 +37818,7 @@ document.addEventListener('touchend',function(e){
 .na-root .xhs-stats{display:flex;gap:16px;align-items:baseline}
 .na-root .xhs-stats>span{display:inline-flex;align-items:baseline;gap:4px;white-space:nowrap}
 </style>
-<script id="naFix91">
+<script type="text/plain" data-d194="1" id="naFix91">
 (function(){
 function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 function toast(t){var e=document.createElement('div');e.textContent=t;e.style.cssText='position:absolute;left:50%;bottom:110px;transform:translateX(-50%);background:rgba(0,0,0,.78);color:#fff;padding:9px 16px;border-radius:999px;font-size:13px;z-index:2147483005;white-space:nowrap';(document.querySelector('.na-root')||document.body).appendChild(e);setTimeout(function(){e.remove()},2200)}
@@ -37804,7 +37889,7 @@ setTimeout(function(){applyOwn();applyHis('dy');applyHis('xhs')},900);
 setInterval(function(){injectBtn('dy');injectBtn('xhs')},2500);
 })();
 </script>
-<script id="naFix91Bgm">
+<script type="text/plain" data-d194="1" id="naFix91Bgm">
 (function(){
 var curIdx=0,unlocked=false,noBgmShown=false;
 function pool(){try{return na_postCfg().bgm||[]}catch(e){return[]}}
@@ -37870,7 +37955,7 @@ if(origRender)window.na_renderDyFeed=function(){origRender();bindFeed();
 setInterval(bindFeed,6000);
 })();
 </script>
-<script id="naFix91White">
+<script type="text/plain" data-d194="1" id="naFix91White">
 (function(){
 function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 /* 他发抖音：白底黑字字卡，不用头像/立绘当背景 */
@@ -37900,7 +37985,7 @@ if(origRender)window.na_renderDyFeed=function(){
 };
 })();
 </script>
-<script id="naFix92">
+<script type="text/plain" data-d194="1" id="naFix92">
 (function(){
 function stickers(){try{var a=JSON.parse(((window.LSX&&LSX.getItem('l_stickers'))||localStorage.getItem('l_stickers')||'[]'));return Array.isArray(a)?a:[]}catch(e){return[]}}
 function sendSticker(app,src){
@@ -37948,7 +38033,7 @@ if(origOpen)window.na_openDM=function(app,cid){
 .na-root .dy-stats .st b{display:block;line-height:1.25}
 .na-root .dy-stats .st span{display:block;line-height:1.35}
 </style>
-<script id="naFix92b">
+<script type="text/plain" data-d194="1" id="naFix92b">
 (function(){
 /* 更新後安裝狀態保留：商城存檔說已安裝，桌面就自動補回圖標 */
 function restoreInstalled(){
@@ -37982,7 +38067,7 @@ if(origSave)window.na_saveProf=function(app){
 setTimeout(function(){try{na_applyProf('dy');na_applyProf('na_xhs')}catch(e){}},900);
 })();
 </script>
-<script id="naFix93">
+<script type="text/plain" data-d194="1" id="naFix93">
 (function(){
 function hosts(){try{return (window.NA_HOST&&NA_HOST.chars&&NA_HOST.chars())||[]}catch(e){return[]}}
 function csOf(id){if(!window.na_state)na_state={chars:{}};if(!na_state.chars)na_state.chars={};if(!na_state.chars[id])na_state.chars[id]={};return na_state.chars[id]}
@@ -38027,7 +38112,7 @@ window.na_renderFaces=function(){
 if(typeof na_renderEmo==='function'){try{na_renderEmo()}catch(e){}}
 })();
 </script>
-<script id="naFix94">
+<script type="text/plain" data-d194="1" id="naFix94">
 (function(){
 /* 商城 APP 更新真生效：每 APP 有版本/更新日志，更新列表置顶+红点，点更新真进度，自动更新开关真生效 */
 var LATEST={chat:'1.1',douyin:'1.1',na_xhs:'1.1',loc:'1.1',wx:'1.1',check:'1.1',emo:'1.1',cook:'1.1',mix:'1.1',album:'1.1',food:'1.1',settings:'1.1',tarot:'1.1',cinema:'1.1',netease:'1.1',calendar:'1.1',insync:'1.1',letter:'1.1',wechat:'1.1',ig:'1.1',desktop:'1.1',storeapp:'1.1'};
@@ -38147,7 +38232,7 @@ setTimeout(function(){try{
 .na-root .loc-sheet2{z-index:20}
 .na-root .loc-credit{z-index:14}
 </style>
-<script id="naFix94b">
+<script type="text/plain" data-d194="1" id="naFix94b">
 (function(){
 /* 地图：失败可重试、尺寸变化重算、两 pin 保证在视野内 */
 var prevInit=window.na_initMap;
@@ -38218,7 +38303,7 @@ if(window.NA_HOST&&NA_HOST.setInstalled){
 /* 新 APP 不做自定义 CSS（只有聊天气泡有）：删掉抖音/小红书设置里的 CSS 行 */
 .na-css-row{display:none!important}
 </style>
-<script id="naFix95">
+<script type="text/plain" data-d194="1" id="naFix95">
 (function(){
 /* ===== 安装状态只认用户真下载 =====
    根因：installed 原先 = 不在卸载名单里；名单一旦为空/被同步覆盖，
@@ -38424,7 +38509,7 @@ document.addEventListener('touchend',function(e){
    新 APP 的 CSS 不许污染桌面格子。布局位置/页/壁纸全不动，只回尺寸。 */
 .pager .page .app-grid.free{grid-template-rows:repeat(var(--desk-rows,7),80px)!important;grid-auto-rows:80px!important;align-content:start!important}
 </style>
-<script id="naFix96">
+<script type="text/plain" data-d194="1" id="naFix96">
 (function(){
 /* 布局恢复原位：只重渲染一次让固定行高生效，不改任何存档位置 */
 setTimeout(function(){try{if(typeof renderPager==='function')renderPager()}catch(e){}},900);
@@ -38446,7 +38531,7 @@ document.addEventListener('touchend',function(e){if(!tr)return;tr=false;var t=e.
 .wg-ghost{box-sizing:border-box!important}
 .ghost.free-item{height:auto}
 </style>
-<script id="naFix97">
+<script type="text/plain" data-d194="1" id="naFix97">
 (function(){
 function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 function toast97(t){try{if(typeof toast==='function'){toast(t);return}}catch(e){}}
@@ -38677,7 +38762,7 @@ function fix97(){
 setInterval(function(){var r=document.querySelector('.na-root');if(r&&r.style.display==='block')fix97()},4000);setTimeout(fix97,600);
 })();
 </script>
-<script id="naFix98">
+<script type="text/plain" data-d194="1" id="naFix98">
 (function(){
 /* ===== 安裝只認真下載（-98 根治每次更新全裝）=====
    根因：安裝狀態有三份（l_uninstalled_apps / l_installed_apps_v2 /
@@ -38851,7 +38936,7 @@ window.__na98={isInstalled:isInstalled,reconcile:reconcile,ids:function(){return
 })();
 </script>
 <style id="naFix98Css">/* 小组件尺寸锁死：格子行高固定，更新/移动/编辑都不放大；内容填满格子不撑格 */.pager .page .app-grid.free{grid-template-rows:repeat(var(--desk-rows,7),80px)!important;grid-auto-rows:80px!important;gap:10px!important;align-content:start!important}.pager .page .app-grid:not(.free){grid-auto-rows:78px!important}.pager .page .free-item{min-height:0!important;max-height:100%!important}.pager .page .free-item>.wg,.pager .page .free-item>.hb-card,.pager .page .free-item>.widget{height:100%!important;min-height:0!important;max-height:100%!important;box-sizing:border-box!important}body>.ghost{box-sizing:border-box!important;max-width:none!important;max-height:none!important}body>.ghost>.wg,body>.ghost>.hb-card,body>.ghost>.widget{height:100%!important;min-height:0!important;max-height:100%!important;box-sizing:border-box!important}</style>
-<script id="naFix99">
+<script type="text/plain" data-d194="1" id="naFix99">
 (function(){
 /* ===== 小組件實際渲染尺寸鎖死(-99) =====
    不只信 CSS: 量測每個小組件槽的實際 rect, 與原尺寸(列寬/80px行高,
@@ -39064,7 +39149,7 @@ window.__na80={sync:fix};
 #na102Sheet .na102-row small{color:#aaa;font-size:12px}
 #na102Sheet .na102-close{width:100%;background:#222;color:#fff;border:0;border-radius:12px;padding:12px 0;font-size:14px;font-weight:700;margin-top:8px;cursor:pointer}
 </style>
-<script id="naFix102">
+<script type="text/plain" data-d194="1" id="naFix102">
 (function(){
 /* 头像自己设置：商城双人胶囊用自己梦角名+自己设置的头像（没设显示他名字首字，不再写死 L/Load）；
    旧+新 APP 任何头像长按都能换（我的/每位梦角），换好全站同步；
@@ -39349,7 +39434,7 @@ window.__na102={sync:patchAll,pick:pickAvatar,sheet:openAvatarSheet};
 .na103-frow input{width:76px;border:1px solid #eee;border-radius:10px;padding:9px 10px;font:inherit;text-align:center;outline:none}
 .na103-frow small{color:#999;width:28px}
 </style>
-<script id="naFix103">
+<script type="text/plain" data-d194="1" id="naFix103">
 (function(){
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 function toast103(t){try{if(typeof toast==='function'){toast(t);return}}catch(e){}
@@ -39679,7 +39764,7 @@ window.__na103={sync:injectAll,flame:flameInfo,transform:dyTransform};
 #naDM[data-app="dy"] #naDMPlus{order:3!important}
 #naDM[data-app="dy"] #naDMSend{order:4!important}
 </style>
-<script id="naFix104">
+<script type="text/plain" data-d194="1" id="naFix104">
 /* 新 APP 自訂圖標：設定裡換的圖標（l_app_icons）優先於預設銀灰圖標。
    桌面原本 renderPager 有套自訂圖，但 naPaintIcons 每 5 秒把預設圖標畫回去蓋掉；
    商城（列表/詳情/卸載/更新）則完全沒讀自訂圖。這裡統一攔截。 */
@@ -39863,7 +39948,7 @@ window.__na104={sync:function(){sync104(true)},custom:custom104};
 #naDM[data-app="xhs"] .na108-more-row:last-child{border-bottom:0}
 #naDM[data-app="xhs"] .na108-more-row.red{color:#ff2442;justify-content:center}
 </style>
-<script id="naFix108">
+<script type="text/plain" data-d194="1" id="naFix108">
 (function(){
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 function toast108(t){try{if(typeof toast==='function'){toast(t);return}}catch(e){}}
@@ -40235,7 +40320,7 @@ window.__na108={back:back108,naBack:naBack108,mainBack:mainBack108,xhs:xhsTransf
 #naDyPub .pub-draft{background:rgba(255,255,255,.16);color:#fff;border-radius:999px;padding:11px 18px;font-size:14.5px;backdrop-filter:blur(8px)}
 #dyFeed .dy-vid video.dy-img{width:100%;height:100%;object-fit:cover;display:block}
 </style>
-<script id="naFix108Dy">
+<script type="text/plain" data-d194="1" id="naFix108Dy">
 (function(){
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 function toast(t){try{if(typeof na_toast==='function'){na_toast('dyToast',t);return}}catch(e){}try{if(typeof toast==='function')toast(t)}catch(e){}}
@@ -40792,7 +40877,7 @@ window.__na108Dy={open:openCamera,music:openMusicPanel,publish:openPublish,searc
 #dyEditPage .e-savebar{position:absolute;left:0;right:0;bottom:0;padding:12px 18px calc(16px + env(safe-area-inset-bottom,0px));background:rgba(255,255,255,.94);backdrop-filter:blur(10px);border-top:1px solid #f2f2f4;z-index:5}
 #dyEditPage .e-save{width:100%;background:#fe2c55;color:#fff;border-radius:12px;padding:15px;font-size:16px;font-weight:800}
 </style>
-<script id="naFix108Edit">
+<script type="text/plain" data-d194="1" id="naFix108Edit">
 (function(){
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 function prof(){if(!na_prof.dy)na_prof.dy={};return na_prof.dy}
@@ -40928,7 +41013,7 @@ window.__na108Edit={apply:applyDyProfile,age:ageOf};
 #xhsEditPage .x-savebar{position:absolute;left:0;right:0;bottom:0;padding:12px 18px calc(16px + env(safe-area-inset-bottom,0px));background:rgba(255,255,255,.94);backdrop-filter:blur(10px);border-top:1px solid #f2f2f2;z-index:5}
 #xhsEditPage .x-save{width:100%;background:#ff2442;color:#fff;border-radius:999px;padding:15px;font-size:16px;font-weight:800}
 </style>
-<script id="naFix108XhsEdit">
+<script type="text/plain" data-d194="1" id="naFix108XhsEdit">
 (function(){
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 function ageOf(birth){
@@ -41062,7 +41147,7 @@ html.na-standee-off-early #homeScreen .pager{flex:1!important;height:auto!import
 #fbMe,#fbHim{overflow:hidden;cursor:pointer;box-shadow:0 3px 10px rgba(0,0,0,.25);border:3px solid #fff;box-sizing:border-box}
 .loc-capsule .avatar,.loc-sheet2 .avatar{overflow:hidden;flex:none}
 </style>
-<script id="naFix108Perf">
+<script type="text/plain" data-d194="1" id="naFix108Perf">
 (function(){
 'use strict';
 function lsGet(k){try{var v=localStorage.getItem(k);if(v!=null)return v}catch(e){}
@@ -41262,7 +41347,7 @@ window.__na108Perf={standee:applyStandeeEarly,pinBusy:pinBusy,loc:refreshLocAvat
 </script>
 <!--NA108PERF-END-->
 <!--NA111RECOVER-BEGIN-->
-<script id="naFix111Recover">
+<script type="text/plain" data-d194="1" id="naFix111Recover">
 (function(){
 /* 新 APP 全不見救回：舊 cleanIds 把「全部新 APP 都下載過」判成污染，
    只留有使用證據的，其餘從安裝清單+桌面佈局刪掉（資料 l_newapps_v1 還在）。
@@ -41336,7 +41421,7 @@ window.__na111Recover=recover;
 .na-root .prof-page{z-index:45!important}
 #dyEditPage,#dySettingsPage,#xhsEditPage,#xhsSettingsPage{z-index:45!important}
 </style>
-<script id="naFix112">
+<script type="text/plain" data-d194="1" id="naFix112">
 (function(){
 function toast(t){try{if(typeof na_toast==='function'){na_toast('dyToast',t);return}}catch(e){}try{if(typeof toast==='function')toast(t)}catch(e){}}
 /* ---------- 穩健選檔：input 必須掛在 DOM 上 ----------
@@ -41553,7 +41638,7 @@ window.__na112={album:albumPick,pick:pickFiles,shrink:shrinkFile};
 })();
 </script>
 <!--NA112-END-->
-<script id="naFix113">
+<script type="text/plain" data-d194="1" id="naFix113">
 (function(){
 /* 右滑靈敏補強：快速輕掃（位移小但快）與 touchcancel（系統接管手勢）也回一層。
    主判定在 naFix108（邊緣48/位移36）；這裡只補它漏掉的兩種，不重複觸發：
@@ -41612,7 +41697,7 @@ window.__na113={fire:fire};
 })();
 </script>
 <!--NA113-END-->
-<script id="naFix113Loc">
+<script type="text/plain" data-d194="1" id="naFix113Loc">
 (function(){
 /* 地點預設不回北京：他的城市按夢角存檔；沒設定就圍著你身邊漫遊，不預設任何城市。 */
 var setCity=null,applied=false;
@@ -41704,7 +41789,7 @@ window.__na113Loc={apply:apply,get setCity(){return setCity}};
 })();
 </script>
 <!--NA113LOC-END-->
-<script id="naFix114">
+<script type="text/plain" data-d194="1" id="naFix114">
 (function(){
 /* 情緒頭像置中：提示列占滿整行，頭像不再被擠到左邊 */
 try{var st=document.createElement('style');st.id='naFix114Css';
@@ -41899,7 +41984,7 @@ window.__na114={realLines:realLines114,syncHis:syncHis114,purgeFake:purgeFake114
 </script>
 <!--NA114-END-->
 <!--NA115-BEGIN-->
-<script id="naFix115">
+<script type="text/plain" data-d194="1" id="naFix115">
 (function(){
 /* 商城更新只提示真更新的 APP：網站整站更新不再讓全部 APP 重新更新。
    根因：舊機制每 APP 最新版寫死 1.1、已裝預設 1.0，且版本記錄只放在
@@ -41979,7 +42064,7 @@ window.__na115={vers:function(){return rec.vers},latest:latest,cmp:cmp};
 </script>
 <!--NA115-END-->
 <!--NA116Q-BEGIN-->
-<script id="naFix116Quote">
+<script type="text/plain" data-d194="1" id="naFix116Quote">
 (function(){
 /* 保持透明真透明：自訂/預設 CSS 會把引用當氣泡套色，且選擇器權重比舊透明規則高，
    所以選了保持透明仍是實體底。最後覆寫層用更高權重壓回全透明，各聊天 APP 同步。 */
@@ -42031,7 +42116,7 @@ window.__na116q={refresh:refresh};
 </script>
 <!--NA116Q-END-->
 <!--NA116A-BEGIN-->
-<script id="naFix116Album">
+<script type="text/plain" data-d194="1" id="naFix116Album">
 (function(){
 /* 相簿截圖真修：舊版只讀四個鍵（自用鍵還對不上）、存檔延遲 400ms 且只進
    l_newapps_v1，雲端舊快照一覆寫截圖就消失，看起來沒生效。
@@ -42335,7 +42420,7 @@ html body .quote-bar,html body .im-quote-bar,html body .moru-quote-bar{padding-t
 </style>
 <!--NA117-END-->
 <!--NA118-START-->
-<script id="naFix118">
+<script type="text/plain" data-d194="1" id="naFix118">
 (function(){
 /* 支付全站統一：外賣/小紅書市集/站內商城的微信支付面板
    1) 密碼校驗微信裡設置的支付密碼(l_pay_pin_hash，與微信轉賬/紅包 plAskPay 同一把)，不再隨便輸 6 位；
@@ -42502,7 +42587,7 @@ if(!wrap()){var n=0,t=setInterval(function(){if(wrap()||++n>40)clearInterval(t)}
 window.__na118={has:has,hash:hash,wrap:wrap,kinCards:kinCards};
 })();
 </script>
-<script id="naFix118b">
+<script type="text/plain" data-d194="1" id="naFix118b">
 (function(){
 /* 全局：每聊天 APP 頂欄正在輸入 + 我頭像發完不閃 + 介面簡體字
    已有輸入中：微信/iMessage/moru/傳訊/IG；補 Threads/微博/抖音/小紅書私信。
@@ -42659,7 +42744,7 @@ window.__na118b={typing:window.__na118Typing,fixAvatars:fixAvatars,toSimp:toSimp
 </script>
 <!--NA118-END-->
 <!--NA119-START-->
-<script id="naFix119">
+<script type="text/plain" data-d194="1" id="naFix119">
 (function(){
 /* 抖音/小紅書私信持久：原本只在 l_newapps_v1 整包裡延遲存，雲端舊快照覆寫/關頁太快就消失。
    改獨立鍵 l_na_dm_v1 即時存(按夢角+APP分開)，重進先合併回來，空的永不覆寫有的。 */
@@ -42752,7 +42837,7 @@ window.__na119={merge:merge,persist:persist,store:store};
 .na-root .fd-map>.fd-pin{transform:translate(-50%,-100%)!important;z-index:3}
 .na-root .fd-map>.fd-rider{transform:translate(-50%,-50%)!important;z-index:4;transition:none!important;will-change:left,top}
 </style>
-<script id="naFix120">
+<script type="text/plain" data-d194="1" id="naFix120">
 (function(){
 /* 骑手沿虚线平滑移动：原版每步整页重绘，骑手元素被重建、CSS transition 不生效，
    看起来一跳一跳；重绘还会把追踪页滚动位置清零，图标像在页面上乱跑。
@@ -42870,7 +42955,7 @@ window.__na120={fixMap:fixMap,pos:pos,get curP(){return curP}};
 .voice-b:not(.vl-gone)>.v-dur{flex:none!important;flex-shrink:0!important;white-space:nowrap!important}
 .voice-b:not(.vl-gone)>.vl-tr{flex:1 1 100%!important;min-width:0!important;text-align:left!important}
 </style>
-<script id="naFix121">
+<script type="text/plain" data-d194="1" id="naFix121">
 (function(){
 /* 根因：自用 .v-bars 是 flex:1 填滿氣泡、細條 flex:1 跟著長；轉文字後氣泡變寬，
    波形就被橫向拉成粗塊。私屿雖有固定寬，遇自訂氣泡 CSS 也可能被覆寫。
@@ -42941,7 +43026,7 @@ body{margin:0}
 .phone{margin-top:0!important;margin-bottom:0!important}
 #chatScreen .bubble,#chatScreen .chat-bubble,.wx-bubble{font-size:var(--wx-font,14px)!important}
 </style>
-<script id="naFix122">
+<script type="text/plain" data-d194="1" id="naFix122">
 (function(){try{
 /* 微信字号：启动即套用保存值，滑杆改动经 applyWxVisualPrefs 即时生效 */
 try{var wp=JSON.parse(localStorage.getItem('l_wx_prefs')||'null');if(wp&&wp.fontSize)document.documentElement.style.setProperty('--wx-font',wp.fontSize+'px')}catch(e){}
@@ -42960,7 +43045,7 @@ window.__na122={fit:fit};
 }catch(e){}})();
 </script>
 <!--NA122-END-->
-<script id="naFix122b">
+<script type="text/plain" data-d194="1" id="naFix122b">
 (function(){try{
 /* 问卷：编辑页右滑回问卷列表（一层），不直跳桌面；弹层开着先关弹层 */
 var origBack=window.na108Back;
@@ -43088,7 +43173,7 @@ window.__na123={cancelBtn:btn,recOn:recOn,cancelRec:cancelRec};
 .phone{max-height:none!important}
 html,body{height:100%}
 </style>
-<script id="naFix123Fit">
+<script type="text/plain" data-d194="1" id="naFix123Fit">
 (function(){try{
 var base=0;
 function isFull(){try{
@@ -43337,7 +43422,7 @@ window.__na124={cfg:cfgOf,setCfg:setCfg,due:dueCount,process:process,
 #na103ProbCard,#na124BoxCard{margin-top:0!important}
 #na124BoxCard #probCharSel{width:100%;padding:8px;border-radius:8px;border:1px solid #ddd;margin:0 0 10px;background:#fff}
 </style>
-<script id="naFix125">
+<script type="text/plain" data-d194="1" id="naFix125">
 /* naFix125: 抖音/小红书私信概率 + 离线补发做成机率设置里的单独子页。
    两张卡以前 data-pg='' 常驻在机率页最下方、入口只是 scrollIntoView;
    现在注册进 PROB_GROUPS 成真子页: 机率页只留入口,点进去才出现,
@@ -43404,7 +43489,7 @@ window.__na125={open:openSub,tick:tick,groups:function(){return added}};
 <!--NA125-END-->
 <!--NA126-START-->
 <style id="naFix126Css">#na103ProbCard,.na-dmcfg-row,#naDMCfgBtn{display:none!important}</style>
-<script id="naFix126">
+<script type="text/plain" data-d194="1" id="naFix126">
 /* naFix126: 抖音/小红书私信接入通用聊天设置,不再单独调整。
    延迟 = 通用回复延迟(replyRange,按梦角);连发条数 = 通用 msgMin~msgMax;
    连发间隔 = 通用 gapMin~gapMax;通用聊天没有「回不回」概率(必回),
@@ -43496,7 +43581,7 @@ window.__na126={cfg:derived,tick:tick};
 <style id="naFix129Css">
 #cardTopTabs{position:sticky!important;z-index:30!important;background:#f7f8fa!important;box-shadow:0 1px 0 rgba(0,0,0,.05)}
 </style>
-<script id="naFix129">
+<script type="text/plain" data-d194="1" id="naFix129">
 /* naFix129 字卡管理顶部标签排固定:
    原 bar 虽 position:sticky;top:0,但无底色、按钮间隙与下 padding 全透明,
    且 sticky 的 top 以滚动容器 content box 为准,app-body 上 padding 那条带
@@ -43571,7 +43656,7 @@ html:not(.na131-custom) #chatScreen.wx-dark .chat-message.mine .chat-bubble::bef
 #na132Card .na132-row small{flex:0 0 32px;width:32px;white-space:nowrap;color:#9b9ea8}
 #na132Card .na132-btn{margin-top:10px;padding:10px 16px;border-radius:999px;border:0;background:#111;color:#fff;font-size:14px}
 </style>
-<script id="naFix132">
+<script type="text/plain" data-d194="1" id="naFix132">
 /* naFix132 梦角截图聊天记录（灵感借鉴参考小红书「我要学英语」老师 4356852316）:
    你在微信发消息时按概率判定,他把你们最近真的聊天截下来存进站内相簿(标「他截的」,
    按梦角分开不串台),再按设置去向发朋友圈或发回聊天室给你看;配文只抽你自己的字卡,
@@ -44105,7 +44190,7 @@ window.__na132={cfg:cfgOf,setCfg:setCfg,shot:doShot,maybe:maybeShot,image:shotIm
 .na133-share-btn{justify-self:end;border:0;background:none;color:#b9b9b9;font-size:16.5px;display:flex;align-items:center;gap:5px;cursor:pointer;padding:8px 0}
 .na133-share-btn svg{width:20px;height:20px;stroke:#b9b9b9;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 </style>
-<script id="naFix133">
+<script type="text/plain" data-d194="1" id="naFix133">
 /* naFix133 iCity 评论区 + 存为图片:
    点动态/评论进详情(照参考图一:喜欢 评论 分享 ··· / 点赞名单 / 评论列表 / 底部我要评论发送);
    自己的动态照图二(喜欢 小纸条 存为图片 ···),存为图片照图三(选样式预览/隐藏账号信息/保存图片/分享),
@@ -44609,7 +44694,7 @@ window.__na133={open:openDetail,openSave:openSave,styles:STYLES,
 .na133-share-btn{font-size:15px}
 .na133-share-btn svg{width:18px;height:18px}
 </style>
-<script id="naFix134">
+<script type="text/plain" data-d194="1" id="naFix134">
 /* naFix134:
    1) iCity 详情/存图页右滑返回上一层(存图->详情->动态列表,弹层先关弹层);
    2) 网站卡飞自救:键盘收起后 visualViewport 高度没还原/页面被顶偏/右滑位移残留时,
@@ -44766,7 +44851,7 @@ window.__na134={icBack:icBack,guard:guard134,targetH:targetH134};
 .spk-bigheart .spk-bh-num span{display:block!important;line-height:1.2!important;margin:0!important}
 .spk-daysbig{display:flex!important;flex-direction:column!important;align-items:center!important;gap:6px!important;line-height:1!important}
 </style>
-<script id="naFix135">
+<script type="text/plain" data-d194="1" id="naFix135">
 (function(){
 'use strict';
 function esc135(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
@@ -45066,7 +45151,7 @@ window.__na135={fixDy:fixDy135,fixXhs:fixXhs135,stopMusic:stopMusic135,socialOn:
 #modal.na137-dark .modal-card button{background:#2a2a2c!important;color:#cfcfcf!important}
 #modal.na137-dark .modal-card button.pri{background:#7b86a3!important;color:#fff!important}
 </style>
-<script id="naFix137">
+<script type="text/plain" data-d194="1" id="naFix137">
 /* na137:讓 body 下的 iCity 詳情/存圖/選單/小紙條/共用彈窗跟隨 iCity 深色。
    只掛 class,不改資料與功能;切回淺色即移除。 */
 (function(){try{
@@ -45151,7 +45236,7 @@ html,body{overscroll-behavior:none}
 #chatBody,#imBody,#moruBody,#cxBody,#naDMBody,#igCBody,#thBody,.ig-body,.th-body,.wb-dm-body,.wb-dm-thread,.group-body{
  overscroll-behavior:contain!important;overflow-anchor:none!important;scroll-behavior:auto!important}
 </style>
-<script id="naFix137b">
+<script type="text/plain" data-d194="1" id="naFix137b">
 (function(){try{
 /* ---------- 抖音火花 + 頂欄正在輸入 ---------- */
 var dyTyping=false,dyTypingTimer=0;
@@ -45278,7 +45363,7 @@ window.__na137b={paintDyHead:paintDyHead,dyTyping:function(){return dyTyping},re
 #surveyScreen .appbar strong,#qsvEdit .appbar strong{text-align:center;justify-self:center}
 #surveyScreen .appbar>:first-child,#qsvEdit .appbar>:first-child{justify-self:start}
 </style>
-<script id="naFix138">
+<script type="text/plain" data-d194="1" id="naFix138">
 /* naFix138:
    1) 桌面第一頁空白(圖標全在後面頁/第一頁一個APP都沒有)自動修復:
       把後面頁的APP按原順序搬回第一頁,不動其他頁的相對順序;
@@ -45405,7 +45490,7 @@ window.__na138={repairDesk:repairDesk138,repairSurvey:repairSurvey138,cleanSur:c
 </script>
 <!--NA138-END-->
 <!--NA139-START-->
-<script id="naFix139">
+<script type="text/plain" data-d194="1" id="naFix139">
 /* naFix139 表情包点「文件」空白:
    根因:表情包 input 的 accept 混写 image/* + .gif/.webp 等扩展名 + 重复 MIME,
    部分安卓文件管理器(DocumentsUI)按扩展名过滤后显示空白,相机入口却正常。
@@ -45440,7 +45525,7 @@ window.__na139={fixAll:fixAll139};
 </script>
 <!--NA139-END-->
 <!--NA141-START-->
-<script id="naFix141">
+<script type="text/plain" data-d194="1" id="naFix141">
 /* naFix141 地圖我跟著移動 + 外賣付完進訂單追蹤、訂單保存 + 通話中不再來電通知:
    地圖根因:na_useGPS 只用 getCurrentPosition 抓一次,人移動釘子不動。
    修:精確定位改 watchPosition 持續跟隨(只在地點/天氣頁開著時跑,
@@ -45889,7 +45974,7 @@ window.__na141={startWatch:startWatch141,stopWatch:stopWatch141,enableGPS:enable
 </script>
 <!--NA141-END-->
 <!--NA142-START-->
-<script id="naFix142">
+<script type="text/plain" data-d194="1" id="naFix142">
 /* naFix142 問卷編輯被誤判白屏根治:
    qsvEdit/igChatSet 的 id 不以 Screen 結尾,舊看門狗只認 [id$="Screen"],
    在問卷編輯頁停留逾 8 秒就誤判界面沒出來 -> 蓋載入字 -> 整頁重拉 ->
@@ -46143,7 +46228,7 @@ setInterval(tick142,2000) /*167 降頻防閃*/;
 window.__na142={tick:tick142,activeId:activeId142,restoreCities:restoreCities142,readCities:readCities142,bringNear:bringNear142,lockOn:lockOn142,locVisible:locVisible142};
 }catch(e){}})();
 </script>
-<script id="naFix142b">
+<script type="text/plain" data-d194="1" id="naFix142b">
 /* naFix142b:moru 貼底/輸入欄左留白/聊天壁紙全APP/微信置頂語每夢角多條 */
 (function(){try{
 var css=document.createElement('style');css.id='na142bCss';
@@ -46317,7 +46402,7 @@ window.__na142b={applyWall:applyWall142,pinsRead:pinsRead142,pinsWrite:pinsWrite
 </script>
 <!--NA142-END-->
 <!--NA144-START-->
-<script id="naFix144">
+<script type="text/plain" data-d194="1" id="naFix144">
 /* naFix144 抖音/小紅書個人主頁修改保存不消失:
    根因:自己的主页资料只放在 l_newapps_v1 整包裡,na_save 延遲 400ms
    才寫,雲端舊快照一覆寫/關頁太快/整包被舊存檔蓋回,改好的名字、
@@ -46457,7 +46542,7 @@ window.__na144={persist:persist144,apply:apply144,read:read144};
 #na145Card .na145-row input[type=number]{flex:0 0 84px;width:84px;max-width:84px;margin:0;padding:9px 8px;text-align:center}
 #na145Card .na145-row small{flex:0 0 32px;width:32px;white-space:nowrap;color:#9b9ea8}
 </style>
-<script id="naFix145">
+<script type="text/plain" data-d194="1" id="naFix145">
 /* naFix145:
    1) 抖音/小红书页顺畅:离屏图片懒加载+异步解码、离屏视频暂停、
       容器 contain 隔离重绘;美化不降(不关玻璃/阴影/动画)。
@@ -47063,7 +47148,7 @@ window.__na145={cfg:cfg145,saveCfg:saveCfg145,maybe:maybePost145,
 .na-root .pe-note{font-size:11.5px;margin:10px 18px 0}
 .na-root .pp-save{padding:7px 16px;font-size:14px}
 </style>
-<script id="naFix146">
+<script type="text/plain" data-d194="1" id="naFix146">
 /* naFix146 朋友圈选照片直达编辑发出页:
    1) 「从手机照片图库选择」只用 image/*,点下去直接进照片图库选照片,
       不再先跳系统来源选单让人再点一次照片图库;影片另开
@@ -47415,7 +47500,7 @@ window.__na146.profBest=profBest146;
 </script>
 <!--NA146-END-->
 <!--NA147-START-->
-<script id="naFix147">
+<script type="text/plain" data-d194="1" id="naFix147">
 /* naFix147
    1) 微信置顶页人不跳 B:离开聊天页时 WX_CHAR 被清成 null,设置页置顶
       开关旧逻辑退回 firstChar()(第一位梦角 B),点谁的置顶页都显示 B、
@@ -47947,7 +48032,7 @@ body.na149-spark-off #naDMFlame{display:none!important}
 .na-root .note .tx b{color:#161823!important}
 .na149-x-body h3,.na149-x-body .body{color:#161823!important}
 </style>
-<script id="naFix149">
+<script type="text/plain" data-d194="1" id="naFix149">
 (function(){try{
 /* ---------- helpers ---------- */
 function esc149(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
@@ -49558,7 +49643,7 @@ window.__na149={
 </script>
 <!--NA149-END-->
 <!--NA150-START-->
-<script id="naFix150">
+<script type="text/plain" data-d194="1" id="naFix150">
 (function(){
 /* naFix150:親屬卡到期不自動延期。主程式 kinSweep 以開卡時間為準、
    到期封存(l_kin_dead_v1)防雲端舊快照復活;這裡定期+回前景再掃,
@@ -49607,7 +49692,7 @@ window.__na150={sweep:sweep150};
 .na150b-hit small{color:#999;display:block;margin-top:3px}
 .na150b-dots{font-size:19px!important;letter-spacing:1px}
 </style>
-<script id="naFix150b">
+<script type="text/plain" data-d194="1" id="naFix150b">
 (function(){try{
 /* naFix150b:
    1) 我拉黑他(私屿):每APP照原版確認文案,被拉黑的APP他的消息不再進來;
@@ -50019,7 +50104,7 @@ window.__na150b={isBlocked:isBlocked,block:doBlock,unblock:doUnblock,
 #chatScreen .appbar{position:relative!important;z-index:6!important}
 #chatScreen .chat-compose{position:relative!important;z-index:6!important}
 </style>
-<script id="naFix151">
+<script type="text/plain" data-d194="1" id="naFix151">
 /* naFix151 微信閃屏重疊跳動真修。
    根因:兩個鍵盤高度 fitter 打架——na123fit 鍵盤開時把 .phone 縮到鍵盤上方(vvb),
    na149 fitKeyboard149 每 350ms 又把 .phone 強制全高(本來只為抖音私信不露主頁),
@@ -50494,7 +50579,7 @@ html,body{overscroll-behavior:none}
 #chatBody,#imBody,#moruBody,#cxBody,#naDMBody,#igCBody,#thBody,.ig-body,.th-body,.wb-dm-body,.wb-dm-thread,.group-body{overscroll-behavior:contain}
 .cg-cam .cg152-inp{position:absolute;left:50%;bottom:calc(env(safe-area-inset-bottom) + 28px);width:2px;height:2px;opacity:.01;border:0;padding:0}
 </style>
-<script id="naFix152">
+<script type="text/plain" data-d194="1" id="naFix152">
 /* naFix152 查崗拍照後卡界面 + 打字聊天閃屏根除。
    查崗根因:舊 cgCamera 進場自動 open() 一個 file input、按鈕再 open() 第二個,
    兩個 input 並存;安卓 WebView 拍照回來時 change 落在一個、cancel 落在另一個,
@@ -51561,7 +51646,7 @@ window.__na158={clearBlockers:clearBlockers,rescueUnlock:rescueUnlock,
 }catch(e){try{console.error('na158',e)}catch(_){}}})();
 </script>
 <!--NA158-END-->
-<!--L_MAIN_END_20261226-172-->
+<!--L_MAIN_END_20261226-173-->
 </body>
 
 </html>
