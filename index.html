@@ -2,7 +2,7 @@
 <html lang="zh-Hans">
 <head>
 <meta charset="utf-8">
-<meta name="l-version" content="20261226-198">
+<meta name="l-version" content="20261226-199">
 <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#7d8087">
@@ -396,7 +396,7 @@ setTimeout(tapSplash214,5000);setTimeout(tapSplash214,9000);
 /*213 舊殼核彈:原生版比頁面新=舊SW在餵舊殼。擋SW註冊、註銷全部SW、
   刪殼CacheStorage(IDB/localStorage數據不動),重載一次拿內置殼。*/
 (function(){try{
-var PAGE213='20261226-198';
+var PAGE213='20261226-199';
 function nat213(){var n='';try{if(window.SiyuNative&&SiyuNative.version){
  var m=String(SiyuNative.version()).match(/(\d{8}-\d+)/);if(m)n=m[1]}}catch(e){}
  try{var mm=String(window.__syAppVer||'').match(/(\d{8}-\d+)/);
@@ -651,7 +651,7 @@ window.__syIdb209={open:open209,schema:SCHEMA209,fakeStore:fakeStore209};
 /*210 iOS外面更新點不動(head第一幀):單一權威鈕,touchstart/pointerdown即觸發不靠click,
   立刻回饋,不進站不登入不解鎖套用新殼。舊207/208鈕隱藏防疊層吃點。*/
 (function(){try{
-var VER210='20261226-198',fired210=0;
+var VER210='20261226-199',fired210=0;
 function $(id){return document.getElementById(id)}
 function vis210(e){return !!(e&&e.style.display!=='none'&&!e.classList.contains('hidden')&&!e.classList.contains('sy-gate-hide')&&!e.classList.contains('sy-fade'))}
 function outside210(){return vis210($('sySplash'))||vis210($('syGate'))||vis210($('lockScreen'))||vis210($('pinEntry'))||!window.__appReady}
@@ -731,7 +731,7 @@ else ensure210();
 (function(){try{
 function fix211(){try{
  var b=document.getElementById('syOutside210');if(!b||/正在更新/.test(b.textContent))return;
- var page='20261226-198',nat='';
+ var page='20261226-199',nat='';
  try{if(window.SiyuNative&&SiyuNative.version){
   var m=String(SiyuNative.version()).match(/(\d{8}-\d+)/);if(m)nat=m[1]}}catch(e){}
  try{var mm=String(window.__syAppVer||'').match(/(\d{8}-\d+)/);
@@ -937,7 +937,7 @@ setTimeout(function(){clearInterval(poll)},300000);
   點開屏/鎖屏死區立刻進;5秒開屏還在自動進;覆蓋層掃除;版本鈕第一幀。
   只掀封面/露門露鎖,不繞登入門/密碼,不碰資料佈局。*/
 (function(){try{
-var VER208='20261226-198',t0=Date.now(),forced208=false;
+var VER208='20261226-199',t0=Date.now(),forced208=false;
 function $(id){return document.getElementById(id)}
 function vis208(e){return !!(e&&e.style.display!=='none'&&!e.classList.contains('hidden')&&!e.classList.contains('sy-gate-hide')&&!e.classList.contains('sy-fade'))}
 function outside208(){return vis208($('sySplash'))||vis208($('syGate'))||vis208($('lockScreen'))||vis208($('pinEntry'))||!window.__appReady}
@@ -1700,6 +1700,52 @@ window.__na159={rescue:rescue,enter:enter,tick:tick,readHash:readHash};
 }catch(e){}})();
 </script>
 <!--NA166-END-->
+<script id="syPhoto220">
+/*220 OPPO拍照/選圖讀取失敗:魔數重定型(空/錯MIME)+小尺寸重試;
+  HEIC原生已轉JPEG,這裡只兜底,不碰視頻路徑。*/
+(function(){try{
+if(window.__syPhoto220)return;window.__syPhoto220=1;
+var orig=window.__readImage166;
+if(typeof orig!=='function')return;
+function sniff220(file){
+ return file.slice(0,16).arrayBuffer().then(function(buf){
+  var b=new Uint8Array(buf);
+  if(b[0]===0xFF&&b[1]===0xD8)return'image/jpeg';
+  if(b[0]===0x89&&b[1]===0x50)return'image/png';
+  if(b[0]===0x47&&b[1]===0x49)return'image/gif';
+  if(b[0]===0x52&&b[1]===0x49&&b[8]===0x57)return'image/webp';
+  var brand='';for(var i=4;i<12&&i<b.length;i++)brand+=String.fromCharCode(b[i]);
+  if(/ftyp(heic|heix|hevc|mif1|msf1|heim)/.test(brand))return'image/heic';
+  return file.type||'';
+ }).catch(function(){return file.type||''});
+}
+window.__sySniff220=sniff220;
+function raw220(file){return new Promise(function(res,rej){
+ var r=new FileReader();r.onload=function(){res(r.result)};
+ r.onerror=function(){rej(r.error||new Error('raw'))};r.readAsDataURL(file)})}
+window.__readImage166=function(file,max,png){
+ max=max||1080;
+ if(!file)return Promise.reject(new Error('no file'));
+ return sniff220(file).then(function(mime){
+  var f=file;
+  if(mime&&mime!==(file.type||'')){
+   try{f=new File([file],file.name||('photo.'+mime.split('/')[1]),{type:mime})}catch(e){
+    try{f=new Blob([file],{type:mime});f.name=file.name}catch(e2){}}
+  }
+  return orig(f,max,png)
+   .catch(function(){return orig(f,Math.min(720,max),png)})
+   .catch(function(){return orig(f,Math.min(480,max),png)})
+   .catch(function(){
+    /* 可解類型才回原圖;HEIC回原圖只會破圖,給明確重試提示 */
+    if(mime!=='image/heic'&&(!f.size||f.size<=12*1024*1024))return raw220(f);
+    throw new Error('图片读取失败，请再点一次重新选择照片');
+   });
+ });
+};
+if(window.__na166)window.__na166.readImage=window.__readImage166;
+}catch(e){}})();
+</script>
+
 <!--NA167-START-->
 <style id="na167Css">
 /*167 登入門點不動輸不了:登入門置於一切覆蓋層之上,輸入/按鈕強制可點可輸;
@@ -1908,7 +1954,7 @@ html,body{background:#e9eaec var(--wallpaper,linear-gradient(150deg,#f5f6f8,#c8c
   for(var i=1;i<bs.length;i++)bs[i].remove();
  }catch(e){}}
  function tick(){try{
-  try{console.log('SIYU_CMD:bootAlive219:1')}catch(e){}
+  try{console.log('SIYU_CMD:bootAlive220:1')}catch(e){}
   if(latched&&window.__appReady&&Date.now()-t0>30000)return; /*184 entered+ready: no DOM scans in chat*/
   var sp=$('sySplash');
   if(window.__syEntered175)latched=1; /*175*/
@@ -5945,7 +5991,7 @@ document.addEventListener('visibilitychange',function(){
 /*207 入口救援(head第一幀):外面版本+更新不依賴尾部解析;開屏看門狗;
   門 iOS touchstart 掃覆蓋層;同站連結永不白屏。資料/佈局不動。*/
 (function(){try{
-var VER207='20261226-198';
+var VER207='20261226-199';
 function $(id){return document.getElementById(id)}
 function outside207(){
  var sp=$('sySplash'),g=$('syGate'),l=$('lockScreen'),p=$('pinEntry');
@@ -6126,7 +6172,7 @@ prefetchPin();
  * 锁屏/密码盘不挡更新（刷新后仍是锁屏，无数据丢失）；只有解锁后正在打字才短暂延后。
  * 发版一起 bump：sw.js VERSION、L_SW_VER、meta l-version＋L_VERSION、L_MAIN_END。 */
 (function(){
-var L_VERSION='20261226-198',L_SW_VER=290;
+var L_VERSION='20261226-199',L_SW_VER=291;
 var checking=false,pendingVer=null,pendingForce=false,updTimer=null,regRef=null,lastCheck=0,reloading=false,composing=false,busySince=0;
 var bootAt=Date.now(),hiddenAt=0,returnUntil=0,userTouched=false,lastTouchAt=0;
 function autoUpd153(){try{return localStorage.getItem('auto_update_pref_v1')!=='0'}catch(e){return true}} /* -153 自動更新開關，預設開 */function markTouchedL(){userTouched=true;lastTouchAt=Date.now()}['pointerdown','touchstart','keydown','wheel','scroll'].forEach(function(ev){document.addEventListener(ev,markTouchedL,{capture:true,passive:true})});function canApplyL(force){try{if(!force){var _ae199=document.activeElement;
@@ -53342,7 +53388,7 @@ setTimeout(function(){clearInterval(iv)},120000);
 }catch(e){}})();
 </script>
 
-<!--L_MAIN_END_20261226-198-->
+<!--L_MAIN_END_20261226-199-->
 
 <script type="text/plain" data-sy216="naFix205" id="naFix205">
 /*205 切后台回来绝不重新加载:进站后自动更新只出药丸,手动点才套用。
