@@ -2,13 +2,13 @@
 /* L · Pocket Companion — Service Worker（离线优先 · 安全更新）
  * 改了 sw.js 本身或想强制所有设备换新缓存时，把 VERSION 加 1 即可。
  * 发版四件套一起 bump：本文件 VERSION、index 的 L_SW_VER、meta l-version＋L_VERSION、index 尾部 L_MAIN_END 标记。 */
-const VERSION='v269';
-const SHELL_VER='20261226-177'; /*188 aligned with index (was 164)*/
+const VERSION='v270';
+const SHELL_VER='20261226-178'; /*188 aligned with index (was 164)*/
 const BAD_SHELLS=['20261226-87'];
-const STUCK_VER='20261226-176'; /*188 known-stuck <=165 rescue-nav once; 166+ not force-navigated*/ /* <=138 鎖屏卡住更新套不上,導航救援直拉新殼 */ /* -87 開站即無限遞迴崩潰，絕不再餵給頁面，走救援頁直拉新殼 */ /* 與 index meta l-version 一起 bump；安裝時核對，CDN 還沒同步到新 index 就不把舊外殼裝成新版 */
+const STUCK_VER='20261226-177'; /*188 known-stuck <=165 rescue-nav once; 166+ not force-navigated*/ /* <=138 鎖屏卡住更新套不上,導航救援直拉新殼 */ /* -87 開站即無限遞迴崩潰，絕不再餵給頁面，走救援頁直拉新殼 */ /* 與 index meta l-version 一起 bump；安裝時核對，CDN 還沒同步到新 index 就不把舊外殼裝成新版 */
 const CACHE='l-companion-'+VERSION;          // 程序外壳（随版本更换）
 const RUNTIME='l-companion-runtime';         // 运行时资源（图片、字体等，跨版本保留）
-const KEEP=[CACHE,RUNTIME];
+const PREV199='l-companion-prev199';const KEEP=[CACHE,RUNTIME,PREV199]; /*199 上一版可用殼備份*/
 const RUNTIME_MAX=150;                       // 运行时缓存最多条数，防止撑爆 iPhone 存储
 const CORE=['./index.html','./manifest.json','./idle.png','./avatar.png'];
 /* 页面里实际使用的是带 ?v=9 的地址，且表情立绘会随机切换：一并预缓存，首次联网后断网也能完整显示 */
@@ -40,7 +40,17 @@ buf=new Uint8Array(total);let off=0;for(const p of parts){buf.set(p,off);off+=p.
 if(!shellCompleteBuf(buf))throw new Error('index.html 不完整');return buf}
 finally{if(stall)clearTimeout(stall)}
 })().finally(()=>{__shellP=null})}return __shellP}
-async function cacheShellBuf(buf,v){const cache=await caches.open(CACHE);
+async function meta199(k,v){try{const c=await caches.open(CACHE);
+ if(v===undefined){const r=await c.match('./__l_'+k+'199');return r?await r.text():''}
+ await c.put('./__l_'+k+'199',new Response(String(v)))}catch(_){return ''}}
+async function cacheShellBuf(buf,v){
+try{if(v&&v===await meta199('badshell'))return}catch(_){} /*199 回滾壞版不重快取*/
+try{const _cur=await cachedShellInfo();
+ if(_cur&&_cur.ver&&_cur.ver!==v){const _pc=await caches.open(PREV199);
+  await _pc.put('./index.html',_cur.res.clone());
+  await _pc.put('./__l_shell_ver',new Response(JSON.stringify({ver:_cur.ver,ok:1})))}
+}catch(_){} /*199 換殼前備份上一版*/
+const cache=await caches.open(CACHE);
 await cache.put('./index.html',shellResponse(buf));
 try{await cache.put('./__l_shell_ver',new Response(JSON.stringify({ver:v,ok:1})))}catch(_){}
 try{const keys=await caches.keys();
@@ -68,7 +78,7 @@ if(info&&info.ver&&verCmpSw(info.ver,STUCK_VER)>0&&!BAD_SHELLS.includes(info.ver
  try{await cacheShellBuf(buf,v)}catch(_){return} /*163 寫殼失敗不導航重載,留在當前頁*/
  const cs=await self.clients.matchAll({type:'window',includeUncontrolled:true});
  cs.forEach(c=>c.postMessage({type:'SW_UPDATED',version:VERSION}));
- if(info&&(BAD_SHELLS.includes(info.ver)||verCmpSw(info.ver,STUCK_VER)<=0)&&Date.now()-rescueNav163At>=120000){rescueNav163At=Date.now();for(const c of cs){try{await c.navigate(c.url)}catch(_){}}} /*163 救援導航限一次*/
+ if(info&&BAD_SHELLS.includes(info.ver)&&Date.now()-rescueNav163At>=120000) /*199 可用舊殼不中途導航*/{rescueNav163At=Date.now();for(const c of cs){try{await c.navigate(c.url)}catch(_){}}} /*163 救援導航限一次*/
 }catch(_){}}
 function shellResponse(buf){return new Response(buf,{headers:{'Content-Type':'text/html;charset=utf-8'}})}
 const OFFLINE_HTML='<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>离线</title><body style="font-family:-apple-system,sans-serif;text-align:center;padding:40vh 24px 0;color:#fff;background:#7d8087">您已离线，且没有缓存 APP；<br>请联网后重新打开 APP。</body>';
@@ -101,6 +111,7 @@ ensureShell(); /* 背景下新殼，不擋激活 */
 /* ---------- 页面消息：SKIP_WAITING 立即启用新版 / GET_VERSION 查询版本 ---------- */
 self.addEventListener('message',event=>{
 const d=event.data||{};
+if(d.type==='BOOT_OK199')event.waitUntil(meta199('bootok',d.ver||SHELL_VER));
 if(d.type==='SKIP_WAITING')self.skipWaiting();
 if(d.type==='GET_VERSION'&&event.source)event.source.postMessage({type:'SW_VERSION',version:VERSION});
 });
@@ -130,6 +141,26 @@ const isCore=url=>CORE.concat(ASSETS).some(f=>new URL(f,self.location).href===ur
 async function handleNavigate(event){
 const navUrl=new URL(event.request.url);
 const info=await cachedShellInfo();
+if(info&&!BAD_SHELLS.includes(info.ver)){
+ try{const _att=await meta199('bootattempt'),_ok=await meta199('bootok');
+  if(_att===info.ver&&_ok!==info.ver){
+   const _pc=await caches.open(PREV199);const _prev=await _pc.match('./index.html');
+   let _pv=null;try{const _b=await _prev.clone().blob().then(b=>b.slice(0,8192).arrayBuffer());_pv=shellVerBuf(_b)}catch(_){}
+   if(_prev&&_pv&&verCmpSw(_pv,info.ver)<0){
+    await meta199('badshell',info.ver);
+    const _keys=await caches.keys();
+    for(const _k of _keys){if(_k===PREV199||!_k.startsWith('l-companion-'))continue;
+     try{const _c=await caches.open(_k);const _h=await _c.match('./index.html');
+      let _hv=null;try{const _b2=await _h.clone().blob().then(b=>b.slice(0,8192).arrayBuffer());_hv=shellVerBuf(_b2)}catch(_){}
+      if(_hv===info.ver){await _c.delete('./index.html');await _c.delete('./__l_shell_ver')}}catch(_){}}
+    await meta199('bootattempt',_pv);
+    event.waitUntil(ensureShell());
+    return _prev; /*199 回滾上一版可用殼*/
+   }
+  }
+  await meta199('bootattempt',info.ver);
+ }catch(_){}
+}
 if(info&&BAD_SHELLS.includes(info.ver)){event.waitUntil(ensureShell());return rescueRes()} /*162 有殼先進站*/
 if(navUrl.searchParams.has('lfresh')){
  try{const buf=await fetchShellBuf();const v=shellVerBuf(buf);

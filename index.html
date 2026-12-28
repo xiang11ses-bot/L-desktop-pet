@@ -2,12 +2,96 @@
 <html lang="zh-Hans">
 <head>
 <meta charset="utf-8">
-<meta name="l-version" content="20261226-177">
+<meta name="l-version" content="20261226-178">
 <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#7d8087">
 <style id="na179EarlyCss">html{background:#7d8087}body{background:#7d8087}#lockScreen{position:fixed;inset:0;z-index:50;overflow:hidden;background:#7d8087 var(--lockwall,var(--wallpaper,linear-gradient(150deg,#f5f6f8,#c8cacf 55%,#919299))) center/cover no-repeat}</style>
 <style id="na182EarlyBg">html,body{background:#7d8087!important}</style><style id="na190EarlyCss">html:not(.sy-ready),html:not(.sy-ready) body{background:#7d8087!important;background-image:none!important}#lockScreen:not(.hidden){visibility:visible!important;opacity:1!important}</style><!--190 首幀不裸白,真界面露了才撤--><!--184 na170Early removed: SYBOOT single entry authority-->
+
+<style id="syPin199Css">
+/*199 膠囊永不壓PIN/門/鎖屏底部*/
+body:has(#pinEntry:not(.hidden)) #syUpdPill,body:has(#pinEntry:not(.hidden)) #lUpdBanner,
+body:has(#pinEntry:not(.hidden)) #syKick194,body:has(#pinEntry:not(.hidden)) #syApkUpdateBar,
+body:has(#pinEntry:not(.hidden)) #na159Rescue,body:has(#pinEntry:not(.hidden)) #na158Rescue,
+body:has(#pinEntry:not(.hidden)) #na156Rescue,
+body:has(#syGate:not(.sy-gate-hide)) #syUpdPill,body:has(#syGate:not(.sy-gate-hide)) #syKick194,
+body:has(#syGate:not(.sy-gate-hide)) #syApkUpdateBar,body:has(#syGate:not(.sy-gate-hide)) #lUpdBanner,
+body:has(#lockScreen:not(.hidden)) #syUpdPill,body:has(#lockScreen:not(.hidden)) #syKick194,
+body:has(#lockScreen:not(.hidden)) #lUpdBanner,
+html.sy-pin-open199 #syUpdPill,html.sy-pin-open199 #lUpdBanner,html.sy-pin-open199 #syKick194,
+html.sy-pin-open199 #syApkUpdateBar,html.sy-pin-open199 #na159Rescue,
+html.sy-pin-open199 #na158Rescue,html.sy-pin-open199 #na156Rescue{display:none!important}
+</style>
+<script id="syPin199">
+/*199 PIN單一去重權威(head最早):一點=一位。pointerdown先到算一位,
+  同一按鈕隨後的touchend/click是同一次點按的尾巴,吞掉不重複計數;
+  連按同一數字每次都有新的pointerdown,照常計數。無pointerdown的純click只計一次。*/
+(function(){try{
+window.__syPin199=1;
+var lastBtn=null,lastDown=0,lastClickBtn=null,lastClick=0;
+function btnOf(e){var t=e.target;return(t&&t.closest)?t.closest('#keypad button[data-k],#cancelPin'):null}
+document.addEventListener('pointerdown',function(e){
+ var b=btnOf(e);if(!b)return;lastBtn=b;lastDown=Date.now();
+ try{b.__pdAt=lastDown}catch(_){}
+},true);
+['touchend','click'].forEach(function(ev){
+ document.addEventListener(ev,function(e){
+  var b=btnOf(e);if(!b)return;
+  var now=Date.now();
+  if(b===lastBtn&&now-lastDown<900){
+   e.preventDefault();e.stopPropagation();
+   if(e.stopImmediatePropagation)e.stopImmediatePropagation();
+   return; /* 同一次點按的尾巴,不重複計一位 */
+  }
+  if(ev==='click'&&b===lastClickBtn&&now-lastClick<500){
+   e.preventDefault();e.stopPropagation();
+   if(e.stopImmediatePropagation)e.stopImmediatePropagation();
+   return;
+  }
+  if(ev==='click'){lastClickBtn=b;lastClick=now}
+ },true);
+});
+/*199 取消單一狀態權威:取消回鎖屏一次穩定,不閃。根源:取消pointerdown藏盤後,
+  同一次點按的touchend/click落到鎖屏上,onTap187/救援又重開PIN,來回閃。
+  取消後900ms內鎖屏點按尾巴全吞,自動救援5秒不重開;之後真點鎖屏開一次。*/
+var cancelAt199=0;
+document.addEventListener('pointerdown',function(e){
+ try{var t=e.target;if(!t||!t.closest||!t.closest('#cancelPin'))return;
+  cancelAt199=Date.now();window.__pinCancelledAt199=cancelAt199;
+  window.__earlyPin=0;
+  var p=document.getElementById('pinEntry');if(p)p.classList.add('hidden');
+  var l=document.getElementById('lockScreen');
+  if(l){l.classList.remove('hidden');l.classList.remove('booting');
+   l.style.visibility='visible';l.style.opacity='1'}
+  e.preventDefault();e.stopPropagation();
+  if(e.stopImmediatePropagation)e.stopImmediatePropagation();
+ }catch(_){}
+},true);
+['touchend','click','pointerdown'].forEach(function(ev){
+ document.addEventListener(ev,function(e){
+  try{if(!cancelAt199)return;
+   var dt=Date.now()-cancelAt199;
+   var t=e.target;
+   var onLock=t&&t.closest&&t.closest('#lockScreen');
+   var onCancel=t&&t.closest&&t.closest('#cancelPin');
+   if((onLock||onCancel)&&dt<900){
+    e.preventDefault();e.stopPropagation();
+    if(e.stopImmediatePropagation)e.stopImmediatePropagation();
+   }
+  }catch(_){}
+ },true);
+});
+window.__pinCancelRecent199=function(ms){return cancelAt199&&(Date.now()-cancelAt199<(ms||5000))};
+/* 膠囊避讓JS兜底(:has不支援的舊WebView) */
+setInterval(function(){try{
+ var p=document.getElementById('pinEntry');
+ var open=!!(p&&!p.classList.contains('hidden'));
+ document.documentElement.classList.toggle('sy-pin-open199',open);
+}catch(_){}},400);
+}catch(e){}})();
+</script>
+
 <script id="syLockTap187">
 /*187 最早無依賴鎖屏點按:na159只聽pointerdown且要求target在鎖屏內,透明覆蓋層吃點擊就死;
   本處理器head最先註冊,capture+pointerdown/touchend/click,不要求target位置,不用vis()否決,
@@ -125,8 +209,7 @@ function onKey187(e){
    var p=$('pinEntry');if(p)p.classList.add('hidden');return}
  }catch(_){}
 }
-document.addEventListener('pointerdown',onKey187,true);
-document.addEventListener('click',onKey187,true);
+document.addEventListener('pointerdown',onKey187,true); /*199 click尾巴由syPin199吞,不重複計位*/
 window.__syLockTap187={decide:decide187,reveal:reveal187};
 setTimeout(function(){try{if(splashUp192()&&!window.__appReady)dismissSplash192()}catch(e){}},4000); /*192 開屏停>4秒自動露鎖屏/門/桌面,進度永不擋門*/
 }catch(e){}})();
@@ -827,7 +910,7 @@ html,body{background:#e9eaec var(--wallpaper,linear-gradient(150deg,#f5f6f8,#c8c
   for(var i=1;i<bs.length;i++)bs[i].remove();
  }catch(e){}}
  function tick(){try{
-  try{console.log('SIYU_CMD:bootAlive198:1')}catch(e){}
+  try{console.log('SIYU_CMD:bootAlive199:1')}catch(e){}
   if(latched&&window.__appReady&&Date.now()-t0>30000)return; /*184 entered+ready: no DOM scans in chat*/
   var sp=$('sySplash');
   if(window.__syEntered175)latched=1; /*175*/
@@ -4943,10 +5026,11 @@ prefetchPin();
  * 锁屏/密码盘不挡更新（刷新后仍是锁屏，无数据丢失）；只有解锁后正在打字才短暂延后。
  * 发版一起 bump：sw.js VERSION、L_SW_VER、meta l-version＋L_VERSION、L_MAIN_END。 */
 (function(){
-var L_VERSION='20261226-177',L_SW_VER=269;
+var L_VERSION='20261226-178',L_SW_VER=270;
 var checking=false,pendingVer=null,pendingForce=false,updTimer=null,regRef=null,lastCheck=0,reloading=false,composing=false,busySince=0;
 var bootAt=Date.now(),hiddenAt=0,returnUntil=0,userTouched=false,lastTouchAt=0;
-function autoUpd153(){try{return localStorage.getItem('auto_update_pref_v1')!=='0'}catch(e){return true}} /* -153 自動更新開關，預設開 */function markTouchedL(){userTouched=true;lastTouchAt=Date.now()}['pointerdown','touchstart','keydown','wheel','scroll'].forEach(function(ev){document.addEventListener(ev,markTouchedL,{capture:true,passive:true})});function canApplyL(force){try{var _pe=document.getElementById('pinEntry');if(_pe&&!_pe.classList.contains('hidden'))return false;if(window.__earlyPin)return false;var _lk=document.getElementById('lockScreen');if(_lk&&!_lk.classList.contains('hidden')&&window.__lockTapQueued)return false}catch(e){}return true}
+function autoUpd153(){try{return localStorage.getItem('auto_update_pref_v1')!=='0'}catch(e){return true}} /* -153 自動更新開關，預設開 */function markTouchedL(){userTouched=true;lastTouchAt=Date.now()}['pointerdown','touchstart','keydown','wheel','scroll'].forEach(function(ev){document.addEventListener(ev,markTouchedL,{capture:true,passive:true})});function canApplyL(force){try{if(!force){var _ae199=document.activeElement;
+ if(_ae199&&(_ae199.tagName==='INPUT'||_ae199.tagName==='TEXTAREA'||_ae199.isContentEditable))return false} /*199 打字中不自動重載*/var _pe=document.getElementById('pinEntry');if(_pe&&!_pe.classList.contains('hidden'))return false;if(window.__earlyPin)return false;var _lk=document.getElementById('lockScreen');if(_lk&&!_lk.classList.contains('hidden')&&window.__lockTapQueued)return false}catch(e){}return true}
 function saveDrafts(key){try{var out=[];document.querySelectorAll('input,textarea,[contenteditable="true"]').forEach(function(el,i){var v=(el.value!=null?el.value:el.textContent)||'';if(!String(v).trim())return;if(el.tagName==='INPUT'&&['text','search','tel','url','email','number',''].indexOf(el.type||'')<0)return;out.push({id:el.id||'',i:i,v:String(v)})});if(out.length)sessionStorage.setItem(key,JSON.stringify(out));else sessionStorage.removeItem(key)}catch(e){}}
 function restoreDrafts(key){try{var out=JSON.parse(sessionStorage.getItem(key)||'[]');if(!out.length)return;var tries=0;var iv=setInterval(function(){tries++;var els=document.querySelectorAll('input,textarea,[contenteditable="true"]');var left=0;out.forEach(function(d){var el=(d.id&&document.getElementById(d.id))||els[d.i];if(!el)return;var cur=(el.value!=null?el.value:el.textContent)||'';if(!String(cur).trim()){if(el.value!=null)el.value=d.v;else el.textContent=d.v;try{el.dispatchEvent(new Event('input',{bubbles:true}))}catch(e){}}else if(cur!==d.v)left++});if(tries>=10||!left){clearInterval(iv);sessionStorage.removeItem(key)}},400)}catch(e){}}
 restoreDrafts('l_upd_drafts');
@@ -51848,7 +51932,20 @@ setInterval(function(){
 }catch(e){try{console.error('naFix198',e)}catch(_){}}})();
 </script>
 
-<!--L_MAIN_END_20261226-177-->
+
+<script id="lBoot199">
+/*199 殼啟動成功回報SW:新殼沒回報就回滾上一版可用殼,數據不動*/
+(function(){try{var sent=false;
+function ok(){if(sent)return;try{if(navigator.serviceWorker&&navigator.serviceWorker.controller){
+ navigator.serviceWorker.controller.postMessage({type:'BOOT_OK199',ver:window.L_VERSION||''});sent=true}}catch(_){}}
+window.__lBootOk199=ok;
+var iv=setInterval(function(){var l=document.getElementById('lockScreen');
+ if(window.__appReady||window.__earlyUnlocked||(l&&!l.classList.contains('hidden'))){ok();if(sent)clearInterval(iv)}},1000);
+setTimeout(function(){clearInterval(iv)},120000);
+}catch(e){}})();
+</script>
+
+<!--L_MAIN_END_20261226-178-->
 </body>
 
 </html>
