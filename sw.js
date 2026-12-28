@@ -2,10 +2,10 @@
 /* L · Pocket Companion — Service Worker（离线优先 · 安全更新）
  * 改了 sw.js 本身或想强制所有设备换新缓存时，把 VERSION 加 1 即可。
  * 发版四件套一起 bump：本文件 VERSION、index 的 L_SW_VER、meta l-version＋L_VERSION、index 尾部 L_MAIN_END 标记。 */
-const VERSION='v284';
-const SHELL_VER='20261226-192'; /*188 aligned with index (was 164)*/
+const VERSION='v285';
+const SHELL_VER='20261226-193'; /*188 aligned with index (was 164)*/
 const BAD_SHELLS=['20261226-87'];
-const STUCK_VER='20261226-191'; /*188 known-stuck <=165 rescue-nav once; 166+ not force-navigated*/ /* <=138 鎖屏卡住更新套不上,導航救援直拉新殼 */ /* -87 開站即無限遞迴崩潰，絕不再餵給頁面，走救援頁直拉新殼 */ /* 與 index meta l-version 一起 bump；安裝時核對，CDN 還沒同步到新 index 就不把舊外殼裝成新版 */
+const STUCK_VER='20261226-192'; /*188 known-stuck <=165 rescue-nav once; 166+ not force-navigated*/ /* <=138 鎖屏卡住更新套不上,導航救援直拉新殼 */ /* -87 開站即無限遞迴崩潰，絕不再餵給頁面，走救援頁直拉新殼 */ /* 與 index meta l-version 一起 bump；安裝時核對，CDN 還沒同步到新 index 就不把舊外殼裝成新版 */
 const CACHE='l-companion-'+VERSION;          // 程序外壳（随版本更换）
 const RUNTIME='l-companion-runtime';         // 运行时资源（图片、字体等，跨版本保留）
 const PREV199='l-companion-prev199';const KEEP=[CACHE,RUNTIME,PREV199]; /*199 上一版可用殼備份*/
@@ -78,7 +78,8 @@ if(info&&info.ver&&verCmpSw(info.ver,STUCK_VER)>0&&!BAD_SHELLS.includes(info.ver
  try{await cacheShellBuf(buf,v)}catch(_){return} /*163 寫殼失敗不導航重載,留在當前頁*/
  const cs=await self.clients.matchAll({type:'window',includeUncontrolled:true});
  cs.forEach(c=>c.postMessage({type:'SW_UPDATED',version:VERSION}));
- if(info&&BAD_SHELLS.includes(info.ver)&&Date.now()-rescueNav163At>=120000) /*199 可用舊殼不中途導航*/{rescueNav163At=Date.now();for(const c of cs){try{await c.navigate(c.url)}catch(_){}}} /*163 救援導航限一次*/
+ let _en214=false;try{const _ec214=await caches.open(CACHE);_en214=!!await _ec214.match('./__sy_entered205')}catch(_){}
+ if(!_en214&&info&&BAD_SHELLS.includes(info.ver)&&Date.now()-rescueNav163At>=120000) /*214 進站過永不導航重載*/{rescueNav163At=Date.now();for(const c of cs){try{await c.navigate(c.url)}catch(_){}}} /*163 救援導航限一次*/
 }catch(_){}}
 function shellResponse(buf){return new Response(buf,{headers:{'Content-Type':'text/html;charset=utf-8'}})}
 const OFFLINE_HTML='<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>离线</title><body style="font-family:-apple-system,sans-serif;text-align:center;padding:40vh 24px 0;color:#fff;background:#7d8087">您已离线，且没有缓存 APP；<br>请联网后重新打开 APP。</body>';
