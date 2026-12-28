@@ -2,7 +2,7 @@
 <html lang="zh-Hans">
 <head>
 <meta charset="utf-8">
-<meta name="l-version" content="20261226-214">
+<meta name="l-version" content="20261226-215">
 <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#7d8087">
@@ -4913,7 +4913,7 @@ prefetchPin();
  * 锁屏/密码盘不挡更新（刷新后仍是锁屏，无数据丢失）；只有解锁后正在打字才短暂延后。
  * 发版一起 bump：sw.js VERSION、L_SW_VER、meta l-version＋L_VERSION、L_MAIN_END。 */
 (function(){
-var L_VERSION='20261226-214',L_SW_VER=306;
+var L_VERSION='20261226-215',L_SW_VER=307;
 var checking=false,pendingVer=null,pendingForce=false,updTimer=null,regRef=null,lastCheck=0,reloading=false,composing=false,busySince=0;
 var bootAt=Date.now(),hiddenAt=0,returnUntil=0,userTouched=false,lastTouchAt=0;
 function autoUpd153(){try{return localStorage.getItem('auto_update_pref_v1')!=='0'}catch(e){return true}} /* -153 自動更新開關，預設開 */function markTouchedL(){userTouched=true;lastTouchAt=Date.now()}['pointerdown','touchstart','keydown','wheel','scroll'].forEach(function(ev){document.addEventListener(ev,markTouchedL,{capture:true,passive:true})});function canApplyL(force){try{if(!force){var _ae199=document.activeElement;
@@ -5196,7 +5196,7 @@ setTimeout(function(){checkUpdate()},45000)}).catch(function(){setTimeout(functi
 <div class="sticker-grid" id="imStickerGrid"></div>
 </div>
 <div class="im-quote-bar hidden" id="imQuoteBar"><span id="imQuoteText"></span><button id="imQuoteCancel">✕</button></div>
-<div class="im-compose"><button class="poke-btn" id="imPokeBtn" title="让他先说话" aria-label="让他先说话">⋯</button><button class="im-emoji" id="imEmojiBtn" title="表情包">＋</button><textarea rows="1" class="chat-enter-input" id="imInput" placeholder="iMessage信息"></textarea><button id="imMicBtn" type="button" title="按住发语音" aria-label="按住发语音" style="flex:none;width:36px;height:36px;border:0;background:none;color:inherit;display:grid;place-items:center;padding:0"></button><button id="imSend">↑</button></div>
+<div class="im-compose"><button class="poke-btn" id="imPokeBtn" title="让他先说话" aria-label="让他先说话">⋯</button><button class="im-emoji" id="imEmojiBtn" title="表情包">＋</button><textarea rows="1" class="chat-enter-input" id="imInput" placeholder="iMessage"></textarea><button id="imMicBtn" type="button" title="按住发语音" aria-label="按住发语音" style="flex:none;width:36px;height:36px;border:0;background:none;color:inherit;display:grid;place-items:center;padding:0"></button><button id="imSend">↑</button></div>
 </section>
 
 <!-- iMessage：信息与气泡样式设置页 -->
@@ -21531,7 +21531,7 @@ const cp=mel('div','chat-compose ig-compose no-text');
 const cam=mel('button','ig-cam');cam.innerHTML=IG_ICONS.cam;cam.title='拍照';
 cam.onclick=()=>igSendImg();
 const bar=mel('div','ig-bar');
-const inp=mel('textarea','chat-enter-input');inp.rows=1;inp.id='igInput';inp.placeholder='发送消息…';
+const inp=mel('textarea','chat-enter-input');inp.rows=1;inp.id='igInput';inp.placeholder='发送讯息......';
 inp.addEventListener('keydown',e=>{if(e.key==='Enter')igSend()});
 inp.addEventListener('input',()=>{const has=!!inp.value.trim();cp.classList.toggle('has-text',has);cp.classList.toggle('no-text',!has)});
 const mic=mel('button','ig-icbtn ig-mic');mic.innerHTML=IG_ICONS.mic;mic.title='语音消息';
@@ -29006,7 +29006,7 @@ renderPosition();renderDurations();renderNoises();syncProfile();setState("idle")
    照预览 xu-huo-hua-yu-lan 定版：微信/传讯名字旁火焰+天数（聊天界面其他不动）、
    桌面小组件（小尺寸装大页面·微透玻璃）、设置开关区、满52天主页信封三步（他邀请我）、
    99/100/200/365 里程碑先弹信封、情侣火花空间桌面 APP、漏满3天熄灭+连点3天恢复。
-   天数存 l_huohua；起算方式自己选：从今天开始（2026-12-24 第 1 天，默认）/ 按聊天记录回填，随时切换立即重算（-22）。 */
+   天数存 l_huohua；天数一律按聊天记录回填，没有起算方式选项（215）。 */
 (function(){
 "use strict";
 if(window.__huohua)return;window.__huohua=1;
@@ -29045,8 +29045,8 @@ function diffDays(a,b){var da=parseDay(a),db=parseDay(b);if(!da||!db)return 9999
 function myName(){return lsGet('l_name_user')||'我'}
 function hisName(){try{if(typeof petName==='function')return petName()}catch(e){}return lsGet('l_name_pet')||'L'}
 /* ---------- 状态 ---------- */
-var START_DAY='2026-12-24'; /* 「从今天开始」起点：这一天是第 1 天，之前的聊天不算 */
-/* 起算方式：today=从 2026-12-24 起算（默认）；history=按聊天记录回填。两种方式各存一份进度，切换立即重算。 */
+var START_DAY='2026-12-24'; /* 215 火花一律按聊天记录回填，此日期仅留作旧数据标记 */
+/* 215 一律按聊天记录回填连续天数，只增不减，情侣/里程碑/熄灭/恢复状态保留。 */
 function chatDates(minDay,extraDates){
   var dates={};
   ['l_chat_log','l_imsg_log','l_moru','l_cx'].forEach(function(k){
@@ -29069,6 +29069,24 @@ function streakFrom(minDay,extraDates){
   return {days:streak,last:list[list.length-1]};
 }
 function streakSinceStart(extraLast){return streakFrom(START_DAY,extraLast?[extraLast]:[])}
+function hhBackfill(){
+  var st=ensureState(),changed=false;
+  if(st.startMode!=='history'){st.startMode='history';changed=true}
+  var extra=(st.renewDates||[]).concat(st.last?[st.last]:[],st.recoverLast?[st.recoverLast]:[]);
+  var seed=streakFrom('',extra);
+  if(seed.days){
+    if(st.broken){
+      if(seed.days>(st.prevDays||0)&&diffDays(seed.last,todayStr())>=4){st.prevDays=seed.days;changed=true}
+    }else{
+      if(seed.days>(st.days||0)){st.days=seed.days;changed=true}
+      if(seed.last&&(!st.last||seed.last>st.last)){st.last=seed.last;changed=true}
+    }
+  }
+  if(!st.modes||typeof st.modes!=='object')st.modes={};
+  st.modes.history=hhSnapshot(st);
+  if(changed)save(st);
+  return 'history';
+}
 var HH_FIELDS=['days','last','couple','broken','prevDays','prevCouple','recover','recoverLast',
   'inviteAutoShown','msSeen','msPending','restoredPending','recoverDismissed'];
 function hhSnapshot(st){var o={};HH_FIELDS.forEach(function(k){o[k]=Array.isArray(st[k])?st[k].slice():st[k]});return o}
@@ -29079,72 +29097,36 @@ function hhResetProgress(st){
   st.recover=0;st.recoverLast='';st.inviteAutoShown=false;st.msSeen=[];st.msPending=0;
   st.restoredPending=false;st.recoverDismissed='';
 }
-function setStartMode(mode){
-  var st=ensureState();
-  if(mode!=='today'&&mode!=='history')return false;
-  if(st.startMode===mode)return false;
-  if(!st.modes||typeof st.modes!=='object')st.modes={};
-  var prevLast=st.last||st.recoverLast||'';
-  st.modes[st.startMode]=hhSnapshot(st); /* 当前方式的进度先存好，切回来还在 */
-  var target=st.modes[mode]||null;
-  st.startMode=mode;
-  if(target)hhApply(st,target);else hhResetProgress(st);
-  if(!(target&&target.broken)){
-    var minDay=mode==='today'?START_DAY:'';
-    var extra=(st.renewDates||[]).concat(prevLast?[prevLast]:[]);
-    if(target&&target.last){
-      /* 已有这个方式的记录：原天数保留（恢复回来的也算），只把之后聊/续的日子接上 */
-      var days=target.days||0,last=target.last;
-      chatDates(minDay,extra).filter(function(d){return d>target.last}).forEach(function(d){
-        days=diffDays(last,d)-1>=3?1:days+1;last=d;
-      });
-      st.days=days;st.last=last;
-    }else{
-      var seed=streakFrom(minDay,extra);
-      st.days=seed.days;st.last=seed.last;
-    }
-    /* 情侣/里程碑/邀请跟所选方式走：不满52天情侣状态清掉；回填满52且还没成情侣，邀请可以触发 */
-    if(st.days<52){st.couple=false;st.msSeen=[];st.msPending=0;st.inviteAutoShown=false}
-    else{
-      st.msSeen=(st.msSeen||[]).filter(function(d){return d<=st.days});
-      if(st.msPending>st.days)st.msPending=0;
-      if(!st.couple&&!target)st.inviteAutoShown=false;
-    }
-    if(!st.days){st.couple=false;st.broken=false;st.prevDays=0;st.prevCouple=false}
-  }
-  st.modes[mode]=hhSnapshot(st);
-  save(st);normalize();st.modes[mode]=hhSnapshot(st);save(st);
-  renderAll();
-  toast((mode==='history'?'已切到按聊天记录回填':'已切到从今天开始')
-    +(st.broken?' · 之前的 '+st.prevDays+' 天，火花熄了':st.days?' · 第 '+st.days+' 天':' · 还没点亮')
-    +(eligible()&&!st.cfg.coupleInvite?'，情侣邀请在设置里关着':''));
-  checkOverlay();
-  return true;
-}
+function setStartMode(){return hhBackfill()==='history'}
 function load(){
   var raw=lsGet(KEY),st=null;
   try{st=raw?JSON.parse(raw):null}catch(e){}
   if(!st||typeof st!=='object'){
     st={days:0,last:'',couple:false,broken:false,prevDays:0,prevCouple:false,recover:0,recoverLast:'',
       inviteAutoShown:false,msSeen:[],msPending:0,restoredPending:false,recoverDismissed:'',widgetPage:0,cfg:{},
-      startMode:'today',modes:{},renewDates:[]};
+      startMode:'history',modes:{},renewDates:[]};
   }
   st.cfg=Object.assign({},CFG_DEF,st.cfg||{});
   if(!Array.isArray(st.msSeen))st.msSeen=[];
-  if(st.startMode!=='history')st.startMode='today'; /* 现有用户默认从今天开始，维持 -21 的天数 */
+  st.startMode='history'; /* 215 一律按聊天记录回填 */
   if(!st.modes||typeof st.modes!=='object')st.modes={};
   if(!Array.isArray(st.renewDates))st.renewDates=st.last?[st.last]:[];
-  if(st.epoch!==START_DAY){
-    /* 一次性重置：旧版按历史聊天回填的天数/情侣/里程碑全清掉，
-       只算 START_DAY 当天及之后聊过的天；开关设置保留。重置后 epoch 落盘，不再重跑。 */
-    var seed=streakSinceStart(st.last||st.recoverLast||'');
-    st.days=seed.days;st.last=seed.last;
-    st.couple=false;st.broken=false;st.prevDays=0;st.prevCouple=false;
-    st.recover=0;st.recoverLast='';
-    st.inviteAutoShown=false;st.msSeen=[];st.msPending=0;
-    st.restoredPending=false;st.recoverDismissed='';
-    st.startMode='today';st.modes={};st.renewDates=seed.last?[seed.last]:[];
-    st.epoch=START_DAY;
+  if(st.epoch!=='history215'){
+    /* 215 一次性迁移:按全部聊天记录回填,只增不减;
+       情侣/里程碑/熄灭/恢复/开关原样保留,旧的 today 进度盖不回来。 */
+    var seed=streakFrom('',(st.renewDates||[]).concat(st.last?[st.last]:[],st.recoverLast?[st.recoverLast]:[]));
+    if(seed.days){
+      if(st.broken){
+        if(seed.days>(st.prevDays||0)&&diffDays(seed.last,todayStr())>=4)st.prevDays=seed.days;
+      }else{
+        if(seed.days>(st.days||0))st.days=seed.days;
+        if(seed.last&&(!st.last||seed.last>st.last))st.last=seed.last;
+      }
+    }
+    st.startMode='history';
+    if(!st.modes||typeof st.modes!=='object')st.modes={};
+    st.modes.history=hhSnapshot(st);
+    st.epoch='history215';
     save(st);
   }
   return st;
@@ -29430,6 +29412,7 @@ function renderSpace(){
 }
 function renderAll(){
   ensureDefs();
+  hhBackfill();
   var st=ensureState(),n=normalize();
   if(!st.cfg.master&&widgetPage()>0){st.cfg.master=true;save(st)} /* 从小组件墙添加=打开续火花 */
   var b=document.body;
@@ -29672,14 +29655,11 @@ function buildSettings(){
   var box=$('sec-huohua');if(!box||box.dataset.hhBuilt)return;
   box.dataset.hhBuilt='1';
   var card=document.createElement('div');card.className='settings-card';
-  var html='<h3>续火花</h3><p class="subnote" style="margin:0 0 4px">每天聊一句续上，天数 +1。漏1、2天火花还在，漏满3天才熄灭；熄灭后连续重新点亮三天，恢复之前的火花天数。满52天他会在主页邀请你成为情侣火花。起算方式可以自己选，随时切换。</p>';
+  var html='<h3>续火花</h3><p class="subnote" style="margin:0 0 4px">每天聊一句续上，天数 +1。漏1、2天火花还在，漏满3天才熄灭；熄灭后连续重新点亮三天，恢复之前的火花天数。满52天他会在主页邀请你成为情侣火花。天数一律按聊天记录回填。</p>';
   SET_ROWS.forEach(function(r){
     if(r.startMode){
       html+='<div data-hh-sub><div class="hh-set-group">起算方式</div>'
-        +'<div class="hh-mode-opts" role="radiogroup" aria-label="起算方式">'
-        +'<button type="button" class="hh-mode-opt" role="radio" aria-checked="true" data-hh-startmode="today"><span class="hh-mode-dot"></span><span class="hh-grow"><span class="hh-t">从今天开始</span><span class="hh-d">2026年12月24日是第1天，之前的聊天不算。</span></span></button>'
-        +'<button type="button" class="hh-mode-opt" role="radio" aria-checked="false" data-hh-startmode="history"><span class="hh-mode-dot"></span><span class="hh-grow"><span class="hh-t">按聊天记录回填</span><span class="hh-d">按之前的聊天记录算连续天数，之前聊的也算进来。</span></span></button>'
-        +'</div></div>';
+        +'<div class="hh-d" style="padding:6px 0 2px">按聊天记录回填，之前聊的也算进来。</div></div>';
       return;
     }
     if(r.group){html+='<div class="hh-set-group" data-hh-sub>'+r.group+'</div>';return}
@@ -29856,7 +29836,7 @@ function init(){
   });
   setTimeout(checkOverlay,900);
 }
-window.__huohuaApi={state:function(){return ensureState()},normalize:normalize,renew:renew,setStartMode:setStartMode,
+window.__huohuaApi={state:function(){return ensureState()},normalize:normalize,renew:renew,setStartMode:setStartMode,backfill:hhBackfill,
   render:renderAll,openInvite:openInvite,checkOverlay:checkOverlay,eligible:eligible};
 var tries=0;
 (function waitReady(){
@@ -30100,20 +30080,55 @@ try{if(navigator.serviceWorker)navigator.serviceWorker.addEventListener('message
 window.__syPush={subscribe:subscribe,sync:sync,deviceId:deviceId};
 })();
 </script>
-<style id="syComposeV71">
-.chat-compose,.im-compose,.moru-compose,.cx-inputbar,.th-compose,.dm-bar,.grp-compose{background:#f2f2f2!important;border-top:1px solid #e6e6e6!important;display:flex!important;align-items:center!important;gap:8px!important;padding:8px 10px calc(8px + env(safe-area-inset-bottom))!important}
-.chat-compose textarea,.im-compose textarea,.moru-compose textarea,.cx-inputbar textarea,.th-compose textarea,.dm-bar textarea,.grp-compose textarea,.ig-bar textarea{background:#fff!important;border:0!important;border-radius:12px!important;min-height:42px!important;padding:10px 14px!important;box-shadow:none!important;color:#222!important;flex:1!important;min-width:0!important}
-.chat-compose textarea::placeholder,.im-compose textarea::placeholder,.moru-compose textarea::placeholder,.cx-inputbar textarea::placeholder,.th-compose textarea::placeholder,.dm-bar textarea::placeholder,.grp-compose textarea::placeholder{color:#9a9a9a!important}
-.moru-input-pill,.ig-bar{background:transparent!important;border:0!important;box-shadow:none!important;display:flex!important;align-items:center!important;gap:8px!important;flex:1!important;min-width:0!important;padding:0!important}
-.sy-cbtn{flex:none!important;width:36px!important;height:36px!important;min-width:36px!important;border-radius:50%!important;border:1.6px solid #222!important;background:transparent!important;color:#222!important;display:grid!important;place-items:center!important;padding:0!important;font-size:18px!important;line-height:1!important}
-.sy-cbtn svg{width:21px!important;height:21px!important;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
-.sy-cbtn svg .f{fill:currentColor;stroke:none}
-#chatScreen.wx-dark .chat-compose,#groupChatScreen.wx-dark .chat-compose{background:#1a1a1a!important}
-#chatScreen.wx-dark .chat-compose textarea,#groupChatScreen.wx-dark .chat-compose textarea{background:#2a2a2a!important;color:#eee!important}
-#chatScreen.wx-dark .sy-cbtn,#groupChatScreen.wx-dark .sy-cbtn{border-color:#ddd!important;color:#ddd!important}
+<style id="syMoru237">
+/*237 moru全域清透玻璃:壁紙延伸到頂無白色空白條,頂欄透明不留白bar;
+  膠囊/圓鈕/聯絡卡/搜尋/氣泡/輸入膠囊毛玻璃恢復(head-crisp曾關掉moru毛玻璃
+  +moru-appbar白底.72)。氣泡底色不用!important,自訂氣泡CSS照樣能蓋。*/
+#moruChatScreen,#moruContactsScreen{top:0!important}
+.moru-screen .moru-head{padding-top:calc(8px + env(safe-area-inset-top));background:transparent!important}
+.moru-screen .moru-c-head{padding-top:calc(10px + env(safe-area-inset-top));background:transparent!important}
+.moru-appbar{background:transparent!important;border-bottom:0!important;backdrop-filter:blur(var(--mblur,16px)) saturate(1.65)!important;-webkit-backdrop-filter:blur(var(--mblur,16px)) saturate(1.65)!important}
+.moru-screen .moru-capsule,.moru-screen .moru-round-btn,.moru-screen .moru-contact-card,.moru-screen .moru-search,.moru-screen .moru-day,.moru-screen .moru-plus button,.moru-screen .moru-input-pill{backdrop-filter:blur(var(--mblur)) saturate(1.65)!important;-webkit-backdrop-filter:blur(var(--mblur)) saturate(1.65)!important}
+.moru-screen .moru-b,.bub-prev .moru-b{background:linear-gradient(118deg,rgb(255 255 255/var(--mga-hi)),rgb(255 255 255/var(--mga)) 46%,rgb(255 255 255/var(--mga-lo)));backdrop-filter:blur(var(--mblur)) saturate(1.65);-webkit-backdrop-filter:blur(var(--mblur)) saturate(1.65);border:1px solid var(--medge-soft);box-shadow:inset 0 1px 0 rgba(255,255,255,.8),inset 0 -1px 0 rgba(255,255,255,.16),0 8px 24px rgba(25,35,30,.10)}
+.moru-screen .moru-row.mine .moru-b{background:linear-gradient(118deg,rgb(255 255 255/calc(var(--mga-hi) + .16)),rgb(255 255 255/calc(var(--mga) + .14)) 55%,rgb(255 255 255/calc(var(--mga-lo) + .1)))}
 </style>
-<!--196 duplicate icon module removed: 79/101a superset-->
-
+<style id="syCompose237">
+/*215(=siyu237) 各聊天APP輸入欄恢復各自樣式:刪V71統一灰底+placeholder改寫;
+  微信灰底方框/iMessage膠囊/moru玻璃膠囊/傳訊自選/IG/Threads/微博各歸各,
+  只留微信/傳訊深色邊框(白線修復)。*/
+#chatScreen.wx-dark .chat-compose,#groupChatScreen.wx-dark .chat-compose{background:#1a1a1a!important;border-top-color:#262626!important}
+#chatScreen.wx-dark .chat-compose textarea,#groupChatScreen.wx-dark .chat-compose textarea{background:#2a2a2a!important;color:#eee!important}
+.cx-inputbar.cx-input-dark{background:#111!important;border-top-color:#262626!important}
+.cx-inputbar.cx-input-dark textarea{background:#1e1e1e!important;color:#fff!important}
+.cx-inputbar.cx-input-dark textarea::placeholder{color:#888!important}
+.cx-inputbar.cx-input-glass{background:transparent!important;border-top-color:transparent!important}
+</style>
+<style id="naFix101a">
+/* -79 每聊天APP輸入欄：單圓不變形，表情/加號放大，有字消失、輸入變長、發送在最右 */
+.l79-bar{align-items:center!important}
+.l79-bar textarea,.l79-bar input[type="text"],.l79-bar input:not([type]){flex:1 1 auto!important;min-width:0!important}
+.l79-bar .moru-input-pill,.l79-bar.ig-bar,.l79-bar .ig-bar{flex:1 1 auto!important;min-width:0!important;display:flex!important;align-items:center!important;gap:6px!important}
+.l79-btn{flex:0 0 40px!important;width:40px!important;height:40px!important;min-width:40px!important;max-width:40px!important;min-height:40px!important;max-height:40px!important;aspect-ratio:1/1!important;padding:0!important;margin:0!important;border:0!important;background:transparent!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;border-radius:50%!important;display:grid!important;place-items:center!important;color:inherit!important;box-sizing:border-box!important}
+.l79-btn svg{width:33px!important;height:33px!important;min-width:33px!important;flex:none!important;display:block!important;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.l79-btn svg .f{fill:currentColor;stroke:none}
+.l79-voice{order:-2!important}
+#moruPlusBtn.l79-plus{order:-3!important}
+.l79-emoji{order:2!important}
+.l79-plus{order:3!important}
+.l79-extra{order:4!important}
+.l79-poke{order:-3!important;border:1.6px solid currentColor!important;font-size:17px!important;line-height:1!important}
+#imPokeBtn.l79-poke{order:4!important}
+.l79-cam{order:-4!important;background:linear-gradient(135deg,#7c5cff,#4b5bff)!important;color:#fff!important}
+.l79-cam svg{width:22px!important;height:22px!important;min-width:22px!important}
+.l79-send{order:10!important;flex:none!important;height:40px!important;min-height:40px!important;display:grid!important;place-items:center!important;box-sizing:border-box!important}
+.l79-send.l79-arrow{flex:0 0 40px!important;width:40px!important;min-width:40px!important;max-width:40px!important;aspect-ratio:1/1!important;border-radius:50%!important;padding:0!important;font-size:18px!important}
+.l79-send.l79-text{width:auto!important;min-width:58px!important;border-radius:999px!important;padding:0 16px!important}
+#messageSend.l79-send,#cxSendBtn.l79-text{border-radius:8px!important}
+.l79-has .l79-emoji,.l79-has .l79-plus,.l79-has .l79-extra,.l79-has #imPokeBtn{display:none!important}
+.l79-empty .l79-send{display:none!important}
+.l79-has .l79-send{display:grid!important}
+#naDM .l79-btn{color:#222!important}
+</style>
 <style id="syChatLayoutV72">
 #chatScreen,#imsgScreen,#moruChatScreen,#igChatScreen,#threadsScreen,#chuanxunChatScreen,#groupChatScreen{overflow:hidden!important;padding-bottom:0!important}
 #chatScreen>* ,#imsgScreen>* ,#moruChatScreen>* ,#igChatScreen>* ,#threadsScreen>* ,#chuanxunChatScreen>* ,#groupChatScreen>*{flex:none}
@@ -39022,7 +39037,7 @@ hide();})();
 var SM='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.9"/><path d="M7.5 13.2c.8 2.6 2.4 3.9 4.5 3.9s3.7-1.3 4.5-3.9z"/><circle class="f" cx="9" cy="9.7" r="1.1"/><circle class="f" cx="15" cy="9.7" r="1.1"/></svg>';
 var PL='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.9"/><path d="M12 7.6v8.8M7.6 12h8.8"/></svg>';
 var VO='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.9"/><circle class="f" cx="8.6" cy="12" r="1.25"/><path d="M12 8.8a4.6 4.6 0 0 1 0 6.4M15.2 6.4a8 8 0 0 1 0 11.2"/></svg>';
-var BARSEL='.chat-compose,.im-compose,.moru-compose,.cx-inputbar,.th-compose,.dm-bar,.grp-compose,.cnm-compose';
+var BARSEL='.chat-compose:not(.ig-compose),.moru-compose,.cx-inputbar,.th-compose,.dm-bar,.grp-compose,.cnm-compose'; /*215 IG/iMessage各自樣式,不進通用重排*/
 function kind(b){
  var id=b.id||'',ti=(b.title||'')+' '+(b.getAttribute('aria-label')||''),tx=(b.textContent||'').trim(),cl=b.className||'';
  if(/^(messageSend|imSend|moruSendBtn|cxSendBtn|naDMSend)$/.test(id)||/(^|\s)(ig-send|th-send|cx-send|moru-send)(\s|$)/.test(cl)||tx==='发送'||tx==='发布')return'send';
@@ -39035,6 +39050,7 @@ function kind(b){
  return null;
 }
 function prepBar(bar){
+ if(bar.classList.contains('ig-compose')||bar.classList.contains('im-compose'))return; /*215*/
  bar.classList.add('l79-bar');
  var inp=bar.querySelector('textarea,input#naDMInp,input[type="text"],input:not([type])');
  if(!inp)return;
@@ -39061,7 +39077,6 @@ function syncBar(bar){
   if(em)em.style.display=has?'none':'';if(pl)pl.style.display=has?'none':'';if(sd)sd.style.display=has?'':'none'}
 }
 function all(){
- document.querySelectorAll(BARSEL+' textarea').forEach(function(t){if(t.placeholder&&!/按住|转文字/.test(t.placeholder)&&t.placeholder!=='发送消息...')t.placeholder='发送消息...'}); /*196 placeholder併入79*/
  document.querySelectorAll(BARSEL).forEach(prepBar);
  var dm=document.getElementById('naDM');
  if(dm){var inp=dm.querySelector('#naDMInp');if(inp){var bar=inp.parentElement;if(bar)prepBar(bar)}}
@@ -51204,6 +51219,129 @@ window.__na153={get:get153,set:set153,install:install153,sync:syncCache153};
 
 
 
+
+<style id="syIgIm238Css">
+/*238 IG長訊息溢出:氣泡守衛 width:max-content+max-width:76vw 比 .ig-wrap 寬,
+  長句直接衝出畫面。IG氣泡上限改回容器寬,照圖二長按版換行;mine恢復直欄。*/
+#igCBody .ig-row{width:100%!important;max-width:100%!important;min-width:0!important;box-sizing:border-box!important}
+#igCBody .ig-row:not(.mine){flex-direction:row!important;justify-content:flex-start!important}
+#igCBody .ig-row.mine{flex-direction:column!important;align-items:flex-end!important;justify-content:flex-start!important}
+#igCBody .ig-wrap{min-width:0!important;max-width:76%!important;box-sizing:border-box!important}
+#igCBody .ig-row:not(.mine) .ig-wrap{max-width:calc(76% - 38px)!important}
+#igCBody .ig-b,#igCBody .ig-qb,.ig-mcol .ig-b,.ig-mcol .ig-qb{width:max-content!important;max-width:100%!important;min-width:0!important;white-space:pre-wrap!important;overflow-wrap:anywhere!important;word-break:break-word!important;box-sizing:border-box!important}
+.ig-mcol .ig-wrap{min-width:0!important;max-width:76%!important}
+/*238 Instagram輸入欄照圖三:單一淺灰膠囊,紫相機在膠囊內左,
+  发送讯息......,右依序麥克風/圖片/貼圖留言泡/加號圓;不重畫不重排。*/
+html body #igChatScreen .ig-compose{padding:6px 10px calc(6px + env(safe-area-inset-bottom))!important;gap:0!important;background:#fff!important;align-items:center!important}
+html body #igChatScreen .ig-bar{flex:1 1 auto!important;min-width:0!important;display:flex!important;align-items:center!important;gap:10px!important;background:#f2f2f7!important;border-radius:28px!important;padding:5px 12px 5px 5px!important;box-sizing:border-box!important}
+html body #igChatScreen .ig-bar .ig-cam{order:0!important;flex:0 0 42px!important;width:42px!important;height:42px!important;min-width:42px!important;max-width:42px!important;border-radius:50%!important;border:0!important;background:linear-gradient(135deg,#7c5cff,#4b5bff)!important;color:#fff!important;display:grid!important;place-items:center!important;padding:0!important;box-shadow:none!important}
+html body #igChatScreen .ig-bar .ig-cam svg{width:21px!important;height:21px!important;min-width:21px!important;display:block!important}
+html body #igChatScreen .ig-bar #igInput{order:1!important;flex:1 1 auto!important;min-width:0!important;border:0!important;outline:0!important;background:transparent!important;font-size:16px!important;line-height:1.35!important;color:#111!important;padding:0!important;min-height:22px!important;max-height:96px!important}
+html body #igChatScreen .ig-bar #igInput::placeholder{color:#8e8e93!important}
+html body #igChatScreen .ig-bar .ig-icbtn{flex:0 0 28px!important;width:28px!important;height:34px!important;min-width:28px!important;max-width:28px!important;background:transparent!important;border:0!important;border-radius:0!important;color:#111!important;padding:0!important;display:grid!important;place-items:center!important;box-shadow:none!important}
+html body #igChatScreen .ig-bar .ig-icbtn svg{width:26px!important;height:26px!important;min-width:26px!important;display:block!important}
+html body #igChatScreen .ig-bar .ig-mic{order:2!important}
+html body #igChatScreen .ig-bar .ig-pic238{order:3!important}
+html body #igChatScreen .ig-bar .ig-stk238{order:4!important}
+html body #igChatScreen .ig-bar .ig-plus238{order:5!important}
+html body #igChatScreen .ig-bar .ig-send{order:6!important;flex:0 0 34px!important;width:34px!important;height:34px!important;border-radius:50%!important;border:0!important;background:linear-gradient(135deg,#8b5cf6,#7c3aed)!important;color:#fff!important;font-size:17px!important;padding:0!important;display:grid!important;place-items:center!important}
+html body #igChatScreen .ig-compose.no-text .ig-send{display:none!important}
+html body #igChatScreen .ig-compose.has-text .ig-mic{display:none!important}
+html body #igChatScreen .ig-compose.recording .ig-bar .ig-icbtn:not(.ig-mic),html body #igChatScreen .ig-compose.recording .ig-bar .ig-cam,html body #igChatScreen .ig-compose.recording #igInput{display:none!important}
+/*238 iMessage輸入欄照圖:左加號圓,白膠囊 iMessage,波形在膠囊內右;
+  有字波形換藍色發送圓。poke功能保留在加號長按,不佔版面。*/
+html body .im-compose{position:relative!important;padding:6px 12px calc(6px + env(safe-area-inset-bottom))!important;gap:8px!important;background:#fff!important;align-items:center!important;border-top:0!important;box-shadow:none!important}
+html body .im-compose #imPokeBtn{display:none!important}
+html body .im-compose #imEmojiBtn{order:1!important;flex:0 0 40px!important;width:40px!important;height:40px!important;min-width:40px!important;max-width:40px!important;border-radius:50%!important;border:1px solid #e3e3e6!important;background:#f7f7f8!important;color:#111!important;font-size:24px!important;font-weight:300!important;line-height:1!important;padding:0 0 2px!important;display:grid!important;place-items:center!important;box-shadow:none!important}
+html body .im-compose #imInput{order:2!important;flex:1 1 auto!important;min-width:0!important;border:1px solid #d1d1d6!important;border-radius:22px!important;background:#fff!important;font-size:16px!important;line-height:1.35!important;color:#111!important;padding:8px 42px 8px 14px!important;min-height:40px!important;max-height:110px!important;box-sizing:border-box!important;outline:none!important}
+html body .im-compose #imInput::placeholder{color:#8e8e93!important}
+html body .im-compose #imMicBtn{order:3!important;position:absolute!important;right:20px!important;bottom:calc(6px + env(safe-area-inset-bottom) + 4px)!important;flex:none!important;width:32px!important;height:32px!important;border:0!important;background:transparent!important;color:#8e8e93!important;display:grid!important;place-items:center!important;padding:0!important;z-index:2!important}
+html body .im-compose #imMicBtn svg{width:22px!important;height:22px!important;display:block!important}
+html body .im-compose #imSend{order:3!important;position:absolute!important;right:18px!important;bottom:calc(6px + env(safe-area-inset-bottom) + 5px)!important;flex:none!important;width:30px!important;height:30px!important;border-radius:50%!important;border:0!important;background:#0a84ff!important;color:#fff!important;font-size:16px!important;padding:0!important;display:grid!important;place-items:center!important;z-index:2!important}
+html body .im-compose.sy238-empty #imSend{display:none!important}
+html body .im-compose.sy238-has #imMicBtn{display:none!important}
+/*238 传讯导航栏恢复自有:白底,左返回,头像+名字+在线,右 poke/···;不是微信灰底居中无头像*/
+html body #chuanxunChatScreen .cx-head.cx-nav-chuanxun{background:#fff!important;border-bottom:1px solid #efefed!important;display:flex!important;grid-template-columns:none!important;min-height:58px!important;align-items:center!important;gap:6px!important;padding:8px 10px!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+html body #chuanxunChatScreen .cx-nav-chuanxun .cx-head-center{flex:1!important;min-width:0!important;display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:flex-start!important;text-align:left!important;gap:10px!important;margin:0!important;padding:0!important;border:0!important;background:transparent!important;box-shadow:none!important}
+html body #chuanxunChatScreen .cx-nav-chuanxun .cx-av{display:block!important;width:40px!important;height:40px!important}
+html body #chuanxunChatScreen .cx-nav-chuanxun .cx-head-sub{display:block!important}
+html body #chuanxunChatScreen .cx-nav-chuanxun .cx-head-name{font-size:15.5px!important;font-weight:600!important}
+html body #chuanxunChatScreen .cx-nav-chuanxun .cx-actions{justify-self:auto!important}
+</style>
+<script>/*238 IG/iMessage input bars exact + IG long bubble*/
+(function(){
+var WAVE='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 10v4M8 7v10M12 4v16M16 7v10M20 10v4"/></svg>';
+function stripL79(bar){if(!bar)return;bar.classList.remove('l79-bar','l79-has','l79-empty');
+ bar.querySelectorAll('.l79-btn,.l79-emoji,.l79-plus,.l79-extra,.l79-voice,.l79-cam,.l79-send,.l79-arrow,.l79-text,.l79-poke').forEach(function(b){
+  b.classList.remove('l79-btn','l79-emoji','l79-plus','l79-extra','l79-voice','l79-cam','l79-send','l79-arrow','l79-text','l79-poke')})}
+function fixIg(){
+ var cp=document.querySelector('#igChatScreen .ig-compose');if(!cp)return;
+ stripL79(cp);
+ var inp=document.getElementById('igInput');if(!inp)return;
+ if(inp.placeholder!=='发送讯息......')inp.placeholder='发送讯息......';
+ var btns=cp.querySelectorAll('.ig-bar .ig-icbtn');
+ btns.forEach(function(b){
+  var t=b.title||'';
+  b.classList.toggle('ig-pic238',t==='图片');
+  b.classList.toggle('ig-stk238',t==='表情包');
+  b.classList.toggle('ig-plus238',t==='更多');
+  if(!cp.classList.contains('recording'))b.classList.remove('hidden');
+ });
+ var has=!!(inp.value||'').trim();
+ cp.classList.toggle('has-text',has);cp.classList.toggle('no-text',!has);
+ var send=cp.querySelector('.ig-send');if(send)send.classList.remove('hidden');
+}
+function fixIm(){
+ var bar=document.querySelector('.im-compose');if(!bar)return;
+ stripL79(bar);
+ var inp=document.getElementById('imInput');if(!inp)return;
+ if(inp.placeholder!=='iMessage')inp.placeholder='iMessage';
+ var plus=document.getElementById('imEmojiBtn');
+ if(plus&&plus.textContent.trim()!=='＋')plus.textContent='＋';
+ if(plus&&!plus.dataset.sy238){plus.dataset.sy238='1';plus.title='表情包（长按让他先说话）';
+  var timer=null,long=false;
+  plus.addEventListener('pointerdown',function(){long=false;timer=setTimeout(function(){long=true;
+   var p=document.getElementById('imPokeBtn');if(p)p.click()},550)});
+  ['pointerup','pointerleave','pointercancel'].forEach(function(ev){
+   plus.addEventListener(ev,function(){clearTimeout(timer)})});
+  plus.addEventListener('click',function(e){if(long){e.preventDefault();e.stopImmediatePropagation();long=false}},true);
+ }
+ var mic=document.getElementById('imMicBtn');
+ if(mic&&mic.dataset.sy238!=='w'){mic.dataset.sy238='w';mic.innerHTML=WAVE}
+ var has=!!(inp.value||'').trim();
+ bar.classList.toggle('sy238-has',has);bar.classList.toggle('sy238-empty',!has);
+ var send=document.getElementById('imSend');if(send)send.classList.remove('hidden');
+}
+function fixCxNav(){
+ try{
+  var done=false;try{done=localStorage.getItem('l_cx_nav238')==='1'}catch(e){}
+  if(!done){
+   var stores=[];if(window.LSX)stores.push(window.LSX);stores.push(localStorage);
+   stores.forEach(function(st){try{
+    for(var i=0;i<st.length;i++){var k=st.key(i);if(!k||k.indexOf('l_cx_cfg_')!==0)continue;
+     var v=JSON.parse(st.getItem(k)||'null');
+     if(v&&v.nav==='wechat'){v.nav='chuanxun';st.setItem(k,JSON.stringify(v))}}
+   }catch(e){}});
+   try{localStorage.setItem('l_cx_nav238','1')}catch(e){}
+   if(window.LSX)try{window.LSX.setItem('l_cx_nav238','1')}catch(e){}
+  }
+  var head=document.getElementById('cxHead');
+  if(head&&head.classList.contains('cx-nav-wechat')&&localStorage.getItem('l_cx_nav238')==='1'&&!head.dataset.sy238user){
+   head.classList.remove('cx-nav-wechat');head.classList.add('cx-nav-chuanxun')}
+ }catch(e){}
+}
+function all(){fixIg();fixIm();fixCxNav()}
+var t=null;function soon(){clearTimeout(t);t=setTimeout(all,30)}
+try{new MutationObserver(soon).observe(document.body,{childList:true,subtree:true})}catch(e){}
+document.addEventListener('input',soon,true);
+document.addEventListener('click',function(){setTimeout(all,30)},true);
+setInterval(all,4000);
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',all);else all();
+setTimeout(all,300);setTimeout(all,1200);
+window.__sy238={sync:all};
+})();
+</script>
+
 <!--NA155-START-->
 <style id="naFix155Css">
 /* na155 底部空白根除+全屏適配全機型:
@@ -52200,7 +52338,7 @@ setTimeout(function(){clearInterval(iv)},120000);
 }catch(e){}})();
 </script>
 
-<!--L_MAIN_END_20261226-214-->
+<!--L_MAIN_END_20261226-215-->
 
 <script type="text/plain" data-sy216="naFix205" id="naFix205">
 /*205 切后台回来绝不重新加载:进站后自动更新只出药丸,手动点才套用。
@@ -52343,8 +52481,7 @@ document.addEventListener('click',function(e){
  if(m!=='history'&&m!=='today'){
   var t=(b.textContent||'').trim();
   if(t.indexOf('按聊天记录回填')===0)m='history';
-  else if(t.indexOf('从今天开始')===0)m='today';
-  else return;
+   else return;
  }
  userPickAt=Date.now();
  setAuth206(m);
