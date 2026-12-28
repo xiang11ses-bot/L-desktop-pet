@@ -2,22 +2,22 @@
 <html lang="zh-Hans">
 <head>
 <meta charset="utf-8">
-<meta name="l-version" content="20261226-157">
+<meta name="l-version" content="20261226-158">
 <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#7d8087">
-<style id="na170EarlyCss">html{background:linear-gradient(165deg,#f7f3ee,#e3dcea)}body{background:linear-gradient(165deg,#f7f3ee,#e3dcea)}</style>
+<style id="na179EarlyCss">html{background:#7d8087}body{background:#7d8087}#lockScreen{position:fixed;inset:0;z-index:50;overflow:hidden;background:#7d8087 var(--lockwall,var(--wallpaper,linear-gradient(150deg,#f5f6f8,#c8cacf 55%,#919299))) center/cover no-repeat}</style>
 <script id="na170Early">/*170 白屏保底早盤:主程式解析慢/封面已撤時,6秒後必露鎖屏,不白屏*/
 (function(){try{var t0=Date.now();var iv=setInterval(function(){try{
  if(window.__appReady){clearInterval(iv);document.documentElement.classList.remove('na129boot');return}
- if(Date.now()-t0<1200)return; /*177*/
+ /*179 不等:鎖屏DOM一出現就露,首幀就是鎖屏不白等*/
  var sp=document.getElementById('sySplash'),g=document.getElementById('syGate'),l=document.getElementById('lockScreen');
  var spOn=sp&&sp.style.display!=='none'&&!sp.classList.contains('sy-fade');
  var gOn=g&&!g.classList.contains('sy-gate-hide')&&g.style.display!=='none';
  if(spOn||gOn)return;
  document.documentElement.classList.remove('na129boot');
- if(l&&!window.__earlyUnlocked){l.classList.remove('hidden');l.classList.remove('booting');l.style.visibility='visible';l.style.opacity='1';if(getComputedStyle(l).display==='none')l.style.display=''}
-}catch(e){}},500);setTimeout(function(){clearInterval(iv)},120000)}catch(e){}})();
+ if(l&&!window.__earlyUnlocked){l.classList.remove('hidden');l.classList.remove('booting');l.style.visibility='visible';l.style.opacity='1';if(getComputedStyle(l).display==='none')l.style.display='';try{var _d=new Date(),_t=document.getElementById('lockTime'),_da=document.getElementById('lockDate');if(_t)_t.textContent=_d.getHours()+':'+String(_d.getMinutes()).padStart(2,'0');if(_da)_da.textContent=(_d.getMonth()+1)+'月'+_d.getDate()+'日'}catch(_){}}
+}catch(e){}},50);setTimeout(function(){clearInterval(iv)},120000)}catch(e){}})();
 </script>
 <style id="na129BootCss">html.na129boot #homeScreen{visibility:hidden!important}</style>
 <script id="na129Boot">
@@ -731,7 +731,7 @@ html,body{background:#e9eaec var(--wallpaper,linear-gradient(150deg,#f5f6f8,#c8c
   for(var i=1;i<bs.length;i++)bs[i].remove();
  }catch(e){}}
  function tick(){try{
-  try{console.log('SIYU_CMD:bootAlive178:1')}catch(e){}
+  try{console.log('SIYU_CMD:bootAlive179:1')}catch(e){}
   var sp=$('sySplash');
   if(window.__syEntered175)latched=1; /*175*/
   if(latched){if(sp&&sp.style.display!=='none'){sp.style.display='none';sp.style.pointerEvents='none'}}
@@ -4800,7 +4800,7 @@ prefetchPin();
  * 锁屏/密码盘不挡更新（刷新后仍是锁屏，无数据丢失）；只有解锁后正在打字才短暂延后。
  * 发版一起 bump：sw.js VERSION、L_SW_VER、meta l-version＋L_VERSION、L_MAIN_END。 */
 (function(){
-var L_VERSION='20261226-157',L_SW_VER=249;
+var L_VERSION='20261226-158',L_SW_VER=250;
 var checking=false,pendingVer=null,pendingForce=false,updTimer=null,regRef=null,lastCheck=0,reloading=false,composing=false,busySince=0;
 var bootAt=Date.now(),hiddenAt=0,returnUntil=0,userTouched=false,lastTouchAt=0;
 function autoUpd153(){try{return localStorage.getItem('auto_update_pref_v1')!=='0'}catch(e){return true}} /* -153 自動更新開關，預設開 */function markTouchedL(){userTouched=true;lastTouchAt=Date.now()}['pointerdown','touchstart','keydown','wheel','scroll'].forEach(function(ev){document.addEventListener(ev,markTouchedL,{capture:true,passive:true})});function canApplyL(force){try{var _pe=document.getElementById('pinEntry');if(_pe&&!_pe.classList.contains('hidden'))return false;if(window.__earlyPin)return false;var _lk=document.getElementById('lockScreen');if(_lk&&!_lk.classList.contains('hidden')&&window.__lockTapQueued)return false}catch(e){}return true}
@@ -51255,7 +51255,7 @@ window.__na158={clearBlockers:clearBlockers,rescueUnlock:rescueUnlock,
 }catch(e){try{console.error('na158',e)}catch(_){}}})();
 </script>
 <!--NA158-END-->
-<!--L_MAIN_END_20261226-157-->
+<!--L_MAIN_END_20261226-158-->
 </body>
 
 </html>

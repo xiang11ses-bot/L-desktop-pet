@@ -2,10 +2,10 @@
 /* L · Pocket Companion — Service Worker（离线优先 · 安全更新）
  * 改了 sw.js 本身或想强制所有设备换新缓存时，把 VERSION 加 1 即可。
  * 发版四件套一起 bump：本文件 VERSION、index 的 L_SW_VER、meta l-version＋L_VERSION、index 尾部 L_MAIN_END 标记。 */
-const VERSION='v249';
-const SHELL_VER='20261226-157';
+const VERSION='v250';
+const SHELL_VER='20261226-158';
 const BAD_SHELLS=['20261226-87'];
-const STUCK_VER='20261226-156'; /* <=138 鎖屏卡住更新套不上,導航救援直拉新殼 */ /* -87 開站即無限遞迴崩潰，絕不再餵給頁面，走救援頁直拉新殼 */ /* 與 index meta l-version 一起 bump；安裝時核對，CDN 還沒同步到新 index 就不把舊外殼裝成新版 */
+const STUCK_VER='20261226-157'; /* <=138 鎖屏卡住更新套不上,導航救援直拉新殼 */ /* -87 開站即無限遞迴崩潰，絕不再餵給頁面，走救援頁直拉新殼 */ /* 與 index meta l-version 一起 bump；安裝時核對，CDN 還沒同步到新 index 就不把舊外殼裝成新版 */
 const CACHE='l-companion-'+VERSION;          // 程序外壳（随版本更换）
 const RUNTIME='l-companion-runtime';         // 运行时资源（图片、字体等，跨版本保留）
 const KEEP=[CACHE,RUNTIME];
@@ -50,7 +50,7 @@ async function cachedShellInfo(){
  try{const keys=await caches.keys();let best=null;
   for(const k of keys){if(!k.startsWith('l-companion-')||k.endsWith('-runtime'))continue;
    const c=await caches.open(k);const hit=await c.match('./index.html');if(!hit)continue;
-   let v=null;try{const buf=await hit.clone().arrayBuffer();v=shellVerBuf(buf)}catch(_){}
+   let v=null;try{const buf=await hit.clone().blob().then(b=>b.slice(0,8192).arrayBuffer());v=shellVerBuf(buf)}catch(_){} /*179 只讀殼頭,導航不整包讀5MB白等*/
    if(!v){try{const m=await c.match('./__l_shell_ver');if(m){const j=JSON.parse(await m.text());if(j&&j.ok)v=j.ver}}catch(_){}}
    if(v&&(!best||verCmpSw(v,best.ver)>0))best={res:hit,ver:v,own:k===CACHE,cache:c}}
   if(best){try{await best.cache.put('./__l_shell_ver',new Response(JSON.stringify({ver:best.ver,ok:1})))}catch(_){}
