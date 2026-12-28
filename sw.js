@@ -2,13 +2,13 @@
 /* L · Pocket Companion — Service Worker（离线优先 · 安全更新）
  * 改了 sw.js 本身或想强制所有设备换新缓存时，把 VERSION 加 1 即可。
  * 发版四件套一起 bump：本文件 VERSION、index 的 L_SW_VER、meta l-version＋L_VERSION、index 尾部 L_MAIN_END 标记。 */
-const VERSION='v288';
-const SHELL_VER='20261226-196'; /*188 aligned with index (was 164)*/
+const VERSION='v289';
+const SHELL_VER='20261226-197'; /*188 aligned with index (was 164)*/
 const BAD_SHELLS=['20261226-87'];
-const STUCK_VER='20261226-195'; /*188 known-stuck <=165 rescue-nav once; 166+ not force-navigated*/ /* <=138 鎖屏卡住更新套不上,導航救援直拉新殼 */ /* -87 開站即無限遞迴崩潰，絕不再餵給頁面，走救援頁直拉新殼 */ /* 與 index meta l-version 一起 bump；安裝時核對，CDN 還沒同步到新 index 就不把舊外殼裝成新版 */
+const STUCK_VER='20261226-165' /*218 凍結真卡住版,永不再bump*/; /*188 known-stuck <=165 rescue-nav once; 166+ not force-navigated*/ /* <=138 鎖屏卡住更新套不上,導航救援直拉新殼 */ /* -87 開站即無限遞迴崩潰，絕不再餵給頁面，走救援頁直拉新殼 */ /* 與 index meta l-version 一起 bump；安裝時核對，CDN 還沒同步到新 index 就不把舊外殼裝成新版 */
 const CACHE='l-companion-'+VERSION;          // 程序外壳（随版本更换）
 const RUNTIME='l-companion-runtime';         // 运行时资源（图片、字体等，跨版本保留）
-const PREV199='l-companion-prev199';const KEEP=[CACHE,RUNTIME,PREV199]; /*199 上一版可用殼備份*/
+const PREV199='l-companion-prev199';const ENTERED218='sy-entered218';const KEEP=[CACHE,RUNTIME,PREV199,ENTERED218]; /*218*/ /*199 上一版可用殼備份*/
 const RUNTIME_MAX=150;                       // 运行时缓存最多条数，防止撑爆 iPhone 存储
 const CORE=['./index.html','./manifest.json','./idle.png','./avatar.png'];
 /* 页面里实际使用的是带 ?v=9 的地址，且表情立绘会随机切换：一并预缓存，首次联网后断网也能完整显示 */
@@ -78,7 +78,7 @@ if(info&&info.ver&&verCmpSw(info.ver,STUCK_VER)>0&&!BAD_SHELLS.includes(info.ver
  try{await cacheShellBuf(buf,v)}catch(_){return} /*163 寫殼失敗不導航重載,留在當前頁*/
  const cs=await self.clients.matchAll({type:'window',includeUncontrolled:true});
  cs.forEach(c=>c.postMessage({type:'SW_UPDATED',version:VERSION}));
- let _en214=false;try{const _ec214=await caches.open(CACHE);_en214=!!await _ec214.match('./__sy_entered205')}catch(_){}
+ let _en214=false;try{_en214=!!await caches.match('./__sy_entered205')}catch(_){} /*218 跨快取查entered*/
  if(!_en214&&info&&BAD_SHELLS.includes(info.ver)&&Date.now()-rescueNav163At>=120000) /*214 進站過永不導航重載*/{rescueNav163At=Date.now();for(const c of cs){try{await c.navigate(c.url)}catch(_){}}} /*163 救援導航限一次*/
 }catch(_){}}
 function shellResponse(buf){return new Response(buf,{headers:{'Content-Type':'text/html;charset=utf-8'}})}
@@ -112,7 +112,7 @@ ensureShell(); /* 背景下新殼，不擋激活 */
 /* ---------- 页面消息：SKIP_WAITING 立即启用新版 / GET_VERSION 查询版本 ---------- */
 self.addEventListener('message',event=>{
 const d=event.data||{};
-if(d.type==='ENTERED205')event.waitUntil((async()=>{try{const c=await caches.open(CACHE);await c.put('./__sy_entered205',new Response(String(d.at||Date.now())))}catch(_){}})());if(d.type==='BOOT_OK199')event.waitUntil(meta199('bootok',d.ver||SHELL_VER));
+if(d.type==='ENTERED205')event.waitUntil((async()=>{try{for(const n of[ENTERED218,CACHE]){const c=await caches.open(n);await c.put('./__sy_entered205',new Response(String(d.at||Date.now())))}}catch(_){}})()); /*218*/if(d.type==='BOOT_OK199')event.waitUntil(meta199('bootok',d.ver||SHELL_VER));
 if(d.type==='SKIP_WAITING')self.skipWaiting();
 if(d.type==='GET_VERSION'&&event.source)event.source.postMessage({type:'SW_VERSION',version:VERSION});
 });
