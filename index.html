@@ -2,7 +2,7 @@
 <html lang="zh-Hans">
 <head>
 <meta charset="utf-8">
-<meta name="l-version" content="20261226-195">
+<meta name="l-version" content="20261226-196">
 <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#7d8087">
@@ -252,7 +252,7 @@ setTimeout(tapSplash214,5000);setTimeout(tapSplash214,9000);
 /*213 舊殼核彈:原生版比頁面新=舊SW在餵舊殼。擋SW註冊、註銷全部SW、
   刪殼CacheStorage(IDB/localStorage數據不動),重載一次拿內置殼。*/
 (function(){try{
-var PAGE213='20261226-195';
+var PAGE213='20261226-196';
 function nat213(){var n='';try{if(window.SiyuNative&&SiyuNative.version){
  var m=String(SiyuNative.version()).match(/(\d{8}-\d+)/);if(m)n=m[1]}}catch(e){}
  try{var mm=String(window.__syAppVer||'').match(/(\d{8}-\d+)/);
@@ -507,7 +507,7 @@ window.__syIdb209={open:open209,schema:SCHEMA209,fakeStore:fakeStore209};
 /*210 iOS外面更新點不動(head第一幀):單一權威鈕,touchstart/pointerdown即觸發不靠click,
   立刻回饋,不進站不登入不解鎖套用新殼。舊207/208鈕隱藏防疊層吃點。*/
 (function(){try{
-var VER210='20261226-195',fired210=0;
+var VER210='20261226-196',fired210=0;
 function $(id){return document.getElementById(id)}
 function vis210(e){return !!(e&&e.style.display!=='none'&&!e.classList.contains('hidden')&&!e.classList.contains('sy-gate-hide')&&!e.classList.contains('sy-fade'))}
 function outside210(){return vis210($('sySplash'))||vis210($('syGate'))||vis210($('lockScreen'))||vis210($('pinEntry'))||!window.__appReady}
@@ -587,7 +587,7 @@ else ensure210();
 (function(){try{
 function fix211(){try{
  var b=document.getElementById('syOutside210');if(!b||/正在更新/.test(b.textContent))return;
- var page='20261226-195',nat='';
+ var page='20261226-196',nat='';
  try{if(window.SiyuNative&&SiyuNative.version){
   var m=String(SiyuNative.version()).match(/(\d{8}-\d+)/);if(m)nat=m[1]}}catch(e){}
  try{var mm=String(window.__syAppVer||'').match(/(\d{8}-\d+)/);
@@ -793,7 +793,7 @@ setTimeout(function(){clearInterval(poll)},300000);
   點開屏/鎖屏死區立刻進;5秒開屏還在自動進;覆蓋層掃除;版本鈕第一幀。
   只掀封面/露門露鎖,不繞登入門/密碼,不碰資料佈局。*/
 (function(){try{
-var VER208='20261226-195',t0=Date.now(),forced208=false;
+var VER208='20261226-196',t0=Date.now(),forced208=false;
 function $(id){return document.getElementById(id)}
 function vis208(e){return !!(e&&e.style.display!=='none'&&!e.classList.contains('hidden')&&!e.classList.contains('sy-gate-hide')&&!e.classList.contains('sy-fade'))}
 function outside208(){return vis208($('sySplash'))||vis208($('syGate'))||vis208($('lockScreen'))||vis208($('pinEntry'))||!window.__appReady}
@@ -1764,7 +1764,7 @@ html,body{background:#e9eaec var(--wallpaper,linear-gradient(150deg,#f5f6f8,#c8c
   for(var i=1;i<bs.length;i++)bs[i].remove();
  }catch(e){}}
  function tick(){try{
-  try{console.log('SIYU_CMD:bootAlive216:1')}catch(e){}
+  try{console.log('SIYU_CMD:bootAlive217:1')}catch(e){}
   if(latched&&window.__appReady&&Date.now()-t0>30000)return; /*184 entered+ready: no DOM scans in chat*/
   var sp=$('sySplash');
   if(window.__syEntered175)latched=1; /*175*/
@@ -2337,7 +2337,7 @@ body.locked .phone *{animation-play-state:paused!important}
 .lock-status .ls-right{display:flex;align-items:center;gap:5px}
 .lock-status svg{display:block;filter:drop-shadow(0 1px 2px rgba(0,0,0,.65))}
 .lock-date{font-size:19px;font-weight:600;color:#fff;margin-top:30px;text-shadow:0 1px 3px rgba(0,0,0,.7),0 2px 10px rgba(0,0,0,.45)}
-.lock-time{font-size:92px;font-weight:800;letter-spacing:-2px;line-height:1.08;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.65),0 3px 12px rgba(0,0,0,.5),0 0 28px rgba(0,0,0,.35)}
+.lock-time{font-size:clamp(42px,12.5vw,62px);white-space:nowrap;max-width:94vw; /*217 鎖屏時鐘縮小自適應,下午+時間不擠*/font-weight:800;letter-spacing:-2px;line-height:1.08;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.65),0 3px 12px rgba(0,0,0,.5),0 0 28px rgba(0,0,0,.35)}
 .lock-bottom{margin-top:auto;display:flex;justify-content:space-between;align-items:center;padding:0 16px}
 .lock-round{pointer-events:auto;width:52px;height:52px;border:1px solid rgba(255,255,255,.45);border-radius:50%;background:rgba(40,40,50,.42);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);color:#fff;display:grid;place-items:center;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 .lock-round:active{background:rgba(255,255,255,.45)}
@@ -5801,7 +5801,7 @@ document.addEventListener('visibilitychange',function(){
 /*207 入口救援(head第一幀):外面版本+更新不依賴尾部解析;開屏看門狗;
   門 iOS touchstart 掃覆蓋層;同站連結永不白屏。資料/佈局不動。*/
 (function(){try{
-var VER207='20261226-195';
+var VER207='20261226-196';
 function $(id){return document.getElementById(id)}
 function outside207(){
  var sp=$('sySplash'),g=$('syGate'),l=$('lockScreen'),p=$('pinEntry');
@@ -5898,7 +5898,7 @@ window.__setLockWallImg=function(src){if(!src){show(null);return}if(chain.indexO
 show(chain[0]||null)})();</script>
 <script>/* 鎖屏第一幀真時間+完整日期（含農曆，與主程式 tickClock 同格式），不閃佔位、不後補 */
 try{var __d=new Date(),__t=document.getElementById('lockTime'),__dt=document.getElementById('lockDate');
-if(__t)__t.textContent=__d.toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-digit'});
+if(__t)__t.textContent=__(d.getHours()>=12?'下午':'上午')+(d.getHours()%12||12)+':'+String(d.getMinutes()).padStart(2,'0') /*217 鎖屏下午7:37*/;
 if(__dt){var __full=__d.toLocaleDateString('zh-CN',{month:'long',day:'numeric',weekday:'long'}),__lun='';
 try{var __LI=[0x04bd8,0x04ae0,0x0a570,0x054d5,0x0d260,0x0d950,0x16554,0x056a0,0x09ad0,0x055d2,0x04ae0,0x0a5b6,0x0a4d0,0x0d250,0x1d255,0x0b540,0x0d6a0,0x0ada2,0x095b0,0x14977,0x04970,0x0a4b0,0x0b4b5,0x06a50,0x06d40,0x1ab54,0x02b60,0x09570,0x052f2,0x04970,0x06566,0x0d4a0,0x0ea50,0x06e95,0x05ad0,0x02b60,0x186e3,0x092e0,0x1c8d7,0x0c950,0x0d4a0,0x1d8a6,0x0b550,0x056a0,0x1a5b4,0x025d0,0x092d0,0x0d2b2,0x0a950,0x0b557,0x06ca0,0x0b550,0x15355,0x04da0,0x0a5d0,0x14573,0x052d0,0x0a9a8,0x0e950,0x06aa0,0x0aea6,0x0ab50,0x04b60,0x0aae4,0x0a570,0x05260,0x0f263,0x0d950,0x05b57,0x056a0,0x096d0,0x04dd5,0x04ad0,0x0a4d0,0x0d4d4,0x0d250,0x0d558,0x0b540,0x0b5a0,0x195a6,0x095b0,0x049b0,0x0a974,0x0a4b0,0x0b27a,0x06a50,0x06d40,0x0af46,0x0ab60,0x09570,0x04af5,0x04970,0x064b0,0x074a3,0x0ea50,0x06b58,0x055c0,0x0ab60,0x096d5,0x092e0,0x0c960,0x0d954,0x0d4a0,0x0da50,0x07552,0x056a0,0x0abb7,0x025d0,0x092d0,0x0cab5,0x0a950,0x0b4a0,0x0baa4,0x0ad50,0x055d9,0x04ba0,0x0a5b0,0x15176,0x052b0,0x0a930,0x07954,0x06aa0,0x0ad50,0x05b52,0x04b60,0x0a6e6,0x0a4e0,0x0d260,0x0ea65,0x0d530,0x05aa0,0x076a3,0x096d0,0x04bd7,0x04ad0,0x0a4d0,0x1d0b6,0x0d250,0x0d520,0x0dd45,0x0b5a0,0x056d0,0x055b2,0x049b0,0x0a577,0x0a4b0,0x0aa50,0x1b255,0x06d20,0x0ada0,0x14b63,0x09370,0x049f8,0x04970,0x064b0,0x168a6,0x0ea50,0x06b20,0x05aa0,0x0aba6,0x0a520,0x0a930,0x0d954,0x05aa0,0x0ad50,0x0a9d0,0x0a4d0,0x0d4d4,0x0d250,0x0d520,0x0d6a0,0x0b540,0x0b5a0,0x0a4d0,0x0a570,0x0a4d0,0x0a4b0,0x0a4d0,0x0a570,0x0a4d0];
 var __lm=function(y){return __LI[y-1900]&0xf},__ld=function(y){var l=__lm(y);return l?((__LI[y-1900]&0x10000)?30:29):0},
@@ -5982,7 +5982,7 @@ prefetchPin();
  * 锁屏/密码盘不挡更新（刷新后仍是锁屏，无数据丢失）；只有解锁后正在打字才短暂延后。
  * 发版一起 bump：sw.js VERSION、L_SW_VER、meta l-version＋L_VERSION、L_MAIN_END。 */
 (function(){
-var L_VERSION='20261226-195',L_SW_VER=287;
+var L_VERSION='20261226-196',L_SW_VER=288;
 var checking=false,pendingVer=null,pendingForce=false,updTimer=null,regRef=null,lastCheck=0,reloading=false,composing=false,busySince=0;
 var bootAt=Date.now(),hiddenAt=0,returnUntil=0,userTouched=false,lastTouchAt=0;
 function autoUpd153(){try{return localStorage.getItem('auto_update_pref_v1')!=='0'}catch(e){return true}} /* -153 自動更新開關，預設開 */function markTouchedL(){userTouched=true;lastTouchAt=Date.now()}['pointerdown','touchstart','keydown','wheel','scroll'].forEach(function(ev){document.addEventListener(ev,markTouchedL,{capture:true,passive:true})});function canApplyL(force){try{if(!force){var _ae199=document.activeElement;
@@ -53198,7 +53198,7 @@ setTimeout(function(){clearInterval(iv)},120000);
 }catch(e){}})();
 </script>
 
-<!--L_MAIN_END_20261226-195-->
+<!--L_MAIN_END_20261226-196-->
 
 <script type="text/plain" data-sy216="naFix205" id="naFix205">
 /*205 切后台回来绝不重新加载:进站后自动更新只出药丸,手动点才套用。
