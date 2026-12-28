@@ -2,7 +2,7 @@
 <html lang="zh-Hans">
 <head>
 <meta charset="utf-8">
-<meta name="l-version" content="20261226-180">
+<meta name="l-version" content="20261226-181">
 <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#7d8087">
@@ -131,6 +131,76 @@ document.addEventListener('pointermove',function(e){
  try{if(lpT&&(Math.abs((e.clientX||0)-lpX)>14||Math.abs((e.clientY||0)-lpY)>14)){
   clearTimeout(lpT);lpT=null}}catch(_){}},true);
 }catch(e){}})();
+</script>
+<style id="sySplash202Css">/*202 開屏永不擋門:主線程被尾部解析堵住時,CSS動畫在合成器照常把開屏退掉*/
+#sySplash{animation:sySplash202Out 4.5s ease forwards}
+@keyframes sySplash202Out{0%,86%{opacity:1;visibility:visible}100%{opacity:0;visibility:hidden;pointer-events:none}}
+#sySplash.sy-fade{animation:none}</style>
+<script id="sySplash202">
+/*202 開屏單一權威(head,開屏標記之前):點哪/按鈕立刻進,3.5秒自動進,
+  進度顯示真實啟動階段不造假百分比,停滯重啟啟動階段。資料不動。*/
+(function(){
+var t0=Date.now(),done=false,seenAt=0,lastRestart=0;
+function $(id){return document.getElementById(id)}
+function splashUp(){var sp=$('sySplash');
+ return !!(sp&&sp.style.display!=='none'&&!sp.classList.contains('sy-fade')&&
+  getComputedStyle(sp).visibility!=='hidden')}
+function dismiss202(){
+ if(done)return;done=true;
+ var sp=$('sySplash');
+ if(sp){sp.classList.add('sy-fade');sp.style.display='none';sp.style.pointerEvents='none'}
+ window.__xzSplashPending=false;window.__syEntered175=1;
+ try{localStorage.setItem('sy_entered_until176',String(Date.now()+12*60*60*1000))}catch(e){}
+ try{if(window.__syBoot){window.__syBoot.dismiss();window.__syBoot.showSurface()}}catch(e){}
+ try{document.documentElement.classList.remove('na129boot');
+  document.documentElement.classList.add('sy-ready')}catch(e){}
+ try{if(window.__syKickMain187)window.__syKickMain187();
+  else if(window.__lKickMain187)window.__lKickMain187()}catch(e){}
+}
+window.__syDismissSplash202=dismiss202;
+['pointerdown','touchend','click'].forEach(function(ev){
+ document.addEventListener(ev,function(e){
+  var t=e.target;
+  if(t&&t.closest&&t.closest('#sySplash'))dismiss202();
+ },true);});
+var STAGE_PCT={'boot':8,'idb-open':20,'idb-keys':30,'idb-load':45,
+ 'idb-done':65,'main-source':75,'retry':40};
+function progress202(){
+ var h=$('syLoadHint');if(!h||window.__syHintLock)return;
+ var st=window.__syBootStage201,pct=8,label='正在载入…';
+ if(window.__appReady){pct=100;label='正在进入…'}
+ else if(st&&st.stage){label=st.label||label;pct=STAGE_PCT[st.stage]||30;
+  if(st.stage==='idb-load'){var m=/(\d+)\/(\d+)/.exec(label);
+   if(m&&+m[2]>0)pct=30+Math.round(35*(+m[1]/+m[2]))}}
+ h.textContent='✦ '+label.replace(/\s+$/,'')+' ✦';
+ var f=$('syBarFill');if(f){f.style.animation='none';
+  f.style.transform='scaleX('+(pct/100)+')'}
+ var f2=$('syBarFill2');if(f2)f2.style.transform='scaleX('+(pct/100)+')';
+}
+var poll=setInterval(function(){
+ try{
+  var sp=$('sySplash');
+  if(sp&&!seenAt)seenAt=Date.now();
+  if(!done&&sp){
+   progress202();
+   /*202 自動進:head起算3.5秒,或開屏出現後3.5秒,取早;解析慢開屏晚出現立刻進*/
+   if(Date.now()-t0>=3500||(seenAt&&Date.now()-seenAt>=3500))dismiss202();
+  }
+  if(done){
+   if(window.__appReady){clearInterval(poll);return}
+   /*202 停滯看門狗:進了但階段8秒沒進展,重啟該階段(節流10秒)*/
+   var st=window.__syBootStage201;
+   var stale=st?Date.now()-(st.progressAt||t0):0;
+   if(stale>8000&&Date.now()-lastRestart>10000){
+    lastRestart=Date.now();
+    try{if(window.__syRestartBoot201)window.__syRestartBoot201();
+     else if(window.__syRepairLoad)window.__syRepairLoad()}catch(e){}
+   }
+  }
+ }catch(e){}
+},250);
+setTimeout(function(){clearInterval(poll)},300000);
+})();
 </script>
 
 <script id="syLockTap187">
@@ -951,7 +1021,7 @@ html,body{background:#e9eaec var(--wallpaper,linear-gradient(150deg,#f5f6f8,#c8c
   for(var i=1;i<bs.length;i++)bs[i].remove();
  }catch(e){}}
  function tick(){try{
-  try{console.log('SIYU_CMD:bootAlive201:1')}catch(e){}
+  try{console.log('SIYU_CMD:bootAlive202:1')}catch(e){}
   if(latched&&window.__appReady&&Date.now()-t0>30000)return; /*184 entered+ready: no DOM scans in chat*/
   var sp=$('sySplash');
   if(window.__syEntered175)latched=1; /*175*/
@@ -5098,7 +5168,7 @@ prefetchPin();
  * 锁屏/密码盘不挡更新（刷新后仍是锁屏，无数据丢失）；只有解锁后正在打字才短暂延后。
  * 发版一起 bump：sw.js VERSION、L_SW_VER、meta l-version＋L_VERSION、L_MAIN_END。 */
 (function(){
-var L_VERSION='20261226-180',L_SW_VER=272;
+var L_VERSION='20261226-181',L_SW_VER=273;
 var checking=false,pendingVer=null,pendingForce=false,updTimer=null,regRef=null,lastCheck=0,reloading=false,composing=false,busySince=0;
 var bootAt=Date.now(),hiddenAt=0,returnUntil=0,userTouched=false,lastTouchAt=0;
 function autoUpd153(){try{return localStorage.getItem('auto_update_pref_v1')!=='0'}catch(e){return true}} /* -153 自動更新開關，預設開 */function markTouchedL(){userTouched=true;lastTouchAt=Date.now()}['pointerdown','touchstart','keydown','wheel','scroll'].forEach(function(ev){document.addEventListener(ev,markTouchedL,{capture:true,passive:true})});function canApplyL(force){try{if(!force){var _ae199=document.activeElement;
@@ -52038,7 +52108,7 @@ setTimeout(function(){clearInterval(iv)},120000);
 }catch(e){}})();
 </script>
 
-<!--L_MAIN_END_20261226-180-->
+<!--L_MAIN_END_20261226-181-->
 </body>
 
 </html>
