@@ -2,7 +2,7 @@
 <html lang="zh-Hans">
 <head>
 <meta charset="utf-8">
-<meta name="l-version" content="20261226-208">
+<meta name="l-version" content="20261226-209">
 <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#7d8087">
@@ -110,6 +110,86 @@ var iv229=setInterval(function(){try{
  if(now-t0>120000)clearInterval(iv229);
 }catch(_){}},1000);
 window.__syCore229Tap=onTap229;
+}catch(e){}})();
+</script>
+<script id="syBoot230">
+/*230 CY進不去深查單一boot權威:已批准session門被晚到復核重開+主程式等門
+  無限等;回前台只踢尾部/主程式/IDB單飛,不重載不拉回原頁;未批准不放行,
+  recovery改密不擋,自用鎖不繞。*/
+(function(){try{
+if(window.__syBoot230)return;window.__syBoot230=1;
+var SELF230=true,lastKick230=0,t0230=Date.now();
+function $(id){return document.getElementById(id)}
+function recovery230(){try{return /type=recovery/.test(location.hash||'')}catch(e){return false}}
+function approved230(){try{
+ if(SELF230)return false;
+ var s=JSON.parse(localStorage.getItem('siyu_auth_session_v1')||'null');
+ if(s&&s.access_token&&s.approved_cached)return true;
+ var b=JSON.parse(localStorage.getItem('sy_auth_bak208')||'null');
+ return !!(b&&b.access_token&&b.approved_cached);
+}catch(e){return false}}
+function entered230(){try{
+ if(window.__appReady||window.__syGatePassed||window.__earlyUnlocked||
+    window.__syEntered175)return true;
+ if(localStorage.getItem('sy214_entered')==='1')return true;
+ if(+(localStorage.getItem('sy_entered_until176')||0)>Date.now())return true;
+ var sc=JSON.parse(localStorage.getItem('sy_scene218')||'null');
+ return !!(sc&&sc.screen&&Date.now()-sc.at<12*3600*1000);
+}catch(e){return false}}
+window.__syEntered230=entered230;
+function settle230(){try{
+ var ap=approved230();
+ if(ap&&!recovery230()&&!window.__syLogout208){
+  window.__syGatePassed=true;window.__syEntered175=1;
+  var g=$('syGate');
+  if(g&&!g.classList.contains('sy-gate-hide')){
+   g.classList.add('sy-gate-hide');g.style.pointerEvents='none'}
+ }
+ if(entered230()){
+  var sp=$('sySplash');
+  if(sp&&sp.style.display!=='none'&&window.__appReady){
+   sp.style.display='none';sp.style.pointerEvents='none';
+   window.__xzSplashPending=false}
+  if(window.__appReady){
+   var p=$('syStage219');if(p)p.style.display='none'}
+ }
+}catch(e){}}
+function kick230(force){try{
+ settle230();
+ if(window.__appReady)return true;
+ var now=Date.now();
+ if(!force&&now-lastKick230<3000)return false;
+ lastKick230=now;
+ try{if(window.__syCore229Sweep)window.__syCore229Sweep()}catch(e){}
+ try{if(window.__syTailRestart229)window.__syTailRestart229();
+     else if(window.__syDrainTail216)window.__syDrainTail216()}catch(e){}
+ try{if(window.__syRestartBoot201)window.__syRestartBoot201()}catch(e){}
+ try{if(window.__syKickMain187)window.__syKickMain187();
+     else if(window.__lKickMain187)window.__lKickMain187()}catch(e){}
+ try{if(window.__syDesk224Kick)window.__syDesk224Kick()}catch(e){}
+ return true;
+}catch(e){return false}}
+window.__syBoot230Kick=kick230;
+function fore230(){try{
+ if(document.hidden)return;
+ settle230();
+ /* 回前台:有原頁不拉回快照頁;沒原頁才恢復現場 */
+ if(entered230()&&!document.querySelector('.screen.active')){
+  try{if(window.__syKeep218Restore)window.__syKeep218Restore()}catch(e){}}
+ kick230(false);
+ setTimeout(function(){kick230(false)},900);
+}catch(e){}}
+document.addEventListener('visibilitychange',fore230);
+window.addEventListener('pageshow',fore230);
+window.addEventListener('focus',fore230);
+document.addEventListener('DOMContentLoaded',function(){settle230();kick230(true)});
+var iv230=setInterval(function(){try{
+ settle230();
+ if(window.__appReady){clearInterval(iv230);return}
+ if(!document.hidden)kick230(false);
+ if(Date.now()-t0230>180000)clearInterval(iv230);
+}catch(e){}},1000);
+settle230();
 }catch(e){}})();
 </script>
 <script id="syFix222">
@@ -1031,7 +1111,7 @@ window.__syTapSplash214=tapSplash214;
 /*213 舊殼核彈:原生版比頁面新=舊SW在餵舊殼。擋SW註冊、註銷全部SW、
   刪殼CacheStorage(IDB/localStorage數據不動),重載一次拿內置殼。*/
 (function(){try{
-var PAGE213='20261226-208';
+var PAGE213='20261226-209';
 function nat213(){var n='';try{if(window.SiyuNative&&SiyuNative.version){
  var m=String(SiyuNative.version()).match(/(\d{8}-\d+)/);if(m)n=m[1]}}catch(e){}
  try{var mm=String(window.__syAppVer||'').match(/(\d{8}-\d+)/);
@@ -1286,7 +1366,7 @@ window.__syIdb209={open:open209,schema:SCHEMA209,fakeStore:fakeStore209};
 /*210 iOS外面更新點不動(head第一幀):單一權威鈕,touchstart/pointerdown即觸發不靠click,
   立刻回饋,不進站不登入不解鎖套用新殼。舊207/208鈕隱藏防疊層吃點。*/
 (function(){try{
-var VER210='20261226-208',fired210=0;
+var VER210='20261226-209',fired210=0;
 function $(id){return document.getElementById(id)}
 function vis210(e){return !!(e&&e.style.display!=='none'&&!e.classList.contains('hidden')&&!e.classList.contains('sy-gate-hide')&&!e.classList.contains('sy-fade'))}
 function outside210(){return vis210($('sySplash'))||vis210($('syGate'))||vis210($('lockScreen'))||vis210($('pinEntry'))||!window.__appReady}
@@ -1366,7 +1446,7 @@ else ensure210();
 (function(){try{
 function fix211(){try{
  var b=document.getElementById('syOutside210');if(!b||/正在更新/.test(b.textContent))return;
- var page='20261226-208',nat='';
+ var page='20261226-209',nat='';
  try{if(window.SiyuNative&&SiyuNative.version){
   var m=String(SiyuNative.version()).match(/(\d{8}-\d+)/);if(m)nat=m[1]}}catch(e){}
  try{var mm=String(window.__syAppVer||'').match(/(\d{8}-\d+)/);
@@ -1571,7 +1651,7 @@ setTimeout(function(){clearInterval(poll)},300000);
   點開屏/鎖屏死區立刻進;5秒開屏還在自動進;覆蓋層掃除;版本鈕第一幀。
   只掀封面/露門露鎖,不繞登入門/密碼,不碰資料佈局。*/
 (function(){try{
-var VER208='20261226-208',t0=Date.now(),forced208=false;
+var VER208='20261226-209',t0=Date.now(),forced208=false;
 function $(id){return document.getElementById(id)}
 function vis208(e){return !!(e&&e.style.display!=='none'&&!e.classList.contains('hidden')&&!e.classList.contains('sy-gate-hide')&&!e.classList.contains('sy-fade'))}
 function outside208(){return vis208($('sySplash'))||vis208($('syGate'))||vis208($('lockScreen'))||vis208($('pinEntry'))||!window.__appReady}
@@ -6609,7 +6689,7 @@ document.addEventListener('visibilitychange',function(){
 /*207 入口救援(head第一幀):外面版本+更新不依賴尾部解析;開屏看門狗;
   門 iOS touchstart 掃覆蓋層;同站連結永不白屏。資料/佈局不動。*/
 (function(){try{
-var VER207='20261226-208';
+var VER207='20261226-209';
 function $(id){return document.getElementById(id)}
 function outside207(){
  var sp=$('sySplash'),g=$('syGate'),l=$('lockScreen'),p=$('pinEntry');
@@ -6785,7 +6865,7 @@ prefetchPin();
  * 锁屏/密码盘不挡更新（刷新后仍是锁屏，无数据丢失）；只有解锁后正在打字才短暂延后。
  * 发版一起 bump：sw.js VERSION、L_SW_VER、meta l-version＋L_VERSION、L_MAIN_END。 */
 (function(){
-var L_VERSION='20261226-208',L_SW_VER=300;
+var L_VERSION='20261226-209',L_SW_VER=301;
 var checking=false,pendingVer=null,pendingForce=false,updTimer=null,regRef=null,lastCheck=0,reloading=false,composing=false,busySince=0;
 var bootAt=Date.now(),hiddenAt=0,returnUntil=0,userTouched=false,lastTouchAt=0;
 function autoUpd153(){try{return localStorage.getItem('auto_update_pref_v1')!=='0'}catch(e){return true}} /* -153 自動更新開關，預設開 */function markTouchedL(){userTouched=true;lastTouchAt=Date.now()}['pointerdown','touchstart','keydown','wheel','scroll'].forEach(function(ev){document.addEventListener(ev,markTouchedL,{capture:true,passive:true})});function canApplyL(force){try{if(!force){var _ae199=document.activeElement;
@@ -8410,22 +8490,26 @@ try{if(window.__syStage201)window.__syStage201('main-source','正在恢复你的
 if(started)return;started=true;
 window.LSX=shim||real||memShim();
 /* 主程式整段同步執行會擋住密碼盤輸入：她已點開密碼盤時先讓幀，等解鎖/取消再跑主程式（上限25秒） */
-var __waited=0;
+var __waited=0,_goT0230=Date.now();
 var goMain=function(){
-requestAnimationFrame(function(){requestAnimationFrame(function(){
+var _rafDone230=false;
+var _rafGo230=function(){if(_rafDone230)return;_rafDone230=true;
 var p=document.getElementById('pinEntry'),l0=document.getElementById('lockScreen');
 var __pinOpen=p&&l0&&!p.classList.contains('hidden')&&!l0.classList.contains('hidden');
 /* 密碼盤開著：主程式整段同步執行會卡按鍵，等解鎖/取消再跑（上限25秒） */
 var __lockUp186=l0&&!l0.classList.contains('hidden')&&!window.__earlyUnlocked;
-if((__pinOpen||__lockUp186)&&!_forceMain187&&__waited<25000){__waited+=100;setTimeout(goMain,100);return} /*186 鎖屏在前不跑主程式搶點按,解鎖後立刻跑;187桌面點按強制*/
-if(!window.__syTailDone216&&__waited<30000){__waited+=50;setTimeout(goMain,50);return} /*216 尾部佇列跑完才eval mainApp:原順序不變,期間鎖可點;30秒上限*/
+var _elapsed230=Date.now()-_goT0230; /*230 真實時間上限,後台節流不拖數小時*/
+if((__pinOpen||__lockUp186)&&!_forceMain187&&_elapsed230<25000){setTimeout(goMain,100);return} /*186 鎖屏在前不跑主程式搶點按,解鎖後立刻跑;187桌面點按強制*/
+if(!window.__syTailDone216&&_elapsed230<30000){try{if(window.__syTailRestart229&&_elapsed230>4000)window.__syTailRestart229()}catch(_){}setTimeout(goMain,50);return} /*216 尾部原順序全跑才eval;30秒真實上限*/
 if(_mainEval187)return;_mainEval187=true;
 /* 鎖屏還在、她還沒點：先讓出約0.9秒給第一下點擊開密碼盤，避免主程式執行把點擊堵在後面；
    已解鎖或已排隊等進入則立刻跑，不拖桌面 */
 /*184 main runs in background, lock tap never waits/freezes*/
 try{var src=document.getElementById('mainApp').textContent;if(src.indexOf('window.__appReady=1')<0){window.__bootErr='文件不完整：只读到'+Math.round(src.length/1024)+'KB，请重新导入完整的 index.html';if(window.__showFail)window.__showFail()}else{var s=document.createElement('script');s.textContent=src;document.body.append(s);if(!window.__appReady&&!window.__bootErr){window.__bootErr='语法错误或启动中断';if(window.__showFail)window.__showFail()}}}catch(e){window.__bootErr=String(e&&e.message||e)}
 var l=document.getElementById('lockScreen');if(l&&window.__appReady)l.classList.remove('booting');
-})});
+};
+try{requestAnimationFrame(function(){requestAnimationFrame(_rafGo230)})}catch(e){}
+setTimeout(_rafGo230,120); /*230 後台rAF不跑timer兜底,主程式不無限等幀*/
 };
 _goMain187=goMain;goMain();
 }
@@ -8454,6 +8538,7 @@ r.onsuccess=function(){
 clearTimeout(_openTo201);
 if(_settled201){try{r.result.close()}catch(e){}return} /*201 遲到的舊open不雙啟動*/
 var db=r.result,map=new Map();
+try{db.onversionchange=function(){try{db.close()}catch(e){}}}catch(e){} /*230 舊連接讓路遷移,不擋新殼open*/
 var t=db.transaction('kv','readonly'),st=t.objectStore('kv');
 /*182 getAll整庫克隆堵主線程改cursor逐條讓出,點進入立刻反應,數據全載不降級*/
 var __stall182=null;function __armStall192(){if(__stall182)clearTimeout(__stall182);__stall182=setTimeout(function(){_rej201(new Error('idb stall'))},8000) /*201 無進展8秒重啟該階段,大庫有進展照常載完*/}__armStall192(); /*192 停滯計時:有進展就重置,大庫載>90秒不許掐掉重來*/
@@ -8524,20 +8609,27 @@ if(force||!window.indexedDB){start(null);return}
    这里最多重试 4 次、总共等待约 30 秒；只有彻底打不开才降级。 */
 var tries=0,idbInFlight169=false,_attemptGen201=0,_attemptAt201=0;
 function attempt(force201){
-if(started)return;if(idbInFlight169&&!force201)return; /*201 force=重啟停滯階段,舊代忽略不雙啟動*/
+if(started)return;
+if(idbInFlight169&&(!force201||Date.now()-_attemptAt201<9000))return; /*230 單飛:force也只在真停滯>9秒才重啟,防500ms重啟入口並行全庫掃描堆死boot*/
 var _gen201=++_attemptGen201;idbInFlight169=true;_attemptAt201=Date.now();tries++;var n=tries;
 /*192 單飛無限重試:IDB被別頁籤/舊殼連接擋住時,擋的釋放就自己進站,不用重開;
   不並行掃庫,不降級空庫,不半套進站。入口UI(鎖屏/桌面)先露,數據齊了才跑主程式。*/
 initIDB().then(function(shim){if(_gen201!==_attemptGen201||started)return;idbInFlight169=false;start(shim);try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}}).catch(function(){if(_gen201!==_attemptGen201)return;idbInFlight169=false;if(started)return;if(n>=2){try{var h=document.getElementById('syLoadHint');if(h&&!window.__syEntered175)h.textContent='载入还没成功，资料都在，正在自动重试'}catch(e){}}setTimeout(function(){attempt()},Math.min(4000,800*n))});
 }
 /*201 重試入口:未啟動=重啟IDB階段;已啟動未跑主程式=kick;主程式跑了沒就緒=守衛重載一次*/
+var _restartAt230=0;
 window.__syRestartBoot201=function(){
  if(window.__appReady)return true;
+ if(Date.now()-_restartAt230<3000)return true; /*230 重啟入口節流,防看門狗連環重啟*/
+ _restartAt230=Date.now();
  try{if(window.__syStage201)window.__syStage201('retry','正在重新载入你的界面…')}catch(_){}
  if(!started){attempt(true);return true}
  if(!_mainEval187){try{(window.__syKickMain187||window.__lKickMain187)&&((window.__syKickMain187||window.__lKickMain187)())}catch(_){}return true}
  try{var _lr=+sessionStorage.getItem('sy_boot201_reload')||0;
-  if(Date.now()-_lr>20000){sessionStorage.setItem('sy_boot201_reload',String(Date.now()));location.reload();return true}}catch(_){}
+  var _entered230=window.__syEntered230?window.__syEntered230():!!window.__syEntered175;
+  if(!_entered230&&Date.now()-_lr>20000){sessionStorage.setItem('sy_boot201_reload',String(Date.now()));location.reload();return true} /*230 已進站主程式未就緒只踢不重載(CY回後台重載根源之一)*/
+  try{if(window.__syBoot230Kick)window.__syBoot230Kick(true)}catch(_){}
+ }catch(_){}
  return false};
 attempt();
 /* 退到后台 / 关闭页面前，立刻把待写入的数据落盘 */
@@ -54082,7 +54174,7 @@ setTimeout(function(){clearInterval(iv)},120000);
 }catch(e){}})();
 </script>
 
-<!--L_MAIN_END_20261226-208-->
+<!--L_MAIN_END_20261226-209-->
 
 <script type="text/plain" data-sy216="naFix205" id="naFix205">
 /*205 切后台回来绝不重新加载:进站后自动更新只出药丸,手动点才套用。
