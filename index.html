@@ -2,7 +2,7 @@
 <html lang="zh-Hans">
 <head>
 <meta charset="utf-8">
-<meta name="l-version" content="20261226-158">
+<meta name="l-version" content="20261226-159">
 <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#7d8087">
@@ -643,8 +643,8 @@ html,body{background:#e9eaec var(--wallpaper,linear-gradient(150deg,#f5f6f8,#c8c
    壁紙閃:見上方CSS。
    雲同步:定點補丁改閒置同步,見patch168。 */
 (function(){try{
- var lastAct=0,bootT0169=Date.now();
- ['pointerdown','pointermove','keydown','touchmove','wheel'].forEach(function(ev){
+ var lastAct=Date.now(),bootT0169=Date.now(); /*180 開機不算閒置*/
+ ['pointerdown','pointermove','keydown','touchmove','wheel','touchstart','input','click','scroll'].forEach(function(ev){
   document.addEventListener(ev,function(){lastAct=Date.now()},{passive:true,capture:true});
  });
  window.__na168Act=function(){return Date.now()-lastAct};
@@ -731,7 +731,7 @@ html,body{background:#e9eaec var(--wallpaper,linear-gradient(150deg,#f5f6f8,#c8c
   for(var i=1;i<bs.length;i++)bs[i].remove();
  }catch(e){}}
  function tick(){try{
-  try{console.log('SIYU_CMD:bootAlive179:1')}catch(e){}
+  try{console.log('SIYU_CMD:bootAlive180:1')}catch(e){}
   var sp=$('sySplash');
   if(window.__syEntered175)latched=1; /*175*/
   if(latched){if(sp&&sp.style.display!=='none'){sp.style.display='none';sp.style.pointerEvents='none'}}
@@ -4669,8 +4669,8 @@ textarea.cx-input{height:auto;min-height:42px;padding-top:10px;padding-bottom:10
 <style id="sy-sticker-grid-fix">.sticker-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(62px,1fr));gap:8px}.sticker-grid>.st{width:auto;height:auto;aspect-ratio:1}.sticker-grid>.st img{max-width:90%;max-height:90%}.sticker-grid>.empty-tip{grid-column:1/-1}</style><style id="stk-stable-css">.cx-sticker{width:min(130px,38vw)!important;height:auto!important;aspect-ratio:1/1;object-fit:contain;display:block}.chat-sticker img{width:112px!important;height:112px!important;object-fit:contain}.im-sticker{width:112px!important;height:112px!important;object-fit:contain}</style><style id="syStickerCapV77">
 /* 表情包尺寸守卫：聊天容器 img{max-width:100%} 與自訂 CSS 不能把表情包撐大。
    传讯(cx) 130px，其餘聊天 App 112px；保持比例，GIF 照常動。 */
-.cx-row img.cx-sticker,.cx-col img.cx-sticker,img.cx-sticker{width:auto!important;height:auto!important;max-width:min(130px,38vw)!important;max-height:130px!important;object-fit:contain!important;flex:none!important}
-.chat-sticker img,.im-row img.im-sticker,.ig-row img.im-sticker,.dm-row img.im-sticker,.moru-row img.moru-sticker,img.im-sticker,img.moru-sticker,img.th-sticker{width:auto!important;height:auto!important;max-width:min(112px,34vw)!important;max-height:112px!important;object-fit:contain!important;flex:none!important}
+.cx-row img.cx-sticker,.cx-col img.cx-sticker,img.cx-sticker{width:min(130px,38vw)!important;height:min(130px,38vw)!important;max-width:min(130px,38vw)!important;max-height:130px!important;object-fit:contain!important;flex:none!important}
+.chat-sticker img,.im-row img.im-sticker,.ig-row img.im-sticker,.dm-row img.im-sticker,.moru-row img.moru-sticker,img.im-sticker,img.moru-sticker,img.th-sticker{width:min(112px,34vw)!important;height:min(112px,34vw)!important;max-width:min(112px,34vw)!important;max-height:112px!important;object-fit:contain!important;flex:none!important}
 .chat-sticker,.im-stkcol,.dm-stkcol{max-width:min(112px,34vw)!important}
 .cx-col:has(>img.cx-sticker){max-width:min(130px,38vw)!important}
 </style>
@@ -4800,7 +4800,7 @@ prefetchPin();
  * 锁屏/密码盘不挡更新（刷新后仍是锁屏，无数据丢失）；只有解锁后正在打字才短暂延后。
  * 发版一起 bump：sw.js VERSION、L_SW_VER、meta l-version＋L_VERSION、L_MAIN_END。 */
 (function(){
-var L_VERSION='20261226-158',L_SW_VER=250;
+var L_VERSION='20261226-159',L_SW_VER=251;
 var checking=false,pendingVer=null,pendingForce=false,updTimer=null,regRef=null,lastCheck=0,reloading=false,composing=false,busySince=0;
 var bootAt=Date.now(),hiddenAt=0,returnUntil=0,userTouched=false,lastTouchAt=0;
 function autoUpd153(){try{return localStorage.getItem('auto_update_pref_v1')!=='0'}catch(e){return true}} /* -153 自動更新開關，預設開 */function markTouchedL(){userTouched=true;lastTouchAt=Date.now()}['pointerdown','touchstart','keydown','wheel','scroll'].forEach(function(ev){document.addEventListener(ev,markTouchedL,{capture:true,passive:true})});function canApplyL(force){try{var _pe=document.getElementById('pinEntry');if(_pe&&!_pe.classList.contains('hidden'))return false;if(window.__earlyPin)return false;var _lk=document.getElementById('lockScreen');if(_lk&&!_lk.classList.contains('hidden')&&window.__lockTapQueued)return false}catch(e){}return true}
@@ -51255,7 +51255,7 @@ window.__na158={clearBlockers:clearBlockers,rescueUnlock:rescueUnlock,
 }catch(e){try{console.error('na158',e)}catch(_){}}})();
 </script>
 <!--NA158-END-->
-<!--L_MAIN_END_20261226-158-->
+<!--L_MAIN_END_20261226-159-->
 </body>
 
 </html>
