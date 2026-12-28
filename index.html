@@ -2,7 +2,7 @@
 <html lang="zh-Hans">
 <head>
 <meta charset="utf-8">
-<meta name="l-version" content="20261226-153">
+<meta name="l-version" content="20261226-154">
 <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#7d8087">
@@ -59,7 +59,7 @@ function uiVisible(){
  try{var ss=document.querySelectorAll('.screen,[id$="Screen"],.nb-overlay');for(var i=0;i<ss.length;i++){if(ss[i].id!=='lockScreen'&&vis(ss[i]))return true}}catch(e){}
  return false}
 function showCover(){
- if(window.__appReady&&window.__syBooted)return; /*167 已進站封面不回來,防封面桌面互閃*/
+ if(window.__syEntered175||(window.__appReady&&window.__syBooted)){var _sp=el('sySplash');if(_sp){_sp.style.display='none';_sp.style.pointerEvents='none'}return} /*175 全域閂鎖:進過站封面永不回來*/ /*167 已進站封面不回來,防封面桌面互閃*/
  try{document.documentElement.classList.remove('sy-ready')}catch(e){}
  var sp=el('sySplash');
  if(sp){sp.style.display='';sp.classList.remove('sy-fade');sp.style.pointerEvents='';window.__xzSplashPending=true;return}
@@ -84,6 +84,7 @@ function ensureUI(){
  return uiVisible()}
 function hint(t){var h=el('syLoadHint');if(h){window.__syHintLock=1;h.textContent=t}}
 function repairOnce(){
+ if(window.__syEntered175||window.__appReady)return; /*175 進站後不整頁重寫*/
  if(repaired||uiVisible())return;repaired=true;
  var key='na154_repair_'+(window.SY_VERSION||window.L_VERSION||'');
  try{if(sessionStorage.getItem(key)==='1'){hint('载入还没成功，点封面重新载入');var sp=el('sySplash');if(sp)sp.onclick=function(){try{sessionStorage.removeItem(key)}catch(e){}repaired=false;repairOnce()};return}
@@ -97,7 +98,7 @@ function tick(){
  try{
   if(window.__na153&&!document.getElementById('autoUpdSwitch153'))window.__na153.install(); /* -154 開關被重繪掉就裝回 */
   if(uiVisible()){
-   entered=true;window.__syBooted=1;
+   entered=true;window.__syBooted=1;window.__syEntered175=1; /*175*/
    try{document.documentElement.classList.add('sy-ready')}catch(e){}
    var sp=el('sySplash');
    if(sp&&sp.style.display!=='none'&&(window.__syEnterPending||window.__appReady||el('syGate')&&vis(el('syGate')))){window.__syEnterPending=0;hideCover()}
@@ -696,7 +697,7 @@ html,body{background:#e9eaec var(--wallpaper,linear-gradient(150deg,#f5f6f8,#c8c
  function dismiss(){
   var sp=$('sySplash');
   if(sp){sp.classList.add('sy-fade');sp.style.pointerEvents='none';sp.style.display='none'}
-  window.__xzSplashPending=false;window.__na169Entered=1;latched=1;
+  window.__xzSplashPending=false;window.__na169Entered=1;window.__syEntered175=1;latched=1; /*175*/
   try{var l=$('lockScreen');if(l&&!window.__earlyUnlocked)l.classList.remove('booting')}catch(e){}
  }
  function showSurface(){
@@ -727,8 +728,9 @@ html,body{background:#e9eaec var(--wallpaper,linear-gradient(150deg,#f5f6f8,#c8c
   for(var i=1;i<bs.length;i++)bs[i].remove();
  }catch(e){}}
  function tick(){try{
-  try{console.log('SIYU_CMD:bootAlive174:1')}catch(e){}
+  try{console.log('SIYU_CMD:bootAlive175:1')}catch(e){}
   var sp=$('sySplash');
+  if(window.__syEntered175)latched=1; /*175*/
   if(latched){if(sp&&sp.style.display!=='none'){sp.style.display='none';sp.style.pointerEvents='none'}}
   else if(window.__appReady||gateOn()||Date.now()-t0>6000)dismiss();
   if(window.__appReady)document.documentElement.classList.remove('na129boot');
@@ -4795,7 +4797,7 @@ prefetchPin();
  * 锁屏/密码盘不挡更新（刷新后仍是锁屏，无数据丢失）；只有解锁后正在打字才短暂延后。
  * 发版一起 bump：sw.js VERSION、L_SW_VER、meta l-version＋L_VERSION、L_MAIN_END。 */
 (function(){
-var L_VERSION='20261226-153',L_SW_VER=245;
+var L_VERSION='20261226-154',L_SW_VER=246;
 var checking=false,pendingVer=null,pendingForce=false,updTimer=null,regRef=null,lastCheck=0,reloading=false,composing=false,busySince=0;
 var bootAt=Date.now(),hiddenAt=0,returnUntil=0,userTouched=false,lastTouchAt=0;
 function autoUpd153(){try{return localStorage.getItem('auto_update_pref_v1')!=='0'}catch(e){return true}} /* -153 自動更新開關，預設開 */function markTouchedL(){userTouched=true;lastTouchAt=Date.now()}['pointerdown','touchstart','keydown','wheel','scroll'].forEach(function(ev){document.addEventListener(ev,markTouchedL,{capture:true,passive:true})});function canApplyL(force){try{var _pe=document.getElementById('pinEntry');if(_pe&&!_pe.classList.contains('hidden'))return false;if(window.__earlyPin)return false;var _lk=document.getElementById('lockScreen');if(_lk&&!_lk.classList.contains('hidden')&&window.__lockTapQueued)return false}catch(e){}return true}
@@ -4835,7 +4837,7 @@ saveDrafts('l_upd_drafts');setTimeout(function(){forceReload(v)},80);
 setTimeout(function(){reloading=false;banner('更新还没刷过去',true)},9000)}
 var waitingVer=null,stallTimer=null;
 function callActiveL(){try{var d=JSON.parse(localStorage.getItem('l_call_active')||'null');if(d&&d.started)return true;var ids=['fullCall','videoCall','miniCall','incomingCall'];for(var i=0;i<ids.length;i++){var e=document.getElementById(ids[i]);if(e&&!e.classList.contains('hidden'))return true}}catch(e){}return false}
-function maybeReload(v,force){if(!v||reloading||!isNewer(v))return;pendingVer=v;if(!force&&window.__syNoAutoReload168)return; /*168 熔斷*/if(!force&&!autoUpd153())return; /* -153 不彈條不刷新 */if(force)pendingForce=true;if(!force&&(!window.__appReady||Date.now()-(window.__syBoot164||0)<90000)){clearTimeout(updTimer);updTimer=setTimeout(function(){maybeReload(pendingVer,pendingForce)},30000);return} /*164 進站優先,開機期不重載*/if(!force&&userTouched){banner('新版本已下好',true,'upd'+v);return}
+function maybeReload(v,force){if(!v||reloading||!isNewer(v))return;pendingVer=v;if(!force&&window.__syNoAutoReload168)return; /*168 熔斷*/if(!force&&!autoUpd153())return; /* -153 不彈條不刷新 */if(force)pendingForce=true;if(!force&&(!window.__appReady||Date.now()-(window.__pageT0||0)<90000)){clearTimeout(updTimer);updTimer=setTimeout(function(){maybeReload(pendingVer,pendingForce)},30000);return} /*164 進站優先,開機期不重載*/if(!force&&userTouched){banner('新版本已下好',true,'upd'+v);return}
 if(!force&&callActiveL()){clearTimeout(updTimer);updTimer=setTimeout(function(){maybeReload(pendingVer,pendingForce)},15000);return}
 if(waitingVer===v&&!force)return;
 var g=guard(v),now=Date.now(),elapsed=now-(g.at||0);
@@ -51246,7 +51248,7 @@ window.__na158={clearBlockers:clearBlockers,rescueUnlock:rescueUnlock,
 }catch(e){try{console.error('na158',e)}catch(_){}}})();
 </script>
 <!--NA158-END-->
-<!--L_MAIN_END_20261226-153-->
+<!--L_MAIN_END_20261226-154-->
 </body>
 
 </html>
