@@ -2,7 +2,7 @@
 <html lang="zh-Hans">
 <head>
 <meta charset="utf-8">
-<meta name="l-version" content="20261226-174">
+<meta name="l-version" content="20261226-175">
 <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#7d8087">
@@ -825,7 +825,7 @@ html,body{background:#e9eaec var(--wallpaper,linear-gradient(150deg,#f5f6f8,#c8c
   for(var i=1;i<bs.length;i++)bs[i].remove();
  }catch(e){}}
  function tick(){try{
-  try{console.log('SIYU_CMD:bootAlive195:1')}catch(e){}
+  try{console.log('SIYU_CMD:bootAlive196:1')}catch(e){}
   if(latched&&window.__appReady&&Date.now()-t0>30000)return; /*184 entered+ready: no DOM scans in chat*/
   var sp=$('sySplash');
   if(window.__syEntered175)latched=1; /*175*/
@@ -4803,12 +4803,9 @@ function runSlice(){
   var el=queue[idx++];window.__d194Running=el.id||el.getAttribute('data-d194');
   runOne(el);window.__d194Running=null;
   if(el.textContent.length>100000)break; /*大模組一個一片*/
-  if(Date.now()-t0>=40)break;
+  if(Date.now()-t0>=24)break; /*196*/
  }
- if(idx<queue.length){
-  if(window.requestIdleCallback)requestIdleCallback(function(){runSlice()},{timeout:600});
-  else setTimeout(runSlice,30);
- }
+ if(idx<queue.length)setTimeout(runSlice,16); /*196 rIC timeout600讓功能模組幾分鐘才載完,改16ms分片*/
 }
 window.__flushDeferred194=function(){
  collect();if(!queue)return 0;var n=0;
@@ -4820,7 +4817,7 @@ document.addEventListener('pointerdown',function(e){
  if(!entered())return;
  var t=e.target;if(!t||!t.closest)return;
  if(t.closest('#syGate,#pinEntry,#lockScreen,input,textarea,select'))return;
- if(t.closest('[data-app]'))window.__flushDeferred194();
+ if(t.closest('[data-app],[data-open],.app-icon,.nav-row,[data-sec]'))window.__flushDeferred194(); /*196 開任何功能先補齊延後模組,功能一個不少*/
 },true);
 /*194 預設桌面:主程式未就緒時露的是靜態桌面,給真按鈕踢主程式,絕不存預設*/
 function kickPill(){
@@ -4847,10 +4844,10 @@ var poll=setInterval(function(){
  collect();
  if(entered()&&!enteredAt)enteredAt=Date.now();
  if(entered()&&!window.__appReady&&enteredAt&&Date.now()-enteredAt>2500)kickPill();
- if(queue&&entered()&&(window.__appReady||(enteredAt&&Date.now()-enteredAt>8000))){
+ if(queue&&entered()&&(window.__appReady||(enteredAt&&Date.now()-enteredAt>4000))){
   clearInterval(poll);startedAt=Date.now();
-  if(window.requestIdleCallback)requestIdleCallback(function(){runSlice()},{timeout:1200});
-  else setTimeout(runSlice,200);
+  if(window.requestIdleCallback)requestIdleCallback(function(){runSlice()},{timeout:300});
+  else setTimeout(runSlice,50);
  }
 },250);
 setTimeout(function(){clearInterval(poll)},180000);
@@ -4979,7 +4976,7 @@ prefetchPin();
  * 锁屏/密码盘不挡更新（刷新后仍是锁屏，无数据丢失）；只有解锁后正在打字才短暂延后。
  * 发版一起 bump：sw.js VERSION、L_SW_VER、meta l-version＋L_VERSION、L_MAIN_END。 */
 (function(){
-var L_VERSION='20261226-174',L_SW_VER=266;
+var L_VERSION='20261226-175',L_SW_VER=267;
 var checking=false,pendingVer=null,pendingForce=false,updTimer=null,regRef=null,lastCheck=0,reloading=false,composing=false,busySince=0;
 var bootAt=Date.now(),hiddenAt=0,returnUntil=0,userTouched=false,lastTouchAt=0;
 function autoUpd153(){try{return localStorage.getItem('auto_update_pref_v1')!=='0'}catch(e){return true}} /* -153 自動更新開關，預設開 */function markTouchedL(){userTouched=true;lastTouchAt=Date.now()}['pointerdown','touchstart','keydown','wheel','scroll'].forEach(function(ev){document.addEventListener(ev,markTouchedL,{capture:true,passive:true})});function canApplyL(force){try{var _pe=document.getElementById('pinEntry');if(_pe&&!_pe.classList.contains('hidden'))return false;if(window.__earlyPin)return false;var _lk=document.getElementById('lockScreen');if(_lk&&!_lk.classList.contains('hidden')&&window.__lockTapQueued)return false}catch(e){}return true}
@@ -5196,7 +5193,7 @@ setTimeout(function(){checkUpdate()},45000)}).catch(function(){setTimeout(functi
 <div class="duo-dist">氛围距离 <span id="distanceValue">3.2</span> km <button id="distanceRandom" title="换一个距离">⟳</button></div>
 </div>
 </div>
-<div class="vinyl-wrap" id="vinylWrap"><img id="albumArt" src="" alt=""><div class="vinyl-disc" id="vinylDisc"></div></div>
+<div class="vinyl-wrap" id="vinylWrap"><img loading="lazy" decoding="async" id="albumArt" src="" alt=""><div class="vinyl-disc" id="vinylDisc"></div></div>
 <div class="lyric-box hidden" id="lyricBox"></div>
 <div class="song-row"><div><div class="song-title" id="songTitle">还没有播放歌曲</div>
 <div class="song-artist" id="songArtist">扫码登录或搜索歌曲</div></div><button id="likeBtn" class="like-btn">♡</button></div>
@@ -5217,7 +5214,7 @@ setTimeout(function(){checkUpdate()},45000)}).catch(function(){setTimeout(functi
 <div id="accountInfo" class="subnote">未登录</div>
 <div class="row" style="margin-top:7px"><button id="musicMore">更多设置</button></div>
 <div id="musicStatus" class="subnote">默认接口：https://qijian.vercel.app</div>
-<div id="qrArea" class="qr-box hidden"><img id="qrImage" alt="登录二维码"><span id="qrMessage">等待扫码</span></div>
+<div id="qrArea" class="qr-box hidden"><img loading="lazy" decoding="async" id="qrImage" alt="登录二维码"><span id="qrMessage">等待扫码</span></div>
 </section></div>
 </div>
 </section>
@@ -5302,7 +5299,7 @@ setTimeout(function(){checkUpdate()},45000)}).catch(function(){setTimeout(functi
 <div class="moru-c-head"><button class="moru-round-btn" data-home title="主屏幕" aria-label="主屏幕">‹</button><div class="moru-wordmark-wrap"><div class="moru-wordmark">moru</div><div class="moru-c-sub">MESSAGES</div></div><button class="moru-round-btn" id="moruContactsWallBtn" title="换联系人页壁纸" aria-label="换联系人页壁纸"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="9" cy="10" r="1.6"/><path d="M3 16l5-4 4 3 3-2 6 4"/></svg></button></div>
 <div class="app-body moru-c-body">
 <label class="moru-search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="moruSearch" type="search" placeholder="搜索" autocomplete="off"></label>
-<div class="moru-stories"><button class="moru-story" id="moruStoryPet"><span class="ring"><img id="moruStoryPetAv" alt=""></span><span id="moruStoryPetName">L</span></button><button class="moru-story plain" id="moruStoryMe"><span class="ring"><img id="moruStoryMeAv" alt=""></span><span id="moruStoryMeName">我</span></button></div>
+<div class="moru-stories"><button class="moru-story" id="moruStoryPet"><span class="ring"><img loading="lazy" decoding="async" id="moruStoryPetAv" alt=""></span><span id="moruStoryPetName">L</span></button><button class="moru-story plain" id="moruStoryMe"><span class="ring"><img loading="lazy" decoding="async" id="moruStoryMeAv" alt=""></span><span id="moruStoryMeName">我</span></button></div>
 <div class="moru-list-wrap" id="moruContactList"></div>
 </div>
 </section>
@@ -5369,6 +5366,7 @@ setTimeout(function(){checkUpdate()},45000)}).catch(function(){setTimeout(functi
 <button class="nav-row" data-sec="portraits"><span class="i"><svg class="ins-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8V5.6A1.6 1.6 0 0 1 5.6 4H8M16 4h2.4A1.6 1.6 0 0 1 20 5.6V8M20 16v2.4a1.6 1.6 0 0 1-1.6 1.6H16M8 20H5.6A1.6 1.6 0 0 1 4 18.4V16"/><circle cx="12" cy="7.4" r="2.1"/><path d="M12 9.8v4.6M8.8 12.2L12 11l3.2 1.2M12 14.4L9.7 19.6M12 14.4l2.3 5.2"/></svg></span>立绘库</button>
 <button class="nav-row" data-sec="chat"><span class="i"><svg class="ins-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.5 4.6h9A2.4 2.4 0 0 1 19.9 7v6.4a2.4 2.4 0 0 1-2.4 2.4h-6.2l-3.4 3v-3H8.5A2.4 2.4 0 0 1 6.1 13.4V7A2.4 2.4 0 0 1 8.5 4.6z"/><path d="M15.6 8.6h-3.4a2.4 2.4 0 0 0-2.4 2.4v1.6M12.4 6.8L10.6 8.6l1.8 1.8"/></svg></span>聊天与回复设置</button>
 <button class="nav-row" data-sec="pin"><span class="i"><svg class="ins-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5.8" y="10.8" width="12.4" height="9.2" rx="2.2"/><path d="M8.8 10.8V8a3.2 3.2 0 0 1 6.4 0v2.8"/><circle cx="9.2" cy="15.4" r="1" fill="currentColor" stroke="none"/><circle cx="12" cy="15.4" r="1" fill="currentColor" stroke="none"/><circle cx="14.8" cy="15.4" r="1" fill="currentColor" stroke="none"/></svg></span>锁屏密码</button>
+<button class="nav-row" data-sec="syblock"><span class="i"><svg class="ins-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.6"/><path d="M6 6l12 12"/></svg></span>拉黑</button>
 <button class="nav-row" data-sec="notify"><span class="i"><svg class="ins-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16.4v-5.2a6 6 0 0 1 12 0v5.2l1.4 2.6H4.6z"/><path d="M10 21a2.2 2.2 0 0 0 4 0"/></svg></span>通知</button>
 <button class="nav-row" data-sec="music"><span class="i"><svg class="ins-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 19.4h9.4a4.2 4.2 0 0 0 .6-8.35A5.8 5.8 0 0 0 6.1 12.6 3.6 3.6 0 0 0 7 19.4z"/><path d="M13.6 15.8V11l3.4-1v4.4"/><circle cx="12" cy="16" r="1.6"/><circle cx="15.4" cy="14.6" r="1.6"/></svg></span>网易云 API</button>
 <button class="nav-row" data-sec="data"><span class="i"><svg class="ins-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="5.8" rx="7" ry="2.9"/><path d="M5 5.8v12.4c0 1.6 3.1 2.9 7 2.9s7-1.3 7-2.9V5.8M5 12c0 1.6 3.1 2.9 7 2.9s7-1.3 7-2.9"/></svg></span>数据管理与备份</button>
@@ -5533,6 +5531,7 @@ setTimeout(function(){checkUpdate()},45000)}).catch(function(){setTimeout(functi
 </div>
 
 <!-- 字卡 -->
+<div class="set-sec hidden" id="sec-syblock"><div id="syBlockView"></div></div>
 <div class="set-sec hidden" id="sec-cards"><div id="cardTopTabs" style="display:flex;gap:8px;padding:2px 2px 12px;position:sticky;top:0;z-index:5"></div><div id="cardsPagePunct" class="hidden"></div><div id="cardsPageKao" class="hidden"></div><div id="cardsPageEmo" class="hidden"></div>
 <div id="cardsPageLib">
 <div class="settings-card">
@@ -5720,7 +5719,7 @@ setTimeout(function(){checkUpdate()},45000)}).catch(function(){setTimeout(functi
 <section class="screen app-screen" id="chuanxunChatScreen">
 <div class="cx-head" id="cxHead">
 <button class="cx-back" id="cxBack">‹</button>
-<div class="cx-head-center"><img class="cx-av" id="cxHeadAv" alt=""><div><div class="cx-head-name" id="cxName">传讯</div><div class="cx-head-sub" id="cxSub">在线</div></div></div>
+<div class="cx-head-center"><img loading="lazy" decoding="async" class="cx-av" id="cxHeadAv" alt=""><div><div class="cx-head-name" id="cxName">传讯</div><div class="cx-head-sub" id="cxSub">在线</div></div></div>
 <span class="cx-actions"><button class="cx-poke" id="cxPoke" title="让他先说话">💬</button><button class="cx-dots" id="cxDots">···</button></span>
 </div>
 <div class="cx-body" id="cxBody"></div>
@@ -5986,7 +5985,7 @@ body.app-active[data-screen="huohuaScreen"] .phone,body.app-active[data-screen="
 <div class="hh-space-avatars"><span id="hhHimName">他</span><span class="hh-ava hh-ava-him" id="hhHimAva">他</span><span class="hh-link-hearts">♡♡</span><span class="hh-ava" id="hhMeAva">我</span><span id="hhMeName">我</span></div>
 <div class="hh-space-online">互动中 · 彼此在线</div>
 <div class="hh-space-heart-wrap">
-<img class="hh-space-heart" id="hhSpaceHeart" alt="玻璃水晶爱心">
+<img loading="lazy" decoding="async" class="hh-space-heart" id="hhSpaceHeart" alt="玻璃水晶爱心">
 <div class="hh-space-heart-days"><b class="hh-space-days">0</b><span>✦ 天 ✦</span></div>
 </div>
 <div class="hh-space-pill"><span id="hhSpacePill">连续陪伴 0 天</span></div>
@@ -6522,7 +6521,7 @@ body.app-active[data-screen="tongpinScreen"] .phone,body.app-active[data-screen=
 
 
 <!-- 来电中 -->
-<div class="inc-banner hidden" id="incBanner"><div class="ib-main" id="ibTap"><img id="ibAv" src="./cute.png?v=9" alt=""><div class="ib-t"><b id="ibName">L</b><small id="ibKind">语音通话</small></div></div><button class="green" id="ibAccept"><svg class="call-ic call-ic-up" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/></svg></button><button class="red" id="ibDecline"><svg class="call-ic call-ic-down" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path transform="rotate(135 12 12)" d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/></svg></button></div>
+<div class="inc-banner hidden" id="incBanner"><div class="ib-main" id="ibTap"><img loading="lazy" decoding="async" id="ibAv" src="./cute.png?v=9" alt=""><div class="ib-t"><b id="ibName">L</b><small id="ibKind">语音通话</small></div></div><button class="green" id="ibAccept"><svg class="call-ic call-ic-up" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/></svg></button><button class="red" id="ibDecline"><svg class="call-ic call-ic-down" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path transform="rotate(135 12 12)" d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/></svg></button></div>
 <div class="full-call ios-call ringing hidden" id="incomingCall">
 <div class="ic-bg"></div>
 <div class="ic-top"><div class="ic-status" id="incKind"></div><div class="ic-name" id="incName">L</div><div class="ic-status" id="incStatus" style="font-size:12px;opacity:.7">来电中…</div></div>
@@ -6554,7 +6553,7 @@ body.app-active[data-screen="tongpinScreen"] .phone,body.app-active[data-screen=
 <!-- 视讯通话 -->
 <div class="vcall hidden" id="videoCall">
 <div class="vc-top"><button class="vc-min-btn" id="vcSwitchVoice">切语音</button><div class="vc-top-mid"><b class="cname">L</b><div class="vc-clock" id="vcClock">正在呼叫…</div></div><button class="vc-min-btn" id="minimizeVideoCall">⤢ 缩小</button></div>
-<div class="vc-stage"><img id="vcPortrait" src="" alt="立绘"></div><div class="vc-self hidden" id="vcSelf"><video id="vcSelfVideo" autoplay playsinline muted></video><div class="vc-self-off hidden" id="vcSelfOff">镜头已关</div></div><div class="vc-cam-btns hidden" id="vcCamBtns"><button id="vcCamToggle">关镜头</button><button id="vcCamFlip">翻转</button></div>
+<div class="vc-stage"><img loading="lazy" decoding="async" id="vcPortrait" src="" alt="立绘"></div><div class="vc-self hidden" id="vcSelf"><video id="vcSelfVideo" autoplay playsinline muted></video><div class="vc-self-off hidden" id="vcSelfOff">镜头已关</div></div><div class="vc-cam-btns hidden" id="vcCamBtns"><button id="vcCamToggle">关镜头</button><button id="vcCamFlip">翻转</button></div>
 <div class="vc-box" id="vcPet"><span class="vc-tag cname">L</span><div class="vc-msgs" id="vcPetMsgs"></div></div>
 <div class="vc-box me" id="vcMe"><span class="vc-tag">你</span><div class="vc-msgs" id="vcMeMsgs"></div></div>
 <div class="vc-input"><textarea rows="1" class="chat-enter-input" id="vcInput" placeholder="说点什么…" maxlength="200" disabled></textarea><button id="vcSend" disabled>↑</button><button class="red" id="vcHang"><svg class="call-ic call-ic-down" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path transform="rotate(135 12 12)" d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/></svg></button></div>
@@ -6645,7 +6644,7 @@ var __stall182=null;function __armStall192(){if(__stall182)clearTimeout(__stall1
 var _keys185=null,_ki185=0;
 function _batch185(){
  if(_ki185>=_keys185.length){clearTimeout(__stall182);done();return}
- var slice=_keys185.slice(_ki185,_ki185+20);_ki185+=slice.length;
+ var slice=_keys185.slice(_ki185,_ki185+60);_ki185+=slice.length;
  var left=slice.length,failed=false;
  try{
   var tx185=db.transaction('kv','readonly'),st185=tx185.objectStore('kv');
@@ -10360,7 +10359,7 @@ try{$('vidProb').oninput=()=>{$('vidProbVal').textContent=$('vidProb').value+'%'
 }catch(__e){__rep(__e,1908)}
 
 /* ================= 设置：导航 / 填充 / 保存 ================= */
-window.__s=1911;const SEC_TITLES={names:'名字设置',portraits:'立绘库',appearance:'外观与桌面',avatars:'头像',bubbles:'APP 气泡更换',fontlib:'字体库',probs:'机率设置',icons:'图标更换',widgets:'桌面小组件',cards:'字卡管理',voicelib:'语音库',stickers:'表情包',chat:'聊天与回复设置',pin:'锁屏密码',notify:'通知',music:'网易云 API',data:'数据管理与备份',moments:'朋友圈设置'};
+window.__s=1911;const SEC_TITLES={names:'名字设置',portraits:'立绘库',appearance:'外观与桌面',avatars:'头像',bubbles:'APP 气泡更换',fontlib:'字体库',probs:'机率设置',icons:'图标更换',widgets:'桌面小组件',cards:'字卡管理',voicelib:'语音库',stickers:'表情包',chat:'聊天与回复设置',pin:'锁屏密码',syblock:'拉黑',notify:'通知',music:'网易云 API',data:'数据管理与备份',moments:'朋友圈设置'};
 window.__s=1912;let curSec='';
 let setFromChat=false;
 
@@ -21143,7 +21142,7 @@ const r=mel('div','igc-root hidden');r.id='igCompose';
 r.innerHTML='<div class="igc-wrap"><div class="igc-pick" id="igcPick"></div>'
 +'<div class="igc-edit hidden" id="igcEdit"><div class="igc-stage" id="igcStage"><div class="igcv igc-cv" id="igcCv"></div>'
 +'<button class="igc-x" id="igcX">'+IGC_I.x+'</button><div class="igc-tools" id="igcTools"></div><div class="igc-trash hidden" id="igcTrash">🗑</div></div>'
-+'<div class="igc-bottom"><button class="igc-pill" id="igcPub"><img id="igcMeAv" alt=""> 限时动态</button><button class="igc-pill" id="igcPubCf"><span class="st">★</span> 挚友</button><button class="igc-go" id="igcGo">→</button></div></div>'
++'<div class="igc-bottom"><button class="igc-pill" id="igcPub"><img loading="lazy" decoding="async" id="igcMeAv" alt=""> 限时动态</button><button class="igc-pill" id="igcPubCf"><span class="st">★</span> 挚友</button><button class="igc-go" id="igcGo">→</button></div></div>'
 +'<div class="igc-al hidden" id="igcAl"><div class="igc-alc"><div class="h"><b>舍弃影音内容？</b><span>如果现在返回，你所做的所有变更都将遗失。</span></div><button class="red" id="igcAlD">舍弃</button><button id="igcAlS">储存草稿</button><button id="igcAlC">继续编辑</button></div></div></div>'
 +'<input type="file" id="igcFile" accept="image/*,video/*" multiple hidden><input type="file" id="igcCam" accept="image/*,video/*" capture hidden>';
 document.body.append(r);
@@ -22261,7 +22260,7 @@ return (isNaN(n)?0:Math.max(0,n))+1;
 function hbMmss(n){return String(Math.floor(n/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0')}
 function hbBuild(c,instKey){instKey=instKey||'hb';
 const root=mel('div','hb-in');root.style.setProperty('--hbc',c.color);
-root.innerHTML='<div class="hb-top"><img class="hb-av l" alt=""><div class="hb-text"></div><img class="hb-av r" alt=""></div><div class="hb-ecg"><svg viewBox="0 0 300 40" preserveAspectRatio="none" aria-hidden="true"><path class="hb-base" d="'+HB_D+'"/></svg><div class="hb-runwin"><svg class="hb-runin" viewBox="0 0 300 40" preserveAspectRatio="none" aria-hidden="true"><path class="hb-run" d="'+HB_D+'"/></svg></div></div><div class="hb-bar"><i></i></div><div class="hb-times"><span class="hb-t1">00:00</span><span>'+hbMmss(HB_TOTAL)+'</span></div><div class="hb-foot"><span class="hb-lab"></span><em>♥</em><b class="hb-d"></b><span>天</span></div>';
+root.innerHTML='<div class="hb-top"><img loading="lazy" decoding="async" class="hb-av l" alt=""><div class="hb-text"></div><img loading="lazy" decoding="async" class="hb-av r" alt=""></div><div class="hb-ecg"><svg viewBox="0 0 300 40" preserveAspectRatio="none" aria-hidden="true"><path class="hb-base" d="'+HB_D+'"/></svg><div class="hb-runwin"><svg class="hb-runin" viewBox="0 0 300 40" preserveAspectRatio="none" aria-hidden="true"><path class="hb-run" d="'+HB_D+'"/></svg></div></div><div class="hb-bar"><i></i></div><div class="hb-times"><span class="hb-t1">00:00</span><span>'+hbMmss(HB_TOTAL)+'</span></div><div class="hb-foot"><span class="hb-lab"></span><em>♥</em><b class="hb-d"></b><span>天</span></div>';
 root.querySelector('.hb-av.l').src=c.left||ls('l_chat_me')||DEF_AV;
 root.querySelector('.hb-av.r').src=c.right||ls('l_chat_pet')||DEF_AV;
 [['.hb-av.l','left'],['.hb-av.r','right']].forEach(([sel,field])=>{const el=root.querySelector(sel);el.style.cursor='pointer';el.onclick=e=>{if(!root.closest('#pager'))return;e.stopPropagation();if(typeof editing!=='undefined'&&editing)return;pickSquare(360,v=>wgInstSave(instKey,{[field]:v}))}});
@@ -24574,7 +24573,7 @@ try{window.__appReady=1;
 var __ls;try{__ls=document.getElementById("lockScreen")
 }catch(__e){__rep(__e,11149)}window.__s=11149;if(__ls)__ls.classList.remove("booting");
 </script>
-<script>
+<script type="text/plain" data-d194="1">
 /* 离线状态模块：网络 / 本地数据 / 持久化存储 / 写入失败提醒。独立运行，出错不影响 APP */
 (function(){
 try{
@@ -25706,7 +25705,7 @@ function renderSlots(){
     var d=S.drawn[i];
     var cur=!d&&i===S.drawn.length&&S.drawn.length<10;
     h+='<div class="arc-slot'+(d?" filled":"")+(cur?" cur":"")+'"><div class="box">';
-    if(d)h+='<img alt="牌面" decoding="async" src="'+imgSrc(d.idx)+'"'+(d.rev?' class="rev"':"")+'>'+
+    if(d)h+='<img loading="lazy" decoding="async" alt="牌面" decoding="async" src="'+imgSrc(d.idx)+'"'+(d.rev?' class="rev"':"")+'>'+
       (d.rev?'<span class="arc-revtag">逆</span>':"");
     else h+=(S.target>0?(i+1):"✦");
     h+='</div><small>'+(S.target>0?("第 "+(i+1)+" 张"):(d?("第 "+(i+1)+" 张"):"下一张"))+'</small></div>';
@@ -26282,7 +26281,7 @@ function enterSpread(){
   var row=$("tr-spreadRow");row.innerHTML="";
   S.drawn.forEach(function(d){
     var el=document.createElement("div");el.className="arc-spreadcard";
-    el.innerHTML='<img alt="牌面" decoding="async" src="'+imgSrc(d.idx)+'"'+(d.rev?' class="rev"':"")+'>'+
+    el.innerHTML='<img loading="lazy" decoding="async" alt="牌面" decoding="async" src="'+imgSrc(d.idx)+'"'+(d.rev?' class="rev"':"")+'>'+
       (d.rev?'<span class="arc-revtag">逆</span>':"")+
       '<div class="nm">'+esc(CARDS[d.idx][1])+(d.rev?" · 逆位":" · 正位")+"</div>";
     row.appendChild(el);
@@ -26300,7 +26299,7 @@ function flipCardEl(d,i,onTap){
   el.className="arc-flip"+(d.flipped?" flipped":"");
   el.style.position="relative";
   el.innerHTML='<div class="arc-flip-in"><div class="arc-face back"><div class="arc-back"></div></div>'+
-    '<div class="arc-face front"><img alt="牌面" decoding="async" src="'+imgSrc(d.idx)+'"'+(d.rev?' class="rev"':"")+'></div></div>'+
+    '<div class="arc-face front"><img loading="lazy" decoding="async" alt="牌面" decoding="async" src="'+imgSrc(d.idx)+'"'+(d.rev?' class="rev"':"")+'></div></div>'+
     (d.rev&&d.flipped?'<span class="arc-revtag">逆</span>':"");
   el.addEventListener("click",function(){onTap(el,i);});
   return el;
@@ -29470,29 +29469,29 @@ function buildOverlay(){
   var ov=document.createElement('div');ov.className='hh-overlay';ov.id='hhOverlay';
   ov.innerHTML=
   '<div class="hh-img-card" id="hhCard" data-step="envelope" role="dialog" aria-label="续火花">'
-  +'<div class="hh-img-step hh-step-envelope"><img data-hh-img="huohua-envelope" alt="未拆封的粉色信封，有一封专属火花心意待拆开">'
+  +'<div class="hh-img-step hh-step-envelope"><img loading="lazy" decoding="async" data-hh-img="huohua-envelope" alt="未拆封的粉色信封，有一封专属火花心意待拆开">'
   +'<button type="button" class="hh-hotspot" id="hhEnvelopeOpen" style="left:22%;top:79%;width:56%;height:10%" aria-label="拆开信封"></button></div>'
-  +'<div class="hh-img-step hh-step-opening"><img data-hh-img="huohua-opening" alt="信封正在开启，露出情侣火花邀请函"></div>'
+  +'<div class="hh-img-step hh-step-opening"><img loading="lazy" decoding="async" data-hh-img="huohua-opening" alt="信封正在开启，露出情侣火花邀请函"></div>'
   +'<div class="hh-img-step hh-step-invite"><div class="hh-hd-card">'
   +'<div class="hh-hd-hearts" aria-hidden="true">♡♡</div>'
   +'<div><div class="hh-card-title">情侣火花邀请函</div><div class="hh-card-en">COUPLE SPARK INVITATION</div></div>'
-  +'<div class="hh-hd-heart"><img data-hh-img="huohua-heart" alt="粉色玻璃水晶爱心"><div class="hh-heart-days"><b class="hh-invite-days">52</b><span>✦ 天 ✦</span></div></div>'
+  +'<div class="hh-hd-heart"><img loading="lazy" decoding="async" data-hh-img="huohua-heart" alt="粉色玻璃水晶爱心"><div class="hh-heart-days"><b class="hh-invite-days">52</b><span>✦ 天 ✦</span></div></div>'
   +'<div class="hh-card-pill"><span class="hh-pill-spark">✦</span>解锁情侣专属粉色火花<span class="hh-pill-spark">✦</span></div>'
   +'<div class="hh-card-textbox">连续陪伴 <span class="hh-invite-days">52</span> 天<br>火花已由红黄蜕变为专属浪漫粉色<br>诚挚邀请你，成为我的情侣火花</div>'
   +'<div class="hh-card-chips"><span class="hh-card-chip"><span class="hh-chip-ico">✦</span>粉色专属火花</span><span class="hh-card-chip"><span class="hh-chip-ico">♡</span>情侣专属标志</span><span class="hh-card-chip"><span class="hh-chip-ico">✦</span>纪念日里程碑</span></div>'
   +'<button type="button" class="hh-card-btn" id="hhInviteAccept">接受邀请 ✦</button>'
   +'<button type="button" class="hh-card-later" id="hhInviteLater">稍后再说<span class="hh-later-div">|</span>考虑一下</button>'
   +'</div></div>'
-  +'<div class="hh-img-step hh-step-accepted"><img data-hh-img="huohua-accepted" alt="情侣火花已达成，我们是情侣火花啦">'
+  +'<div class="hh-img-step hh-step-accepted"><img loading="lazy" decoding="async" data-hh-img="huohua-accepted" alt="情侣火花已达成，我们是情侣火花啦">'
   +'<button type="button" class="hh-hotspot" id="hhInviteEnter" style="left:22%;top:77.5%;width:56%;height:7.5%" aria-label="进入情侣火花空间"></button>'
   +'<button type="button" class="hh-hotspot" id="hhInviteMemorial" style="left:25%;top:85.5%;width:50%;height:4.5%" aria-label="查看我们的纪念卡"></button></div>'
-  +'<div class="hh-img-step hh-step-ms-envelope"><img data-hh-img="huohua-envelope" alt="未拆封的粉色信封，有一封专属火花心意待拆开">'
+  +'<div class="hh-img-step hh-step-ms-envelope"><img loading="lazy" decoding="async" data-hh-img="huohua-envelope" alt="未拆封的粉色信封，有一封专属火花心意待拆开">'
   +'<button type="button" class="hh-hotspot" id="hhMsEnvelope" style="left:4%;top:8%;width:92%;height:72%" aria-label="拆开里程碑信封"></button>'
   +'<button type="button" class="hh-hotspot" id="hhMsEnvelopeOpen" style="left:22%;top:79%;width:56%;height:10%" aria-label="拆开信封"></button></div>'
   +'<div class="hh-img-step hh-step-ms-card"><div class="hh-hd-card">'
   +'<div class="hh-ms-icon" id="hhMsIcon" aria-hidden="true"></div>'
   +'<div><div class="hh-card-title" id="hhMsTitle">情侣火花里程碑 · 99天</div><div class="hh-card-en">COUPLE SPARK MILESTONE</div></div>'
-  +'<div class="hh-hd-heart"><img data-hh-img="huohua-heart" alt="粉色玻璃水晶爱心"><div class="hh-heart-days"><b id="hhMsDays">99</b><span id="hhMsSub">✦ 天 ✦</span></div></div>'
+  +'<div class="hh-hd-heart"><img loading="lazy" decoding="async" data-hh-img="huohua-heart" alt="粉色玻璃水晶爱心"><div class="hh-heart-days"><b id="hhMsDays">99</b><span id="hhMsSub">✦ 天 ✦</span></div></div>'
   +'<div class="hh-card-pill hh-ms-pill"><b id="hhMsPill">长长久久</b><small id="hhMsPillEn">FOREVER TOGETHER</small></div>'
   +'<div class="hh-card-textbox" id="hhMsText"></div>'
   +'<div class="hh-card-chips" id="hhMsChips"></div>'
@@ -29966,7 +29965,7 @@ button img,button svg,a img,a svg{-webkit-user-drag:none;pointer-events:none}
 #chatScreen .plus-menu,#chatScreen .sticker-panel,.cx-plus-panel{background:rgba(250,250,250,.72);backdrop-filter:blur(20px) saturate(1.7);-webkit-backdrop-filter:blur(20px) saturate(1.7)}
 #chatScreen.wx-dark .plus-menu,#chatScreen.wx-dark .sticker-panel{background:rgba(26,26,26,.78)}
 </style>
-<script id="enter-send-toggle">
+<script type="text/plain" data-d194="1" id="enter-send-toggle">
 (function(){
  var IDS={messageInput:1,imInput:1,igInput:1,moruInput:1,thInput:1,cxInput:1,wbDmInput:1,vcInput:1,cnmInput:1};
  function on(){try{return localStorage.getItem('l_enter_send')!=='0'}catch(e){return true}}
@@ -30130,29 +30129,7 @@ window.__syPush={subscribe:subscribe,sync:sync,deviceId:deviceId};
 #chatScreen.wx-dark .chat-compose textarea,#groupChatScreen.wx-dark .chat-compose textarea{background:#2a2a2a!important;color:#eee!important}
 #chatScreen.wx-dark .sy-cbtn,#groupChatScreen.wx-dark .sy-cbtn{border-color:#ddd!important;color:#ddd!important}
 </style>
-<script>
-(function(){var SM='<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.9"/><path d="M7.5 13.2c.8 2.6 2.4 3.9 4.5 3.9s3.7-1.3 4.5-3.9z"/><circle class="f" cx="9" cy="9.7" r="1.1"/><circle class="f" cx="15" cy="9.7" r="1.1"/></svg>';
-var VO='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.9"/><circle class="f" cx="8.6" cy="12" r="1.25"/><path d="M12 8.8a4.6 4.6 0 0 1 0 6.4M15.2 6.4a8 8 0 0 1 0 11.2"/></svg>'; /*191 語音圖標帶圈,與右邊表情/加號同款*/
-var PL='<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.9"/><path d="M12 7.6v8.8M7.6 12h8.8"/></svg>';
-function norm(){document.querySelectorAll('.chat-compose,.im-compose,.moru-compose,.cx-inputbar,.th-compose,.dm-bar,.grp-compose').forEach(function(c){
- c.querySelectorAll('textarea').forEach(function(t){if(t.placeholder&&!/按住|转文字/.test(t.placeholder)&&t.placeholder!=='发送消息...')t.placeholder='发送消息...'});
- c.querySelectorAll('button').forEach(function(b){var ti=(b.title||'')+(b.getAttribute('aria-label')||''),tx=(b.textContent||'').trim();
-  if(/发送|发布|↑|按住|松开/.test(tx)||b.classList.contains('hidden')&&/Send|send/.test(b.id))return;
-  var kind=null;
-  if(/语音|麦克风/.test(ti)||b.id==='moruWaveBtn'||/mic|Mic|Wave/.test(b.id))kind='v';
-  else if(/表情/.test(ti)||tx==='☺'||b.id==='cxEmojiBtn'||b.id==='imEmojiBtn')kind='e';
-  else if(/更多/.test(ti)||tx==='＋'||tx==='+'||/Plus|plus/.test(b.id))kind='p';
-  else if(b.classList.contains('poke-btn'))kind='k';
-  if(!kind)return;b.classList.add('sy-cbtn');
-  b.style.order=kind==='v'?'-1':kind==='e'?'2':kind==='p'?'3':'5';
-  if(kind==='e'&&!b.querySelector('svg'))b.innerHTML=SM;
-  if(kind==='p'&&!b.querySelector('svg'))b.innerHTML=PL;
-  if(kind==='v'&&(b.dataset.syVo!=='1'||!b.querySelector('svg circle[r="8.9"]'))){b.dataset.syVo='1';b.innerHTML=VO} /*191 圈不見就補回*/
- });});}
-var t=null;function soon(){clearTimeout(t);t=setTimeout(norm,60)}
-try{new MutationObserver(soon).observe(document.body,{childList:true,subtree:true})}catch(e){}
-if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',norm);else norm();setTimeout(norm,800);setTimeout(norm,2500);})();
-</script>
+<!--196 duplicate icon module removed: 79/101a superset-->
 
 <style id="syChatLayoutV72">
 #chatScreen,#imsgScreen,#moruChatScreen,#igChatScreen,#threadsScreen,#chuanxunChatScreen,#groupChatScreen{overflow:hidden!important;padding-bottom:0!important}
@@ -36780,7 +36757,7 @@ function na_syncChar(fresh){
 }
 function na_renderDyFeed(){var f=document.getElementById('dyFeed');if(!f)return;
  if(!na_dyVids.length){f.innerHTML='<div style="height:100%;display:grid;place-items:center;color:#ccc;text-align:center;padding:30px"><div><p style="font-size:15px;color:#fff">还没有作品</p><p style="font-size:12px;line-height:1.8">上传你的，或让他发一条<br>他的图用你给他设的图，文案出你的字卡库</p><div style="display:flex;gap:10px;justify-content:center;margin-top:14px"><button class="pill" onclick="na_dyUpload()">上传作品</button><button class="pill dark" onclick="na_dyHisPost()">他发一条</button></div></div></div>';return}
- f.innerHTML=na_dyVids.map(function(v){return '<div class="dy-vid" ondblclick="na_dyBurst(this)">'+(v.img?'<img class="dy-img" src="'+v.img+'">':na_illu(v.na_art,'dy-img'))+'<div class="dy-shade"></div>'+na_dySide(v)+na_dyMeta(v)+'</div>'}).join('')}
+ f.innerHTML=na_dyVids.map(function(v){return '<div class="dy-vid" ondblclick="na_dyBurst(this)">'+(v.img?'<img loading="lazy" decoding="async" class="dy-img" src="'+v.img+'">':na_illu(v.na_art,'dy-img'))+'<div class="dy-shade"></div>'+na_dySide(v)+na_dyMeta(v)+'</div>'}).join('')}
 function na_dyUpload(){na_pickImg(function(src){na_dyVids.unshift({img:src,cap:'',likes:'0',cmts:'0',stars:'0',shares:'0',mine:1});na_renderDyFeed();na_save()})}
 function na_dyHisPost(){var c=na_char(),img=c.standing||c.avatar;if(!img){na_toast('dyToast','先给他设头像或立绘，他才有图可发');return}
  na_dyVids.unshift({img:img,cap:na_card()||'',likes:'0',cmts:'0',stars:'0',shares:'0'});na_renderDyFeed();na_save()}
@@ -39090,6 +39067,7 @@ function syncBar(bar){
   if(em)em.style.display=has?'none':'';if(pl)pl.style.display=has?'none':'';if(sd)sd.style.display=has?'':'none'}
 }
 function all(){
+ document.querySelectorAll(BARSEL+' textarea').forEach(function(t){if(t.placeholder&&!/按住|转文字/.test(t.placeholder)&&t.placeholder!=='发送消息...')t.placeholder='发送消息...'}); /*196 placeholder併入79*/
  document.querySelectorAll(BARSEL).forEach(prepBar);
  var dm=document.getElementById('naDM');
  if(dm){var inp=dm.querySelector('#naDMInp');if(inp){var bar=inp.parentElement;if(bar)prepBar(bar)}}
@@ -40650,7 +40628,7 @@ function openMusicPanel(){
   list.innerHTML=songs.map(function(s,i){
    var dur=s.dur?Math.floor(s.dur/60000)+':'+String(Math.floor(s.dur/1000)%60).padStart(2,'0'):'';
    return '<div class="m-row" data-i="'+i+'">'
-    +(s.cover?'<img class="m-cover" src="'+esc(s.cover)+'" alt="">':'<span class="m-cover"></span>')
+    +(s.cover?'<img loading="lazy" decoding="async" class="m-cover" src="'+esc(s.cover)+'" alt="">':'<span class="m-cover"></span>')
     +'<span class="m-info"><b>'+esc(s.name)+'</b><span>'+esc(s.artist)+(dur?' · '+dur:'')+(s.fee===1?' · VIP':'')+'</span></span>'
     +'<button class="m-play" aria-label="试听">'+ICO.play+'</button><button class="m-use">使用</button></div>';
   }).join('');
@@ -42334,7 +42312,7 @@ html body #naDM .na103-quote.na103-quote,html body #naDM .na108-quote.na108-quot
 html body .im-quote.im-quote:not(.q-stk),html body .moru-quote.moru-quote,html body .quote-block.quote-block{max-width:100%!important}
 html body .chat-quote.na117-two,html body .cx-quote.na117-two,html body .im-quote.na117-two,html body .moru-quote.na117-two,html body .ig-qb.na117-two,html body .th-quote.na117-two,html body .quote-block.na117-two,html body #naDM .na103-quote.na117-two,html body #naDM .na108-quote.na117-two{display:-webkit-box!important;-webkit-box-orient:vertical!important;-webkit-line-clamp:2!important;line-clamp:2!important;white-space:normal!important;overflow:hidden!important;text-overflow:ellipsis!important;overflow-wrap:anywhere!important;word-break:break-word!important;text-align:left!important;text-wrap:balance}
 </style>
-<script>
+<script type="text/plain" data-d194="1">
 (function(){
 'use strict';
 var SEL='.chat-quote,.cx-quote,.im-quote,.moru-quote,.ig-qb,.th-quote,.quote-block,.na103-quote,.na108-quote';
@@ -43103,7 +43081,7 @@ window.__na122b={cancelBtn:btn};
 <!--NA122B-END-->
 
 <!--NA123-START-->
-<script>
+<script type="text/plain" data-d194="1">
 /* naFix123 取消录音按钮残留修复：
    根因: moruRecBar 静态 HTML 初始没有 hidden 类(CSS display:none 靠 .recording 显示),
    na122 的 recOn 用 !hidden 判断 => 永远为真,按钮全站常驻、点了又被 interval 刷回来。
@@ -43225,7 +43203,7 @@ window.__na123fit={fit:fit,targetH:targetH};
 </script>
 <!--NA123FIT-END-->
 <!--NA124-START-->
-<script>
+<script type="text/plain" data-d194="1">
 /* naFix124 离线补发 / 留言箱（参考小红书「我要学英语」老师 4356852316 的留言箱想法）:
    离开后按设定间隔一条条补发字卡;页面还活着(后台保活)就到点发,
    页面被关掉就重开时按离开时长一次补齐(例:5分钟一条,离开半小时回来=6条)。
@@ -44314,7 +44292,7 @@ function openDetail(p,focusCmt){
  +'<div class="na133-scroll"><div class="na133-card">'
  +'<div class="na133-who"><img src="'+esc(a.av)+'" alt=""><div><div class="nm">'+esc(a.name)+'</div><div class="at">'+esc(a.at)+'</div></div></div>'
  +(p.t?'<div class="na133-text">'+esc(p.t)+'</div>':'')
- +(p.img?'<img class="na133-pic" src="'+esc(p.img)+'" alt="">':'')
+ +(p.img?'<img loading="lazy" decoding="async" class="na133-pic" src="'+esc(p.img)+'" alt="">':'')
  +'<div class="na133-time"><i></i>'+fmtFull(p.ts)+'</div>'
  +'<div class="na133-acts">'+acts+'</div>'
  +likersHtml(p)
@@ -44431,7 +44409,7 @@ function previewHtml(p){
   +'<div class="pdate">'+d.md+' · '+d.wk+'<br>'+d.year+'</div></div>'
   +'<div class="pdiv"></div>'
   +(p.t?'<div class="ptext">'+esc(p.t)+'</div>':'')
-  +(p.img?'<img class="ppic" src="'+esc(p.img)+'" alt="">':'')
+  +(p.img?'<img loading="lazy" decoding="async" class="ppic" src="'+esc(p.img)+'" alt="">':'')
   +'<div class="ptime"><span class="na133-time"><i></i></span>'+d.hm+'</div>'
   +'</div></div>';
 }
@@ -48586,7 +48564,7 @@ function commentRow149(app,wi,work,c,isReply){
   +(isAuthor149(work,c)?'<span class="na149-author">作者</span>':'')
   +'</div>'
   +(c.t?'<div class="na149-txt">'+esc149(c.t)+'</div>':'')
-  +(c.img?'<img class="na149-img" src="'+esc149(c.img)+'" alt="">':'')
+  +(c.img?'<img loading="lazy" decoding="async" class="na149-img" src="'+esc149(c.img)+'" alt="">':'')
   +(c.audio?'<button class="na149-row" style="width:auto;padding:8px 12px;background:#f2f2f4;border-radius:999px;margin-top:8px;font-size:13px" data-act="play-audio">▶ 语音</button>':'')
   +'<div class="na149-meta">'+(meta.length?'<span>'+meta.join(' ')+'</span>':'')
   +'<button data-act="reply">回复</button></div>'
@@ -48759,7 +48737,7 @@ function openSearch149(app,query){
   +'<div id="na149SearchRes">'
   +(results.length?results.map(function(r){
      return '<button class="na149-result" data-open="'+r.app+':'+r.i+'">'
-      +(r.img&&r.img.indexOf('__')!==0?'<img src="'+esc149(r.img)+'" alt="">':'<img alt="">')
+      +(r.img&&r.img.indexOf('__')!==0?'<img src="'+esc149(r.img)+'" alt="">':'<img loading="lazy" decoding="async" alt="">')
       +'<span style="flex:1;min-width:0"><b>'+esc149(r.title)+'</b><small>'+esc149(r.sub)+'</small></span></button>';
     }).join(''):'<div class="na149-empty">没搜到，换个词试试</div>')
   +'</div></div>');
@@ -49697,11 +49675,12 @@ window.__na150={sweep:sweep150};
 /* naFix150b:
    1) 我拉黑他(私屿):每APP照原版確認文案,被拉黑的APP他的消息不再進來;
       他換到沒被拉黑的平台,用你的字卡求你解開(空字卡池不編假話)。
-      自用站明定不要拉黑,不裝這部分。
+      196 自用也裝:設定→拉黑,每APP分開,求解開只用你的字卡。
    2) 小红书私信三點=聊天设置页(照真版):主页卡/查找聊天记录/消息免打扰/
       置顶聊天/拉黑/删除聊天记录,开关真存真生效;头像进他的主页。
    3) 小红书/抖音他主页三點菜单(照真版):分享主页/拉黑/举报。 */
-var IS_SIYU=(typeof syBlockCfg==='function');
+var IS_SIYU=true; /*196 自用也開拉黑(原私屿限定門撤掉)*/ var SIYU_REAL=(typeof syBlockCfg==='function');
+function normCid(cid){return SIYU_REAL?cid:'self'} /*196 自用單夢角cid歸一*/
 var APPS=[
  {k:'wechat',n:'微信',verb:'加入黑名单',undo:'移出黑名单',
   warn:'加入黑名单后，你将不再收到对方的消息，并且你们互相看不到对方朋友圈的更新。'},
@@ -49732,7 +49711,7 @@ function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return
 /* ---------- 拉黑狀態 ---------- */
 function state(){try{var o=JSON.parse(rawGet('l_ublock_v1')||'{}');return o&&typeof o==='object'?o:{}}catch(e){return{}}}
 function saveState(o){rawSet('l_ublock_v1',JSON.stringify(o))}
-function isBlocked(app,cid){if(!cid)return false;var o=state();return !!(o[cid]&&o[cid][app])}
+function isBlocked(app,cid){cid=normCid(cid);if(!cid)return false;var o=state();return !!(o[cid]&&o[cid][app])}
 function charName(cid){try{var c=charById(cid);if(c)return cName(c)}catch(e){}
  try{if(typeof na_char==='function'&&na_char().id===cid)return na_char().name}catch(e){}return '他'}
 function sheet(html){
@@ -49743,19 +49722,18 @@ function sheet(html){
  document.body.appendChild(d);return d;
 }
 function closeSheet(){var d=document.getElementById('na150bSheet');if(d)d.remove()}
-function doBlock(app,cid){
+function doBlock(app,cid){cid=normCid(cid);
  var o=state();o[cid]=o[cid]||{};
  o[cid][app]={ts:Date.now(),beg:0,lastBeg:0};
  saveState(o);paintBlockCard();paintWxBlacklist();
  toast150('已将'+charName(cid)+'在'+appOf(app).n+appOf(app).verb.replace('此联系人',''));
 }
-function doUnblock(app,cid){
+function doUnblock(app,cid){cid=normCid(cid);
  var o=state();if(o[cid]){delete o[cid][app];if(!Object.keys(o[cid]).length)delete o[cid]}
  saveState(o);paintBlockCard();paintWxBlacklist();
  toast150('已解除'+charName(cid)+'在'+appOf(app).n+'的拉黑');
 }
-function confirmBlock(app,cid){
- if(!IS_SIYU)return;
+function confirmBlock(app,cid){cid=normCid(cid);
  var a=appOf(app),name=charName(cid);
  if(isBlocked(app,cid)){doUnblock(app,cid);return}
  var d=sheet('<h3>'+esc(a.verb)+'「'+esc(name)+'」？</h3><p>'+esc(a.warn)+'</p>'
@@ -49765,7 +49743,7 @@ function confirmBlock(app,cid){
  d.querySelector('#na150bNo').onclick=closeSheet;
 }
 /* ---------- 他的消息不再進來 ---------- */
-function dropHis(app,cid){return IS_SIYU&&isBlocked(app,cid)}
+function dropHis(app,cid){return isBlocked(app,normCid(cid))}
 function wrapAdd(name,app,getCid,isHis){
  try{
   var orig=eval(name);if(typeof orig!=='function'||orig.__na150b)return;
@@ -49777,20 +49755,25 @@ function wrapAdd(name,app,getCid,isHis){
  }catch(e){}
 }
 function installWraps(){
- if(!IS_SIYU)return;
- wrapAdd('addMsg','wechat',function(x,o){return (o&&o.charId)||(typeof WX_CHAR!=='undefined'?WX_CHAR:null)},
+ wrapAdd('addMsg','wechat',function(x,o){return (o&&o.charId)||(typeof WX_CHAR!=='undefined'?WX_CHAR:null)||'self'},
   function(x){return x&&!x.m&&x.k!=='sys'});
- wrapAdd('addMoruMsg','moru',function(m,t,e){return (e&&e.charId)||(typeof MORU_CHAR!=='undefined'?MORU_CHAR:null)},
+ wrapAdd('addMoruMsg','moru',function(m,t,e){return (e&&e.charId)||(typeof MORU_CHAR!=='undefined'?MORU_CHAR:null)||'self'},
   function(m,t,e){return m===0&&(!e||e.k!=='sys')});
- wrapAdd('addImMsg','imessage',function(m,t,e){return (e&&e.charId)||(typeof IM_CHAR!=='undefined'?IM_CHAR:null)},
+ wrapAdd('addImMsg','imessage',function(m,t,e){return (e&&e.charId)||(typeof IM_CHAR!=='undefined'?IM_CHAR:null)||'self'},
   function(m,t,e){return m===0&&(!e||e.k!=='sys')});
- wrapAdd('addCxMsg','chuanxun',function(m,t,e){return (e&&e.charId)||(typeof CX_CHAR!=='undefined'?CX_CHAR:null)},
+ wrapAdd('addCxMsg','chuanxun',function(m,t,e){return (e&&e.charId)||(typeof CX_CHAR!=='undefined'?CX_CHAR:null)||'self'},
   function(m,t,e){return m===0&&(!e||e.k!=='sys')});
  wrapAdd('igPushPet','instagram',function(m,key){
    var k=key||(typeof igCharKey==='function'?igCharKey():'');
-   return String(k||'').replace(/^c:/,'')||null},
+   return String(k||'').replace(/^c:/,'')||'self'},
   function(){return true});
- wrapAdd('thPushPet','threads',function(cid){return cid},function(){return true});
+ wrapAdd('thPushPet','threads',function(cid){return typeof cid==='string'?cid:'self'},function(){return true});
+ /*196 微信拉黑:他的來電也不進來(兩站補齊)*/
+ if(typeof window.showIncoming==='function'&&!window.showIncoming.__na150b){
+  var origInc=window.showIncoming;
+  var wInc=function(kind,charId){if(dropHis('wechat',charId||'self'))return;return origInc.apply(this,arguments)};
+  wInc.__na150b=1;window.showIncoming=wInc;
+ }
  /* 抖音/小红书私信:被拉黑就不回 */
  if(typeof window.na_dmReplyLater==='function'&&!window.na_dmReplyLater.__na150b){
   var origReply=window.na_dmReplyLater;
@@ -49804,15 +49787,14 @@ function installWraps(){
 }
 /* 微博私信是直接塞陣列,定期清掉拉黑後他的新私信 */
 function purgeWeibo(){
- if(!IS_SIYU)return;
  try{
   if(typeof WB_DMS==='undefined')return;
   var o=state(),changed=false;
   Object.keys(o).forEach(function(cid){
    var b=o[cid]&&o[cid].weibo;if(!b)return;
-   var arr=WB_DMS['c:'+cid];if(!Array.isArray(arr))return;
+   var wk=SIYU_REAL?('c:'+cid):'pet';var arr=WB_DMS[wk];if(!Array.isArray(arr))return;
    var keep=arr.filter(function(m){return !(m&&m.from==='pet'&&m.ts>=b.ts)});
-   if(keep.length!==arr.length){WB_DMS['c:'+cid]=keep;changed=true}
+   if(keep.length!==arr.length){WB_DMS[wk]=keep;changed=true}
   });
   if(changed){if(typeof saveWbDms==='function')saveWbDms();
    if(typeof activeScreen!=='undefined'&&activeScreen==='weiboScreen'&&typeof renderWeibo==='function')renderWeibo()}
@@ -49827,7 +49809,19 @@ function saveBegLines(cid,lines){
  var o={};try{o=JSON.parse(rawGet('l_ublock_beg_v1')||'{}')||{}}catch(e){}
  o[cid]=lines;rawSet('l_ublock_beg_v1',JSON.stringify(o));
 }
-function begNow(cid,blockedApp){
+function hisLineLocal(app,card){ /*196 自用求解開:照各APP原路徑送他的字卡*/
+ try{
+  if(app==='wechat')return !!addMsg({m:0,t:card},{});
+  if(app==='moru')return !!addMoruMsg(0,card,{});
+  if(app==='imessage')return !!addImMsg(0,card,{});
+  if(app==='chuanxun')return !!addCxMsg(0,card,{});
+  if(app==='instagram'){igPushPet({k:'t',t:card});return true}
+  if(app==='threads'){thPushPet({k:'t',t:card});return true}
+  if(app==='weibo'){WB_DMS['pet']=WB_DMS['pet']||[];WB_DMS['pet'].push({id:(typeof uid==='function'?uid():'p'+Date.now()),from:'pet',k:'t',t:card,ts:Date.now()});if(typeof saveWbDms==='function')saveWbDms();try{if(typeof badges==='function')badges()}catch(e){}return true}
+ }catch(e){}
+ return false;
+}
+function begNow(cid,blockedApp){cid=normCid(cid);
  var order=['wechat','moru','imessage','instagram','chuanxun','threads','weibo','douyin','xiaohongshu'];
  var card='';
  var custom=begLines(cid);
@@ -49846,6 +49840,7 @@ function begNow(cid,blockedApp){
     try{if(typeof inNotice==='function')inNotice({app:appOf(app).n,name:charName(cid),text:card})}catch(e){}
    }else if(typeof syHisLine==='function'){
     syHisLine(cid,app,card);
+   }else if(hisLineLocal(app,card)){
    }else continue;
    return true;
   }catch(e){}
@@ -49853,7 +49848,6 @@ function begNow(cid,blockedApp){
  return false;
 }
 function begTick(){
- if(!IS_SIYU)return;
  var o=state(),now=Date.now(),changed=false;
  Object.keys(o).forEach(function(cid){
   Object.keys(o[cid]||{}).forEach(function(app){
@@ -49869,9 +49863,10 @@ function begTick(){
 /* ---------- 設置頁:我拉黑他 ---------- */
 var blockCardCid=null;
 function paintBlockCard(){
- var view=document.getElementById('syBlockView');if(!view||!IS_SIYU)return;
+ var view=document.getElementById('syBlockView');if(!view)return;
  var old=document.getElementById('na150BlockCard');if(old)old.remove();
  var chars=[];try{chars=loadCharacters()}catch(e){}
+ if(!chars.length){var nm='他';try{nm=(typeof petName==='function'&&petName())||na_char().name||nm}catch(e){}chars=[{id:'self',name:nm}]} /*196 自用單夢角*/
  if(!chars.length)return;
  if(!blockCardCid||!chars.some(function(c){return c.id===blockCardCid}))blockCardCid=chars[0].id;
  var card=document.createElement('div');card.className='settings-card';card.id='na150BlockCard';
@@ -49903,7 +49898,6 @@ function paintBlockCard(){
 }
 /* 微信通訊錄黑名單:真人數、真列表、可移出 */
 function paintWxBlacklist(){
- if(!IS_SIYU)return;
  document.querySelectorAll('.wx-find-row').forEach(function(row){
   if(row.textContent.indexOf('通讯录黑名单')<0)return;
   var o=state(),ids=Object.keys(o).filter(function(cid){return o[cid]&&o[cid].wechat});
@@ -49943,7 +49937,7 @@ function openXhsDmSettings(){
  var old=dm.querySelector('.na150b-page');if(old)old.remove();
  var info=hisInfo(),set=dmSet(info.cid);
  var page=document.createElement('div');page.className='na150b-page';page.id='na150XhsDmSet';
- var blocked=IS_SIYU&&isBlocked('xiaohongshu',info.cid);
+ var blocked=isBlocked('xiaohongshu',info.cid);
  page.innerHTML='<div class="na150b-head"><button class="na150b-back" id="na150bBack">‹</button><b>聊天设置</b><span style="width:32px"></span></div>'
   +'<div class="na150b-body">'
   +'<div class="na150b-card"><div class="na150b-prof" id="na150bProf">'
@@ -49957,7 +49951,7 @@ function openXhsDmSettings(){
   +'<div class="na150b-row"><span>置顶聊天</span><span class="sp"></span>'
   +'<button class="na150b-sw'+(set.pin?' on':'')+'" id="na150bPin" aria-label="置顶聊天"><i></i></button></div>'
   +'</div>'
-  +(IS_SIYU?'<div class="na150b-card"><button class="na150b-row" id="na150bBlock"><span>'+(blocked?'解除拉黑':'拉黑')+'</span></button></div>':'')
+  +'<div class="na150b-card"><button class="na150b-row" id="na150bBlock"><span>'+(blocked?'解除拉黑':'拉黑')+'</span></button></div>'
   +'<div class="na150b-card"><button class="na150b-row red" id="na150bClear"><span>删除聊天记录</span></button></div>'
   +'</div>';
  dm.appendChild(page);
@@ -50047,10 +50041,10 @@ function reportSheet(app,cid){
 function openProfMenu(app){
  var c=null;try{c=na_char()}catch(e){}
  var cid=c&&c.id,name=(c&&c.name)||'他';
- var blocked=IS_SIYU&&isBlocked(app,cid);
+ var blocked=isBlocked(app,cid);
  var d=sheet(
   '<button class="na150b-row" id="na150bShare"><span>分享主页</span></button>'
-  +(IS_SIYU?'<button class="na150b-row" id="na150bBlock"><span>'+(blocked?'解除拉黑':'拉黑')+'</span></button>':'')
+  +'<button class="na150b-row" id="na150bBlock"><span>'+(blocked?'解除拉黑':'拉黑')+'</span></button>'
   +'<button class="na150b-row" id="na150bReport"><span>举报</span></button>'
   +'<button class="na150b-cancel" id="na150bNo">取消</button>');
  d.querySelector('#na150bShare').onclick=function(){
@@ -50085,7 +50079,7 @@ function tick150b(){
  try{var dp=document.getElementById('dyDreamPanel');
   if(dp){var mb=dp.querySelector('.dy-prof-top button[aria-label="菜单"]');if(mb)mb.remove()}}catch(e){}
  var view=document.getElementById('syBlockView');
- if(view&&IS_SIYU&&!document.getElementById('na150BlockCard'))paintBlockCard();
+ if(view&&!document.getElementById('na150BlockCard'))paintBlockCard();
 }
 setInterval(tick150b,3000); /*166 降頻*/tick150b();
 setInterval(function(){begTick();purgeWeibo()},20000);
@@ -51646,7 +51640,7 @@ window.__na158={clearBlockers:clearBlockers,rescueUnlock:rescueUnlock,
 }catch(e){try{console.error('na158',e)}catch(_){}}})();
 </script>
 <!--NA158-END-->
-<!--L_MAIN_END_20261226-174-->
+<!--L_MAIN_END_20261226-175-->
 </body>
 
 </html>
