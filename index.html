@@ -2,7 +2,7 @@
 <html lang="zh-Hans">
 <head>
 <meta charset="utf-8">
-<meta name="l-version" content="20261226-164">
+<meta name="l-version" content="20261226-165">
 <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#7d8087">
@@ -381,7 +381,7 @@ window.__na159={rescue:rescue,enter:enter,tick:tick,readHash:readHash};
   try{var l=$('lockScreen');
    if(l&&!window.__earlyUnlocked){l.classList.remove('booting');
     var sh=l.querySelector('.lock-swipe-hint');
-    if(sh&&!window.__appReady)sh.textContent='正在载入，请稍候…';}
+    if(sh&&!window.__appReady)sh.textContent='点击进入';}
   }catch(e){}
  }
  function fixScreens(){
@@ -699,13 +699,14 @@ html,body{background:#e9eaec var(--wallpaper,linear-gradient(150deg,#f5f6f8,#c8c
   for(var i=1;i<bs.length;i++)bs[i].remove();
  }catch(e){}}
  function tick(){try{
-  try{console.log('SIYU_CMD:bootAlive185:1')}catch(e){}
+  try{console.log('SIYU_CMD:bootAlive186:1')}catch(e){}
   if(latched&&window.__appReady&&Date.now()-t0>30000)return; /*184 entered+ready: no DOM scans in chat*/
   var sp=$('sySplash');
   if(window.__syEntered175)latched=1; /*175*/
   if(latched){if(sp&&sp.style.display!=='none'){sp.style.display='none';sp.style.pointerEvents='none'}}
   else if(window.__appReady||gateOn()||Date.now()-t0>1500)dismiss(); /*182 進站不等主程式/數據/網路*/
   if(window.__appReady)document.documentElement.classList.remove('na129boot');
+  if(anyVis())document.documentElement.classList.add('sy-ready'); /*186 真界面已露,載入字撤掉不蓋鎖屏*/
   if(!anyVis())showSurface(); /*177 白屏當場露鎖屏/桌面,不等6-15秒*/
   else if(Date.now()-t0>3000&&!window.__appReady&&!vis($('lockScreen'))&&!vis(document.querySelector('.screen.active'))&&!gateOn())showSurface();
   if(gateOn()||vis($('lockScreen'))||vis(document.querySelector('.screen.active')))rmBar();
@@ -4718,7 +4719,7 @@ if(!window.indexedDB){pinPrefetchDone=true;return}
 pinPrefetching=true;
 try{var r=indexedDB.open('lpc_kv',1);
 r.onupgradeneeded=function(){try{r.result.createObjectStore('kv')}catch(e){}};
-r.onerror=r.onblocked=function(){pinPrefetchDone=true;flushPinWaiters()};setTimeout(function(){if(!pinPrefetchDone){pinPrefetchDone=true;flushPinWaiters()}},1800);
+r.onerror=r.onblocked=function(){pinPrefetchDone=true;if(!pinKnown)applyMirror(mirror()||{h:'',len:4});flushPinWaiters()};setTimeout(function(){if(!pinPrefetchDone){pinPrefetchDone=true;if(!pinKnown)applyMirror(mirror()||{h:'',len:4});flushPinWaiters()}},1800); /*186 預讀逾時也放行已排隊的點按,不卡正在进入*/
 r.onsuccess=function(){try{var db=r.result;
 if(!db.objectStoreNames.contains('kv')){pinPrefetchDone=true;flushPinWaiters();return}
 var st=db.transaction('kv','readonly').objectStore('kv');
@@ -4767,7 +4768,7 @@ prefetchPin();
  * 锁屏/密码盘不挡更新（刷新后仍是锁屏，无数据丢失）；只有解锁后正在打字才短暂延后。
  * 发版一起 bump：sw.js VERSION、L_SW_VER、meta l-version＋L_VERSION、L_MAIN_END。 */
 (function(){
-var L_VERSION='20261226-164',L_SW_VER=256;
+var L_VERSION='20261226-165',L_SW_VER=257;
 var checking=false,pendingVer=null,pendingForce=false,updTimer=null,regRef=null,lastCheck=0,reloading=false,composing=false,busySince=0;
 var bootAt=Date.now(),hiddenAt=0,returnUntil=0,userTouched=false,lastTouchAt=0;
 function autoUpd153(){try{return localStorage.getItem('auto_update_pref_v1')!=='0'}catch(e){return true}} /* -153 自動更新開關，預設開 */function markTouchedL(){userTouched=true;lastTouchAt=Date.now()}['pointerdown','touchstart','keydown','wheel','scroll'].forEach(function(ev){document.addEventListener(ev,markTouchedL,{capture:true,passive:true})});function canApplyL(force){try{var _pe=document.getElementById('pinEntry');if(_pe&&!_pe.classList.contains('hidden'))return false;if(window.__earlyPin)return false;var _lk=document.getElementById('lockScreen');if(_lk&&!_lk.classList.contains('hidden')&&window.__lockTapQueued)return false}catch(e){}return true}
@@ -6367,7 +6368,8 @@ requestAnimationFrame(function(){requestAnimationFrame(function(){
 var p=document.getElementById('pinEntry'),l0=document.getElementById('lockScreen');
 var __pinOpen=p&&l0&&!p.classList.contains('hidden')&&!l0.classList.contains('hidden');
 /* 密碼盤開著：主程式整段同步執行會卡按鍵，等解鎖/取消再跑（上限25秒） */
-if(__pinOpen&&__waited<25000){__waited+=100;setTimeout(goMain,100);return}
+var __lockUp186=l0&&!l0.classList.contains('hidden')&&!window.__earlyUnlocked;
+if((__pinOpen||__lockUp186)&&__waited<25000){__waited+=100;setTimeout(goMain,100);return} /*186 鎖屏在前不跑主程式搶點按,解鎖後立刻跑*/
 /* 鎖屏還在、她還沒點：先讓出約0.9秒給第一下點擊開密碼盤，避免主程式執行把點擊堵在後面；
    已解鎖或已排隊等進入則立刻跑，不拖桌面 */
 /*184 main runs in background, lock tap never waits/freezes*/
@@ -51237,7 +51239,7 @@ window.__na158={clearBlockers:clearBlockers,rescueUnlock:rescueUnlock,
 }catch(e){try{console.error('na158',e)}catch(_){}}})();
 </script>
 <!--NA158-END-->
-<!--L_MAIN_END_20261226-164-->
+<!--L_MAIN_END_20261226-165-->
 </body>
 
 </html>
