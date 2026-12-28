@@ -2,8 +2,8 @@
 /* L · Pocket Companion — Service Worker（离线优先 · 安全更新）
  * 改了 sw.js 本身或想强制所有设备换新缓存时，把 VERSION 加 1 即可。
  * 发版四件套一起 bump：本文件 VERSION、index 的 L_SW_VER、meta l-version＋L_VERSION、index 尾部 L_MAIN_END 标记。 */
-const VERSION='v298';
-const SHELL_VER='20261226-206'; /*188 aligned with index (was 164)*/
+const VERSION='v299';
+const SHELL_VER='20261226-207'; /*188 aligned with index (was 164)*/
 const BAD_SHELLS=['20261226-87'];
 const STUCK_VER='20261226-165' /*218 凍結真卡住版,永不再bump*/; /*188 known-stuck <=165 rescue-nav once; 166+ not force-navigated*/ /* <=138 鎖屏卡住更新套不上,導航救援直拉新殼 */ /* -87 開站即無限遞迴崩潰，絕不再餵給頁面，走救援頁直拉新殼 */ /* 與 index meta l-version 一起 bump；安裝時核對，CDN 還沒同步到新 index 就不把舊外殼裝成新版 */
 const CACHE='l-companion-'+VERSION;          // 程序外壳（随版本更换）
@@ -72,7 +72,7 @@ async function ensureShell(){if(Date.now()-ensure163At<60000)return;ensure163At=
 try{const info=await cachedShellInfo();
 if(info&&info.ver&&verCmpSw(info.ver,STUCK_VER)>0&&!BAD_SHELLS.includes(info.ver)&&!(await autoUpd153()))return; /* -153 關自動更新：不背景換殼，壞殼救援除外 */
  if(info&&info.ver&&verCmpSw(info.ver,SHELL_VER)>=0)return;
- if(!(info&&BAD_SHELLS.includes(info.ver)))await new Promise(r=>setTimeout(r,25000)); /*164 先進站,背景下殼延後不搶解析(崩殼不延後)*/
+ if(info&&verCmpSw(info.ver,SHELL_VER)>=0)await new Promise(r=>setTimeout(r,25000)); /*228 殼已舊不延後背景下新殼*/
  const buf=await fetchShellBuf();const v=shellVerBuf(buf);
  if(!v||verCmpSw(v,SHELL_VER)<0)return; /* Pages 未同步就等下次；比自己新也收，不卡等號 */
  try{await cacheShellBuf(buf,v)}catch(_){return} /*163 寫殼失敗不導航重載,留在當前頁*/
@@ -83,7 +83,7 @@ if(info&&info.ver&&verCmpSw(info.ver,STUCK_VER)>0&&!BAD_SHELLS.includes(info.ver
 }catch(_){}}
 function shellResponse(buf){return new Response(buf,{headers:{'Content-Type':'text/html;charset=utf-8'}})}
 const OFFLINE_HTML='<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>离线</title><body style="font-family:-apple-system,sans-serif;text-align:center;padding:40vh 24px 0;color:#fff;background:#7d8087">您已离线，且没有缓存 APP；<br>请联网后重新打开 APP。</body>';
-const RESCUE_HTML='<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>载入中</title><body style="font-family:-apple-system,sans-serif;text-align:center;padding:34vh 24px 0;color:#fff;background:#2e2547"><div>正在载入载入中…<br><span style="font-size:13px;color:#8a81a3">资料都在，不要清除网站数据。</span><br><span id="syOffStage" style="font-size:12px;color:#8a81a3">版本 20261226-206 · 正在重新连接</span></div><br><button onclick="syOffGo()" style="font-size:15px;padding:10px 26px;border-radius:20px;border:0;background:#4a4066;color:#fff">重新载入</button><script>function syOffGo(){try{location.replace(location.pathname+"?lfresh="+Date.now())}catch(e){location.reload()}}/*219 離線頁自救:階段可見,cache-bust退避重試20次,不再3次就死*/(function(){var n=0;try{n=+(sessionStorage.getItem("l219r")||0)}catch(e){}var el=document.getElementById("syOffStage");if(el)el.textContent="版本 20261226-206 · 第"+(n+1)+"次重新连接";if(n<20){try{sessionStorage.setItem("l219r",n+1)}catch(e){}setTimeout(syOffGo,Math.min(6000,1500+n*500))}else if(el)el.textContent="版本 20261226-206 · 网络还没通，点重新载入再试"})()<\/script></body>';
+const RESCUE_HTML='<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>载入中</title><body style="font-family:-apple-system,sans-serif;text-align:center;padding:34vh 24px 0;color:#fff;background:#2e2547"><div>正在载入载入中…<br><span style="font-size:13px;color:#8a81a3">资料都在，不要清除网站数据。</span><br><span id="syOffStage" style="font-size:12px;color:#8a81a3">版本 20261226-207 · 正在重新连接</span></div><br><button onclick="syOffGo()" style="font-size:15px;padding:10px 26px;border-radius:20px;border:0;background:#4a4066;color:#fff">重新载入</button><script>function syOffGo(){try{location.replace(location.pathname+"?lfresh="+Date.now())}catch(e){location.reload()}}/*219 離線頁自救:階段可見,cache-bust退避重試20次,不再3次就死*/(function(){var n=0;try{n=+(sessionStorage.getItem("l219r")||0)}catch(e){}var el=document.getElementById("syOffStage");if(el)el.textContent="版本 20261226-207 · 第"+(n+1)+"次重新连接";if(n<20){try{sessionStorage.setItem("l219r",n+1)}catch(e){}setTimeout(syOffGo,Math.min(6000,1500+n*500))}else if(el)el.textContent="版本 20261226-207 · 网络还没通，点重新载入再试"})()<\/script></body>';
 function rescueRes(){return new Response(RESCUE_HTML,{status:200,headers:{'Content-Type':'text/html;charset=utf-8'}})}
 
 /* ---------- 安装：把新版本完整缓存好；失败则放弃本次更新，旧版本继续可用 ---------- */
@@ -144,7 +144,8 @@ const navUrl=new URL(event.request.url);
 let info=null;
 try{const _fast221=await Promise.race([caches.match('./index.html'),
  new Promise(r=>setTimeout(()=>r(null),800))]);
- if(_fast221)info={res:_fast221,ver:SHELL_VER,own:true}}catch(_){}
+ if(_fast221){let _fv228=null;try{const _b228=await _fast221.clone().blob().then(b=>b.slice(0,8192).arrayBuffer());_fv228=shellVerBuf(_b228)}catch(_){}
+  info={res:_fast221,ver:_fv228||SHELL_VER,own:true}}}catch(_){} /*228 快路讀實測殼版,不假設最新(iOS主畫面舊殼被當新版永不更新)*/
 if(!info)info=await cachedShellInfo(); /*221 自用有殼立刻進鎖屏,不等掃描/網路*/
 if(info&&!BAD_SHELLS.includes(info.ver)){
  try{const _att=await meta199('bootattempt'),_ok=await meta199('bootok');
@@ -173,6 +174,12 @@ if(navUrl.searchParams.has('lfresh')){
  if(info)return info.res;
  return rescueRes();
 }
+if(info&&verCmpSw(info.ver,SHELL_VER)<0){ /*228 冷啟舊殼有界拉新殼,拉不到退回快取*/
+ try{const _buf228=await Promise.race([fetchShellBuf(),new Promise(r=>setTimeout(()=>r(null),4000))]);
+  const _v228=_buf228?shellVerBuf(_buf228):null;
+  if(_buf228&&_v228&&!BAD_SHELLS.includes(_v228)&&verCmpSw(_v228,SHELL_VER)>=0){
+   event.waitUntil(cacheShellBuf(_buf228,_v228));return shellResponse(_buf228)}}catch(_){}
+ event.waitUntil(ensureShell());return info.res}
 if(info){event.waitUntil(ensureShell());return info.res}
 try{const buf=await fetchShellBuf();const v=shellVerBuf(buf);
 if(!v||BAD_SHELLS.includes(v))return rescueRes();
