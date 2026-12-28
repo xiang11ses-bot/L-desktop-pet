@@ -2,12 +2,115 @@
 <html lang="zh-Hans">
 <head>
 <meta charset="utf-8">
-<meta name="l-version" content="20261226-165">
+<meta name="l-version" content="20261226-166">
 <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#7d8087">
 <style id="na179EarlyCss">html{background:#7d8087}body{background:#7d8087}#lockScreen{position:fixed;inset:0;z-index:50;overflow:hidden;background:#7d8087 var(--lockwall,var(--wallpaper,linear-gradient(150deg,#f5f6f8,#c8cacf 55%,#919299))) center/cover no-repeat}</style>
 <style id="na182EarlyBg">html,body{background:#7d8087!important}</style><!--184 na170Early removed: SYBOOT single entry authority-->
+<script id="syLockTap187">
+/*187 最早無依賴鎖屏點按:na159只聽pointerdown且要求target在鎖屏內,透明覆蓋層吃點擊就死;
+  本處理器head最先註冊,capture+pointerdown/touchend/click,不要求target位置,不用vis()否決,
+  正常路徑120ms沒接手就無條件接手:無密碼掀鎖露桌面+啟主程式,有密碼開盤自己驗。
+  登入門不繞過;只寫sessionStorage解鎖時刻,不碰任何資料/預設。*/
+(function(){try{
+var last187=0,deciding187=false,ourPin187=false,buf187='',plen187=4,phash187=null;
+function $(id){return document.getElementById(id)}
+function lockUp187(){var l=$('lockScreen');return !!(l&&!l.classList.contains('hidden'))}
+function pinOpen187(){var p=$('pinEntry');return !!(p&&!p.classList.contains('hidden'))}
+function gateUp187(){var g=$('syGate');if(!g||g.classList.contains('sy-gate-hide'))return false;
+ try{var cs=getComputedStyle(g);return cs.display!=='none'&&cs.visibility!=='hidden'}catch(e){return true}} /*187 不用rect否決*/
+function hash187(pin){var h=2166136261;for(var i=0;i<pin.length;i++)h=Math.imul(h^pin.charCodeAt(i),16777619);return(h>>>0).toString(16)}
+function dots187(){var d=$('pinDots');if(!d)return;
+ if(d.children.length!==plen187){var h='';for(var i=0;i<plen187;i++)h+='<i></i>';d.innerHTML=h}
+ for(var j=0;j<plen187;j++)d.children[j].className=j<buf187.length?'on':''}
+function reveal187(){
+ ourPin187=false;buf187='';window.__earlyPin=0;window.__earlyUnlocked=1;
+ try{sessionStorage.setItem('sy_unlocked_at',String(Date.now()));sessionStorage.setItem('l_unlocked_at',String(Date.now()))}catch(e){}
+ var p=$('pinEntry');if(p)p.classList.add('hidden');
+ var l=$('lockScreen');if(l){l.classList.add('hidden');l.classList.remove('booting')}
+ try{document.documentElement.classList.remove('na129boot');document.documentElement.classList.add('sy-ready')}catch(e){}
+ var sp=$('sySplash');if(sp){sp.style.display='none';sp.style.pointerEvents='none';window.__xzSplashPending=false}
+ var h=$('homeScreen');
+ if(h){h.classList.add('active');h.style.visibility='visible';h.style.opacity='1';
+  try{if(getComputedStyle(h).display==='none')h.style.display='flex'}catch(e){}}
+ /*187 主程式立刻啟動還原她原本界面(數據完整才跑,見kick);桌面點按也有187b接手*/
+ try{if(window.__syKickMain187)window.__syKickMain187();else if(window.__lKickMain187)window.__lKickMain187()}catch(e){}
+}
+function openPin187(h,len){
+ phash187=h;plen187=len||4;buf187='';ourPin187=true;window.__earlyPin=1;dots187();
+ var p=$('pinEntry');if(p){p.classList.remove('hidden');p.style.pointerEvents='auto';p.style.visibility='visible'}
+ var l=$('lockScreen');if(l)l.classList.remove('booting');
+}
+function readHash187(cb){
+ var done=false;function fin(h,len){if(done)return;done=true;cb(h||'',len||4)}
+ try{var lh=window.LSX&&LSX.getItem('l_lock_pin_hash');
+  if(lh){fin(lh,Number(LSX.getItem('l_lock_pin_len'))||4);return}}catch(e){}
+ var mir=null;
+ try{var raw=localStorage.getItem('l_lock_pin_first');
+  if(raw){var m=JSON.parse(raw);if(m&&typeof m.h==='string'&&m.h)mir=m}}catch(e){}
+ if(mir){fin(mir.h,mir.len||4);return}
+ if(!window.indexedDB){fin('',4);return}
+ var to=setTimeout(function(){fin('',4)},1200);
+ try{var r=indexedDB.open('lpc_kv',1);
+  r.onerror=r.onblocked=function(){clearTimeout(to);fin('',4)};
+  r.onsuccess=function(){try{var db=r.result;
+   if(!db.objectStoreNames.contains('kv')){clearTimeout(to);fin('',4);return}
+   var st=db.transaction('kv','readonly').objectStore('kv');
+   var hq=st.get('l_lock_pin_hash'),lq=st.get('l_lock_pin_len'),got={};
+   var fin2=function(){if(!('h' in got&&'len' in got))return;clearTimeout(to);
+    fin(got.h||'',Number(got.len)||4);try{db.close()}catch(e){}};
+   hq.onsuccess=function(){got.h=hq.result||'';fin2()};
+   lq.onsuccess=function(){got.len=lq.result;fin2()};
+   hq.onerror=lq.onerror=function(){clearTimeout(to);fin('',4)};
+  }catch(e){clearTimeout(to);fin('',4)}};
+ }catch(e){clearTimeout(to);fin('',4)}
+}
+function decide187(){
+ if(deciding187||window.__appReady||!lockUp187()||pinOpen187()||gateUp187())return;
+ deciding187=true;
+ readHash187(function(h,len){deciding187=false;
+  if(window.__appReady||!lockUp187()||pinOpen187())return;
+  if(h)openPin187(h,len);else reveal187();
+ });
+}
+function onTap187(e){
+ try{
+  if(window.__appReady||ourPin187)return;
+  if(!lockUp187()||pinOpen187()||gateUp187())return;
+  var t=e.target;
+  if(t&&t.closest&&t.closest('#pinEntry,input,textarea,select'))return;
+  var now=Date.now();if(now-last187<700)return;last187=now;
+  setTimeout(decide187,120); /*187 正常路徑先行,120ms沒接手無條件接手,不死鎖*/
+ }catch(_){}
+}
+['pointerdown','touchend','click'].forEach(function(ev){document.addEventListener(ev,onTap187,true)});
+function onKey187(e){
+ try{
+  if(!ourPin187)return;
+  var t=e.target;if(!t||!t.closest)return;
+  var b=t.closest('#keypad button[data-k]');
+  if(b){e.preventDefault();e.stopPropagation();if(e.stopImmediatePropagation)e.stopImmediatePropagation();
+   var k=b.getAttribute('data-k');
+   if(k==='del'){buf187=buf187.slice(0,-1);dots187();return}
+   if(buf187.length>=plen187)return;buf187+=k;dots187();
+   if(buf187.length===plen187){var entered=buf187;
+    setTimeout(function(){
+     if(hash187(entered)===phash187){buf187='';reveal187()}
+     else{var d=$('pinDots');if(d)d.classList.add('shake');
+      setTimeout(function(){if(d)d.classList.remove('shake');buf187='';dots187()},400)}
+    },60)}
+   return}
+  if(t.closest('#cancelPin')){e.preventDefault();e.stopPropagation();if(e.stopImmediatePropagation)e.stopImmediatePropagation();
+   ourPin187=false;buf187='';window.__earlyPin=0;
+   var p=$('pinEntry');if(p)p.classList.add('hidden');return}
+ }catch(_){}
+}
+document.addEventListener('pointerdown',onKey187,true);
+document.addEventListener('click',onKey187,true);
+window.__syLockTap187={decide:decide187,reveal:reveal187};
+}catch(e){}})();
+</script>
 <style id="na129BootCss">html.na129boot #homeScreen{visibility:hidden!important}</style>
 <script id="na129Boot">
 /* na129 進站:主程式渲染完前藏靜態舊桌面(不閃舊界面),渲染完兩幀後才露。 */
@@ -699,7 +802,7 @@ html,body{background:#e9eaec var(--wallpaper,linear-gradient(150deg,#f5f6f8,#c8c
   for(var i=1;i<bs.length;i++)bs[i].remove();
  }catch(e){}}
  function tick(){try{
-  try{console.log('SIYU_CMD:bootAlive186:1')}catch(e){}
+  try{console.log('SIYU_CMD:bootAlive187:1')}catch(e){}
   if(latched&&window.__appReady&&Date.now()-t0>30000)return; /*184 entered+ready: no DOM scans in chat*/
   var sp=$('sySplash');
   if(window.__syEntered175)latched=1; /*175*/
@@ -4768,7 +4871,7 @@ prefetchPin();
  * 锁屏/密码盘不挡更新（刷新后仍是锁屏，无数据丢失）；只有解锁后正在打字才短暂延后。
  * 发版一起 bump：sw.js VERSION、L_SW_VER、meta l-version＋L_VERSION、L_MAIN_END。 */
 (function(){
-var L_VERSION='20261226-165',L_SW_VER=257;
+var L_VERSION='20261226-166',L_SW_VER=258;
 var checking=false,pendingVer=null,pendingForce=false,updTimer=null,regRef=null,lastCheck=0,reloading=false,composing=false,busySince=0;
 var bootAt=Date.now(),hiddenAt=0,returnUntil=0,userTouched=false,lastTouchAt=0;
 function autoUpd153(){try{return localStorage.getItem('auto_update_pref_v1')!=='0'}catch(e){return true}} /* -153 自動更新開關，預設開 */function markTouchedL(){userTouched=true;lastTouchAt=Date.now()}['pointerdown','touchstart','keydown','wheel','scroll'].forEach(function(ev){document.addEventListener(ev,markTouchedL,{capture:true,passive:true})});function canApplyL(force){try{var _pe=document.getElementById('pinEntry');if(_pe&&!_pe.classList.contains('hidden'))return false;if(window.__earlyPin)return false;var _lk=document.getElementById('lockScreen');if(_lk&&!_lk.classList.contains('hidden')&&window.__lockTapQueued)return false}catch(e){}return true}
@@ -4802,13 +4905,14 @@ function isNewer(v){var m=/^sw(\d+)$/.exec(String(v||''));if(m)return Number(m[1
 m=/^web(\d{8}-\d+)$/.exec(String(v||''));if(m)return verCmp(m[1],L_VERSION)>0;return false}
 function forceReload(v,hard){var url=location.pathname+'?v='+encodeURIComponent(v)+(hard?'&lfresh='+Date.now()+'-'+Math.floor(Math.random()*1e9):'')+(location.hash||'');
 try{location.replace(url)}catch(e){try{location.reload()}catch(_){}}}
-function doReload(v,baseCount){if(reloading)return;reloading=true;try{var __l=document.getElementById('lockScreen');if(__l&&__l.classList.contains('hidden'))sessionStorage.setItem('l_unlocked_at',String(Date.now()))}catch(e){}guardSave(v,(baseCount||0)+1);
+function doReload(v,baseCount){if(reloading)return;if(entered187L()){banner('新版本已下好',true,'upd'+v);return} /*187 硬擋非手動重載*/reloading=true;try{var __l=document.getElementById('lockScreen');if(__l&&__l.classList.contains('hidden'))sessionStorage.setItem('l_unlocked_at',String(Date.now()))}catch(e){}guardSave(v,(baseCount||0)+1);
 banner('发现新版本，正在更新…');
 saveDrafts('l_upd_drafts');setTimeout(function(){forceReload(v)},80);
 setTimeout(function(){reloading=false;banner('更新还没刷过去',true)},9000)}
 var waitingVer=null,stallTimer=null;
 function callActiveL(){try{var d=JSON.parse(localStorage.getItem('l_call_active')||'null');if(d&&d.started)return true;var ids=['fullCall','videoCall','miniCall','incomingCall'];for(var i=0;i<ids.length;i++){var e=document.getElementById(ids[i]);if(e&&!e.classList.contains('hidden'))return true}}catch(e){}return false}
-function maybeReload(v,force){if(!v||reloading||!isNewer(v))return;pendingVer=v;if(!force&&window.__syEntered175){banner('新版本已下好',true,'upd'+v);return} /*176 進站後不自動重載*/if(!force&&window.__syNoAutoReload168)return; /*168 熔斷*/if(!force&&!autoUpd153())return; /* -153 不彈條不刷新 */if(force)pendingForce=true;if(!force&&(!window.__appReady||Date.now()-(window.__pageT0||0)<90000)){clearTimeout(updTimer);updTimer=setTimeout(function(){maybeReload(pendingVer,pendingForce)},30000);return} /*164 進站優先,開機期不重載*/if(!force&&userTouched){banner('新版本已下好',true,'upd'+v);return}
+function entered187L(){try{if(window.__syEntered175||window.__earlyUnlocked)return true;var _u=+(localStorage.getItem('sy_entered_until176')||0);return _u>Date.now()}catch(e){return !!window.__syEntered175}}
+function maybeReload(v,force){if(!v||reloading||!isNewer(v))return;pendingVer=v;if(!force&&entered187L()){banner('新版本已下好',true,'upd'+v);return} /*187 已進站回前台絕不自動重載*/ /*176 進站後不自動重載*/if(!force&&window.__syNoAutoReload168)return; /*168 熔斷*/if(!force&&!autoUpd153())return; /* -153 不彈條不刷新 */if(force)pendingForce=true;if(!force&&(!window.__appReady||Date.now()-(window.__pageT0||0)<90000)){clearTimeout(updTimer);updTimer=setTimeout(function(){maybeReload(pendingVer,pendingForce)},30000);return} /*164 進站優先,開機期不重載*/if(!force&&userTouched){banner('新版本已下好',true,'upd'+v);return}
 if(!force&&callActiveL()){clearTimeout(updTimer);updTimer=setTimeout(function(){maybeReload(pendingVer,pendingForce)},15000);return}
 if(waitingVer===v&&!force)return;
 var g=guard(v),now=Date.now(),elapsed=now-(g.at||0);
@@ -4865,8 +4969,8 @@ if(manual)banner(v?'已经是最新版了':'检查更新失败，读不到服务
 return v}).catch(function(e){return fail(e&&e.message?e.message:String(e||'网络异常'))})}
 window.__lUpdate={version:L_VERSION,swVer:L_SW_VER,check:checkUpdate,maybeReload:maybeReload,busy:busy,lockVisible:lockVisible,pending:function(){return pendingVer},isNewer:isNewer,guard:guard};
 document.addEventListener('DOMContentLoaded',function(){try{var e=document.getElementById('lVerInfo');if(e)e.textContent='当前版本：'+L_VERSION}catch(_){}});
-document.addEventListener('visibilitychange',function(){if(document.hidden){hiddenAt=Date.now();return}if(hiddenAt&&Date.now()-hiddenAt>=45000){userTouched=false;lastTouchAt=0;returnUntil=Date.now()+20000}hiddenAt=0;if(pendingVer&&isNewer(pendingVer)&&autoUpd153()){banner('新版本已下好',true,'upd'+pendingVer)}checkUpdate()});
-window.addEventListener('pageshow',function(){checkUpdate()});
+document.addEventListener('visibilitychange',function(){if(document.hidden){hiddenAt=Date.now();return}hiddenAt=0;/*187 回前台不重置userTouched不重載,只橫幅+靜默檢查*/if(pendingVer&&isNewer(pendingVer)&&autoUpd153()){banner('新版本已下好',true,'upd'+pendingVer)}checkUpdate()});
+window.addEventListener('pageshow',function(e){if(e&&e.persisted)return;checkUpdate()});
 window.addEventListener('focus',function(){checkUpdate()});
 window.addEventListener('online',function(){checkUpdate()});
 document.addEventListener('click',function(e){if(e.target&&e.target.closest&&e.target.closest('#lCheckUpdate'))checkUpdate(true)},true);
@@ -4877,7 +4981,7 @@ var mv=d.version?Number(String(d.version).replace(/\D/g,'')):null;
 if(d.type==='SW_UPDATED'&&mv&&mv>L_SW_VER)maybeReload('sw'+mv);
 else if(d.type==='SHELL_UPDATED'&&d.shellVersion)maybeReload('web'+d.shellVersion)});
 navigator.serviceWorker.addEventListener('controllerchange',function(){
-if(hadController){if(pendingVer&&isNewer(pendingVer))maybeReload(pendingVer,pendingForce);else checkUpdate()}hadController=true});
+if(hadController){if(pendingVer&&isNewer(pendingVer)&&entered187L())banner('新版本已下好',true,'upd'+pendingVer);else if(pendingVer&&isNewer(pendingVer))maybeReload(pendingVer,pendingForce);else checkUpdate()}hadController=true}); /*187 已進站SW接管不重載*/
 navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).then(function(r){regRef=r;
 if(autoUpd153()){try{r.update()}catch(_){}}
 if(r.waiting&&autoUpd153()){try{r.waiting.postMessage({type:'SKIP_WAITING'})}catch(_){}}
@@ -6356,6 +6460,32 @@ body.app-active[data-screen="tongpinScreen"] .phone,body.app-active[data-screen=
 /* 存储层：优先用 IndexedDB（大容量）；失败或超时自动退回 localStorage。网址加 ?ls=1 可强制使用 localStorage */
 (function(){
 var started=false,real=null;
+var _forceMain187=false,_mainEval187=false,_goMain187=null; /*187 桌面已露點按必啟主程式*/
+function _kickHint187(){
+ try{
+  if(document.getElementById('lKickHint187'))return;
+  var d=document.createElement('div');d.id='lKickHint187';
+  d.textContent='正在载入，马上好…资料都在';
+  d.style.cssText='position:fixed;left:50%;bottom:calc(28px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:2147483646;background:rgba(74,64,102,.92);color:#fff;font-size:13px;padding:9px 16px;border-radius:999px;pointer-events:none;white-space:nowrap';
+  document.body.appendChild(d);
+  var iv=setInterval(function(){if(window.__appReady){clearInterval(iv);try{d.remove()}catch(e){}}},300);
+  setTimeout(function(){clearInterval(iv);try{d.remove()}catch(e){}},60000);
+ }catch(e){}
+}
+window.__lKickMain187=function(){
+ if(window.__appReady||_mainEval187)return false;
+ _forceMain187=true;
+ if(_goMain187){_goMain187();return true}
+ _kickHint187();
+ try{if(!started&&typeof attempt==='function')attempt()}catch(e){}
+ return true;
+};
+document.addEventListener('pointerdown',function(e){
+ if(window.__appReady)return;
+ var tg=e.target;
+ if(tg&&tg.closest&&tg.closest('#pinEntry,#lockScreen,input,textarea,select'))return;
+ window.__lKickMain187();
+},true);
 try{real=window.localStorage}catch(e){}
 function memShim(){var m=new Map();return{getItem:function(k){return m.has(k)?m.get(k):null},setItem:function(k,v){m.set(String(k),String(v))},removeItem:function(k){m.delete(k)},clear:function(){m.clear()},key:function(i){var a=Array.from(m.keys());return i<a.length?a[i]:null},get length(){return m.size}}}
 function start(shim){
@@ -6363,20 +6493,22 @@ if(started)return;started=true;
 window.LSX=shim||real||memShim();
 /* 主程式整段同步執行會擋住密碼盤輸入：她已點開密碼盤時先讓幀，等解鎖/取消再跑主程式（上限25秒） */
 var __waited=0;
-(function goMain(){
+var goMain=function(){
 requestAnimationFrame(function(){requestAnimationFrame(function(){
 var p=document.getElementById('pinEntry'),l0=document.getElementById('lockScreen');
 var __pinOpen=p&&l0&&!p.classList.contains('hidden')&&!l0.classList.contains('hidden');
 /* 密碼盤開著：主程式整段同步執行會卡按鍵，等解鎖/取消再跑（上限25秒） */
 var __lockUp186=l0&&!l0.classList.contains('hidden')&&!window.__earlyUnlocked;
-if((__pinOpen||__lockUp186)&&__waited<25000){__waited+=100;setTimeout(goMain,100);return} /*186 鎖屏在前不跑主程式搶點按,解鎖後立刻跑*/
+if((__pinOpen||__lockUp186)&&!_forceMain187&&__waited<25000){__waited+=100;setTimeout(goMain,100);return} /*186 鎖屏在前不跑主程式搶點按,解鎖後立刻跑;187桌面點按強制*/
+if(_mainEval187)return;_mainEval187=true;
 /* 鎖屏還在、她還沒點：先讓出約0.9秒給第一下點擊開密碼盤，避免主程式執行把點擊堵在後面；
    已解鎖或已排隊等進入則立刻跑，不拖桌面 */
 /*184 main runs in background, lock tap never waits/freezes*/
 try{var src=document.getElementById('mainApp').textContent;if(src.indexOf('window.__appReady=1')<0){window.__bootErr='文件不完整：只读到'+Math.round(src.length/1024)+'KB，请重新导入完整的 index.html';if(window.__showFail)window.__showFail()}else{var s=document.createElement('script');s.textContent=src;document.body.append(s);if(!window.__appReady&&!window.__bootErr){window.__bootErr='语法错误或启动中断';if(window.__showFail)window.__showFail()}}}catch(e){window.__bootErr=String(e&&e.message||e)}
 var l=document.getElementById('lockScreen');if(l&&window.__appReady)l.classList.remove('booting');
 })});
-})();
+};
+_goMain187=goMain;goMain();
 }
 window.addEventListener('error',function(e){if(!window.__bootErr)window.__bootErr=(e.message||'error')+(window.__s?' @L'+window.__s:'');if(!window.__appReady&&window.__showFail)window.__showFail()});
 (function(){
@@ -51239,7 +51371,7 @@ window.__na158={clearBlockers:clearBlockers,rescueUnlock:rescueUnlock,
 }catch(e){try{console.error('na158',e)}catch(_){}}})();
 </script>
 <!--NA158-END-->
-<!--L_MAIN_END_20261226-165-->
+<!--L_MAIN_END_20261226-166-->
 </body>
 
 </html>
