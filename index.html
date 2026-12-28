@@ -2,7 +2,7 @@
 <html lang="zh-Hans">
 <head>
 <meta charset="utf-8">
-<meta name="l-version" content="20261226-171">
+<meta name="l-version" content="20261226-172">
 <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#7d8087">
@@ -90,6 +90,7 @@ function dismissSplash192(){
 function onTap187(e){
  try{
   var t=e.target;
+  if(t&&t.closest&&t.closest('#syGate'))return; /*193 門上點按永不吞/不攔,交給門自己*/
   if(splashUp192()&&t&&t.closest&&t.closest('#sySplash')){
    var n0=Date.now();if(n0-last187<700)return;last187=n0;
    dismissSplash192();return; /*192 開屏點哪都立刻進,不等進度/尾部腳本*/
@@ -747,6 +748,8 @@ html,body{background:#e9eaec var(--wallpaper,linear-gradient(150deg,#f5f6f8,#c8c
    if(typeof fn==='function'&&delay>=400&&delay<=5000){ /*178 400-1000ms掃描也避開操作,發訊息不被搶主線程*/
     var wrapped=function(){
      if(document.hidden)return;
+     var _g193=document.getElementById('syGate');
+     if(_g193&&!_g193.classList.contains('sy-gate-hide')&&_g193.style.display!=='none')return; /*193 登入門在時週期掃描全停,主線程留給打字點按;na167 tick註冊在包裝器之前不受影響*/
      if(Date.now()-lastAct<900&&window.__appReady&&Date.now()-bootT0169>8000)return; /*184 開機/未就緒永不跳過*/
      return fn.apply(this,arguments);
     };
@@ -822,7 +825,7 @@ html,body{background:#e9eaec var(--wallpaper,linear-gradient(150deg,#f5f6f8,#c8c
   for(var i=1;i<bs.length;i++)bs[i].remove();
  }catch(e){}}
  function tick(){try{
-  try{console.log('SIYU_CMD:bootAlive192:1')}catch(e){}
+  try{console.log('SIYU_CMD:bootAlive193:1')}catch(e){}
   if(latched&&window.__appReady&&Date.now()-t0>30000)return; /*184 entered+ready: no DOM scans in chat*/
   var sp=$('sySplash');
   if(window.__syEntered175)latched=1; /*175*/
@@ -4891,7 +4894,7 @@ prefetchPin();
  * 锁屏/密码盘不挡更新（刷新后仍是锁屏，无数据丢失）；只有解锁后正在打字才短暂延后。
  * 发版一起 bump：sw.js VERSION、L_SW_VER、meta l-version＋L_VERSION、L_MAIN_END。 */
 (function(){
-var L_VERSION='20261226-171',L_SW_VER=263;
+var L_VERSION='20261226-172',L_SW_VER=264;
 var checking=false,pendingVer=null,pendingForce=false,updTimer=null,regRef=null,lastCheck=0,reloading=false,composing=false,busySince=0;
 var bootAt=Date.now(),hiddenAt=0,returnUntil=0,userTouched=false,lastTouchAt=0;
 function autoUpd153(){try{return localStorage.getItem('auto_update_pref_v1')!=='0'}catch(e){return true}} /* -153 自動更新開關，預設開 */function markTouchedL(){userTouched=true;lastTouchAt=Date.now()}['pointerdown','touchstart','keydown','wheel','scroll'].forEach(function(ev){document.addEventListener(ev,markTouchedL,{capture:true,passive:true})});function canApplyL(force){try{var _pe=document.getElementById('pinEntry');if(_pe&&!_pe.classList.contains('hidden'))return false;if(window.__earlyPin)return false;var _lk=document.getElementById('lockScreen');if(_lk&&!_lk.classList.contains('hidden')&&window.__lockTapQueued)return false}catch(e){}return true}
@@ -51558,7 +51561,7 @@ window.__na158={clearBlockers:clearBlockers,rescueUnlock:rescueUnlock,
 }catch(e){try{console.error('na158',e)}catch(_){}}})();
 </script>
 <!--NA158-END-->
-<!--L_MAIN_END_20261226-171-->
+<!--L_MAIN_END_20261226-172-->
 </body>
 
 </html>
