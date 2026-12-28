@@ -2,7 +2,7 @@
 <html lang="zh-Hans">
 <head>
 <meta charset="utf-8">
-<meta name="l-version" content="20261226-183">
+<meta name="l-version" content="20261226-184">
 <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#7d8087">
@@ -1023,7 +1023,7 @@ html,body{background:#e9eaec var(--wallpaper,linear-gradient(150deg,#f5f6f8,#c8c
   for(var i=1;i<bs.length;i++)bs[i].remove();
  }catch(e){}}
  function tick(){try{
-  try{console.log('SIYU_CMD:bootAlive204:1')}catch(e){}
+  try{console.log('SIYU_CMD:bootAlive205:1')}catch(e){}
   if(latched&&window.__appReady&&Date.now()-t0>30000)return; /*184 entered+ready: no DOM scans in chat*/
   var sp=$('sySplash');
   if(window.__syEntered175)latched=1; /*175*/
@@ -5170,7 +5170,7 @@ prefetchPin();
  * 锁屏/密码盘不挡更新（刷新后仍是锁屏，无数据丢失）；只有解锁后正在打字才短暂延后。
  * 发版一起 bump：sw.js VERSION、L_SW_VER、meta l-version＋L_VERSION、L_MAIN_END。 */
 (function(){
-var L_VERSION='20261226-183',L_SW_VER=275;
+var L_VERSION='20261226-184',L_SW_VER=276;
 var checking=false,pendingVer=null,pendingForce=false,updTimer=null,regRef=null,lastCheck=0,reloading=false,composing=false,busySince=0;
 var bootAt=Date.now(),hiddenAt=0,returnUntil=0,userTouched=false,lastTouchAt=0;
 function autoUpd153(){try{return localStorage.getItem('auto_update_pref_v1')!=='0'}catch(e){return true}} /* -153 自動更新開關，預設開 */function markTouchedL(){userTouched=true;lastTouchAt=Date.now()}['pointerdown','touchstart','keydown','wheel','scroll'].forEach(function(ev){document.addEventListener(ev,markTouchedL,{capture:true,passive:true})});function canApplyL(force){try{if(!force){var _ae199=document.activeElement;
@@ -5211,8 +5211,8 @@ saveDrafts('l_upd_drafts');setTimeout(function(){forceReload(v)},80);
 setTimeout(function(){reloading=false;banner('更新还没刷过去',true)},9000)}
 var waitingVer=null,stallTimer=null;
 function callActiveL(){try{var d=JSON.parse(localStorage.getItem('l_call_active')||'null');if(d&&d.started)return true;var ids=['fullCall','videoCall','miniCall','incomingCall'];for(var i=0;i<ids.length;i++){var e=document.getElementById(ids[i]);if(e&&!e.classList.contains('hidden'))return true}}catch(e){}return false}
-function entered187L(){try{if(window.__syEntered175||window.__earlyUnlocked)return true;var _u=+(localStorage.getItem('sy_entered_until176')||0);return _u>Date.now()}catch(e){return !!window.__syEntered175}}
-function maybeReload(v,force){if(!v||reloading||!isNewer(v))return;pendingVer=v;if(!force&&entered187L()){banner('新版本已下好',true,'upd'+v);return} /*187 已進站回前台絕不自動重載*/ /*176 進站後不自動重載*/if(!force&&window.__syNoAutoReload168)return; /*168 熔斷*/if(!force&&!autoUpd153())return; /* -153 不彈條不刷新 */if(force)pendingForce=true;if(!force&&(!window.__appReady||Date.now()-(window.__pageT0||0)<90000)){clearTimeout(updTimer);updTimer=setTimeout(function(){maybeReload(pendingVer,pendingForce)},30000);return} /*164 進站優先,開機期不重載*/if(!force&&userTouched){banner('新版本已下好',true,'upd'+v);return}
+function entered187L(){try{if(window.__syEntered175||window.__earlyUnlocked||window.__appReady||window.__syTouched205)return true;var _a205=document.querySelector('.screen.active');if(_a205&&_a205.id&&_a205.id!=='lockScreen')return true;var _u=+(localStorage.getItem('sy_entered_until176')||0);return _u>Date.now()}catch(e){return !!window.__syEntered175}}
+function maybeReload(v,force){if(!v||reloading||!isNewer(v))return;pendingVer=v;if(!force&&(document.hidden||Date.now()-(window.__syReturnAt205||0)<60000||entered187L())){banner('新版本已下好',true,'upd'+v);clearTimeout(updTimer);return} /*205 回前台/已进站只药丸*/ /*187 已進站回前台絕不自動重載*/ /*176 進站後不自動重載*/if(!force&&window.__syNoAutoReload168)return; /*168 熔斷*/if(!force&&!autoUpd153())return; /* -153 不彈條不刷新 */if(force)pendingForce=true;if(!force&&(!window.__appReady||Date.now()-(window.__pageT0||0)<90000)){clearTimeout(updTimer);updTimer=setTimeout(function(){maybeReload(pendingVer,pendingForce)},30000);return} /*164 進站優先,開機期不重載*/if(!force&&userTouched){banner('新版本已下好',true,'upd'+v);return}
 if(!force&&callActiveL()){clearTimeout(updTimer);updTimer=setTimeout(function(){maybeReload(pendingVer,pendingForce)},15000);return}
 if(waitingVer===v&&!force)return;
 var g=guard(v),now=Date.now(),elapsed=now-(g.at||0);
@@ -52378,7 +52378,81 @@ setTimeout(function(){clearInterval(iv)},120000);
 }catch(e){}})();
 </script>
 
-<!--L_MAIN_END_20261226-183-->
+<!--L_MAIN_END_20261226-184-->
+
+<script id="naFix205">
+/*205 切后台回来绝不重新加载:进站后自动更新只出药丸,手动点才套用。
+ 隐藏时存现场(页面/滚动/草稿),系统回收页面回来原地恢复。*/
+(function(){try{
+var hiddenAt205=0,returnAt205=0;
+function entered205(){
+ try{
+  if(window.__syEntered175||window.__syGatePassed||window.__earlyUnlocked)return true;
+  if(window.__appReady||window.__syTouched205)return true;
+  var u=+(localStorage.getItem('sy_entered_until176')||0);
+  if(u>Date.now())return true;
+  var act=document.querySelector('.screen.active');
+  if(act&&act.id&&act.id!=='lockScreen')return true;
+  var h=document.getElementById('homeScreen');
+  if(h&&!h.classList.contains('hidden'))return true;
+ }catch(e){}
+ return false;
+}
+function latch205(){
+ if(!entered205())return;
+ window.__syEntered175=1;
+ try{localStorage.setItem('sy_entered_until176',String(Date.now()+7*24*3600*1000))}catch(e){}
+ try{if(navigator.serviceWorker&&navigator.serviceWorker.controller)
+  navigator.serviceWorker.controller.postMessage({type:'ENTERED205',at:Date.now()})}catch(e){}
+}
+['pointerdown','touchstart','keydown'].forEach(function(ev){
+ document.addEventListener(ev,function(){window.__syTouched205=1;latch205()},
+  {capture:true,passive:true})});
+function snapshot205(){
+ try{
+  var act=document.querySelector('.screen.active');
+  if(act&&act.id)sessionStorage.setItem('sy_screen',act.id);
+  sessionStorage.setItem('sy_resume_until',String(Date.now()+24*3600*1000));
+  var l=document.getElementById('lockScreen');
+  if(l&&l.classList.contains('hidden'))
+   sessionStorage.setItem('sy_unlocked_at',String(Date.now()));
+  var sc={};
+  document.querySelectorAll('.screen.active [id]').forEach(function(el){
+   if(el.scrollTop>0)sc[el.id]=el.scrollTop});
+  sessionStorage.setItem('sy_scroll205',JSON.stringify(sc));
+  var dr=[];
+  document.querySelectorAll('input,textarea,[contenteditable="true"]').forEach(function(el,i){
+   var v=(el.value!=null?el.value:el.textContent)||'';
+   if(String(v).trim())dr.push({id:el.id||'',i:i,v:String(v)})});
+  if(dr.length)sessionStorage.setItem('sy_upd_drafts',JSON.stringify(dr));
+ }catch(e){}
+}
+function restore205(){
+ try{
+  var sc=JSON.parse(sessionStorage.getItem('sy_scroll205')||'{}');
+  Object.keys(sc).forEach(function(id){
+   var el=document.getElementById(id);
+   if(el&&Math.abs(el.scrollTop-sc[id])>4)el.scrollTop=sc[id]});
+ }catch(e){}
+}
+document.addEventListener('visibilitychange',function(){
+ if(document.hidden){hiddenAt205=Date.now();snapshot205();latch205();return}
+ returnAt205=Date.now();window.__syReturnAt205=returnAt205;
+ latch205();
+ /* 回来先原地恢复滚动,不检查更新、不重载;更新药丸等手动 */
+ setTimeout(restore205,60);setTimeout(restore205,600);
+});
+window.addEventListener('pagehide',function(){snapshot205();latch205()});
+window.addEventListener('pageshow',function(){
+ returnAt205=Date.now();window.__syReturnAt205=returnAt205;
+ latch205();setTimeout(restore205,60);setTimeout(restore205,600);
+});
+window.addEventListener('focus',function(){latch205()});
+setInterval(latch205,30000);latch205();
+window.__na205={entered:entered205,snapshot:snapshot205,restore:restore205,
+ returnAt:function(){return returnAt205}};
+}catch(e){}})();
+</script>
 </body>
 
 </html>
