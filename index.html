@@ -2,7 +2,7 @@
 <html lang="zh-Hans">
 <head>
 <meta charset="utf-8">
-<meta name="l-version" content="20261226-215">
+<meta name="l-version" content="20261226-216">
 <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#7d8087">
@@ -950,7 +950,7 @@ document.documentElement.style.background=__lc+' url("'+__lw+'") center/cover no
 var __im=new Image();__im.src=__lw;if(__im.decode)__im.decode().catch(function(){})}
 }catch(e){}</script>
 <link rel="manifest" href="manifest.json">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;1,500&display=swap" onload="this.onload=null;this.rel='stylesheet'"><noscript><link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;1,500&display=swap" rel="stylesheet"></noscript>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;1,500&display=swap" onload="this.onload=null;this.rel='stylesheet'"><noscript><link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;1,500&display=swap" onload="this.onload=null;this.rel='stylesheet'"><noscript><link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;1,500&display=swap" rel="stylesheet"></noscript></noscript>
 <title>L · Pocket Companion</title>
 <style>
 :root{--ink:#2b2d33;--muted:#8a8d96;--accent:#7b86a3;--glass:#ffffffd9;--line:#ffffff75;--wallpaper:linear-gradient(150deg,#f5f6f8,#c8cacf 55%,#919299);--wx-font:14px}
@@ -4913,7 +4913,7 @@ prefetchPin();
  * 锁屏/密码盘不挡更新（刷新后仍是锁屏，无数据丢失）；只有解锁后正在打字才短暂延后。
  * 发版一起 bump：sw.js VERSION、L_SW_VER、meta l-version＋L_VERSION、L_MAIN_END。 */
 (function(){
-var L_VERSION='20261226-215',L_SW_VER=307;
+var L_VERSION='20261226-216',L_SW_VER=308;
 var checking=false,pendingVer=null,pendingForce=false,updTimer=null,regRef=null,lastCheck=0,reloading=false,composing=false,busySince=0;
 var bootAt=Date.now(),hiddenAt=0,returnUntil=0,userTouched=false,lastTouchAt=0;
 function autoUpd153(){try{return localStorage.getItem('auto_update_pref_v1')!=='0'}catch(e){return true}} /* -153 自動更新開關，預設開 */function markTouchedL(){userTouched=true;lastTouchAt=Date.now()}['pointerdown','touchstart','keydown','wheel','scroll'].forEach(function(ev){document.addEventListener(ev,markTouchedL,{capture:true,passive:true})});function canApplyL(force){try{if(!force){var _ae199=document.activeElement;
@@ -39037,7 +39037,7 @@ hide();})();
 var SM='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.9"/><path d="M7.5 13.2c.8 2.6 2.4 3.9 4.5 3.9s3.7-1.3 4.5-3.9z"/><circle class="f" cx="9" cy="9.7" r="1.1"/><circle class="f" cx="15" cy="9.7" r="1.1"/></svg>';
 var PL='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.9"/><path d="M12 7.6v8.8M7.6 12h8.8"/></svg>';
 var VO='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.9"/><circle class="f" cx="8.6" cy="12" r="1.25"/><path d="M12 8.8a4.6 4.6 0 0 1 0 6.4M15.2 6.4a8 8 0 0 1 0 11.2"/></svg>';
-var BARSEL='.chat-compose:not(.ig-compose),.moru-compose,.cx-inputbar,.th-compose,.dm-bar,.grp-compose,.cnm-compose'; /*215 IG/iMessage各自樣式,不進通用重排*/
+var BARSEL='.chat-compose:not(.ig-compose),.cx-inputbar,.th-compose,.dm-bar,.grp-compose,.cnm-compose'; /*215 IG/iMessage各自樣式,不進通用重排*/
 function kind(b){
  var id=b.id||'',ti=(b.title||'')+' '+(b.getAttribute('aria-label')||''),tx=(b.textContent||'').trim(),cl=b.className||'';
  if(/^(messageSend|imSend|moruSendBtn|cxSendBtn|naDMSend)$/.test(id)||/(^|\s)(ig-send|th-send|cx-send|moru-send)(\s|$)/.test(cl)||tx==='发送'||tx==='发布')return'send';
@@ -39050,7 +39050,7 @@ function kind(b){
  return null;
 }
 function prepBar(bar){
- if(bar.classList.contains('ig-compose')||bar.classList.contains('im-compose'))return; /*215*/
+ if(bar.classList.contains('ig-compose')||bar.classList.contains('im-compose')||bar.classList.contains('moru-compose'))return; /*215*/
  bar.classList.add('l79-bar');
  var inp=bar.querySelector('textarea,input#naDMInp,input[type="text"],input:not([type])');
  if(!inp)return;
@@ -51335,7 +51335,6 @@ var t=null;function soon(){clearTimeout(t);t=setTimeout(all,30)}
 try{new MutationObserver(soon).observe(document.body,{childList:true,subtree:true})}catch(e){}
 document.addEventListener('input',soon,true);
 document.addEventListener('click',function(){setTimeout(all,30)},true);
-setInterval(all,4000);
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',all);else all();
 setTimeout(all,300);setTimeout(all,1200);
 window.__sy238={sync:all};
@@ -52338,7 +52337,7 @@ setTimeout(function(){clearInterval(iv)},120000);
 }catch(e){}})();
 </script>
 
-<!--L_MAIN_END_20261226-215-->
+<!--L_MAIN_END_20261226-216-->
 
 <script type="text/plain" data-sy216="naFix205" id="naFix205">
 /*205 切后台回来绝不重新加载:进站后自动更新只出药丸,手动点才套用。
@@ -52621,6 +52620,72 @@ Object.keys(APPS223).forEach(function(app){
 });
 }catch(e){}})();
 </script>
+
+<style id="syMoru239Css">
+/*239 moru照完好圖還原:全域玻璃,壁紙頂到底,浮動玻璃膠囊頭(中頭像+名+在線),
+  返回/···玻璃圓,玻璃氣泡,底部 … + message...玻璃膠囊 表情/波形。
+  最後一層權威,蓋掉通用欄/head-crisp白欄;氣泡底不!important,自訂CSS可蓋。*/
+html body #moruChatScreen,html body #moruContactsScreen{top:0!important;bottom:0!important;left:0!important;right:0!important;padding:0!important;overflow:hidden!important;background-color:#eef1f0!important;background-image:var(--moru-wall,radial-gradient(120% 70% at 18% 0%,rgba(255,255,255,.9),rgba(255,255,255,0) 55%),linear-gradient(180deg,#f7f9f8,#e4eae7))!important;background-size:cover!important;background-position:center!important}
+.phone:has(#moruChatScreen.active) .statusbar,.phone:has(#moruContactsScreen.active) .statusbar{background:transparent!important;background-image:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;position:relative;z-index:6}
+html body #moruChatScreen .moru-head{position:absolute!important;top:6px!important;top:calc(env(safe-area-inset-top) + 6px)!important;left:0!important;right:0!important;z-index:8!important;display:grid!important;grid-template-columns:1fr auto 1fr!important;align-items:center!important;gap:8px!important;padding:0 12px!important;background:transparent!important;background-image:none!important;border:0!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;pointer-events:none}
+html body #moruChatScreen .moru-head>*{pointer-events:auto}
+html body #moruChatScreen #moruBack{justify-self:start}
+html body #moruChatScreen .moru-capsule{justify-self:center;margin:0!important;max-width:56vw!important;min-height:48px!important;display:flex!important;align-items:center!important;gap:8px!important;padding:5px 16px 5px 6px!important;border-radius:999px!important}
+html body #moruChatScreen .moru-capsule img{width:36px!important;height:36px!important;border-radius:50%!important;object-fit:cover}
+html body #moruChatScreen .moru-cap-meta b{font-size:16px!important;font-weight:700!important;line-height:1.15}
+html body #moruChatScreen .moru-cap-meta small{font-size:11px!important;line-height:1.15}
+html body #moruChatScreen .moru-head-actions{justify-self:end;display:flex!important}
+html body #moruChatScreen #moruPokeBtn{display:none!important}
+html body .moru-screen .moru-capsule,html body .moru-screen .moru-round-btn,html body .moru-screen .moru-contact-card,html body .moru-screen .moru-search,html body .moru-screen .moru-input-pill,html body .moru-screen .moru-plus button,html body .moru-screen .moru-day{background:linear-gradient(118deg,rgba(255,255,255,.52),rgba(255,255,255,.30) 46%,rgba(255,255,255,.18))!important;backdrop-filter:blur(18px) saturate(1.65)!important;-webkit-backdrop-filter:blur(18px) saturate(1.65)!important;border:1px solid rgba(255,255,255,.65)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.85),0 8px 24px rgba(25,35,30,.12)!important}
+html body #moruChatScreen .moru-round-btn{width:46px!important;height:46px!important;min-width:46px!important;border-radius:50%!important;color:#161616!important;font-size:19px!important;display:grid!important;place-items:center!important;padding:0!important}
+html body #moruChatScreen .moru-body{position:absolute!important;inset:0!important;padding:66px 12px 76px!important;padding:calc(env(safe-area-inset-top) + 66px) 12px calc(76px + env(safe-area-inset-bottom))!important;overflow-y:auto!important;background:transparent!important}
+html body #moruChatScreen .moru-b{background:linear-gradient(118deg,rgba(255,255,255,.52),rgba(255,255,255,.30) 46%,rgba(255,255,255,.18));backdrop-filter:blur(18px) saturate(1.65);-webkit-backdrop-filter:blur(18px) saturate(1.65);border:1px solid rgba(255,255,255,.65);box-shadow:inset 0 1px 0 rgba(255,255,255,.85),0 8px 24px rgba(25,35,30,.10);border-radius:20px}
+html body #moruChatScreen .moru-row.mine .moru-b{background:linear-gradient(118deg,rgba(255,255,255,.68),rgba(255,255,255,.44) 55%,rgba(255,255,255,.28))}
+html body #moruChatScreen .moru-compose{position:absolute!important;left:0!important;right:0!important;bottom:0!important;z-index:8!important;display:flex!important;align-items:center!important;gap:8px!important;padding:6px 12px 10px!important;padding:6px 12px calc(10px + env(safe-area-inset-bottom))!important;background:transparent!important;background-image:none!important;border:0!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;pointer-events:none}
+html body #moruChatScreen .moru-compose>*{pointer-events:auto}
+html body #moruChatScreen .moru-compose .moru-round-btn{flex:0 0 46px!important}
+html body #moruChatScreen .moru-input-pill{flex:1 1 auto!important;min-width:0!important;min-height:48px!important;display:flex!important;align-items:center!important;gap:4px!important;border-radius:999px!important;padding:4px 8px 4px 18px!important;box-sizing:border-box!important}
+html body #moruChatScreen #moruInput{flex:1 1 auto!important;min-width:0!important;border:0!important;outline:0!important;background:transparent!important;font-size:16px!important;color:#161616!important;padding:0!important;max-height:96px!important}
+html body #moruChatScreen #moruInput::placeholder{color:rgba(22,22,22,.45)!important}
+html body #moruChatScreen .moru-pill-btn{flex:0 0 34px!important;width:34px!important;height:38px!important;border:0!important;background:transparent!important;color:#161616!important;display:grid!important;place-items:center!important;padding:0!important;box-shadow:none!important}
+html body #moruChatScreen .moru-pill-btn svg{width:24px!important;height:24px!important;display:block}
+html body #moruChatScreen .moru-send{border-radius:50%!important;background:rgba(22,22,22,.85)!important;color:#fff!important}
+html body #moruContactsScreen .moru-c-head,html body #moruContactsScreen .moru-appbar{background:transparent!important;background-image:none!important;border:0!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;padding-top:calc(10px + env(safe-area-inset-top))!important}
+html body #moruChatScreen .moru-quote-bar,html body #moruChatScreen .moru-plus,html body #moruChatScreen .moru-sticker-panel{position:relative;z-index:7;margin-bottom:calc(64px + env(safe-area-inset-bottom))}
+</style>
+<script>/*239 moru exact: bottom ... + pill, no generic redraw, poke on ... long-press*/
+(function(){
+function fix(){
+ var cp=document.querySelector('#moruChatScreen .moru-compose');if(!cp)return;
+ cp.classList.remove('l79-bar','l79-has','l79-empty');
+ cp.querySelectorAll('.l79-btn,.l79-emoji,.l79-plus,.l79-extra,.l79-voice,.l79-cam,.l79-send,.l79-arrow,.l79-text,.l79-poke').forEach(function(b){
+  b.classList.remove('l79-btn','l79-emoji','l79-plus','l79-extra','l79-voice','l79-cam','l79-send','l79-arrow','l79-text','l79-poke')});
+ var inp=document.getElementById('moruInput');
+ if(inp&&inp.placeholder!=='message...')inp.placeholder='message...';
+ if(!document.getElementById('moruDotsBtn')){
+  var d=document.createElement('button');d.id='moruDotsBtn';d.className='moru-round-btn';d.type='button';
+  d.title='更多';d.setAttribute('aria-label','更多');d.textContent='···';
+  d.addEventListener('click',function(){var m=document.getElementById('moruMenu');if(m)m.classList.toggle('hidden')});
+  cp.insertBefore(d,cp.firstChild);
+ }
+ var more=document.getElementById('moruMore');
+ if(more&&!more.dataset.sy239){more.dataset.sy239='1';more.title='更多（长按让他先说话）';
+  var timer=null,long=false;
+  more.addEventListener('pointerdown',function(){long=false;timer=setTimeout(function(){long=true;
+   var p=document.getElementById('moruPokeBtn');if(p)p.click()},550)});
+  ['pointerup','pointerleave','pointercancel'].forEach(function(ev){
+   more.addEventListener(ev,function(){clearTimeout(timer)})});
+  more.addEventListener('click',function(e){if(long){e.preventDefault();e.stopImmediatePropagation();long=false}},true);
+ }
+}
+var t=null;function soon(){clearTimeout(t);t=setTimeout(fix,30)}
+try{new MutationObserver(soon).observe(document.body,{childList:true,subtree:true})}catch(e){}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',fix);else fix();
+setTimeout(fix,300);
+window.__sy239={sync:fix};
+})();
+</script>
+
 </body>
 
 </html>
