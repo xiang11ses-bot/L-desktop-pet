@@ -2,7 +2,7 @@
 <html lang="zh-Hans">
 <head>
 <meta charset="utf-8">
-<meta name="l-version" content="20261226-233">
+<meta name="l-version" content="20261226-234">
 <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#7d8087">
@@ -5533,7 +5533,7 @@ prefetchPin();
  * 锁屏/密码盘不挡更新（刷新后仍是锁屏，无数据丢失）；只有解锁后正在打字才短暂延后。
  * 发版一起 bump：sw.js VERSION、L_SW_VER、meta l-version＋L_VERSION、L_MAIN_END。 */
 (function(){
-var L_VERSION='20261226-233',L_SW_VER=325;
+var L_VERSION='20261226-234',L_SW_VER=326;
 var checking=false,pendingVer=null,pendingForce=false,updTimer=null,regRef=null,lastCheck=0,reloading=false,composing=false,busySince=0;
 var bootAt=Date.now(),hiddenAt=0,returnUntil=0,userTouched=false,lastTouchAt=0;
 function autoUpd153(){try{return localStorage.getItem('auto_update_pref_v1')!=='0'}catch(e){return true}} /* -153 自動更新開關，預設開 */function markTouchedL(){userTouched=true;lastTouchAt=Date.now()}['pointerdown','touchstart','keydown','wheel','scroll'].forEach(function(ev){document.addEventListener(ev,markTouchedL,{capture:true,passive:true})});function canApplyL(force){try{if(!force){var _ae199=document.activeElement;
@@ -8623,9 +8623,9 @@ const moruMeAv=()=>ls('l_moru_me')||DEF_AV;
 const moruPetAv=()=>ls('l_moru_pet')||DEF_AV;
 const thMeAv=()=>ls('l_threads_me')||DEF_AV;
 const thPetAv=()=>ls('l_threads_pet')||DEF_AV;
-window.__s=540;const youMusicAv=()=>ls('l_custom_avatar_you')||DEF_AV;
-window.__s=541;const petMusicAv=()=>ls('l_custom_avatar_pet')||DEF_AV;
-window.__s=542;const callImg=()=>ls('l_call_av')||DEF_CALL;
+window.__s=540;const youMusicAv=()=>av259Get('网易云','me',ls('l_custom_avatar_you')||DEF_AV);
+window.__s=541;const petMusicAv=()=>av259Get('网易云','pet',ls('l_custom_avatar_pet')||DEF_AV);
+window.__s=542;const callImg=()=>av259Get('通话','pet',ls('l_call_av')||DEF_CALL);
 window.__s=543;const callNm=()=>ls('l_call_name')||petName();
 function applyCallSkin(){const bg=ls('l_call_bg');document.querySelectorAll('.ic-bg').forEach(e=>{e.style.backgroundImage=bg?'url('+bg+')':''});['callAvatar','incAvatar','miniAvatar','contactAvatar'].forEach(i=>{const e=$(i);if(e)setImg(e,callImg(),DEF_CALL)});const ib=$('ibAv');if(ib)setImg(ib,callImg(),DEF_CALL);['callName','incName','ibName'].forEach(i=>{const e=$(i);if(e)e.textContent=callNm()})}
 function setImg(img,src,fb){
@@ -10976,39 +10976,72 @@ let setFromChat=false;
 
 var avView='';
 function avSetKey(k){return v=>{v?lsSet(k,v):LSX.removeItem(k)}}
-function avRows(who){
-const wbR=(w)=>({app:'微博',label:w==='co'?'共同账号':'头像',get:()=>wbAv(w),set:v=>{WB_PROF[w]=WB_PROF[w]||{};WB_PROF[w].av=v;saveWb()}});
-const momR=(w)=>({app:'微信',label:'朋友圈头像',get:()=>mav(w),set:v=>{MPF[w]=MPF[w]||{};if(v)MPF[w].av=v;else delete MPF[w].av;S('l_mom_prof',MPF)}});
-if(who==='me')return [
-{app:'微信',label:'聊天头像',get:()=>meAv(),set:avSetKey('l_chat_me')},
-{app:'moru',label:'头像',get:()=>moruMeAv(),set:avSetKey('l_moru_me')},
-momR('me'),
-{app:'网易云',label:'一起听头像',get:()=>youMusicAv(),set:avSetKey('l_custom_avatar_you')},
-wbR('me'),wbR('co'),
-{app:'iCity',label:'头像',get:()=>icMyAv(),set:v=>{IC_PROF.avatar=v;saveIcProf()}},
-{app:'Instagram',label:'头像',get:()=>igAv('me'),set:v=>{IG.prof.me.av=v;saveIg()}},
-{app:'Threads',label:'头像',get:()=>thMeAv(),set:avSetKey('l_threads_me')}
-];
-return [
-{app:'微信',label:'聊天头像',get:()=>petAv(),set:avSetKey('l_chat_pet')},
-{app:'moru',label:'头像',get:()=>moruPetAv(),set:avSetKey('l_moru_pet')},
-momR('pet'),
-{app:'网易云',label:'一起听头像',get:()=>petMusicAv(),set:avSetKey('l_custom_avatar_pet')},
-{app:'iMessage',label:'头像',get:()=>imPetAv(),set:avSetKey('l_imsg_pet')},
-wbR('pet'),
-{app:'iCity',label:'头像',get:()=>icPetAv(),set:v=>{IC_PROF.petAv=v;saveIcProf()}},
-{app:'Instagram',label:'头像',get:()=>igAv('pet'),set:v=>{IG.prof.pet.av=v;saveIg()}},
-{app:'Threads',label:'头像',get:()=>thPetAv(),set:avSetKey('l_threads_pet')},
-{app:'通话',label:'来电 / 通话头像',get:()=>callImg(),set:v=>{lsSet('l_call_av',v||'');applyCallSkin()}}
-];
+
+/*259 每 APP 獨立頭像/暱稱:集中在設置→頭像編輯,值各自存,未設沿用舊的*/
+function av259Get(app,who,fb){try{return ls('l_av259_'+app+'_'+who)||fb||DEF_AV}catch(e){return fb||DEF_AV}}
+function av259Set(app,who,v){try{if(v)lsSet('l_av259_'+app+'_'+who,v);else LSX.removeItem('l_av259_'+app+'_'+who)}catch(e){}}
+function nick259Get(app,who,fb){try{return ls('l_nick259_'+app+'_'+who)||fb||''}catch(e){return fb||''}}
+function nick259Set(app,who,v){try{v=String(v||'').trim();if(v)lsSet('l_nick259_'+app+'_'+who,v);else LSX.removeItem('l_nick259_'+app+'_'+who)}catch(e){}}
+function av259Row(app,label,who,fbAv,fbNick){
+return {app:app,label:label,
+ get:()=>av259Get(app,who,typeof fbAv==='function'?fbAv():fbAv),
+ set:v=>av259Set(app,who,v),
+ nickGet:()=>nick259Get(app,who,typeof fbNick==='function'?fbNick():fbNick),
+ nickSet:v=>nick259Set(app,who,v)};
 }
+
+function avRows(who){
+if(who==='me'){
+ const me=userName();
+ const rows=[
+  {app:'微信',label:'聊天头像',get:()=>meAv(),set:avSetKey('l_chat_me'),nickGet:()=>userName(),nickSet:v=>{lsSet('l_name_user',String(v||'').trim())}},
+  av259Row('微信朋友圈','朋友圈头像','me',()=>mav('me'),()=>{const p=MPF.me||{};return p.nick||me}),
+  {app:'moru',label:'头像',get:()=>moruMeAv(),set:avSetKey('l_moru_me'),nickGet:()=>nick259Get('moru','me',me),nickSet:v=>nick259Set('moru','me',v)},
+  av259Row('iMessage','头像','me',()=>meAv(),me),
+  av259Row('Instagram','头像','me',()=>igAv('me'),()=>igName('me')),
+  av259Row('Threads','头像','me',()=>thMeAv(),me),
+  {app:'传讯',label:'头像',get:()=>cxMeAv(),set:avSetKey('l_cx_me'),nickGet:()=>nick259Get('传讯','me',me),nickSet:v=>nick259Set('传讯','me',v)},
+  av259Row('微博','头像','me',()=>wbAv('me'),()=>wbName('me')),
+  av259Row('微博共同','共同账号头像','me',()=>wbAv('co'),()=>wbName('co')),
+  av259Row('iCity','头像','me',()=>icMyAv(),()=>IC_PROF.nick||me),
+  av259Row('网易云','一起听头像','me',()=>youMusicAv(),me),
+  av259Row('一起看','头像','me',()=>youMusicAv(),me)
+ ];
+ try{
+  rows.push({app:'抖音',label:'主页头像',get:()=>av259Get('抖音','me',(typeof na_prof!=='undefined'&&na_prof.dy&&na_prof.dy.avatar)||DEF_AV),set:v=>av259Set('抖音','me',v),nickGet:()=>nick259Get('抖音','me',(typeof na_prof!=='undefined'&&na_prof.dy&&na_prof.dy.na_name)||me),nickSet:v=>nick259Set('抖音','me',v)});
+  rows.push({app:'小红书',label:'主页头像',get:()=>av259Get('小红书','me',(typeof na_prof!=='undefined'&&na_prof.na_xhs&&na_prof.na_xhs.avatar)||DEF_AV),set:v=>av259Set('小红书','me',v),nickGet:()=>nick259Get('小红书','me',(typeof na_prof!=='undefined'&&na_prof.na_xhs&&na_prof.na_xhs.na_name)||me),nickSet:v=>nick259Set('小红书','me',v)});
+ }catch(e){}
+ return rows;}
+const nm=petName();
+const rows=[
+ {app:'微信',label:'聊天头像',get:()=>petAv(),set:avSetKey('l_chat_pet'),nickGet:()=>wechatName(),nickSet:v=>{lsSet('l_name_wechat',String(v||'').trim())}},
+ av259Row('微信朋友圈','朋友圈头像','pet',()=>mav('pet'),()=>{const p=MPF.pet||{};return p.nick||nm}),
+ {app:'moru',label:'头像',get:()=>moruPetAv(),set:avSetKey('l_moru_pet'),nickGet:()=>nick259Get('moru','pet',nm),nickSet:v=>nick259Set('moru','pet',v)},
+ av259Row('iMessage','头像','pet',()=>imPetAv(),()=>imName()),
+ av259Row('Instagram','头像','pet',()=>igAv('pet'),()=>igName('pet')),
+ av259Row('Threads','头像','pet',()=>thPetAv(),nm),
+ {app:'传讯',label:'头像',get:()=>cxPetAv(),set:avSetKey('l_cx_pet'),nickGet:()=>nick259Get('传讯','pet',nm),nickSet:v=>nick259Set('传讯','pet',v)},
+ av259Row('微博','头像','pet',()=>wbAv('pet'),()=>wbName('pet')),
+ av259Row('iCity','头像','pet',()=>icPetAv(),nm),
+ av259Row('网易云','一起听头像','pet',()=>petMusicAv(),nm),
+ av259Row('一起看','头像','pet',()=>petAv(),nm),
+ av259Row('通话','来电 / 通话头像','pet',()=>callImg(),()=>ls('l_call_name')||nm)
+];
+try{
+ rows.push({app:'抖音',label:'主页头像',get:()=>av259Get('抖音','pet',(typeof hisProf==='function'&&hisProf('dy').avatar)||petAv()),set:v=>av259Set('抖音','pet',v),nickGet:()=>nick259Get('抖音','pet',nm),nickSet:v=>nick259Set('抖音','pet',v)});
+ rows.push({app:'小红书',label:'主页头像',get:()=>av259Get('小红书','pet',(typeof hisProf==='function'&&hisProf('xhs').avatar)||petAv()),set:v=>av259Set('小红书','pet',v),nickGet:()=>nick259Get('小红书','pet',nm),nickSet:v=>nick259Set('小红书','pet',v)});
+}catch(e){}
+return rows;
+}
+
 function avAfter(){try{refreshAvatars()}catch(e){}renderAvHub()}
 function avRowEl(r){
 const row=mel('div','avh-row');const im=mel('img');im.src=r.get();im.onerror=()=>{im.onerror=null;im.src=DEF_AV};
 const pk=()=>pickImg(420,v=>{r.set(v);avAfter();toast(r.app+' · '+r.label+'已更新')});
 im.onclick=pk;
 const nm=mel('div','nm');nm.append(mel('b','',r.label));
-row.append(im,nm,btn('更换',pk),btn('清除',()=>{r.set('');avAfter();toast('已恢复默认')}));
+if(r.nickGet){const ni=mel('input');ni.value=r.nickGet()||'';ni.placeholder='昵称（留空用默认名）';ni.style.cssText='width:100%;margin-top:5px;border:1px solid #e4e7ee;border-radius:9px;padding:6px 8px;font-size:13px;box-sizing:border-box';ni.onchange=()=>{r.nickSet(ni.value);avAfter();toast(r.app+'昵称已保存')};nm.append(ni)}
+row.append(im,nm,btn('更换',pk),btn('清除',()=>{r.set('');avAfter();toast('已恢复沿用旧头像')}));
 return row;
 }
 function avFill(box,who){
@@ -11034,7 +11067,7 @@ avRoleCard($('avRoleMe'),'me');avRoleCard($('avRolePet'),'pet');
 if(avView==='me')avFill($('avHubMe'),'me');
 if(avView==='pet')avFill($('avHubPet'),'pet');
 const box=$('avOther');if(!box)return;box.replaceChildren();
-box.append(mel('h3','','通话与桌面图标'));
+box.append(mel('p','av-tip','每个 APP 的头像和昵称各自独立，在这里一处改完；没单独设过的沿用旧头像/旧名字。点上面「我」或梦角，逐个 APP 改。'));box.append(mel('h3','','通话与桌面图标'));
 {const rr=mel('div','avh-row');const im=mel('img');im.src=ls('l_call_bg')||DEF_AV;const pk=()=>pickImg(900,v=>{lsSet('l_call_bg',v);applyCallSkin();renderAvHub()});im.onclick=pk;const nm=mel('div','nm');nm.append(mel('b','','通话背景图'),mel('small','','来电 / 通话界面'));rr.append(im,nm,btn('更换',pk),btn('清除',()=>{lsSet('l_call_bg','');applyCallSkin();renderAvHub()}));box.append(rr)}
 {const rr=mel('div','avh-row');const inp=mel('input');inp.value=ls('l_call_name')||'';inp.placeholder='通话昵称（留空=他的名字）';inp.style.cssText='flex:1;border:1px solid #e4e7ee;border-radius:10px;padding:8px 10px;font-size:14px';inp.onchange=()=>{lsSet('l_call_name',inp.value.trim());applyCallSkin();toast('通话昵称已保存')};rr.append(inp);box.append(rr)}
 {const rr=mel('div','avh-row');const im=mel('img');im.src=ls('l_home_icon')||'apple-touch-icon.png';im.onerror=()=>{im.onerror=null;im.src=DEF_AV};
@@ -13605,7 +13638,7 @@ window.__s=4104;if(!MPF||typeof MPF!=='object')MPF={me:{},pet:{}};
 window.__s=4105;if(!MPF.me||typeof MPF.me!=='object')MPF.me={};
 window.__s=4106;if(!MPF.pet||typeof MPF.pet!=='object')MPF.pet={};
 
-window.__s=4108;const mav=w=>(MPF[w]||{}).av||(w==='me'?meAv():petAv());
+window.__s=4108;const mav=w=>av259Get('微信朋友圈',w,(MPF[w]||{}).av||(w==='me'?meAv():petAv()));
 window.__s=4109;const mname=w=>(MPF[w]||{}).nick||(w==='me'?userName():petName());
 
 /* ================= 朋友圈 v8：按微信朋友圈还原 ================= */
@@ -16756,7 +16789,7 @@ window.__s=6647;if(!Array.isArray(WB_HOT)){
 }
 window.__s=6660;const saveWbHot=()=>S('l_wb_hot',WB_HOT);
 
-window.__s=6662;const wbAv=w=>String(w).startsWith('x:')?wbSvgAv(w):((WB_PROF[w]||{}).av||DEF_AV);
+window.__s=6662;const wbAv=w=>String(w).startsWith('x:')?wbSvgAv(w):av259Get(w==='co'?'微博共同':'微博',w==='co'?'me':w,(WB_PROF[w]||{}).av||DEF_AV);
 window.__s=6663;const wbBanner=w=>(WB_PROF[w]||{}).banner||'';
 window.__s=6664;const wbName=w=>String(w).startsWith('x:')?String(w).slice(2):(WB_PROF[w]||{}).nick||(w==='me'?userName():w==='co'?(userName()+' & '+petName()):petName());
 window.__s=6665;const wbBio=w=>(WB_PROF[w]||{}).bio||(w==='me'?'记录生活与日常碎碎念':w==='co'?'我们一起经营的共同账号':'一直在，想说什么都可以。');
@@ -18634,8 +18667,8 @@ window.__s=8243;const saveIcPosts=()=>S('l_icity_posts',IC_POSTS);
 window.__s=8244;const saveIcProf=()=>S('l_icity_prof',IC_PROF);
 
 window.__s=8246;const icMyName=()=>IC_PROF.nick||userName();
-window.__s=8247;const icMyAv=()=>IC_PROF.avatar||DEF_AV;
-window.__s=8248;const icPetAv=()=>IC_PROF.petAv||DEF_AV;
+window.__s=8247;const icMyAv=()=>av259Get('iCity','me',IC_PROF.avatar||DEF_AV);
+window.__s=8248;const icPetAv=()=>av259Get('iCity','pet',IC_PROF.petAv||DEF_AV);
 window.__s=8249;const icBanner=()=>IC_PROF.banner||'';
 
 function ensureIcSeed(){
@@ -19075,7 +19108,7 @@ try{IM=IM.filter(x=>x&&typeof x==='object').map(x=>Object.assign({},x,{id:x.id||
 }catch(__e){__rep(__e,8667)}
 window.__s=8668;const saveIm=()=>{S('l_imsg_log',IM)};
 
-window.__s=8670;const imPetAv=()=>ls('l_imsg_pet')||DEF_AV;
+window.__s=8670;const imPetAv=()=>av259Get('iMessage','pet',ls('l_imsg_pet')||DEF_AV);
 window.__s=8671;const imBubbleStyle=()=>{
 const v=ls('l_imsg_style')||'ios_blue';
 return IM_BUBBLE_STYLES.some(s=>s.id===v)?v:'ios_blue';
@@ -19466,7 +19499,7 @@ try{RENDER.moruContactsScreen=renderMoruContacts}catch(__e){__rep(__e,12100)}
 function renderMoru(){
 applyMoruUi();
 const b=$('moruBody');if(!b)return;
-const nm=$('moruName');if(nm)nm.textContent=petName();
+const nm=$('moruName');if(nm)nm.textContent=nick259Get('moru','pet',petName());
 const av=$('moruAvatar');if(av)setImg(av,moruPetAv());
 b.replaceChildren();
 let prevDay='',prevM=null,prevTs=0;
@@ -21079,7 +21112,7 @@ window.__s=9429;const saveIg=()=>S('l_ig',IG);
 window.__s=9430;const igPf=(w,k,d='')=>{const v=IG.prof[w][k];return(v==null||v==='')?d:v};
 window.__s=9431;const igName=w=>igPf(w,'name',w==='me'?userName():petName());
 window.__s=9432;const igUid=w=>igPf(w,'uid',w==='me'?'my_instagram':'l_companion');
-window.__s=9433;const igAv=w=>IG.prof[w].av||DEF_AV;
+window.__s=9433;const igAv=w=>av259Get('Instagram',w,IG.prof[w].av||DEF_AV);
 window.__s=9434;const IG_DAY=864e5,IG_BGS=['#ffffff','linear-gradient(#f9a8d4,#a78bfa)','linear-gradient(#fcd34d,#f87171)','linear-gradient(#6ee7b7,#38bdf8)','#111111'];
 window.__s=9435;const IG_NOTE_COLORS=['#ffffff','#ffd6e5','#d6e8ff','#e3ffd6','#fff3b8','#e6d6ff'];
 window.__s=9436;const igActive=w=>IG.stories.filter(s=>s.w===w&&Date.now()-s.ts<IG_DAY);
@@ -22493,7 +22526,7 @@ try{
 if(!ls('l_threads_me')&&igAv('me')&&igAv('me')!==DEF_AV)lsSet('l_threads_me',igAv('me'));
 if(!ls('l_threads_pet')&&igAv('pet')&&igAv('pet')!==DEF_AV)lsSet('l_threads_pet',igAv('pet'));
 }catch(e){}
-const thName=w=>w==='me'?userName():petName();
+const thName=w=>w==='me'?nick259Get('Threads','me',userName()):nick259Get('Threads','pet',petName());
 const thAv=w=>w==='me'?thMeAv():thPetAv();
 function thAgo(ts){
 const d=Date.now()-ts;
@@ -24642,7 +24675,7 @@ scr.style.setProperty('--cx-glass-a2',String(Math.max(0,(1-(cfg.glassT??45)/100)
 scr.style.setProperty('--cx-glass-a3',String(Math.max(0,(1-(cfg.glassT??45)/100)*.33)));
 scr.style.setProperty('--cx-glass-blur',(cfg.glassBlur??18)+'px');
 const head=$('cxHead');head.className='cx-head cx-nav-'+cfg.nav;
-$('cxName').textContent=petName();
+$('cxName').textContent=nick259Get('传讯','pet',petName());
 $('cxSub').textContent='在线';
 const hav=$('cxHeadAv');setImg(hav,cxPetAv());hav.className='cx-av'+cxFrameCls(cfg.frame);hav.style.cssText='width:40px;height:40px';
 b.style.background=cfg.bgImage?'url("'+cfg.bgImage+'") center/cover no-repeat':(cfg.bg||'#fff');
@@ -27388,7 +27421,7 @@ item.append(name,rn,del);libEl.append(item);
 }
 function msgRow(m){
 const row=el('div','cnm-row '+(m.m?'me':'him'));
-if(!m.m)row.append(el('div','cnm-av',(petName()||'L').slice(0,1)));
+if(!m.m){const _av=el('div','cnm-av');const _src=av259Get('一起看','pet',petAv());if(_src&&_src!==DEF_AV){const _im=document.createElement('img');_im.src=_src;_im.style.cssText='width:100%;height:100%;border-radius:50%;object-fit:cover';_av.append(_im)}else _av.textContent=(nick259Get('一起看','pet',petName())||'L').slice(0,1);row.append(_av)}
 row.append(el('div','cnm-bubble',m.t));
 return row;
 }
@@ -53035,7 +53068,7 @@ setTimeout(function(){clearInterval(iv)},120000);
 }catch(e){}})();
 </script>
 
-<!--L_MAIN_END_20261226-233-->
+<!--L_MAIN_END_20261226-234-->
 
 <script type="text/plain" data-sy216="naFix205" id="naFix205">
 /*205 切后台回来绝不重新加载:进站后自动更新只出药丸,手动点才套用。
