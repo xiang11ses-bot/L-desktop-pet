@@ -2,7 +2,7 @@
 <html lang="zh-Hans">
 <head>
 <meta charset="utf-8">
-<meta name="l-version" content="20261226-225">
+<meta name="l-version" content="20261226-226">
 <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#7d8087">
@@ -4805,8 +4805,23 @@ body:has(#naDM) #na_xhsNav,body:has(#naDM) #na_dyNav{display:none!important}
  var el=document.getElementById(id);if(el&&el.parentNode!==document.body)document.body.appendChild(el);});}catch(e){}}
 window.__callTop251=lift;
 document.addEventListener('DOMContentLoaded',lift);window.addEventListener('load',lift);
-try{new MutationObserver(function(){lift()}).observe(document.documentElement,{childList:true,subtree:true})}catch(e){}
+try{new MutationObserver(function(){if(window.__lift252)return;window.__lift252=1;requestAnimationFrame(function(){window.__lift252=0;lift()})}).observe(document.documentElement,{childList:true,subtree:true})}catch(e){}
 setInterval(lift,1000);})();
+</script>
+
+<style id="sendFast252Css">
+/*252 發消息不卡:離屏消息行不參與佈局/毛玻璃繪製,美化不變*/
+.chat-message,.moru-row,.im-row,.ig-row,.cx-row,.th-post{content-visibility:auto;contain-intrinsic-size:auto 64px}
+</style>
+<script>/*252 聊天歷史視窗化(自用原本整表重繪)+私屿視窗收窄到50*/
+window.__winMoru=window.__winMoru||50;window.__winIg=window.__winIg||50;window.__winCx=window.__winCx||50;
+window.win252=function(arr,key,container,rerender){var n=window[key]||50;var st=Math.max(0,arr.length-n);
+ if(st>0&&container){var more=document.createElement('button');more.className='empty-tip';
+  more.textContent='查看更早的消息（还有 '+st+' 条）';
+  more.style.cssText='display:block;margin:8px auto;border:0;background:none;cursor:pointer';
+  more.onclick=function(){var h0=container.scrollHeight,t0=container.scrollTop;window[key]=n+60;rerender();container.scrollTop=t0+(container.scrollHeight-h0)};
+  container.append(more)}
+ return arr.slice(st)};
 </script>
 </head>
 <body class="locked"><div id="iosTopEdge" aria-hidden="true"></div>
@@ -4931,7 +4946,7 @@ prefetchPin();
  * 锁屏/密码盘不挡更新（刷新后仍是锁屏，无数据丢失）；只有解锁后正在打字才短暂延后。
  * 发版一起 bump：sw.js VERSION、L_SW_VER、meta l-version＋L_VERSION、L_MAIN_END。 */
 (function(){
-var L_VERSION='20261226-225',L_SW_VER=317;
+var L_VERSION='20261226-226',L_SW_VER=318;
 var checking=false,pendingVer=null,pendingForce=false,updTimer=null,regRef=null,lastCheck=0,reloading=false,composing=false,busySince=0;
 var bootAt=Date.now(),hiddenAt=0,returnUntil=0,userTouched=false,lastTouchAt=0;
 function autoUpd153(){try{return localStorage.getItem('auto_update_pref_v1')!=='0'}catch(e){return true}} /* -153 自動更新開關，預設開 */function markTouchedL(){userTouched=true;lastTouchAt=Date.now()}['pointerdown','touchstart','keydown','wheel','scroll'].forEach(function(ev){document.addEventListener(ev,markTouchedL,{capture:true,passive:true})});function canApplyL(force){try{if(!force){var _ae199=document.activeElement;
@@ -6772,7 +6787,11 @@ window.__s=13;const pick=a=>a[Math.floor(Math.random()*a.length)];
 window.__s=14;const randInt=(a,b)=>{a=Math.round(a);b=Math.round(b);if(a>b)[a,b]=[b,a];return a+Math.floor(Math.random()*(b-a+1))};
 window.__s=15;const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 window.__s=16;const J=(k,d)=>{try{const v=JSON.parse(ls(k));return v??d}catch{return d}};
-window.__s=17;const S=(k,v)=>{if(!lsSet(k,JSON.stringify(v)))toast('存储空间不足，未能保存')};
+window.__s=17;const __s252q={},__s252t={};const __s252re=/^(l_chat_log|l_imsg_log|l_moru|l_cx|l_ig$|l_threads_posts|l_wb_dms|l_groups_v1)/;
+function __s252flush(k){const ks=k?[k]:Object.keys(__s252q);ks.forEach(key=>{if(!(key in __s252q))return;const v=__s252q[key];delete __s252q[key];clearTimeout(__s252t[key]);try{if(!lsSet(key,JSON.stringify(v)))toast('存储空间不足，未能保存')}catch(e){}})}
+window.__flushSaves252=()=>{__s252flush();try{window.__saveLogFlush252&&__saveLogFlush252()}catch(e){}try{window.__na157flushSave&&__na157flushSave()}catch(e){}};
+try{window.addEventListener('pagehide',()=>window.__flushSaves252());document.addEventListener('visibilitychange',()=>{if(document.hidden)window.__flushSaves252()})}catch(e){}
+const S=(k,v)=>{if(__s252re.test(k)){__s252q[k]=v;clearTimeout(__s252t[k]);__s252t[k]=setTimeout(()=>__s252flush(k),150);return}if(!lsSet(k,JSON.stringify(v)))toast('存储空间不足，未能保存')}; /*252 聊天落盤延後150ms合併,切後台/關頁補flush,發送不阻塞*/
 window.__s=18;const mel=(tag,cls,txt)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e};
 window.__s=19;const btn=(t,f,c)=>{const b=mel('button',c||'',t);b.onclick=f;return b};
 
@@ -6833,7 +6852,7 @@ const pin=()=>{if(el.__pinTok!==tok)return;el.scrollTop=el.scrollHeight;
 try{if(window.__na189)__na189.track(el)}catch(e){}
 try{if(window.__na137b&&__na137b.capture)__na137b.capture(el)}catch(e){}};
 pin();requestAnimationFrame(pin);
-[60,160,320,600,1000,1600].forEach(t=>setTimeout(pin,t));
+[120,450].forEach(t=>setTimeout(pin,t));
 if(!el.__pinCancelBound){el.__pinCancelBound=1;
 const cancel=()=>{el.__pinTok=(el.__pinTok||0)+1};
 el.addEventListener('touchstart',cancel,{passive:true});
@@ -9257,7 +9276,7 @@ addMsg(x,opts);
 function renderLog(){
 try{applyWxVisualPrefs()}catch(e){}
 $('messages').replaceChildren();
-LOG.forEach(x=>{try{$('messages').append(renderMsg(x,false))}catch(e){const d=document.createElement('div');d.className='chat-sys';d.dataset.id=x&&x.id;d.textContent=String((x&&x.t)||'[消息]');$('messages').append(d)}});
+win252(LOG,'__winWx',$('messages'),renderLog).forEach(x=>{try{$('messages').append(renderMsg(x,false))}catch(e){const d=document.createElement('div');d.className='chat-sys';d.dataset.id=x&&x.id;d.textContent=String((x&&x.t)||'[消息]');$('messages').append(d)}});
 wxApplyGrouping();scrollElToBottom($('chatBody'));
 if(activeScreen==='wechatScreen'&&wxTab==='chats'&&!wxSubPage)renderWechatSuite();
 }
@@ -18563,7 +18582,7 @@ refreshImAvatars();
 applyNames();
 const b=$('imBody');b.replaceChildren();
 let prevDay='';
-IM.forEach(x=>{
+win252(IM,'__winIm',b,renderIm).forEach(x=>{
 const d=dayStr(x.ts||Date.now());
 if(d!==prevDay){prevDay=d;b.append(mel('div','im-time',d))}
 if(x.k==='sys'){const s=mel('div','chat-sys',x.t);s.dataset.id=x.id;s.style.margin='4px auto';if(x.go){s.style.cursor='pointer';s.style.color='#576b95';s.style.textDecoration='underline';s.onclick=()=>gotoLink(x.go)}b.append(s);return}
@@ -18644,9 +18663,8 @@ const inp=$('imInput');
 const t=inp.value.trim();
 if(!t)return;
 const q=imQuoteRef;
-clearImQuote();
+clearImQuote();inp.value='';
 addImMsg(1,t,{q});
-inp.value='';
 imScheduleReply();
 }
 function sendImSticker(sid){
@@ -18803,7 +18821,7 @@ const nm=$('moruName');if(nm)nm.textContent=petName();
 const av=$('moruAvatar');if(av)setImg(av,moruPetAv());
 b.replaceChildren();
 let prevDay='',prevM=null,prevTs=0;
-MORU.forEach(x=>{
+win252(MORU,'__winMoru',b,renderMoru).forEach(x=>{
 const d=dayStr(x.ts||Date.now());
 if(d!==prevDay){prevDay=d;b.append(mel('div','moru-day',d));prevM=null}
 if(x.k==='sys'){
@@ -18884,7 +18902,7 @@ $('moruSendBtn').classList.toggle('hidden',!has);
 }
 function sendMoru(){
 const inp=$('moruInput');const t=inp.value.trim();if(!t)return;
-const q=moruQuoteRef;addMoruMsg(1,t,{q});inp.value='';clearMoruQuote();moruSyncSendBtn();moruScheduleReply();
+const q=moruQuoteRef;inp.value='';clearMoruQuote();addMoruMsg(1,t,{q});moruSyncSendBtn();moruScheduleReply();
 }
 function sendMoruSticker(sid){
 const q=moruQuoteRef;addMoruMsg(1,'',{k:'s',sid,q});clearMoruQuote();
@@ -21674,7 +21692,7 @@ ensureIgChat();igApplyTheme();
 const bd=$('igCBody');bd.replaceChildren();
 const bg=ls('l_ig_bg');bd.style.backgroundImage=bg?'url("'+bg+'")':'';
 let last=0;
-IG.chat.forEach((x,ix)=>{
+win252(IG.chat,'__winIg',bd,renderIgChat).forEach((x,ix)=>{
 if(x.ts-last>600000)bd.append(mel('div','im-time',fmtTime(x.ts)));
 last=x.ts;
 if(x.k==='sys'){const s=mel('div','chat-sys',x.t);s.dataset.id=x.id;s.style.margin='4px auto';if(x.go){s.style.cursor='pointer';s.style.color='#576b95';s.style.textDecoration='underline';s.onclick=()=>gotoLink(x.go)}bd.append(s);return}
@@ -23980,7 +23998,7 @@ $('cxSendBtn').textContent=cfg.input==='wechat'?'发送':'↑';
 cxApplyCss();
 b.replaceChildren();
 let prevDay='';
-CX.forEach(x=>{
+win252(CX,'__winCx',b,renderCx).forEach(x=>{
 const d=dayStr(x.ts||Date.now());if(d!==prevDay){prevDay=d;b.append(mel('div','cx-day',d))}
 if(x.k==='sys'){const s=mel('div','chat-sys',x.t);s.dataset.id=x.id;b.append(s);return}
 const r=mel('div','cx-row'+(x.m?' mine':''));r.dataset.id=x.id;
@@ -24014,7 +24032,7 @@ return item;
 }
 function sendCx(){
 const inp=$('cxInput'),t=inp.value.trim();if(!t)return;
-const q=cxQuoteRef;addCxMsg(1,t,{q});inp.value='';cxQuoteRef=null;$('cxQuoteBar').classList.add('hidden');
+const q=cxQuoteRef;inp.value='';cxQuoteRef=null;addCxMsg(1,t,{q});$('cxQuoteBar').classList.add('hidden');
 cxScheduleReply();
 }
 function cxScheduleReply(){
@@ -24962,9 +24980,9 @@ ph.addEventListener('scroll',()=>{ph.scrollTop=0;ph.scrollLeft=0});
 document.addEventListener('focusout',()=>setTimeout(()=>{const a=document.activeElement;if(!a||!/INPUT|TEXTAREA/.test(a.tagName)&&!a.isContentEditable){window.scrollTo(0,0);ph.scrollTop=0}},120));
 let taps=[];document.querySelector('.statusbar').addEventListener('click',()=>{const n=Date.now();taps=taps.filter(t=>n-t<900);taps.push(n);if(taps.length<3)return;taps=[];
 ['modal','musicOv','queueOv'].forEach(i=>$(i)&&$(i).classList.add('hidden'));document.querySelectorAll('.nt-ov,.nt-popbg,.img-view').forEach(e=>e.remove());window.scrollTo(0,0);ph.scrollTop=0;setScreen('homeScreen');toast('已回到首页')});
-let shown=150;
+let shown=50;
 renderLog=function(){try{applyWxVisualPrefs()}catch(e){}const box=$('messages');box.replaceChildren();
-if(LOG.length>shown){const m=btn('查看更早的消息',()=>{shown+=150;const b=$('chatBody'),h=b.scrollHeight;renderLog();b.scrollTop=b.scrollHeight-h});m.style.cssText='display:block;margin:8px auto';box.append(m)}
+if(LOG.length>shown){const m=btn('查看更早的消息',()=>{shown+=60;const b=$('chatBody'),h=b.scrollHeight;renderLog();b.scrollTop=b.scrollHeight-h});m.style.cssText='display:block;margin:8px auto';box.append(m)}
 const f=document.createDocumentFragment();LOG.slice(-shown).forEach(x=>{try{f.append(renderMsg(x,false))}catch(e){const d=document.createElement('div');d.className='chat-sys';d.dataset.id=x&&x.id;d.textContent=String((x&&x.t)||'[消息]');f.append(d)}});const more=LOG.length>shown;box.append(f);wxApplyGrouping();scrollElToBottom($('chatBody'));
 if(activeScreen==='wechatScreen'&&wxTab==='chats'&&!wxSubPage)renderWechatSuite()};
 renderLog();
@@ -50065,6 +50083,7 @@ function doBlock(app,cid){cid=normCid(cid);
  o[cid][app]={ts:Date.now(),beg:0,lastBeg:0};
  saveState(o);paintBlockCard();paintWxBlacklist();
  toast150('已将'+charName(cid)+'在'+appOf(app).n+appOf(app).verb.replace('此联系人',''));
+ try{begBurst252(cid,app)}catch(e){}
 }
 function doUnblock(app,cid){cid=normCid(cid);
  var o=state();if(o[cid]){delete o[cid][app];if(!Object.keys(o[cid]).length)delete o[cid]}
@@ -50159,41 +50178,58 @@ function hisLineLocal(app,card){ /*196 自用求解開:照各APP原路徑送他�
  }catch(e){}
  return false;
 }
-function begNow(cid,blockedApp){cid=normCid(cid);
- var order=['wechat','moru','imessage','instagram','chuanxun','threads','weibo','douyin','xiaohongshu'];
- var card='';
- var custom=begLines(cid);
- if(custom.length)card=custom[Math.floor(Math.random()*custom.length)];
- if(!card){try{if(typeof randomCard==='function')card=randomCard(cid)||''}catch(e){}}
+function begCard252(cid,avoid){
+ var custom=begLines(cid),card='';
+ for(var t=0;t<6;t++){
+  card=custom.length?custom[Math.floor(Math.random()*custom.length)]:'';
+  if(!card){try{if(typeof randomCard==='function')card=randomCard(cid)||''}catch(e){}}
+  if(card&&card!==avoid)return card;
+ }
+ return card||'';
+}
+function begNow(cid,blockedApp,used){cid=normCid(cid);
+ var order=['wechat','moru','imessage','instagram','chuanxun','threads','weibo','douyin','xiaohongshu']
+  .filter(function(a){return a!==blockedApp&&!isBlocked(a,cid)&&!(used&&used[a])});
+ if(!order.length)return false;
+ var card=begCard252(cid,used&&used.__last);
  if(!card)return false; /* 空字卡池不編假話 */
+ order.sort(function(){return Math.random()-.5});
  for(var i=0;i<order.length;i++){
   var app=order[i];
-  if(app===blockedApp||isBlocked(app,cid))continue;
   try{
    if(app==='douyin'||app==='xiaohongshu'){
-    if(typeof na_char!=='function'||na_char().id!==cid)continue;
+    if(typeof na_char!=='function'||(cid!=='self'&&na_char().id!==cid))continue;
     var soc=na_soc(),list=app==='douyin'?soc.dyDM:soc.xhsDM;
     list.push({me:0,t:card});if(typeof na_save==='function')na_save();
     try{na_renderDyLists();na_renderXhsLists()}catch(e){}
     try{if(typeof inNotice==='function')inNotice({app:appOf(app).n,name:charName(cid),text:card})}catch(e){}
-   }else if(typeof syHisLine==='function'){
-    syHisLine(cid,app,card);
-   }else if(hisLineLocal(app,card)){
-   }else continue;
-   return true;
-  }catch(e){}
+   }else if(!hisLineLocal(app,card))continue;
+  }catch(e){continue}
+  if(used){used[app]=1;used.__last=card}
+  return app;
  }
  return false;
+}
+function begBurst252(cid,blockedApp){cid=normCid(cid);
+ try{var o=state();if(o[cid]&&o[cid][blockedApp]&&!(o[cid][blockedApp].beg>0)){o[cid][blockedApp].beg=1;o[cid][blockedApp].lastBeg=Date.now();saveState(o)}}catch(e){}
+ var used={};
+ [6000,18000,40000].forEach(function(ms){
+  setTimeout(function(){
+   if(!isBlocked(blockedApp,cid))return; /* 已解開就不求了 */
+   begNow(cid,blockedApp,used);
+  },ms);
+ });
 }
 function begTick(){
  var o=state(),now=Date.now(),changed=false;
  Object.keys(o).forEach(function(cid){
   Object.keys(o[cid]||{}).forEach(function(app){
    var b=o[cid][app];if(!b||(b.beg||0)>=5)return;
-   var due=(b.beg||0)===0?(now-b.ts>=45000):(now-(b.lastBeg||0)>=30*60000);
+   var due=(b.beg||0)===0?(now-b.ts>=10000):(now-(b.lastBeg||0)>=30*60000);
    if(!due)return;
    b.lastBeg=now;changed=true;
-   if(begNow(cid,app))b.beg=(b.beg||0)+1;
+   if((b.beg||0)===0){begBurst252(cid,app);b.beg=1}
+   else if(begNow(cid,app))b.beg=(b.beg||0)+1;
   });
  });
  if(changed)saveState(o);
@@ -52345,7 +52381,7 @@ setTimeout(function(){clearInterval(iv)},120000);
 }catch(e){}})();
 </script>
 
-<!--L_MAIN_END_20261226-225-->
+<!--L_MAIN_END_20261226-226-->
 
 <script type="text/plain" data-sy216="naFix205" id="naFix205">
 /*205 切后台回来绝不重新加载:进站后自动更新只出药丸,手动点才套用。
