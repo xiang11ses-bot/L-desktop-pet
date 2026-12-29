@@ -2,7 +2,7 @@
 <html lang="zh-Hans">
 <head>
 <meta charset="utf-8">
-<meta name="l-version" content="20261226-246">
+<meta name="l-version" content="20261226-247">
 <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#7d8087">
@@ -4906,6 +4906,44 @@ window.win252=function(arr,key,container,rerender){var n=window[key]||50;var st=
     if (primary === incoming) return primary;
     if (isEmptyVal(primary) && !isEmptyVal(incoming)) return incoming;
     if (isEmptyVal(incoming)) return primary;
+    if (key === 'l_cardlib' || key === 'l_cardlib_chars_v1' || key === 'l_cardlib_pet') {
+      /*275 字卡分組聯集:空/未分組永不蓋有分組的;cats 並集+由卡片 c 還原組名*/
+      var ca = parse(primary), cb = parse(incoming);
+      var unionCards275 = function (x, y) {
+        var by = {}, out = [];
+        (Array.isArray(x) ? x : []).concat(Array.isArray(y) ? y : []).forEach(function (c) {
+          if (!c || typeof c !== 'object') return;
+          var id = c.id || ('t:' + (c.t || ''));
+          if (!by[id]) { var cp = Object.assign({}, c); by[id] = cp; out.push(cp); }
+          else if (!by[id].c && c.c) by[id].c = c.c;
+        });
+        return out;
+      };
+      if (ca && cb && typeof ca === 'object' && typeof cb === 'object') {
+        var cout;
+        if (key === 'l_cardlib_chars_v1') {
+          cout = {};
+          [ca, cb].forEach(function (src) {
+            Object.keys(src).forEach(function (cid) {
+              var sp = src[cid] || {};
+              if (!cout[cid]) cout[cid] = Object.assign({}, sp, { cards: [] });
+              cout[cid].cards = unionCards275(cout[cid].cards, sp.cards);
+            });
+          });
+        } else {
+          var cards275 = unionCards275(ca.cards, cb.cards);
+          var cats275 = [];
+          [].concat(ca.cats || [], cb.cats || [],
+            cards275.map(function (c) { return c.c; })).forEach(function (n) {
+            n = String(n || '').trim();
+            if (n && cats275.indexOf(n) < 0) cats275.push(n);
+          });
+          cout = Object.assign({}, ca, cb, { cats: cats275, cards: cards275 });
+        }
+        if (report) report.unioned.push({ key: key });
+        return JSON.stringify(cout);
+      }
+    }
     if (key === 'l_zhenyu_v1') {
       var za = parse(primary), zb = parse(incoming);
       if (za && zb && typeof za === 'object' && typeof zb === 'object') {
@@ -5387,13 +5425,34 @@ window.win252=function(arr,key,container,rerender){var n=window[key]||50;var st=
   __store253 相容層保留舊呼叫(rescue/evict/shrink),底層改走模組,不再兩套打架*/
 window.__ls253=window.__ls253||{};
 window.__store253=(function(){
- function idbPut(k,v){return new Promise(function(res){try{
-  var r=indexedDB.open('lpc_kv',1);
+ function idbPutOnce275(k,v){return new Promise(function(res){try{
+  var r=indexedDB.open('lpc_kv',1),done=false;
+  var fin=function(ok){if(!done){done=true;res(ok)}};
   r.onupgradeneeded=function(){try{r.result.createObjectStore('kv')}catch(e){}};
   r.onsuccess=function(){try{var tx=r.result.transaction('kv','readwrite');tx.objectStore('kv').put(v,k);
-   tx.oncomplete=function(){res(true)};tx.onabort=function(){res(false)};tx.onerror=function(){res(false)}}catch(e){res(false)}};
-  r.onerror=function(){res(false)};r.onblocked=function(){res(false)};
+   tx.oncomplete=function(){fin(true)};tx.onabort=function(){fin(false)};tx.onerror=function(){fin(false)}}catch(e){fin(false)}};
+  r.onerror=function(){fin(false)};
+  /*275 blocked 不是失敗:等連線釋放,8秒還沒好才算失敗(舊版立刻回false跳儲存不足)*/
+  r.onblocked=function(){setTimeout(function(){fin(false)},8000)};
  }catch(e){res(false)}})}
+ function evictIdb275(){return new Promise(function(res){try{
+  /*275 配額滿時清 IDB 裡可再生緩存(影廳/音樂/字體/tail),聊天字卡貼圖一律不碰*/
+  var r=indexedDB.open('lpc_kv',1);
+  r.onsuccess=function(){try{
+   var tx=r.result.transaction('kv','readwrite'),st=tx.objectStore('kv'),q=st.getAllKeys();
+   q.onsuccess=function(){(q.result||[]).forEach(function(k){
+    if(/^(sy_tail|l_cinema_cache$|l_music_cache|.*_cache$|l_free_layout_bak_v1$)/.test(String(k)))try{st.delete(k)}catch(e){}})};
+   tx.oncomplete=function(){res(true)};tx.onabort=function(){res(false)};tx.onerror=function(){res(false)};
+  }catch(e){res(false)}};
+  r.onerror=function(){res(false)};r.onblocked=function(){setTimeout(function(){res(false)},8000)};
+ }catch(e){res(false)}})}
+ function idbPut(k,v){
+  return idbPutOnce275(k,v).then(function(ok){
+   if(ok)return true;
+   try{evict()}catch(e){}
+   return evictIdb275().then(function(){return idbPutOnce275(k,v)});
+  });
+ }
  function evict(){var n=0;try{var rm=[];
   for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(!k)continue;
    if(/^sy_tail(165|208):/.test(k)||k==='l_cinema_cache'||k==='l_free_layout_bak_v1')rm.push(k)}
@@ -5791,7 +5850,7 @@ prefetchPin();
  * 锁屏/密码盘不挡更新（刷新后仍是锁屏，无数据丢失）；只有解锁后正在打字才短暂延后。
  * 发版一起 bump：sw.js VERSION、L_SW_VER、meta l-version＋L_VERSION、L_MAIN_END。 */
 (function(){
-var L_VERSION='20261226-246',L_SW_VER=338;
+var L_VERSION='20261226-247',L_SW_VER=339;
 var checking=false,pendingVer=null,pendingForce=false,updTimer=null,regRef=null,lastCheck=0,reloading=false,composing=false,busySince=0;
 var bootAt=Date.now(),hiddenAt=0,returnUntil=0,userTouched=false,lastTouchAt=0;
 function autoUpd153(){try{return localStorage.getItem('auto_update_pref_v1')!=='0'}catch(e){return true}} /* -153 自動更新開關，預設開 */function markTouchedL(){userTouched=true;lastTouchAt=Date.now()}['pointerdown','touchstart','keydown','wheel','scroll'].forEach(function(ev){document.addEventListener(ev,markTouchedL,{capture:true,passive:true})});function canApplyL(force){try{if(!force){var _ae199=document.activeElement;
@@ -9109,7 +9168,17 @@ return lib;
 }
 let CL;try{CL=loadLib()
 }catch(__e){__rep(__e,671)}
-function saveLib(){if(!lsSet('l_cardlib',JSON.stringify(CL)))toast('存储空间不足，字卡未能保存')}
+function saveLib(){
+ /*275 存前與已存聯集:記憶體是空分組/未分組時不蓋掉已存分組(使用者明說刪組除外)*/
+ try{if(!window.__grpDel275){var _st=J('l_cardlib',null);
+  if(_st&&Array.isArray(_st.cards)){
+   var _by={};CL.cards.forEach(function(c){if(c)_by[c.id||('t:'+c.t)]=c});
+   _st.cards.forEach(function(c){if(!c)return;var m=_by[c.id||('t:'+c.t)];
+    if(m){if(!m.c&&c.c)m.c=c.c}else{CL.cards.push(c);_by[c.id||('t:'+c.t)]=c}});
+   [].concat(_st.cats||[],CL.cards.map(function(c){return c&&c.c})).forEach(function(n){
+    n=String(n||'').trim();if(n&&!CL.cats.includes(n))CL.cats.push(n)});
+  }}}catch(e){}
+ if(!lsSet('l_cardlib',JSON.stringify(CL)))toast('存储空间不足，字卡未能保存')}
 /* ===== L 加入的字卡库：L 从我说的话里自己加的，独立存放；抽取时和主字卡库混在同一个池子里 ===== */
 function loadPetLib(){const x=J('l_cardlib_pet',null);return{cards:(x&&Array.isArray(x.cards))?x.cards.filter(c=>c&&typeof c.t==='string'&&c.t.trim()):[]}}
 let PCL;try{PCL=loadPetLib()}catch(__e){PCL={cards:[]}}
@@ -9170,7 +9239,7 @@ d.append(rn);
 const x=document.createElement('button');x.textContent='✕';
 x.onclick=e=>{e.stopPropagation();
 if(!confirm(`删除分类「${c}」？其中的字卡会回到「未分组」。`))return;
-CL.cats=CL.cats.filter(v=>v!==c);
+window.__grpDel275=Date.now();CL.cats=CL.cats.filter(v=>v!==c);
 CL.cards.forEach(k=>{if(k.c===c)k.c=''});
 saveLib();refreshCatSelects();renderCards();
 };
@@ -53518,7 +53587,7 @@ setTimeout(function(){clearInterval(iv)},120000);
 }catch(e){}})();
 </script>
 
-<!--L_MAIN_END_20261226-246-->
+<!--L_MAIN_END_20261226-247-->
 
 <script type="text/plain" data-sy216="naFix205" id="naFix205">
 /*205 切后台回来绝不重新加载:进站后自动更新只出药丸,手动点才套用。
@@ -54275,10 +54344,35 @@ function zyState(){
  try{merged=zyMerge269(merged,zyParse269(localStorage.getItem('sy_store_mirror:'+ZY_KEY)))}catch(e){}
  return merged||{selWall:'',chars:{}};
 }
-function zySave(st){
- var merged;
- try{merged=zyMerge269(zyState(),st)}catch(e){merged=st}
- var val=JSON.stringify(merged);
+ function zyShrink275(st){
+  /*275 枕語整包重寫:壁紙/貼圖原圖塞在包裡,大數據機每次發送都爆配額。
+    超大內嵌圖先壓(壁紙1080/貼圖480)再寫,記錄本身不動。*/
+  try{
+   var jobs=[];
+   var shrink=function(get,set,max){
+     var v=get();
+     if(typeof v==='string'&&v.length>250000&&/^data:image\//.test(v)&&window.__store253)
+      jobs.push(window.__store253.shrink(v,max).then(function(s){if(s&&s.length<v.length)set(s)}));
+   };
+   shrink(function(){return st.selWall},function(s){st.selWall=s},1080);
+   Object.keys(st.chars||{}).forEach(function(cid){
+    var c=st.chars[cid]||{};
+    shrink(function(){return c.wall},function(s){c.wall=s},1080);
+    (c.msgs||[]).forEach(function(m){
+     if(m)shrink(function(){return m.src},function(s){m.src=s},480);
+    });
+   });
+   return jobs.length?Promise.all(jobs).then(function(){return st}):Promise.resolve(st);
+  }catch(e){return Promise.resolve(st)}
+ }
+ function zySave(st){
+  var merged;
+  try{merged=zyMerge269(zyState(),st)}catch(e){merged=st}
+  try{window.__ls253=window.__ls253||{};window.__ls253[ZY_KEY]=JSON.stringify(merged)}catch(e){}
+  return zyShrink275(merged).then(function(merged2){return zySaveWrite275(merged2)});
+ }
+ function zySaveWrite275(merged){
+  var val=JSON.stringify(merged);
  try{window.__ls253=window.__ls253||{};window.__ls253[ZY_KEY]=val}catch(e){}
  function directIdb(){
   try{
