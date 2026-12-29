@@ -2,7 +2,7 @@
 <html lang="zh-Hans">
 <head>
 <meta charset="utf-8">
-<meta name="l-version" content="20261226-221">
+<meta name="l-version" content="20261226-222">
 <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#7d8087">
@@ -4913,7 +4913,7 @@ prefetchPin();
  * 锁屏/密码盘不挡更新（刷新后仍是锁屏，无数据丢失）；只有解锁后正在打字才短暂延后。
  * 发版一起 bump：sw.js VERSION、L_SW_VER、meta l-version＋L_VERSION、L_MAIN_END。 */
 (function(){
-var L_VERSION='20261226-221',L_SW_VER=313;
+var L_VERSION='20261226-222',L_SW_VER=314;
 var checking=false,pendingVer=null,pendingForce=false,updTimer=null,regRef=null,lastCheck=0,reloading=false,composing=false,busySince=0;
 var bootAt=Date.now(),hiddenAt=0,returnUntil=0,userTouched=false,lastTouchAt=0;
 function autoUpd153(){try{return localStorage.getItem('auto_update_pref_v1')!=='0'}catch(e){return true}} /* -153 自動更新開關，預設開 */function markTouchedL(){userTouched=true;lastTouchAt=Date.now()}['pointerdown','touchstart','keydown','wheel','scroll'].forEach(function(ev){document.addEventListener(ev,markTouchedL,{capture:true,passive:true})});function canApplyL(force){try{if(!force){var _ae199=document.activeElement;
@@ -52327,7 +52327,7 @@ setTimeout(function(){clearInterval(iv)},120000);
 }catch(e){}})();
 </script>
 
-<!--L_MAIN_END_20261226-221-->
+<!--L_MAIN_END_20261226-222-->
 
 <script type="text/plain" data-sy216="naFix205" id="naFix205">
 /*205 切后台回来绝不重新加载:进站后自动更新只出药丸,手动点才套用。
@@ -52696,6 +52696,80 @@ window.__sy239={sync:fix};
 #na150BlockCard .na150b-row{display:flex!important;width:100%!important;align-items:center!important;gap:10px!important;margin:10px 0!important;padding:15px 18px!important;border-radius:18px!important;border:1px solid rgba(255,255,255,.75)!important;background:linear-gradient(118deg,rgba(255,255,255,.55),rgba(255,255,255,.28) 46%,rgba(255,255,255,.42))!important;backdrop-filter:blur(18px) saturate(1.6)!important;-webkit-backdrop-filter:blur(18px) saturate(1.6)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 6px 18px rgba(60,64,80,.10)!important;font-size:15px!important;color:#222!important;text-align:left!important;box-sizing:border-box!important}
 #na150BlockCard .na150b-row:active{transform:scale(.985)}
 </style>
+
+<style id="syMoru246Css">
+/*246 moru:錄音欄不撐大/預設玻璃/介面縮小/引用/…+面板貼底*/
+html body #moruChatScreen .moru-head{top:calc(env(safe-area-inset-top) + 4px)!important;padding:0 10px!important;gap:6px!important}
+html body #moruChatScreen .moru-capsule{min-height:40px!important;padding:4px 13px 4px 5px!important;gap:6px!important}
+html body #moruChatScreen .moru-capsule img{width:30px!important;height:30px!important}
+html body #moruChatScreen .moru-cap-meta b{font-size:14px!important}
+html body #moruChatScreen .moru-cap-meta small{font-size:10px!important}
+html body #moruChatScreen .moru-round-btn{width:34px!important;height:34px!important;min-width:34px!important;font-size:16px!important}
+html body #moruChatScreen .moru-body{padding:calc(env(safe-area-inset-top) + 52px) 10px calc(58px + env(safe-area-inset-bottom))!important}
+html body #moruChatScreen .moru-b{font-size:14px!important;line-height:1.45!important;padding:7px 11px!important;border-radius:17px!important}
+html body #moruChatScreen .moru-row.mine .moru-b{border-bottom-right-radius:5px!important}
+html body #moruChatScreen .moru-row:not(.mine) .moru-b{border-bottom-left-radius:5px!important}
+html body #moruChatScreen.sy-moru-glass .moru-b{background:linear-gradient(118deg,rgba(255,255,255,.52),rgba(255,255,255,.30) 46%,rgba(255,255,255,.18))!important;backdrop-filter:blur(18px) saturate(1.65)!important;-webkit-backdrop-filter:blur(18px) saturate(1.65)!important;border:1px solid rgba(255,255,255,.65)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.85),0 8px 24px rgba(25,35,30,.10)!important}
+html body #moruChatScreen.sy-moru-glass .moru-row.mine .moru-b{background:linear-gradient(118deg,rgba(255,255,255,.68),rgba(255,255,255,.44) 55%,rgba(255,255,255,.28))!important}
+html body #moruChatScreen .moru-quote-b{padding:5px 9px!important;border-radius:13px!important;max-width:100%!important;width:fit-content!important}
+html body #moruChatScreen .moru-quote{border:0!important;background:transparent!important;padding:0!important;font-size:12px!important;line-height:1.45!important;text-align:left!important;opacity:.72!important;overflow-wrap:anywhere!important}
+html body #moruChatScreen .moru-compose{padding:5px 10px calc(8px + env(safe-area-inset-bottom))!important;gap:7px!important;align-items:center!important}
+html body #moruChatScreen .moru-compose .moru-round-btn{flex:0 0 34px!important}
+html body #moruChatScreen .moru-input-pill{height:38px!important;min-height:38px!important;max-height:38px!important;padding:2px 6px 2px 14px!important;align-items:center!important}
+html body #moruChatScreen #moruInput{height:24px!important;min-height:24px!important;max-height:24px!important;font-size:15px!important;line-height:24px!important;align-self:center!important;overflow:hidden!important}
+html body #moruChatScreen .moru-pill-btn{flex:0 0 28px!important;width:28px!important;height:30px!important}
+html body #moruChatScreen .moru-pill-btn svg{width:19px!important;height:19px!important}
+html body #moruChatScreen .moru-send{width:28px!important;height:28px!important;flex:0 0 28px!important}
+html body #moruChatScreen .moru-input-pill.recording #moruInput,html body #moruChatScreen .moru-input-pill.recording #moruEmojiBtn,html body #moruChatScreen .moru-input-pill.recording #moruSendBtn{display:none!important}
+html body #moruChatScreen .moru-input-pill.recording .moru-rec-bar{display:flex!important;flex:1 1 auto!important;min-width:0!important;align-items:center!important;gap:7px!important;padding:0!important;font-size:13px!important;white-space:nowrap!important;overflow:hidden!important}
+html body:has(#moruChatScreen.active) #voiceRecOv{display:none!important}
+html body:has(#moruChatScreen.active) #na123RecCancel{bottom:calc(56px + env(safe-area-inset-bottom))!important}
+html body #moruChatScreen .moru-plus,html body #moruChatScreen .moru-sticker-panel,html body #moruChatScreen .moru-quote-bar{margin-top:auto!important;margin-bottom:calc(52px + env(safe-area-inset-bottom))!important;position:relative!important;z-index:7!important}
+html body #moruChatScreen .moru-quote-bar{display:flex!important;align-items:center!important;gap:8px!important}
+html body #moruChatScreen .moru-quote-bar.hidden{display:none!important}
+html body #moruMenu.sy246-menu{position:fixed!important;z-index:1001!important;min-width:150px!important}
+</style>
+<script>/*246 moru dots/plus/recording/glass*/
+(function(){
+function $(id){return document.getElementById(id)}
+function sync(){
+ var sc=$('moruChatScreen');if(!sc)return;
+ var custom=false;try{custom=typeof bubOn==='function'&&bubOn('moru')}catch(e){}
+ sc.classList.toggle('sy-moru-glass',!custom);
+ var bar=$('moruRecBar');var pill=sc.querySelector('.moru-input-pill');
+ if(bar&&pill&&pill.classList.contains('recording'))bar.classList.remove('hidden');
+ var inp=$('moruInput'),wv=$('moruWaveBtn'),sd=$('moruSendBtn');
+ if(inp&&wv&&sd&&pill&&!pill.classList.contains('recording')){
+  var has=inp.value.trim().length>0;
+  wv.classList.toggle('hidden',has);sd.classList.toggle('hidden',!has);
+ }
+}
+setInterval(sync,400);sync();
+document.addEventListener('click',function(e){
+ var t=e.target.closest&&e.target.closest('#moruDotsBtn,#moruMore,#moruPlusBtn');
+ if(!t)return;
+ e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
+ if(t.id==='moruPlusBtn'){
+  var p=$('moruPlus'),st=$('moruStickerPanel');
+  if(st)st.classList.add('hidden');
+  if(p)p.classList.toggle('hidden');
+  return;
+ }
+ var m=$('moruMenu');if(!m)return;
+ var willShow=m.classList.contains('hidden');
+ m.classList.toggle('hidden');
+ if(willShow){
+  m.classList.add('sy246-menu');
+  var r=t.getBoundingClientRect();
+  m.style.left=Math.max(8,Math.min(r.left,window.innerWidth-166))+'px';
+  m.style.right='auto';
+  if(r.top>window.innerHeight/2){m.style.top='auto';m.style.bottom=(window.innerHeight-r.top+8)+'px'}
+  else{m.style.bottom='auto';m.style.top=(r.bottom+8)+'px'}
+ }
+},true);
+window.__sy246={sync:sync};
+})();
+</script>
 </body>
 
 </html>
