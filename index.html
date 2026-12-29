@@ -2,7 +2,7 @@
 <html lang="zh-Hans">
 <head>
 <meta charset="utf-8">
-<meta name="l-version" content="20261226-245">
+<meta name="l-version" content="20261226-246">
 <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#7d8087">
@@ -5664,8 +5664,9 @@ html.kb259-ios textarea,html.kb259-ios input[type=text],html.kb259-ios input:not
 #zyChatTitle .zy-typing266 i:nth-child(3){animation-delay:.4s}
 @keyframes zyTy266{0%,60%,100%{opacity:.25}30%{opacity:1}}
 </style><style id="wx269Css">
-#messages .wx-time269{align-self:center;flex:none;margin:2px auto;padding:3px 10px;border-radius:6px;background:rgba(0,0,0,.12);color:#fff;font-size:12px;line-height:1.5;text-align:center}
-#chatBody.wall-dark #messages .wx-time269{background:rgba(0,0,0,.35)}
+/*274 時間條淺灰:照真微信淺灰小條,不再深灰白字*/
+#messages .wx-time269{align-self:center;flex:none;margin:2px auto;padding:3px 10px;border-radius:6px;background:rgba(0,0,0,.05);color:#9a9a9a;font-size:12px;line-height:1.5;text-align:center}
+#chatBody.wall-dark #messages .wx-time269{background:rgba(255,255,255,.14);color:#e8e8e8}
 </style>
 </head>
 <body class="locked"><div id="iosTopEdge" aria-hidden="true"></div>
@@ -5790,7 +5791,7 @@ prefetchPin();
  * 锁屏/密码盘不挡更新（刷新后仍是锁屏，无数据丢失）；只有解锁后正在打字才短暂延后。
  * 发版一起 bump：sw.js VERSION、L_SW_VER、meta l-version＋L_VERSION、L_MAIN_END。 */
 (function(){
-var L_VERSION='20261226-245',L_SW_VER=337;
+var L_VERSION='20261226-246',L_SW_VER=338;
 var checking=false,pendingVer=null,pendingForce=false,updTimer=null,regRef=null,lastCheck=0,reloading=false,composing=false,busySince=0;
 var bootAt=Date.now(),hiddenAt=0,returnUntil=0,userTouched=false,lastTouchAt=0;
 function autoUpd153(){try{return localStorage.getItem('auto_update_pref_v1')!=='0'}catch(e){return true}} /* -153 自動更新開關，預設開 */function markTouchedL(){userTouched=true;lastTouchAt=Date.now()}['pointerdown','touchstart','keydown','wheel','scroll'].forEach(function(ev){document.addEventListener(ev,markTouchedL,{capture:true,passive:true})});function canApplyL(force){try{if(!force){var _ae199=document.activeElement;
@@ -7758,6 +7759,7 @@ time12:true,
 showSec:false,
 showMin:true,
 showAmPm:false,
+timeStrip:true,
 themeMode:'system',
 fontSize:14,
 replyAnim:true,
@@ -8431,7 +8433,8 @@ function freeInsert(pg,it){
 function freeFind(k){for(let pg=0;pg<__free.pages.length;pg++){const it=__free.pages[pg].find(i=>i.k===k);if(it)return{pg,it}}return null}
 function freeNearestSpot(pg,o,avoid,origin){
  const cands=[];
- for(let y=0;y<=deskRows()-o.h;y++)for(let x=0;x<=4-o.w;x++){
+ const y0=(pg===0&&standeeOn()&&o.k.startsWith('app:'))?1:0,y1=(pg===0&&standeeOn()&&o.k.startsWith('app:'))?2:deskRows()-o.h;
+ for(let y=y0;y<=y1;y++)for(let x=0;x<=4-o.w;x++){
   const cand={...o,x,y};
   if(avoid&&freeOverlap(cand,avoid))continue;
   if(__free.pages[pg].some(q=>q!==o&&freeOverlap(cand,q)))continue;
@@ -8540,13 +8543,13 @@ sorted.forEach(it=>{try{
   const cu=iconGet(id);
   if(cu){g.textContent='';g.classList.add('custom');g.style.background='url("'+cu+'") center/cover no-repeat';try{const im=new Image();im.src=cu;if(im.decode)im.decode().catch(()=>{})}catch(e){}}
   b.append(g,APPS[id].n);
-  if(free){b.style.gridColumn=(it.x+1)+' / span 1';b.style.gridRow=(it.y+1)+' / span 1'}
+  b.style.gridColumn=(it.x+1)+' / span 1';b.style.gridRow=(it.y+1)+' / span 1'; /*274 第一頁也顯式格位:空位留得住,不再按順序壓緊*/
   grid.append(b);
  }else if(free||(pg===0&&(isWgKey(it.k)))){
   /* 第一页立绘开时小组件也要渲染（排在图标后，pager 长高容纳），不能只在自由页才建槽 */
   const w=document.createElement('div');w.className='free-item';w.dataset.free=it.k;
   if(free){w.style.gridColumn=(it.x+1)+' / span '+it.w;w.style.gridRow=(it.y+1)+' / span '+it.h}
-  else{w.style.gridColumn='span '+it.w;w.style.gridRow='span '+it.h}
+  else{w.style.gridColumn=(it.x+1)+' / span '+it.w;w.style.gridRow=(it.y+1)+' / span '+it.h}
   grid.append(w);
  }
 }catch(e){}});
@@ -8695,10 +8698,8 @@ function applyFreePos(){
  __free.pages.forEach((items,pg)=>{
   const grid=dragGrid(pg);if(!grid)return;
   if(pg===0&&standeeOn()){
-   [...items].filter(it=>it.k.startsWith('app:')).sort((a,b)=>a.y-b.y||a.x-b.x).forEach(it=>{
-    const el=grid.querySelector('[data-free="'+it.k+'"]');
-    if(el){el.style.gridColumn='';el.style.gridRow='';grid.append(el)}
-   });return;
+   items.forEach(it=>{const el=grid.querySelector('[data-free="'+it.k+'"]');
+    if(el){el.style.gridColumn=(it.x+1)+' / span '+it.w;el.style.gridRow=(it.y+1)+' / span '+it.h}});return;
   }
   items.forEach(it=>{const el=grid.querySelector('[data-free="'+it.k+'"]');
    if(el){el.style.gridColumn=(it.x+1)+' / span '+it.w;el.style.gridRow=(it.y+1)+' / span '+it.h}});
@@ -8724,7 +8725,7 @@ function planPreview(pg,tx,ty){
  /* 只算不改資料：被擠到的鄰居用 transform 預覽新位置，放不下的淡出（落下時去下一頁） */
  clearPreview();
  const f=dragItem();if(!f)return;
- const grid=dragGrid(pg);if(!grid||!grid.classList.contains('free'))return;
+ const grid=dragGrid(pg);if(!grid||(!grid.classList.contains('free')&&!(pg===0&&standeeOn())))return; /*274 第一頁也要佔位預覽*/
  const gr=grid.getBoundingClientRect();
  const cellW=(gr.width||390)/4,cellH=90; /* -78 實際行距80+10, 不用格高/行數(底部空白會讓落點永遠到不了最後一排) */
  const ph=document.createElement('div');ph.className='drag-ph';
@@ -8736,7 +8737,8 @@ function planPreview(pg,tx,ty){
  const occ=[target,...items.filter(o=>!displaced.includes(o))];
  displaced.forEach(o=>{
   let spot=null;const cands=[];
-  for(let yy=0;yy<=deskRows()-o.h;yy++)for(let xx=0;xx<=4-o.w;xx++){
+  const yy0=(pg===0&&standeeOn()&&o.k.startsWith('app:'))?1:0,yy1=(pg===0&&standeeOn()&&o.k.startsWith('app:'))?2:deskRows()-o.h;
+  for(let yy=yy0;yy<=yy1;yy++)for(let xx=0;xx<=4-o.w;xx++){
    const c={...o,x:xx,y:yy};
    if(!occ.some(q=>freeOverlap(c,q)))cands.push({x:xx,y:yy,d:Math.abs(xx-o.x)+Math.abs(yy-o.y),d0:(drag.origin&&drag.origin.pg===pg)?Math.abs(xx-drag.origin.x)+Math.abs(yy-drag.origin.y):99});
   }
@@ -8789,7 +8791,7 @@ function dragFrame(){
  if(pg===0&&standeeOn()){
   if(!f.it.k.startsWith('app:'))return;
   tx=Math.max(0,Math.min(3,Math.round((x-drag.gx-gr.left)/cellW)));
-  ty=Math.max(1,Math.min(2,Math.round((y-drag.gy-gr.top-12)/94)+1));
+  ty=Math.max(1,Math.min(2,2-Math.round((gr.bottom-86-(y-drag.gy))/88))); /*274 第一頁底部兩排:由底往上算落點*/
  }else{
   if(!grid.classList.contains('free'))return;
   const cellH=90; /* -78 實際行距 */
@@ -10160,7 +10162,7 @@ addMsg(x,opts);
   不是每條都有;尊重微信設定裡的時間顯示開關(時分/時分秒都關就不顯示)與12/24小時制。*/
 function wxStripLabel269(prev,ts){
  if(!ts)return '';
- try{var p=getWxPrefs();if(p.showMin===false&&p.showSec===false)return ''}catch(e){}
+ try{var p=getWxPrefs();if(p.timeStrip===false)return '';if(p.showMin===false&&p.showSec===false)return ''}catch(e){}
  var d=new Date(ts),now=new Date();
  function day(x){return x.getFullYear()+'-'+x.getMonth()+'-'+x.getDate()}
  var sameDay=prev&&day(new Date(prev))===day(d);
@@ -10171,19 +10173,29 @@ function wxStripLabel269(prev,ts){
  return (d.getFullYear()!==now.getFullYear()?d.getFullYear()+'年':'')+fmtTime(ts);
 }
 function wxStrips269(){
+ /*274 差異更新:舊版每次全刪再全插,發消息/重渲染就閃、還會時有時無。
+   現在按消息id複用已有時間條,只補缺的、刪不該有的、改文字,位置不動不閃。*/
  try{
   var box=$('messages');if(!box)return;
-  box.querySelectorAll('.wx-time269').forEach(function(e){e.remove()});
-  var prev=0;
+  var want={},prev=0;
   Array.prototype.slice.call(box.children).forEach(function(el){
-   if(!el.dataset||!el.dataset.id)return;
+   if(!el.dataset||!el.dataset.id||el.classList.contains('wx-time269'))return;
    var ts=Number(el.dataset.ts||0);if(!ts)return;
    var label=wxStripLabel269(prev,ts);
-   if(label){
-    var s=document.createElement('div');s.className='wx-time269';s.textContent=label;
-    box.insertBefore(s,el);
-   }
+   if(label)want[el.dataset.id]={el:el,label:label};
    prev=ts;
+  });
+  var have={};
+  box.querySelectorAll('.wx-time269').forEach(function(s){
+   var k=s.dataset&&s.dataset.for;
+   if(k&&want[k]&&!have[k]){have[k]=s;if(s.textContent!==want[k].label)s.textContent=want[k].label;
+    if(s.nextSibling!==want[k].el)box.insertBefore(s,want[k].el);}
+   else s.remove();
+  });
+  Object.keys(want).forEach(function(k){
+   if(have[k])return;
+   var s=document.createElement('div');s.className='wx-time269';s.dataset.for=k;
+   s.textContent=want[k].label;box.insertBefore(s,want[k].el);
   });
  }catch(e){}
 }
@@ -14675,6 +14687,7 @@ r.append(m,sw);
 return r;
 };
 
+timeGroup.append(addSwitchRow('聊天时间条','间隔久了才显示一条置中时间',p.timeStrip!==false,v=>{p.timeStrip=v;saveWxPrefs(p);renderWechatSuite();renderLog()}));
 box.append(timeGroup);
 
 box.append(mel('div','wx-set-sec','深色模式'));
@@ -26001,7 +26014,7 @@ let taps=[];document.querySelector('.statusbar').addEventListener('click',()=>{c
 let shown=50;
 renderLog=function(){try{applyWxVisualPrefs()}catch(e){}const box=$('messages');box.replaceChildren();
 if(LOG.length>shown){const m=btn('查看更早的消息',()=>{shown+=60;const b=$('chatBody'),h=b.scrollHeight;renderLog();b.scrollTop=b.scrollHeight-h});m.style.cssText='display:block;margin:8px auto';box.append(m)}
-const f=document.createDocumentFragment();LOG.slice(-shown).forEach(x=>{try{f.append(renderMsg(x,false))}catch(e){const d=document.createElement('div');d.className='chat-sys';d.dataset.id=x&&x.id;d.textContent=String((x&&x.t)||'[消息]');f.append(d)}});const more=LOG.length>shown;box.append(f);wxApplyGrouping();scrollElToBottom($('chatBody'));
+const f=document.createDocumentFragment();LOG.slice(-shown).forEach(x=>{try{f.append(renderMsg(x,false))}catch(e){const d=document.createElement('div');d.className='chat-sys';d.dataset.id=x&&x.id;d.dataset.ts=(x&&x.ts)||0;d.textContent=String((x&&x.t)||'[消息]');f.append(d)}});const more=LOG.length>shown;box.append(f);wxStrips269();wxApplyGrouping();scrollElToBottom($('chatBody')); /*274 尾部renderLog覆寫漏時間條:全量渲染就消失、增量發送才回來=時有時無閃爍根因*/
 if(activeScreen==='wechatScreen'&&wxTab==='chats'&&!wxSubPage)renderWechatSuite()};
 renderLog();
 })();
@@ -53505,7 +53518,7 @@ setTimeout(function(){clearInterval(iv)},120000);
 }catch(e){}})();
 </script>
 
-<!--L_MAIN_END_20261226-245-->
+<!--L_MAIN_END_20261226-246-->
 
 <script type="text/plain" data-sy216="naFix205" id="naFix205">
 /*205 切后台回来绝不重新加载:进站后自动更新只出药丸,手动点才套用。
