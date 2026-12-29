@@ -2,7 +2,7 @@
 <html lang="zh-Hans">
 <head>
 <meta charset="utf-8">
-<meta name="l-version" content="20261226-224">
+<meta name="l-version" content="20261226-225">
 <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#7d8087">
@@ -4790,6 +4790,24 @@ textarea.cx-input{height:auto;min-height:42px;padding-top:10px;padding-bottom:10
 body:has(#naDM) #na_xhsNav,body:has(#naDM) #na_dyNav{display:none!important}
 </style>
 
+
+<style id="callTop251Css">
+/*251 來電全屏置頂:原 .full-call z30 且困在 .phone isolation 層內,
+  被公告/鎖屏/更新條等外層高 z 蓋住,APP 內只剩通知欄。*/
+#incomingCall,#fullCall{position:fixed!important;inset:0!important;z-index:2147483400!important}
+#incomingCall:not(.hidden),#fullCall:not(.hidden){display:flex!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important}
+#incomingCall.hidden,#fullCall.hidden{display:none!important}
+#incBanner{position:fixed!important;z-index:2147483401!important}
+#incBanner.hidden{display:none!important}
+</style>
+<script>/*251 把來電層搬到 body 最外層,脫離 .phone 隔離層,誰都蓋不住*/
+(function(){function lift(){try{['incBanner','incomingCall','fullCall'].forEach(function(id){
+ var el=document.getElementById(id);if(el&&el.parentNode!==document.body)document.body.appendChild(el);});}catch(e){}}
+window.__callTop251=lift;
+document.addEventListener('DOMContentLoaded',lift);window.addEventListener('load',lift);
+try{new MutationObserver(function(){lift()}).observe(document.documentElement,{childList:true,subtree:true})}catch(e){}
+setInterval(lift,1000);})();
+</script>
 </head>
 <body class="locked"><div id="iosTopEdge" aria-hidden="true"></div>
 <!-- 锁屏 -->
@@ -4913,7 +4931,7 @@ prefetchPin();
  * 锁屏/密码盘不挡更新（刷新后仍是锁屏，无数据丢失）；只有解锁后正在打字才短暂延后。
  * 发版一起 bump：sw.js VERSION、L_SW_VER、meta l-version＋L_VERSION、L_MAIN_END。 */
 (function(){
-var L_VERSION='20261226-224',L_SW_VER=316;
+var L_VERSION='20261226-225',L_SW_VER=317;
 var checking=false,pendingVer=null,pendingForce=false,updTimer=null,regRef=null,lastCheck=0,reloading=false,composing=false,busySince=0;
 var bootAt=Date.now(),hiddenAt=0,returnUntil=0,userTouched=false,lastTouchAt=0;
 function autoUpd153(){try{return localStorage.getItem('auto_update_pref_v1')!=='0'}catch(e){return true}} /* -153 自動更新開關，預設開 */function markTouchedL(){userTouched=true;lastTouchAt=Date.now()}['pointerdown','touchstart','keydown','wheel','scroll'].forEach(function(ev){document.addEventListener(ev,markTouchedL,{capture:true,passive:true})});function canApplyL(force){try{if(!force){var _ae199=document.activeElement;
@@ -52327,7 +52345,7 @@ setTimeout(function(){clearInterval(iv)},120000);
 }catch(e){}})();
 </script>
 
-<!--L_MAIN_END_20261226-224-->
+<!--L_MAIN_END_20261226-225-->
 
 <script type="text/plain" data-sy216="naFix205" id="naFix205">
 /*205 切后台回来绝不重新加载:进站后自动更新只出药丸,手动点才套用。
