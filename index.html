@@ -2,7 +2,7 @@
 <html lang="zh-Hans">
 <head>
 <meta charset="utf-8">
-<meta name="l-version" content="20261226-235">
+<meta name="l-version" content="20261226-236">
 <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#7d8087">
@@ -5540,7 +5540,7 @@ prefetchPin();
  * 锁屏/密码盘不挡更新（刷新后仍是锁屏，无数据丢失）；只有解锁后正在打字才短暂延后。
  * 发版一起 bump：sw.js VERSION、L_SW_VER、meta l-version＋L_VERSION、L_MAIN_END。 */
 (function(){
-var L_VERSION='20261226-235',L_SW_VER=327;
+var L_VERSION='20261226-236',L_SW_VER=328;
 var checking=false,pendingVer=null,pendingForce=false,updTimer=null,regRef=null,lastCheck=0,reloading=false,composing=false,busySince=0;
 var bootAt=Date.now(),hiddenAt=0,returnUntil=0,userTouched=false,lastTouchAt=0;
 function autoUpd153(){try{return localStorage.getItem('auto_update_pref_v1')!=='0'}catch(e){return true}} /* -153 自動更新開關，預設開 */function markTouchedL(){userTouched=true;lastTouchAt=Date.now()}['pointerdown','touchstart','keydown','wheel','scroll'].forEach(function(ev){document.addEventListener(ev,markTouchedL,{capture:true,passive:true})});function canApplyL(force){try{if(!force){var _ae199=document.activeElement;
@@ -43779,7 +43779,7 @@ setInterval(function(){try{
  var cur=(typeof activeScreen!=='undefined')?activeScreen:null;
  if(!cur||cur==='homeScreen'||cur==='lockScreen')return;
  var act=document.querySelector('.screen.active');
- if(act&&act.id===cur)return;
+ if(act)return; /*263 有畫面顯示就不踢人回主頁*/
  var el=document.getElementById(cur);
  if(el&&typeof setScreen==='function')setScreen(cur);
  else if(typeof setScreen==='function')setScreen('homeScreen');
@@ -53076,7 +53076,7 @@ setTimeout(function(){clearInterval(iv)},120000);
 }catch(e){}})();
 </script>
 
-<!--L_MAIN_END_20261226-235-->
+<!--L_MAIN_END_20261226-236-->
 
 <script type="text/plain" data-sy216="naFix205" id="naFix205">
 /*205 切后台回来绝不重新加载:进站后自动更新只出药丸,手动点才套用。
@@ -53709,6 +53709,60 @@ document.addEventListener('pointerdown',function(e){
  }
 },true);
 window.__kb259={isIOS:true,kbUp:kbUp};
+}catch(e){}})();
+</script>
+
+<style id="pg263Css">
+/* -263 桌面一頁一頁吸附:頁寬=容器寬,不重疊不停半頁 */
+#pager{scroll-snap-type:x mandatory!important;overflow-x:auto!important;overflow-y:hidden!important}
+#pager>.page{flex:0 0 100%!important;width:100%!important;min-width:100%!important;max-width:100%!important;box-sizing:border-box!important;scroll-snap-align:start!important;scroll-snap-stop:always!important}
+#pager.dragging{scroll-snap-type:none!important}
+</style>
+<script id="pg263">
+(function(){try{
+/* -263 一起看 iframe 吃掉 touchend 後 dragging/desk-dragging 殘留,
+   snap 被關停半頁兩頁重疊;發消息被邊緣右滑/自救 interval 踢回主頁。
+   修:無觸摸時清殘留並吸附最近頁;打字中禁邊緣返回。 */
+var touching=0,lastTouchEnd=0;
+function pager(){return document.getElementById('pager')}
+function snapHome(){
+  var pg=pager();if(!pg||!pg.clientWidth)return;
+  var hs=document.getElementById('homeScreen');
+  if(!hs||!hs.classList.contains('active'))return;
+  var w=pg.clientWidth,target=Math.round(pg.scrollLeft/w)*w;
+  if(Math.abs(pg.scrollLeft-target)>2){
+    try{pg.scrollTo({left:target,behavior:'smooth'})}catch(e){pg.scrollLeft=target}
+    setTimeout(function(){if(!touching&&Math.abs(pg.scrollLeft-target)>2)pg.scrollLeft=target},420);
+  }
+}
+function unstick(){
+  if(touching>0)return;
+  var pg=pager(),hs=document.getElementById('homeScreen'),changed=false;
+  if(pg&&pg.classList.contains('dragging')){pg.classList.remove('dragging');changed=true}
+  if(hs&&hs.classList.contains('desk-dragging')&&!(typeof drag!=='undefined'&&drag)){
+    hs.classList.remove('desk-dragging');changed=true;
+  }
+  if(changed)snapHome();
+}
+document.addEventListener('touchstart',function(e){touching=e.touches?e.touches.length:1},{passive:true,capture:true});
+function end(e){touching=e.touches?e.touches.length:0;lastTouchEnd=Date.now();setTimeout(unstick,60);setTimeout(snapHome,260)}
+document.addEventListener('touchend',end,{passive:true,capture:true});
+document.addEventListener('touchcancel',end,{passive:true,capture:true});
+window.addEventListener('blur',function(){touching=0;unstick()});
+document.addEventListener('visibilitychange',function(){if(!document.hidden){touching=0;setTimeout(unstick,120)}});
+/* 殘留看門狗:沒在摸卻掛著 dragging 超過一輪就清(不掃 DOM,只查兩個 class) */
+setInterval(function(){if(!touching&&Date.now()-lastTouchEnd>900)unstick()},1500);
+/* 打字/發消息中:左邊緣右滑不觸發返回,不把人踹回主頁 */
+document.addEventListener('touchstart',function(e){
+  try{
+    var ae=document.activeElement;
+    if(ae&&/INPUT|TEXTAREA/.test(ae.tagName||'')){
+      var ind=document.getElementById('edgeBackIndicator');
+      if(ind){ind.style.opacity='0';ind.style.transform='translate3d(-100%,-50%,0)'}
+    }
+  }catch(_){}
+},{passive:true,capture:true});
+window.__pg263={unstick:unstick,snapHome:snapHome};
 }catch(e){}})();
 </script>
 </body>
