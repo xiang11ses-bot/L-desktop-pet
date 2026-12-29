@@ -2,7 +2,7 @@
 <html lang="zh-Hans">
 <head>
 <meta charset="utf-8">
-<meta name="l-version" content="20261226-229">
+<meta name="l-version" content="20261226-230">
 <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#7d8087">
@@ -5533,7 +5533,7 @@ prefetchPin();
  * 锁屏/密码盘不挡更新（刷新后仍是锁屏，无数据丢失）；只有解锁后正在打字才短暂延后。
  * 发版一起 bump：sw.js VERSION、L_SW_VER、meta l-version＋L_VERSION、L_MAIN_END。 */
 (function(){
-var L_VERSION='20261226-229',L_SW_VER=321;
+var L_VERSION='20261226-230',L_SW_VER=322;
 var checking=false,pendingVer=null,pendingForce=false,updTimer=null,regRef=null,lastCheck=0,reloading=false,composing=false,busySince=0;
 var bootAt=Date.now(),hiddenAt=0,returnUntil=0,userTouched=false,lastTouchAt=0;
 function autoUpd153(){try{return localStorage.getItem('auto_update_pref_v1')!=='0'}catch(e){return true}} /* -153 自動更新開關，預設開 */function markTouchedL(){userTouched=true;lastTouchAt=Date.now()}['pointerdown','touchstart','keydown','wheel','scroll'].forEach(function(ev){document.addEventListener(ev,markTouchedL,{capture:true,passive:true})});function canApplyL(force){try{if(!force){var _ae199=document.activeElement;
@@ -5570,7 +5570,7 @@ function forceReload(v,hard){var url=location.pathname+'?v='+encodeURIComponent(
 try{location.replace(url)}catch(e){try{location.reload()}catch(_){}}}
 function doReload(v,baseCount){if(reloading)return;if(entered187L()){banner('新版本已下好',true,'upd'+v);return} /*187 硬擋非手動重載*/reloading=true;try{var __l=document.getElementById('lockScreen');if(__l&&__l.classList.contains('hidden'))sessionStorage.setItem('l_unlocked_at',String(Date.now()))}catch(e){}guardSave(v,(baseCount||0)+1);
 banner('发现新版本，正在更新…');
-saveDrafts('l_upd_drafts');setTimeout(function(){forceReload(v)},80);
+saveDrafts('l_upd_drafts');setTimeout(function(){forceReload(v,true)},80); /*230 自動更新帶lfresh拉新殼,不刷回舊快取*/
 setTimeout(function(){reloading=false;banner('更新还没刷过去',true)},9000)}
 var waitingVer=null,stallTimer=null;
 function callActiveL(){try{var d=JSON.parse(localStorage.getItem('l_call_active')||'null');if(d&&d.started)return true;var ids=['fullCall','videoCall','miniCall','incomingCall'];for(var i=0;i<ids.length;i++){var e=document.getElementById(ids[i]);if(e&&!e.classList.contains('hidden'))return true}}catch(e){}return false}
@@ -52997,7 +52997,7 @@ setTimeout(function(){clearInterval(iv)},120000);
 }catch(e){}})();
 </script>
 
-<!--L_MAIN_END_20261226-229-->
+<!--L_MAIN_END_20261226-230-->
 
 <script type="text/plain" data-sy216="naFix205" id="naFix205">
 /*205 切后台回来绝不重新加载:进站后自动更新只出药丸,手动点才套用。
