@@ -2,7 +2,7 @@
 <html lang="zh-Hans">
 <head>
 <meta charset="utf-8">
-<meta name="l-version" content="20261226-219">
+<meta name="l-version" content="20261226-220">
 <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#7d8087">
@@ -4913,7 +4913,7 @@ prefetchPin();
  * 锁屏/密码盘不挡更新（刷新后仍是锁屏，无数据丢失）；只有解锁后正在打字才短暂延后。
  * 发版一起 bump：sw.js VERSION、L_SW_VER、meta l-version＋L_VERSION、L_MAIN_END。 */
 (function(){
-var L_VERSION='20261226-219',L_SW_VER=311;
+var L_VERSION='20261226-220',L_SW_VER=312;
 var checking=false,pendingVer=null,pendingForce=false,updTimer=null,regRef=null,lastCheck=0,reloading=false,composing=false,busySince=0;
 var bootAt=Date.now(),hiddenAt=0,returnUntil=0,userTouched=false,lastTouchAt=0;
 function autoUpd153(){try{return localStorage.getItem('auto_update_pref_v1')!=='0'}catch(e){return true}} /* -153 自動更新開關，預設開 */function markTouchedL(){userTouched=true;lastTouchAt=Date.now()}['pointerdown','touchstart','keydown','wheel','scroll'].forEach(function(ev){document.addEventListener(ev,markTouchedL,{capture:true,passive:true})});function canApplyL(force){try{if(!force){var _ae199=document.activeElement;
@@ -52325,7 +52325,7 @@ setTimeout(function(){clearInterval(iv)},120000);
 }catch(e){}})();
 </script>
 
-<!--L_MAIN_END_20261226-219-->
+<!--L_MAIN_END_20261226-220-->
 
 <script type="text/plain" data-sy216="naFix205" id="naFix205">
 /*205 切后台回来绝不重新加载:进站后自动更新只出药丸,手动点才套用。
@@ -52689,6 +52689,11 @@ window.__sy239={sync:fix};
 #cxInputBar.cx-input-dark #cxMicBtn{color:#fff!important}
 </style>
 <script>/*219 传讯麦克风照图二*/(function(){try{var b=document.getElementById('cxMicBtn');if(b)b.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg>'}catch(e){}})();</script>
+<style id="blockGlass220">
+/*220 拉黑每APP分开一点,玻璃气泡*/
+#na150BlockCard .na150b-row{display:flex!important;width:100%!important;align-items:center!important;gap:10px!important;margin:10px 0!important;padding:15px 18px!important;border-radius:18px!important;border:1px solid rgba(255,255,255,.75)!important;background:linear-gradient(118deg,rgba(255,255,255,.55),rgba(255,255,255,.28) 46%,rgba(255,255,255,.42))!important;backdrop-filter:blur(18px) saturate(1.6)!important;-webkit-backdrop-filter:blur(18px) saturate(1.6)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 6px 18px rgba(60,64,80,.10)!important;font-size:15px!important;color:#222!important;text-align:left!important;box-sizing:border-box!important}
+#na150BlockCard .na150b-row:active{transform:scale(.985)}
+</style>
 </body>
 
 </html>
