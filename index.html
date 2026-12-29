@@ -2,7 +2,7 @@
 <html lang="zh-Hans">
 <head>
 <meta charset="utf-8">
-<meta name="l-version" content="20261226-243">
+<meta name="l-version" content="20261226-244">
 <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#7d8087">
@@ -4794,14 +4794,17 @@ body:has(#naDM) #na_xhsNav,body:has(#naDM) #na_dyNav{display:none!important}
 <style id="callTop251Css">
 /*251 來電全屏置頂:原 .full-call z30 且困在 .phone isolation 層內,
   被公告/鎖屏/更新條等外層高 z 蓋住,APP 內只剩通知欄。*/
-#incomingCall,#fullCall{position:fixed!important;inset:0!important;z-index:2147483400!important}
+#incomingCall,#fullCall,#videoCall{position:fixed!important;inset:0!important;z-index:2147483400!important}
 #incomingCall:not(.hidden),#fullCall:not(.hidden){display:flex!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important}
-#incomingCall.hidden,#fullCall.hidden{display:none!important}
+#videoCall:not(.hidden){display:flex!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important}
+#incomingCall.hidden,#fullCall.hidden,#videoCall.hidden{display:none!important}
+#videoCall .vc-input{position:relative;z-index:5;pointer-events:auto}
+#videoCall #vcInput{pointer-events:auto;touch-action:manipulation;font-size:16px}
 #incBanner{position:fixed!important;z-index:2147483401!important}
 #incBanner.hidden{display:none!important}
 </style>
 <script>/*251 把來電層搬到 body 最外層,脫離 .phone 隔離層,誰都蓋不住*/
-(function(){function lift(){try{['incBanner','incomingCall','fullCall'].forEach(function(id){
+(function(){function lift(){try{['incBanner','incomingCall','fullCall','videoCall','miniCall'].forEach(function(id){
  var el=document.getElementById(id);if(el&&el.parentNode!==document.body)document.body.appendChild(el);});}catch(e){}}
 window.__callTop251=lift;
 document.addEventListener('DOMContentLoaded',lift);window.addEventListener('load',lift);
@@ -5787,7 +5790,7 @@ prefetchPin();
  * 锁屏/密码盘不挡更新（刷新后仍是锁屏，无数据丢失）；只有解锁后正在打字才短暂延后。
  * 发版一起 bump：sw.js VERSION、L_SW_VER、meta l-version＋L_VERSION、L_MAIN_END。 */
 (function(){
-var L_VERSION='20261226-243',L_SW_VER=335;
+var L_VERSION='20261226-244',L_SW_VER=336;
 var checking=false,pendingVer=null,pendingForce=false,updTimer=null,regRef=null,lastCheck=0,reloading=false,composing=false,busySince=0;
 var bootAt=Date.now(),hiddenAt=0,returnUntil=0,userTouched=false,lastTouchAt=0;
 function autoUpd153(){try{return localStorage.getItem('auto_update_pref_v1')!=='0'}catch(e){return true}} /* -153 自動更新開關，預設開 */function markTouchedL(){userTouched=true;lastTouchAt=Date.now()}['pointerdown','touchstart','keydown','wheel','scroll'].forEach(function(ev){document.addEventListener(ev,markTouchedL,{capture:true,passive:true})});function canApplyL(force){try{if(!force){var _ae199=document.activeElement;
@@ -10876,11 +10879,18 @@ callTimer=setInterval(tick,1000);
 }
 
 function pickPortrait(){
-const list=portPool();
+const list=portPool().filter(Boolean);
 const pool=list.length>1?list.filter(v=>v!==lastPortrait):list;
-const src=pick(pool);
+const src=pick(pool.length?pool:[DEF_AV]);
 lastPortrait=src;
-setImg($('vcPortrait'),src);
+const img=$('vcPortrait');if(!img)return;
+img.removeAttribute('loading');
+const chain=[src,DEF_AV].filter((v,i,a)=>v&&a.indexOf(v)===i);
+let ci=0;
+img.style.visibility='visible';img.style.opacity='1';
+img.onerror=()=>{ci++;if(ci<chain.length)img.src=chain[ci];else img.onerror=null};
+img.src=chain[0];
+if(!PORT.length&&typeof loadPortraits==='function'){loadPortraits().then(()=>{if(callState==='active'&&callKind==='video'&&!$('videoCall').classList.contains('hidden')&&PORT.length)pickPortrait()}).catch(()=>{})}
 }
 function addVc(who,text,typing){
 const box=$(who==='me'?'vcMeMsgs':'vcPetMsgs');
@@ -10898,12 +10908,15 @@ pickPortrait();
 $('vcPetMsgs').replaceChildren();
 $('vcMeMsgs').replaceChildren();
 $('vcInput').value='';
+}else{
+const _vp=$('vcPortrait');if(!_vp||!_vp.getAttribute('src')||_vp.naturalWidth===0)pickPortrait();
+}
 setVcInput(callState==='active');
 $('vcClock').textContent=currentCallClockText();
-}else{
-$('vcClock').textContent=currentCallClockText();
-}
 showOverlay('videoCall',true);
+/*272 小窗無條件先顯示(鏡頭關也顯示已關狀態),不再等startCam成功才出現*/
+$('vcSelf').classList.remove('hidden');$('vcCamBtns').classList.remove('hidden');
+if(!camOn){$('vcSelfOff').classList.remove('hidden');$('vcSelfOff').textContent='镜头已关';$('vcCamToggle').textContent='开镜头'}
 if(callState==='active')startCam();
 }
 function vcSend(){
@@ -10926,16 +10939,18 @@ try{$('vcInput').addEventListener('keydown',e=>{if(e.key==='Enter')vcSend()});
 
 let camStream=null,camFacing='user',camOn=true,camStarting=false;
 async function startCam(){
-if(camStream||camStarting||!camOn)return;
+if(!camOn){$('vcSelf').classList.remove('hidden');$('vcCamBtns').classList.remove('hidden');$('vcSelfOff').classList.remove('hidden');$('vcSelfOff').textContent='镜头已关';$('vcCamToggle').textContent='开镜头';return}
+if(camStream){$('vcSelf').classList.remove('hidden');$('vcCamBtns').classList.remove('hidden');return}
+if(camStarting)return;
 if(callState!=='active'||callKind!=='video'||$('videoCall').classList.contains('hidden'))return;
 if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){toast('这个浏览器开不了镜头，先用立绘通话');return}
 camStarting=true;
 try{
 camStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:camFacing},audio:false});
-if(callState!=='active'||callKind!=='video'||$('videoCall').classList.contains('hidden')||!camOn){stopCam();return}
+if(callState!=='active'||callKind!=='video'||$('videoCall').classList.contains('hidden')||!camOn){stopCam();camStarting=false;return}
 const v=$('vcSelfVideo');v.srcObject=camStream;$('vcSelf').classList.toggle('back',camFacing!=='user');$('vcSelf').classList.remove('hidden');$('vcCamBtns').classList.remove('hidden');$('vcSelfOff').classList.add('hidden');$('vcCamToggle').textContent='关镜头';
 try{await v.play()}catch(e){}
-}catch(e){camStream=null;$('vcSelf').classList.remove('hidden');$('vcCamBtns').classList.remove('hidden');$('vcSelfOff').classList.remove('hidden');$('vcSelfOff').textContent='镜头未允许';$('vcCamToggle').textContent='开镜头';toast('镜头没开成：去系统设置允许相机，通话照常')}
+}catch(e){camStream=null;camStarting=false;$('vcSelf').classList.remove('hidden');$('vcCamBtns').classList.remove('hidden');$('vcSelfOff').classList.remove('hidden');$('vcSelfOff').textContent='镜头未允许';$('vcCamToggle').textContent='开镜头';toast('镜头没开成：去系统设置允许相机，通话照常')}
 camStarting=false;
 }
 function stopCam(){try{if(camStream)camStream.getTracks().forEach(t=>t.stop())}catch(e){}camStream=null;try{$('vcSelfVideo').srcObject=null}catch(e){}}
@@ -53385,7 +53400,7 @@ setTimeout(function(){clearInterval(iv)},120000);
 }catch(e){}})();
 </script>
 
-<!--L_MAIN_END_20261226-243-->
+<!--L_MAIN_END_20261226-244-->
 
 <script type="text/plain" data-sy216="naFix205" id="naFix205">
 /*205 切后台回来绝不重新加载:进站后自动更新只出药丸,手动点才套用。
