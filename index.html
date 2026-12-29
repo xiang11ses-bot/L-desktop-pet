@@ -2,7 +2,7 @@
 <html lang="zh-Hans">
 <head>
 <meta charset="utf-8">
-<meta name="l-version" content="20261226-240">
+<meta name="l-version" content="20261226-241">
 <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#7d8087">
@@ -580,7 +580,7 @@ window.__na154={uiVisible:uiVisible,ensureUI:ensureUI,
    if(added>0&&Date.now()-t0<30000&&!window.__syEntered175&&!window.__appReady){try{ /*176*/
      if(!sessionStorage.getItem('sy_tail165_reloaded')){
        sessionStorage.setItem('sy_tail165_reloaded','1');
-       setTimeout(function(){try{location.reload()}catch(e){}},600);
+       setTimeout(function(){try{location.reload()}catch(e){}},1500);
      }}catch(e){}}
  }catch(e){}}
  var NONCHAT={qsvEdit:1,surveyScreen:1,settingsScreen:1,homeScreen:1};
@@ -5751,7 +5751,7 @@ prefetchPin();
  * 锁屏/密码盘不挡更新（刷新后仍是锁屏，无数据丢失）；只有解锁后正在打字才短暂延后。
  * 发版一起 bump：sw.js VERSION、L_SW_VER、meta l-version＋L_VERSION、L_MAIN_END。 */
 (function(){
-var L_VERSION='20261226-240',L_SW_VER=332;
+var L_VERSION='20261226-241',L_SW_VER=333;
 var checking=false,pendingVer=null,pendingForce=false,updTimer=null,regRef=null,lastCheck=0,reloading=false,composing=false,busySince=0;
 var bootAt=Date.now(),hiddenAt=0,returnUntil=0,userTouched=false,lastTouchAt=0;
 function autoUpd153(){try{return localStorage.getItem('auto_update_pref_v1')!=='0'}catch(e){return true}} /* -153 自動更新開關，預設開 */function markTouchedL(){userTouched=true;lastTouchAt=Date.now()}['pointerdown','touchstart','keydown','wheel','scroll'].forEach(function(ev){document.addEventListener(ev,markTouchedL,{capture:true,passive:true})});function canApplyL(force){try{if(!force){var _ae199=document.activeElement;
@@ -38505,10 +38505,11 @@ window.na_openDM=function(app,cid){
  d.style.cssText='position:absolute;inset:0;z-index:2147483000;background:#fff;display:flex;flex-direction:column;font-family:"Noto Sans SC",sans-serif';
  var rows='';
  if(!list.length)rows+='<p style="color:#aaa;text-align:center;font-size:13px;margin-top:26px">还没有私信，你先说一句</p>';
- rows+=list.map(function(m,i){
+ var dmStart241=Math.max(0,list.length-80);if(dmStart241)rows+='<p style="color:#aaa;text-align:center;font-size:12px;margin:4px 0">更早的消息已收起 · 共 '+list.length+' 条</p>';
+ rows+=list.slice(dmStart241).map(function(m,j){var i=dmStart241+j;
   var inner='';
   if(m.quote)inner+='<div class="na-dm-quote">'+esc(m.quote)+'</div>';
-  if(m.img)inner+='<img src="'+m.img+'" style="max-width:200px;max-height:240px;border-radius:12px;display:block">';
+  if(m.img)inner+='<img loading="lazy" decoding="async" src="'+m.img+'" style="max-width:200px;max-height:240px;border-radius:12px;display:block">';
   else if(m.audio)inner+='<button class="na-dm-audio" data-i="'+i+'" style="color:inherit;font-size:14px">▶ 语音 '+Math.max(1,Math.round(m.dur||1))+'″</button>';
   else if(m.loc)inner+='<div>📍 '+esc(m.loc)+'</div>';
   else inner+=esc(m.t||'');
@@ -40318,7 +40319,7 @@ document.addEventListener('contextmenu',function(e){
 },true);
 
 function patchAll(){try{patchCapsule()}catch(e){}try{patchNa()}catch(e){}try{patchAvHub()}catch(e){}}
-var t=null;function soon(){clearTimeout(t);t=setTimeout(patchAll,60)}
+var t=null;function soon(){clearTimeout(t);t=setTimeout(patchAll,350)}
 try{new MutationObserver(soon).observe(document.body,{childList:true,subtree:true})}catch(e){}
 document.addEventListener('click',function(){setTimeout(patchAll,80);setTimeout(patchAll,350)},true);
 setInterval(patchAll,2500);
@@ -40800,7 +40801,7 @@ function sync104(force){
  if(force||s!==lastSig){var first=lastSig===null;lastSig=s;if(!first)refreshStore()}
 }
 var deb=null;
-function queue(){if(deb)return;deb=setTimeout(function(){deb=null;sync104(false)},60)}
+function queue(){if(deb)return;deb=setTimeout(function(){deb=null;sync104(false)},350)}
 try{new MutationObserver(queue).observe(document.body,{childList:true,subtree:true})}catch(e){}
 setInterval(function(){sync104(false)},1500);
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){sync104(true)});
@@ -53315,7 +53316,7 @@ setTimeout(function(){clearInterval(iv)},120000);
 }catch(e){}})();
 </script>
 
-<!--L_MAIN_END_20261226-240-->
+<!--L_MAIN_END_20261226-241-->
 
 <script type="text/plain" data-sy216="naFix205" id="naFix205">
 /*205 切后台回来绝不重新加载:进站后自动更新只出药丸,手动点才套用。
@@ -53732,7 +53733,7 @@ function sync(){
   wv.classList.toggle('hidden',has);sd.classList.toggle('hidden',!has);
  }
 }
-setInterval(sync,400);sync();
+setInterval(sync,1200);sync();
 var lastTg={},openedAt=0;
 document.addEventListener('click',function(e){
  var t=e.target.closest&&e.target.closest('#moruDotsBtn,#moruMore,#moruPlusBtn');
@@ -53899,8 +53900,8 @@ function build(){
  syncSend();
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',build);else build();
-setTimeout(build,800);setTimeout(build,2500);setInterval(build,1500);
-try{new MutationObserver(function(){build()}).observe(document.body,{childList:true,subtree:true})}catch(e){}
+setTimeout(build,800);setTimeout(build,2500);setInterval(function(){var sc=document.getElementById('threadsScreen');if(sc&&sc.classList.contains('active'))build()},4000);
+try{var thT=0;new MutationObserver(function(){var sc=document.getElementById('threadsScreen');if(!sc||!sc.classList.contains('active')||thT)return;thT=setTimeout(function(){thT=0;build()},350)}).observe(document.body,{childList:true,subtree:true})}catch(e){}
 })();
 </script>
 <style>.pager .page .app-grid.free>.clip232{visibility:hidden!important;pointer-events:none!important}</style>
@@ -53908,8 +53909,8 @@ try{new MutationObserver(function(){build()}).observe(document.body,{childList:t
 (function(){function clip(){try{document.querySelectorAll('.pager .page .app-grid.free').forEach(function(g){var gb=g.getBoundingClientRect().bottom;if(!gb)return;[].forEach.call(g.children,function(el){var r=el.getBoundingClientRect();var partial=r.top<gb-4&&r.bottom>gb+2;el.classList.toggle('clip232',partial)})})}catch(e){}}
 var t=0;function sched(){if(t)return;t=requestAnimationFrame(function(){t=0;clip()})}
 window.__clip232=clip;document.addEventListener('DOMContentLoaded',sched);window.addEventListener('resize',sched);window.addEventListener('orientationchange',sched);
-try{new MutationObserver(sched).observe(document.documentElement,{childList:true,subtree:true})}catch(e){}
-setInterval(clip,1500);sched();setTimeout(sched,600);setTimeout(sched,2000)})();
+try{var clipT=0;new MutationObserver(function(){var hs=document.getElementById('homeScreen');if(!hs||!hs.classList.contains('active')||clipT)return;clipT=setTimeout(function(){clipT=0;sched()},300)}).observe(document.documentElement,{childList:true,subtree:true})}catch(e){}
+setInterval(function(){var hs=document.getElementById('homeScreen');if(hs&&hs.classList.contains('active'))clip()},4000);sched();setTimeout(sched,600);setTimeout(sched,2000)})();
 </script>
 
 <style id="sy256-css">
@@ -54702,6 +54703,295 @@ document.addEventListener('DOMContentLoaded',ensure);
 window.addEventListener('pageshow',ensure);
 })();
 </script>
+
+<style id="dy241Css">
+/*241 抖音私信長按選單照真圖:深灰大卡,上排七功能,下排表情反應,小箭頭指氣泡*/
+#dyMenu241{position:fixed;z-index:2147483600;background:#4b4b4d;border-radius:18px;color:#fff;
+ width:min(94vw,560px);padding:16px 10px 12px;box-shadow:0 14px 40px rgba(0,0,0,.28);box-sizing:border-box;
+ -webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#dyMenu241 .dy241-row{display:grid;grid-template-columns:repeat(7,1fr)}
+#dyMenu241 .dy241-act{background:none;border:0;color:#fff;display:flex;flex-direction:column;align-items:center;gap:7px;
+ padding:2px 0 4px;font-size:13px;cursor:pointer;font-family:inherit}
+#dyMenu241 .dy241-act svg{width:27px;height:27px;fill:none;stroke:#fff;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+#dyMenu241 .dy241-act:active{opacity:.65}
+#dyMenu241 .dy241-div{height:1px;background:rgba(255,255,255,.16);margin:10px 6px 8px}
+#dyMenu241 .dy241-react{display:grid;grid-template-columns:repeat(7,1fr);align-items:center}
+#dyMenu241 .dy241-emo{background:none;border:0;font-size:34px;line-height:1.25;padding:2px 0;cursor:pointer;text-align:center}
+#dyMenu241 .dy241-emo:active{transform:scale(1.18)}
+#dyMenu241 .dy241-more{width:34px;height:34px;margin:0 auto;border:2px solid rgba(255,255,255,.85);border-radius:50%;
+ background:none;color:#fff;display:grid;place-items:center;cursor:pointer;padding:0}
+#dyMenu241 .dy241-more svg{width:18px;height:18px;fill:none;stroke:#fff;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+#dyMenu241 .dy241-extra{display:none;grid-template-columns:repeat(7,1fr);margin-top:4px}
+#dyMenu241.open .dy241-extra{display:grid}
+#dyMenu241 .dy241-arrow{position:absolute;bottom:-7px;width:16px;height:16px;background:#4b4b4d;
+ transform:translateX(-50%) rotate(45deg);border-radius:3px}
+#dyMenu241.below .dy241-arrow{bottom:auto;top:-7px}
+.na-dm-bub .dy241-badge{position:absolute;bottom:-11px;right:2px;background:#fff;border-radius:999px;
+ font-size:14px;line-height:1;padding:2px 5px;box-shadow:0 1px 5px rgba(0,0,0,.16);z-index:2}
+#naDM[data-app="dy"] .na-dm-bub{position:relative}
+#naDM.dy241-multi .na-dm-bub{outline:2px solid transparent;outline-offset:2px}
+#naDM.dy241-multi .dy241-sel .na-dm-bub{outline-color:#2f6bff}
+#dyMulti241{position:fixed;left:12px;right:12px;bottom:calc(14px + env(safe-area-inset-bottom,0px));
+ z-index:2147483601;background:#161823;color:#fff;border-radius:16px;padding:12px 14px;
+ display:flex;align-items:center;gap:10px;box-shadow:0 12px 34px rgba(0,0,0,.3);font-size:14px}
+#dyMulti241 b{flex:1;font-weight:600}
+#dyMulti241 button{border:0;border-radius:999px;padding:9px 16px;font-size:14px;cursor:pointer;font-family:inherit}
+#dyMulti241 .dy241-del{background:#fe2c55;color:#fff;font-weight:700}
+#dyMulti241 .dy241-cancel{background:#2c2d38;color:#fff}
+#dyReport241{position:fixed;inset:0;z-index:2147483602;background:rgba(0,0,0,.45);display:flex;align-items:flex-end}
+#dyReport241 .dy241-sheet{background:#fff;width:100%;border-radius:18px 18px 0 0;padding:18px 16px calc(16px + env(safe-area-inset-bottom,0px));box-sizing:border-box}
+#dyReport241 h3{margin:0 0 6px;font-size:16px;color:#161823}
+#dyReport241 p{margin:0 0 12px;color:#999;font-size:12.5px}
+#dyReport241 .dy241-reason{display:block;width:100%;text-align:left;background:#f5f5f5;border:0;border-radius:12px;
+ padding:13px 14px;margin-top:8px;font-size:14.5px;color:#161823;cursor:pointer;font-family:inherit}
+</style>
+<script>/*241 抖音私信長按選單照圖 + 發送增量渲染(不再整頁重建) + 全站降卡*/
+(function(){
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function toast241(t){try{if(typeof toast==='function'){toast(t);return}}catch(e){}}
+function list241(){try{return na_soc().dyDM||[]}catch(e){return[]}}
+function save241(){try{if(typeof na_save==='function')na_save()}catch(e){}}
+function deferSave241(){setTimeout(save241,700)}
+function closeMenu241(){var m=document.getElementById('dyMenu241');if(m)m.remove()}
+var ICONS={
+ reply:'<svg viewBox="0 0 24 24"><path d="M9 5 4 10l5 5"/><path d="M4 10h9a7 7 0 0 1 7 7v2"/></svg>',
+ copy:'<svg viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>',
+ share:'<svg viewBox="0 0 24 24"><path d="M13 5l6 6-6 6"/><path d="M19 11H9a7 7 0 0 0-7 7v2"/></svg>',
+ multi:'<svg viewBox="0 0 24 24"><path d="M4 6h11M4 12h7M4 18h7"/><path d="m15 15 3 3 5-6"/></svg>',
+ del:'<svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg>',
+ report:'<svg viewBox="0 0 24 24"><path d="M12 3 2.5 20h19Z"/><path d="M12 10v5"/><circle cx="12" cy="17.6" r=".6" fill="#fff"/></svg>',
+ shop:'<svg viewBox="0 0 24 24"><path d="M8 4 4 7l2 3 2-1v11h8V9l2 1 2-3-4-3a4 4 0 0 1-8 0Z"/><path d="m17.5 14 .7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7Z"/></svg>'};
+var ACTS=[['reply','回复'],['copy','复制'],['share','分享'],['multi','多选'],['del','删除'],['report','举报'],['shop','装扮商城']];
+var EMOS=['🥳','😆','❤️','👍','😂','🐺'];
+var EXTRA=['🥺','😭','😍','🔥','🎉','👏','🙏','😴','🤔','😡','🥰','💤','⭐','🍑'];
+function msgText241(m){return m.t||(m.img?'[照片]':m.audio?'[语音]':m.loc?'[位置] '+m.loc:'')}
+function copy241(t){
+ function done(){toast241('已复制')}
+ if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(done,function(){fallback()});return}
+ fallback();
+ function fallback(){try{var ta=document.createElement('textarea');ta.value=t;ta.style.cssText='position:fixed;opacity:0';
+  document.body.appendChild(ta);ta.select();document.execCommand('copy');ta.remove();done()}catch(e){toast241('复制失败')}}
+}
+function reindex241(d){var list=list241();var bubs=d.querySelectorAll('#naDMBody .na-dm-bub');
+ /* 視窗渲染只剩最新80條:按尾部對齊重編號 */
+ var start=Math.max(0,list.length-bubs.length);
+ bubs.forEach(function(b,j){b.dataset.i=start+j})}
+function badge241(bub,m){
+ var old=bub.querySelector('.dy241-badge');if(old)old.remove();
+ if(m&&m.react){var s=document.createElement('span');s.className='dy241-badge';s.textContent=m.react;bub.appendChild(s)}
+}
+function paintBadges241(d){var list=list241();
+ d.querySelectorAll('#naDMBody .na-dm-bub').forEach(function(b){badge241(b,list[+b.dataset.i])})}
+function rowOf241(bub){var r=bub;while(r&&r.parentElement&&r.parentElement.id!=='naDMBody')r=r.parentElement;return r}
+function delete241(d,i){
+ var list=list241();if(i<0||i>=list.length)return;
+ list.splice(i,1);deferSave241();
+ var bub=d.querySelector('#naDMBody .na-dm-bub[data-i="'+i+'"]');
+ if(bub){var r=rowOf241(bub);if(r)r.remove()}
+ reindex241(d);toast241('已删除');
+}
+function multi241(d,i){
+ d.classList.add('dy241-multi');
+ var old=document.getElementById('dyMulti241');if(old)old.remove();
+ var bar=document.createElement('div');bar.id='dyMulti241';
+ bar.innerHTML='<b>已选 0 条</b><button class="dy241-cancel">取消</button><button class="dy241-del">删除</button>';
+ document.body.appendChild(bar);
+ function sel(){return [].slice.call(d.querySelectorAll('#naDMBody .dy241-sel .na-dm-bub'))}
+ function upd(){bar.querySelector('b').textContent='已选 '+sel().length+' 条'}
+ function pick(bub){var r=rowOf241(bub);if(r)r.classList.toggle('dy241-sel');upd()}
+ var first=d.querySelector('#naDMBody .na-dm-bub[data-i="'+i+'"]');if(first)pick(first);
+ function onClick(e){var bub=e.target.closest&&e.target.closest('#naDMBody .na-dm-bub');
+  if(bub){e.preventDefault();e.stopPropagation();pick(bub)}}
+ d.addEventListener('click',onClick,true);
+ function exit(){d.classList.remove('dy241-multi');d.removeEventListener('click',onClick,true);
+  d.querySelectorAll('.dy241-sel').forEach(function(r){r.classList.remove('dy241-sel')});bar.remove()}
+ bar.querySelector('.dy241-cancel').onclick=exit;
+ bar.querySelector('.dy241-del').onclick=function(){
+  var idx=sel().map(function(b){return +b.dataset.i}).sort(function(a,b){return b-a});
+  if(!idx.length){toast241('先选要删除的消息');return}
+  var list=list241();
+  idx.forEach(function(j){list.splice(j,1)});
+  sel().forEach(function(b){var r=rowOf241(b);if(r)r.remove()});
+  reindex241(d);deferSave241();exit();toast241('已删除 '+idx.length+' 条');
+ };
+}
+function report241(i){
+ var old=document.getElementById('dyReport241');if(old)old.remove();
+ var w=document.createElement('div');w.id='dyReport241';
+ w.innerHTML='<div class="dy241-sheet"><h3>举报这条消息</h3><p>选择举报原因</p>'
+  +['骚扰辱骂','广告营销','不实信息','其他'].map(function(r){
+    return '<button class="dy241-reason">'+r+'</button>'}).join('')
+  +'<button class="dy241-reason" data-cancel="1" style="text-align:center;color:#999">取消</button></div>';
+ document.body.appendChild(w);
+ w.onclick=function(e){if(e.target===w)w.remove()};
+ w.querySelectorAll('.dy241-reason').forEach(function(b){b.onclick=function(){
+  if(b.dataset.cancel){w.remove();return}
+  var m=list241()[i];if(m){m.reported=b.textContent;deferSave241()}
+  w.remove();toast241('已举报 · '+b.textContent);
+ }});
+}
+function act241(d,act,i,bub){
+ var m=list241()[i];if(!m&&act!=='shop')return;
+ if(act==='reply'){
+  var q=d.querySelector('#naDMQuote'),inp=d.querySelector('#naDMInp');
+  if(q){q.style.display='flex';q.querySelector('span').textContent='引用：'+msgText241(m)}
+  window.__dyQuote241=msgText241(m);
+  if(inp)inp.focus();
+ }else if(act==='copy'){copy241(msgText241(m))}
+ else if(act==='share'){
+  var t=msgText241(m);
+  if(navigator.share){navigator.share({text:t}).catch(function(){})}
+  else copy241(t);
+ }else if(act==='multi'){multi241(d,i)}
+ else if(act==='del'){delete241(d,i)}
+ else if(act==='report'){report241(i)}
+ else if(act==='shop'){
+  var dm=document.getElementById('naDM');if(dm)dm.remove();
+  try{if(window.NA&&typeof na_char==='function'){NA.open('store',na_char().id);return}}catch(e){}
+  toast241('装扮商城在桌面 App Store 里');
+ }
+}
+function showMenu241(d,bub){
+ closeMenu241();
+ var i=+bub.dataset.i,m=list241()[i];if(!m)return;
+ var menu=document.createElement('div');menu.id='dyMenu241';
+ menu.innerHTML='<div class="dy241-row">'
+  +ACTS.map(function(a){return '<button class="dy241-act" data-act="'+a[0]+'">'+ICONS[a[0]]+'<span>'+a[1]+'</span></button>'}).join('')
+  +'</div><div class="dy241-div"></div><div class="dy241-react">'
+  +EMOS.map(function(e){return '<button class="dy241-emo" data-emo="'+e+'">'+e+'</button>'}).join('')
+  +'<button class="dy241-more" aria-label="更多表情"><svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></button></div>'
+  +'<div class="dy241-extra">'
+  +EXTRA.map(function(e){return '<button class="dy241-emo" data-emo="'+e+'">'+e+'</button>'}).join('')
+  +'</div><span class="dy241-arrow"></span>';
+ document.body.appendChild(menu);
+ var r=bub.getBoundingClientRect(),mw=menu.offsetWidth,mh=menu.offsetHeight;
+ var left=Math.max(8,Math.min(r.left+r.width/2-mw/2,window.innerWidth-mw-8));
+ var top=r.top-mh-14,below=false;
+ if(top<70){top=r.bottom+14;below=true;menu.classList.add('below')}
+ menu.style.left=left+'px';menu.style.top=top+'px';
+ var arrow=menu.querySelector('.dy241-arrow');
+ arrow.style.left=Math.max(24,Math.min(r.left+r.width/2-left,mw-24))+'px';
+ menu.querySelectorAll('.dy241-act').forEach(function(b){b.onclick=function(){
+  var a=b.dataset.act;closeMenu241();act241(d,a,i,bub)}});
+ menu.querySelectorAll('.dy241-emo').forEach(function(b){b.onclick=function(){
+  var mm=list241()[i];if(mm){mm.react=(mm.react===b.dataset.emo?'':b.dataset.emo);deferSave241();badge241(bub,mm)}
+  closeMenu241();
+ }});
+ menu.querySelector('.dy241-more').onclick=function(){menu.classList.toggle('open');
+  var r2=bub.getBoundingClientRect();
+  if(!below)menu.style.top=Math.max(70,r2.top-menu.offsetHeight-14)+'px'};
+}
+document.addEventListener('contextmenu',function(e){
+ var d=document.getElementById('naDM');
+ if(!d||d.dataset.app!=='dy')return;
+ var bub=e.target.closest&&e.target.closest('#naDMBody .na-dm-bub');
+ if(!bub)return;
+ e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
+ showMenu241(d,bub);
+},true);
+var pressT=null,pressBub=null;
+document.addEventListener('touchstart',function(e){
+ var d=document.getElementById('naDM');
+ if(!d||d.dataset.app!=='dy')return;
+ var bub=e.target.closest&&e.target.closest('#naDMBody .na-dm-bub');
+ if(!bub)return;
+ pressBub=bub;
+ pressT=setTimeout(function(){pressT=null;showMenu241(d,bub)},450);
+},{passive:true,capture:true});
+['touchend','touchmove','touchcancel'].forEach(function(ev){
+ document.addEventListener(ev,function(){if(pressT){clearTimeout(pressT);pressT=null}},{passive:true,capture:true})});
+document.addEventListener('click',function(e){
+ var menu=document.getElementById('dyMenu241');
+ if(menu&&!menu.contains(e.target))closeMenu241();
+},true);
+
+/* ---- 發送增量:只 append 一行,不再 na_openDM 整頁重建(歷史/頭像/面板全重畫=卡) ---- */
+function appendRow241(d,app,m,i){
+ var body=d.querySelector('#naDMBody');if(!body)return null;
+ var empty=body.querySelector('p');if(empty&&/还没有私信/.test(empty.textContent))empty.remove();
+ var inner='';
+ if(m.quote){var qn='他';try{qn=na_char().name||qn}catch(e){}inner+='<div class="na103-quote">'+esc(qn+'：'+m.quote)+'</div>'}
+ if(m.img)inner+='<img loading="lazy" decoding="async" src="'+m.img+'" style="max-width:200px;max-height:240px;border-radius:12px;display:block">';
+ else if(m.audio)inner+='<button class="na-dm-audio" data-i="'+i+'" style="color:inherit;font-size:14px">▶ 语音 '+Math.max(1,Math.round(m.dur||1))+'″</button>';
+ else if(m.loc)inner+='<div>📍 '+esc(m.loc)+'</div>';
+ else inner+=esc(m.t||'');
+ var row=document.createElement('div');
+ row.className=m.me?'na103-me':'na103-him';
+ row.style.cssText='display:flex;'+(m.me?'justify-content:flex-end;':'')+'align-items:flex-start;gap:9px;width:100%';
+ var bubHtml='<div class="na-dm-bub" data-i="'+i+'" style="width:fit-content;max-width:min(72vw,420px);white-space:pre-wrap;overflow-wrap:break-word;background:'+(m.me?'#2f6bff':'#fff')+';color:'+(m.me?'#fff':'#161823')+';padding:8px 12px;border-radius:11px;font-size:15px;line-height:1.4;word-break:break-word;-webkit-user-select:none;user-select:none;position:relative">'+inner+'</div>';
+ var avMe='',avHim='';
+ try{avMe=na_av('a-me','我',36)}catch(e){}
+ try{avHim='<button class="na-dm-ava" aria-label="他的主页" style="padding:0">'+na_avaHtml(na_char(),36)+'</button>'}catch(e){}
+ if(m.me)row.innerHTML='<div class="na103-col">'+bubHtml+'</div>'+avMe;
+ else row.innerHTML=avHim+'<div class="na103-col">'+bubHtml+'</div>';
+ body.appendChild(row);
+ var bub=row.querySelector('.na-dm-bub');badge241(bub,m);
+ body.scrollTop=body.scrollHeight;
+ return row;
+}
+function install241(){
+if(window.__dy241Installed)return true;
+if(typeof window.na_sendDM!=='function'||typeof window.na_openDM!=='function'||typeof window.na_dmReplyLater!=='function')return false;
+window.__dy241Installed=1;
+var origSend241=window.na_sendDM;
+window.na_sendDM=function(app){
+ if(app!=='dy'){return origSend241(app)}
+ var d=document.getElementById('naDM'),inp=document.getElementById('naDMInp');
+ if(!d||!inp)return origSend241(app);
+ var t=inp.value.trim();if(!t)return;
+ inp.value=''; /* 先清空,立刻有反應 */
+ var m={me:1,t:t,read:false};
+ if(window.__dyQuote241){m.quote=window.__dyQuote241;window.__dyQuote241=null;
+  var q=d.querySelector('#naDMQuote');if(q)q.style.display='none'}
+ var list=list241();list.push(m);
+ appendRow241(d,app,m,list.length-1);
+ deferSave241();
+ setTimeout(function(){m.read=true;deferSave241()},900);
+ if(window.na_dmReplyLater)na_dmReplyLater(app);
+};
+/* 他回覆也增量 append,不整頁重建 */
+var origReply241=window.na_dmReplyLater;
+if(origReply241)window.na_dmReplyLater=function(app){
+ if(app!=='dy')return origReply241(app);
+ var c=null;try{c=na_dmCfg(app)}catch(e){}
+ if(!c)c={delayMin:3,delayMax:12,prob:85,burst:2};
+ if(Math.random()*100>=(+c.prob||0))return;
+ if(window.__na118Typing)__na118Typing(app,true);
+ var lo=Math.max(0,+c.delayMin||0),hi=Math.max(lo,+c.delayMax||lo);
+ var wait=(lo+Math.random()*(hi-lo))*1000;
+ setTimeout(function(){
+  var n=1+Math.floor(Math.random()*Math.max(1,+c.burst||1)),sent=0;
+  (function next(){
+   if(sent>=n){if(window.__na118Typing)__na118Typing(app,false);return}
+   var card='';try{card=na_card()}catch(e){}
+   if(!card){if(window.__na118Typing)__na118Typing(app,false);return}
+   var list=list241(),m={me:0,t:card};list.push(m);sent++;
+   var d=document.getElementById('naDM');
+   if(d&&d.dataset.app==='dy')appendRow241(d,app,m,list.length-1);
+   deferSave241();
+   try{na_renderDyLists()}catch(e){}
+   if(sent<n)setTimeout(next,900+Math.random()*1600);
+   else if(window.__na118Typing)__na118Typing(app,false);
+  })();
+ },wait);
+};
+/* 開私信後補反應徽章(只掃可見80條) */
+var origOpen241=window.na_openDM;
+if(origOpen241)window.na_openDM=function(app,cid){
+ var r=origOpen241(app,cid);
+ if(app==='dy'){var d=document.getElementById('naDM');if(d)paintBadges241(d)}
+ return r;
+};
+var d0=document.getElementById('naDM');if(d0&&d0.dataset.app==='dy')paintBadges241(d0);
+return true;
+}
+if(!install241()){var iv241=setInterval(function(){if(install241())clearInterval(iv241)},300);
+ setTimeout(function(){clearInterval(iv241)},30000)}
+document.addEventListener('click',function(e){if(e.target.closest&&e.target.closest('#naDMQuote button'))window.__dyQuote241=null},true);
+window.__dy241={menu:showMenu241,append:appendRow241,install:install241};
+})();
+</script>
+
 </body>
 
 </html>
