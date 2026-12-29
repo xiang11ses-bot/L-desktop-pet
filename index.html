@@ -2,7 +2,7 @@
 <html lang="zh-Hans">
 <head>
 <meta charset="utf-8">
-<meta name="l-version" content="20261226-241">
+<meta name="l-version" content="20261226-242">
 <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#7d8087">
@@ -5751,7 +5751,7 @@ prefetchPin();
  * 锁屏/密码盘不挡更新（刷新后仍是锁屏，无数据丢失）；只有解锁后正在打字才短暂延后。
  * 发版一起 bump：sw.js VERSION、L_SW_VER、meta l-version＋L_VERSION、L_MAIN_END。 */
 (function(){
-var L_VERSION='20261226-241',L_SW_VER=333;
+var L_VERSION='20261226-242',L_SW_VER=334;
 var checking=false,pendingVer=null,pendingForce=false,updTimer=null,regRef=null,lastCheck=0,reloading=false,composing=false,busySince=0;
 var bootAt=Date.now(),hiddenAt=0,returnUntil=0,userTouched=false,lastTouchAt=0;
 function autoUpd153(){try{return localStorage.getItem('auto_update_pref_v1')!=='0'}catch(e){return true}} /* -153 自動更新開關，預設開 */function markTouchedL(){userTouched=true;lastTouchAt=Date.now()}['pointerdown','touchstart','keydown','wheel','scroll'].forEach(function(ev){document.addEventListener(ev,markTouchedL,{capture:true,passive:true})});function canApplyL(force){try{if(!force){var _ae199=document.activeElement;
@@ -38604,8 +38604,8 @@ window.na_openDM=function(app,cid){
  d.querySelectorAll('.na-dm-audio').forEach(function(b){b.onclick=function(){
   var m=listOf(app)[+b.dataset.i];if(m&&m.audio)new Audio(m.audio).play();
  }});
- /* 长按引用 */
- d.querySelectorAll('.na-dm-bub').forEach(function(b){
+ /* 长按引用:抖音改走241选单,长按只开菜单,点回复才引用;小红书维持长按引用 */
+ if(app!=='dy')d.querySelectorAll('.na-dm-bub').forEach(function(b){
   var timer=null;
   function start(){timer=setTimeout(function(){
    var m=listOf(app)[+b.dataset.i];if(!m)return;
@@ -38635,8 +38635,7 @@ window.na_dmReplyLater=function(app){
  var c=cfg(app);
  if(Math.random()*100>=(+c.prob||0))return;
  if(window.__na118Typing)__na118Typing(app,true);
- var lo=Math.max(0,+c.delayMin||0),hi=Math.max(lo,+c.delayMax||lo);
- var wait=(lo+Math.random()*(hi-lo))*1000;
+ var wait=(typeof randomReplyDelayMs==='function')?randomReplyDelayMs():((Math.max(0,+c.delayMin||0)+Math.random()*Math.max(0,(+c.delayMax||0)-(+c.delayMin||0)))*1000); /*242 通用回覆延遲*/
  setTimeout(function(){
   var n=1+Math.floor(Math.random()*Math.max(1,+c.burst||1));
   var sent=0;
@@ -40535,12 +40534,15 @@ function dyTransform(d){
     bub.parentNode.insertBefore(col,bub);col.appendChild(bub);
     var read=row.querySelector('.na-dm-read');if(read)read.remove();
    }
-   var q=bub.querySelector('.na-dm-quote');
+   var q=bub.querySelector('.na-dm-quote,.na103-quote');
    if(q){
-    var qd=document.createElement('div');qd.className='na103-quote';
-    var who=me?hisName:myName();
-    qd.textContent=who+'：'+(q.textContent||'').replace(/^引用[:：]\s*/,'');
-    q.remove();col.appendChild(qd);
+    if(q.classList.contains('na103-quote')){col.appendChild(q)}
+    else{
+     var qd=document.createElement('div');qd.className='na103-quote';
+     var who=me?hisName:myName();
+     qd.textContent=who+'：'+(q.textContent||'').replace(/^引用[:：]\s*/,'');
+     q.remove();col.appendChild(qd);
+    }
    }
    /* 我的头像点进我的主页 */
    if(me){
@@ -44463,8 +44465,7 @@ window.na_dmCfg=function(){return derived()};
 window.na_dmReplyLater=function(app){
  var c=derived();
  if(window.__na118Typing)__na118Typing(app,true);
- var lo=Math.max(0,c.delayMin),hi=Math.max(lo,c.delayMax);
- var wait=(lo+Math.random()*(hi-lo))*1000;
+ var wait=(typeof randomReplyDelayMs==='function')?randomReplyDelayMs():((Math.max(0,c.delayMin)+Math.random()*Math.max(0,c.delayMax-c.delayMin))*1000); /*242 通用回覆延遲*/
  setTimeout(function(){
   var n=c.burstMin+Math.floor(Math.random()*(Math.max(c.burstMin,c.burst)-c.burstMin+1));
   var sent=0;
@@ -53316,7 +53317,7 @@ setTimeout(function(){clearInterval(iv)},120000);
 }catch(e){}})();
 </script>
 
-<!--L_MAIN_END_20261226-241-->
+<!--L_MAIN_END_20261226-242-->
 
 <script type="text/plain" data-sy216="naFix205" id="naFix205">
 /*205 切后台回来绝不重新加载:进站后自动更新只出药丸,手动点才套用。
@@ -54910,7 +54911,8 @@ function appendRow241(d,app,m,i){
  var body=d.querySelector('#naDMBody');if(!body)return null;
  var empty=body.querySelector('p');if(empty&&/还没有私信/.test(empty.textContent))empty.remove();
  var inner='';
- if(m.quote){var qn='他';try{qn=na_char().name||qn}catch(e){}inner+='<div class="na103-quote">'+esc(qn+'：'+m.quote)+'</div>'}
+ var quoteHtml='';
+ if(m.quote){var qn='他';try{qn=m.me?(na_char().name||qn):(((typeof ls==='function')?ls('l_name_user'):null)||localStorage.getItem('l_name_user')||'我')}catch(e){}quoteHtml='<div class="na103-quote">'+esc(qn+'：'+m.quote)+'</div>'}
  if(m.img)inner+='<img loading="lazy" decoding="async" src="'+m.img+'" style="max-width:200px;max-height:240px;border-radius:12px;display:block">';
  else if(m.audio)inner+='<button class="na-dm-audio" data-i="'+i+'" style="color:inherit;font-size:14px">▶ 语音 '+Math.max(1,Math.round(m.dur||1))+'″</button>';
  else if(m.loc)inner+='<div>📍 '+esc(m.loc)+'</div>';
@@ -54922,8 +54924,8 @@ function appendRow241(d,app,m,i){
  var avMe='',avHim='';
  try{avMe=na_av('a-me','我',36)}catch(e){}
  try{avHim='<button class="na-dm-ava" aria-label="他的主页" style="padding:0">'+na_avaHtml(na_char(),36)+'</button>'}catch(e){}
- if(m.me)row.innerHTML='<div class="na103-col">'+bubHtml+'</div>'+avMe;
- else row.innerHTML=avHim+'<div class="na103-col">'+bubHtml+'</div>';
+ if(m.me)row.innerHTML='<div class="na103-col">'+bubHtml+quoteHtml+'</div>'+avMe;
+ else row.innerHTML=avHim+'<div class="na103-col">'+bubHtml+quoteHtml+'</div>';
  body.appendChild(row);
  var bub=row.querySelector('.na-dm-bub');badge241(bub,m);
  body.scrollTop=body.scrollHeight;
@@ -54957,8 +54959,7 @@ if(origReply241)window.na_dmReplyLater=function(app){
  if(!c)c={delayMin:3,delayMax:12,prob:85,burst:2};
  if(Math.random()*100>=(+c.prob||0))return;
  if(window.__na118Typing)__na118Typing(app,true);
- var lo=Math.max(0,+c.delayMin||0),hi=Math.max(lo,+c.delayMax||lo);
- var wait=(lo+Math.random()*(hi-lo))*1000;
+ var wait=(typeof randomReplyDelayMs==='function')?randomReplyDelayMs():((Math.max(0,+c.delayMin||0)+Math.random()*Math.max(0,(+c.delayMax||0)-(+c.delayMin||0)))*1000); /*242 通用回覆延遲,正在輸入中維持*/
  setTimeout(function(){
   var n=1+Math.floor(Math.random()*Math.max(1,+c.burst||1)),sent=0;
   (function next(){
@@ -54992,6 +54993,21 @@ window.__dy241={menu:showMenu241,append:appendRow241,install:install241};
 })();
 </script>
 
+
+<style id="dy242Css">
+/*242 抖音引用條照正常版:氣泡下方獨立淺灰條,我右對齊/他左對齊,單行省略不溢出*/
+#naDM[data-app="dy"] .na103-col{max-width:min(74vw,460px)!important;min-width:0!important}
+#naDM[data-app="dy"] .na103-me .na103-col{align-items:flex-end!important}
+#naDM[data-app="dy"] .na103-him .na103-col{align-items:flex-start!important}
+#naDM[data-app="dy"] .na103-quote.na103-quote{width:fit-content!important;max-width:min(70vw,440px)!important;
+ background:#e9e9ec!important;color:#7d7e85!important;border-radius:10px!important;padding:7px 12px!important;
+ font-size:13.5px!important;line-height:1.4!important;white-space:nowrap!important;overflow:hidden!important;
+ text-overflow:ellipsis!important;box-sizing:border-box!important;flex:0 1 auto!important}
+/*242 抖音私信只准上下滑:鎖橫向捲動,不被引用條/長氣泡帶偏*/
+#naDM[data-app="dy"]{overflow-x:hidden!important;max-width:100%!important;box-sizing:border-box!important;touch-action:pan-y!important}
+#naDM[data-app="dy"] #naDMBody{overflow-x:hidden!important;overflow-y:auto!important;touch-action:pan-y!important;max-width:100%!important;box-sizing:border-box!important}
+#naDM[data-app="dy"] #naDMBody>*{max-width:100%!important;min-width:0!important;box-sizing:border-box!important}
+</style>
 </body>
 
 </html>
