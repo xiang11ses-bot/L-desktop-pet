@@ -2,7 +2,7 @@
 <html lang="zh-Hans">
 <head>
 <meta charset="utf-8">
-<meta name="l-version" content="20261226-226">
+<meta name="l-version" content="20261226-227">
 <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#7d8087">
@@ -4823,6 +4823,68 @@ window.win252=function(arr,key,container,rerender){var n=window[key]||50;var st=
   container.append(more)}
  return arr.slice(st)};
 </script>
+
+<script>/*253 存儲救援:保存失敗先清可再生緩存重試,再直寫IndexedDB+記憶覆寫,新消息/貼圖/立繪不因localStorage滿丟失;貼圖壓webp*/
+window.__ls253=window.__ls253||{};
+window.__store253=(function(){
+ function idbPut(k,v){return new Promise(function(res){try{
+  var r=indexedDB.open('lpc_kv',1);
+  r.onupgradeneeded=function(){try{r.result.createObjectStore('kv')}catch(e){}};
+  r.onsuccess=function(){try{var tx=r.result.transaction('kv','readwrite');tx.objectStore('kv').put(v,k);
+   tx.oncomplete=function(){res(true)};tx.onabort=function(){res(false)};tx.onerror=function(){res(false)}}catch(e){res(false)}};
+  r.onerror=function(){res(false)};r.onblocked=function(){res(false)};
+ }catch(e){res(false)}})}
+ function evict(){var n=0;try{var rm=[];
+  for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(!k)continue;
+   if(/^sy_tail(165|208):/.test(k)||k==='l_cinema_cache'||k==='l_free_layout_bak_v1')rm.push(k)}
+  rm.forEach(function(k){try{localStorage.removeItem(k);n++}catch(e){}});
+ }catch(e){}
+  /* 音樂離線緩存可重新聯網緩存,配額滿時讓位給聊天/貼圖 */
+  try{if(window.indexedDB)indexedDB.deleteDatabase('l_music_audio')}catch(e){}
+  return n}
+ function shrink(src,max){return new Promise(function(res){
+  if(!src||typeof src!=='string'||!/^data:image\/(png|jpeg|jpg);/i.test(src)||src.length<40000)return res(src);
+  try{var im=new Image();im.onload=function(){try{
+   var s=Math.min(1,(max||240)/Math.max(im.width,im.height));
+   var c=document.createElement('canvas');c.width=Math.max(1,Math.round(im.width*s));c.height=Math.max(1,Math.round(im.height*s));
+   c.getContext('2d').drawImage(im,0,0,c.width,c.height);
+   var out=c.toDataURL('image/webp',0.82);
+   if(!/^data:image\/webp/i.test(out))out=c.toDataURL('image/png');
+   res(out&&out.length<src.length?out:src)}catch(e){res(src)}};
+  im.onerror=function(){res(src)};im.src=src}catch(e){res(src)}})}
+ function shrinkVal(v){ /* l_stickers JSON 內逐張壓;單張 dataURL 直接壓 */
+  try{var a=JSON.parse(v);
+   if(Array.isArray(a)&&a.length&&a[0]&&typeof a[0]==='object'&&'src' in a[0]){
+    return Promise.all(a.map(function(x){return shrink(x.src,240).then(function(s){x.src=s;return x})}))
+     .then(function(b){return JSON.stringify(b)})}
+  }catch(e){}
+  return shrink(v,900)}
+ function rescue(k,v){
+  window.__ls253[k]=v; /* 本次開啟內讀得到,新消息立刻顯示 */
+  var p=(v&&v.length>150000)?shrinkVal(v):Promise.resolve(v);
+  return p.then(function(v2){
+   if(v2&&v2.length<v.length){window.__ls253[k]=v2;
+    try{window.LSX.setItem(k,v2);return true}catch(e){}}
+   return idbPut(k,v2||v).then(function(ok){
+    if(!ok&&window.toast)try{toast('存储空间不足，未能保存')}catch(e){}
+    return ok})})}
+ /* 舊貼圖背景壓縮一次:png原圖塞爆配額是主因之一 */
+ var tries=0,iv=setInterval(function(){tries++;
+  if(!window.__appReady||!window.LSX){if(tries>40)clearInterval(iv);return}
+  clearInterval(iv);
+  try{if(window.LSX.getItem('sy253_shrunk'))return;
+   var raw=window.LSX.getItem('l_stickers')||'';
+   if(raw.length<800000){window.LSX.setItem('sy253_shrunk','1');return}
+   shrinkVal(raw).then(function(v2){
+    if(v2&&v2.length<raw.length){try{window.LSX.setItem('l_stickers',v2)}catch(e){idbPut('l_stickers',v2)}
+     window.__ls253['l_stickers']=v2}
+    try{window.LSX.setItem('sy253_shrunk','1')}catch(e){}});
+  }catch(e){}
+ },800);
+ return{idbPut:idbPut,evict:evict,shrink:shrink,rescue:rescue};
+})();
+window.shrink253=function(src){return window.__store253.shrink(src,240)};
+</script>
 </head>
 <body class="locked"><div id="iosTopEdge" aria-hidden="true"></div>
 <!-- 锁屏 -->
@@ -4946,7 +5008,7 @@ prefetchPin();
  * 锁屏/密码盘不挡更新（刷新后仍是锁屏，无数据丢失）；只有解锁后正在打字才短暂延后。
  * 发版一起 bump：sw.js VERSION、L_SW_VER、meta l-version＋L_VERSION、L_MAIN_END。 */
 (function(){
-var L_VERSION='20261226-226',L_SW_VER=318;
+var L_VERSION='20261226-227',L_SW_VER=319;
 var checking=false,pendingVer=null,pendingForce=false,updTimer=null,regRef=null,lastCheck=0,reloading=false,composing=false,busySince=0;
 var bootAt=Date.now(),hiddenAt=0,returnUntil=0,userTouched=false,lastTouchAt=0;
 function autoUpd153(){try{return localStorage.getItem('auto_update_pref_v1')!=='0'}catch(e){return true}} /* -153 自動更新開關，預設開 */function markTouchedL(){userTouched=true;lastTouchAt=Date.now()}['pointerdown','touchstart','keydown','wheel','scroll'].forEach(function(ev){document.addEventListener(ev,markTouchedL,{capture:true,passive:true})});function canApplyL(force){try{if(!force){var _ae199=document.activeElement;
@@ -6772,8 +6834,11 @@ try{
 window.__errs=window.__errs||[];function __rep(e,l){try{window.__errs.push({l:l,m:String(e&&e.message||e),s:String(e&&e.stack||'').split('\n').slice(0,3).join(' | ')});if(window.__showWarn)window.__showWarn()}catch(x){}}
 
 window.__s=2;const $=id=>document.getElementById(id);
-window.__s=3;const ls=k=>{try{return LSX.getItem(k)}catch{return null}};
-window.__s=4;const lsSet=(k,v)=>{try{LSX.setItem(k,v);return true}catch{return false}};
+window.__s=3;const ls=k=>{try{if(window.__ls253&&k in window.__ls253)return window.__ls253[k]}catch(_){}try{return LSX.getItem(k)}catch{return null}};
+window.__s=4;const lsSet=(k,v)=>{try{LSX.setItem(k,v);try{if(window.__ls253)delete window.__ls253[k]}catch(_){}return true}catch(e){
+ try{window.__store253&&window.__store253.evict();LSX.setItem(k,v);return true}catch(_){}
+ try{if(window.__store253){window.__store253.rescue(k,v);return true}}catch(_){}
+ return false}}; /*253 滿了先清緩存重試,再直寫IDB*/
 window.__s=5;const DEFAULT_API='https://qijian.vercel.app';
 window.__s=6;const DEF_AV='./avatar.png?v=9';
 window.__s=7;const DEF_CALL='./cute.png?v=9';
@@ -8983,7 +9048,7 @@ src=await readFileDataUrl(f);
 const ext=/\.webp$/i.test(f.name||'')||/webp/i.test(f.type||'')?'webp':'gif';
 if(!/^data:image\/(gif|webp);/i.test(src))src=src.replace(/^data:[^;,]*/,'data:image/'+ext);
 }else{
-try{src=await readImage(f,200,true)}catch(e){if(f.size>3*1024*1024)throw e;src=await readFileDataUrl(f);if(!/^data:image\//i.test(src))src=String(src).replace(/^data:[^;,]*/,'data:image/png')}
+try{src=await shrink253(await readImage(f,240,true))} /*253 貼圖壓webp*/catch(e){if(f.size>3*1024*1024)throw e;src=await readFileDataUrl(f);if(!/^data:image\//i.test(src))src=String(src).replace(/^data:[^;,]*/,'data:image/png')}
 }
 list.push({id:uid(),src});ok++;
 }catch{fail++}
@@ -13464,12 +13529,18 @@ const wxItems=[];
 {const sr=wxShopChatRow();if(sr){const sl=wxShopList();wxItems.push({row:sr,ts:sl.length?sl[sl.length-1].ts:0,pin:false,ord:2})}}
 const nameStr=wechatName();
 const last=LOG.length?LOG[LOG.length-1]:null;
-const subStr=last?(last.k==='sys'?last.t:((last.m?'我：':'')+preview(last))):'点击开始聊天';
+let subStr=last?(last.k==='sys'?last.t:((last.m?'我：':'')+preview(last))):'点击开始聊天';
+let __hit253=null;
+if(wxSearchQ){const q=wxSearchQ.toLowerCase();
+ for(let i=LOG.length-1;i>=0;i--){const m=LOG[i];if(!m)continue;
+  const txt=String(m.t||m.text||'')+' '+String((m.q&&(m.q.t||m.q.text))||'');
+  if(txt.toLowerCase().includes(q)){__hit253=m;break}}
+ if(__hit253&&!nameStr.toLowerCase().includes(q))subStr=(__hit253.m?'我：':'')+String(__hit253.t||__hit253.text||preview(__hit253));}
 const timeStr=last&&last.ts?fmtClockOnly(last.ts):'';
 const unread=unreadN('l_wx_unread');
 const wxPinned=pinGet('wx');
 
-if(!wxSearchQ||nameStr.toLowerCase().includes(wxSearchQ.toLowerCase())||subStr.toLowerCase().includes(wxSearchQ.toLowerCase())){
+if(!wxSearchQ||__hit253||nameStr.toLowerCase().includes(wxSearchQ.toLowerCase())||subStr.toLowerCase().includes(wxSearchQ.toLowerCase())){ /*253 搜全部記錄*/
 const row=mel('button','wx-contact-row'+(wxPinned?' pinned':''));
 const av=mel('img','av');av.alt=nameStr;setImg(av,petAv());
 const main=mel('div','wx-contact-main');
@@ -52381,7 +52452,7 @@ setTimeout(function(){clearInterval(iv)},120000);
 }catch(e){}})();
 </script>
 
-<!--L_MAIN_END_20261226-226-->
+<!--L_MAIN_END_20261226-227-->
 
 <script type="text/plain" data-sy216="naFix205" id="naFix205">
 /*205 切后台回来绝不重新加载:进站后自动更新只出药丸,手动点才套用。
