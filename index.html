@@ -2,7 +2,7 @@
 <html lang="zh-Hans">
 <head>
 <meta charset="utf-8">
-<meta name="l-version" content="20261226-234">
+<meta name="l-version" content="20261226-235">
 <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#7d8087">
@@ -5410,6 +5410,13 @@ window.__store253=(function(){
 })();
 window.shrink253=function(src){return window.__store253.shrink(src,240)};
 </script>
+
+<style id="kb259Css">
+html.kb259-ios .chat-enter-input,html.kb259-ios #messageInput,html.kb259-ios #imInput,
+html.kb259-ios #moruInput,html.kb259-ios #cxInput,html.kb259-ios #thInput,
+html.kb259-ios textarea,html.kb259-ios input[type=text],html.kb259-ios input:not([type]){
+ font-size:16px!important;outline:none!important;-webkit-tap-highlight-color:transparent}
+</style>
 </head>
 <body class="locked"><div id="iosTopEdge" aria-hidden="true"></div>
 <!-- 锁屏 -->
@@ -5533,7 +5540,7 @@ prefetchPin();
  * 锁屏/密码盘不挡更新（刷新后仍是锁屏，无数据丢失）；只有解锁后正在打字才短暂延后。
  * 发版一起 bump：sw.js VERSION、L_SW_VER、meta l-version＋L_VERSION、L_MAIN_END。 */
 (function(){
-var L_VERSION='20261226-234',L_SW_VER=326;
+var L_VERSION='20261226-235',L_SW_VER=327;
 var checking=false,pendingVer=null,pendingForce=false,updTimer=null,regRef=null,lastCheck=0,reloading=false,composing=false,busySince=0;
 var bootAt=Date.now(),hiddenAt=0,returnUntil=0,userTouched=false,lastTouchAt=0;
 function autoUpd153(){try{return localStorage.getItem('auto_update_pref_v1')!=='0'}catch(e){return true}} /* -153 自動更新開關，預設開 */function markTouchedL(){userTouched=true;lastTouchAt=Date.now()}['pointerdown','touchstart','keydown','wheel','scroll'].forEach(function(ev){document.addEventListener(ev,markTouchedL,{capture:true,passive:true})});function canApplyL(force){try{if(!force){var _ae199=document.activeElement;
@@ -52141,7 +52148,7 @@ function measure(){
  }
  var full=kbGuess?Math.max(cand,maxFull):cand;
  var kbTop156=0;try{if(ed&&window.__na156)kbTop156=window.__na156.kbTop(ed,full,vv)||0}catch(e){}
- var kb=!!(ed&&full&&((vv&&((full-vv.height)>80||(vv.offsetTop||0)>40))||kbTop156));
+ var kb=!!(ed&&full&&((vv&&(full-vv.height)>80)||kbTop156)); /*259 offsetTop不當鍵盤*/
  var target;
  if(kb&&overlayCtx(ed))target=full;
  else if(kb){target=vvb||full;if(kbTop156&&kbTop156<target)target=kbTop156}
@@ -52300,6 +52307,7 @@ document.addEventListener('focusin',function(e){
              (focusInfo.ih0&&ih&&focusInfo.ih0-ih>40)||
              (vv2&&focusInfo.ih0&&(focusInfo.ih0-vv2.height)>80);
   if(shrunk){focusInfo.shrinkSeen=true;return}
+  if(/iPhone|iPad|iPod/.test(navigator.userAgent||''))return; /*259 iOS不估算鍵盤高*/
   if(!coarseTouch())return;
   /* 輸入欄在下半屏才會被覆蓋;在上半屏不縮,避免誤縮留白 */
   var r=null;try{r=ed.getBoundingClientRect()}catch(_){}
@@ -53068,7 +53076,7 @@ setTimeout(function(){clearInterval(iv)},120000);
 }catch(e){}})();
 </script>
 
-<!--L_MAIN_END_20261226-234-->
+<!--L_MAIN_END_20261226-235-->
 
 <script type="text/plain" data-sy216="naFix205" id="naFix205">
 /*205 切后台回来绝不重新加载:进站后自动更新只出药丸,手动点才套用。
@@ -53671,6 +53679,38 @@ setInterval(clip,1500);sched();setTimeout(sched,600);setTimeout(sched,2000)})();
 .cn-inv .mu-song{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;line-height:1.35}
 .cn-inv-no{border:0;background:none;color:#b5b7be;font-size:11px;padding:2px 0 2px 10px;cursor:pointer}
 </style>
+
+<script id="kb259Js">/*259 iOS鍵盤:已聚焦無鍵盤再點先blur,原生點按重新聚焦升鍵盤*/
+(function(){try{
+var ua=navigator.userAgent||'';
+var isIOS=/iPhone|iPad|iPod/.test(ua)||(navigator.platform==='MacIntel'&&(navigator.maxTouchPoints||0)>1);
+if(!isIOS)return;
+document.documentElement.classList.add('kb259-ios');
+var focusAt=0,focusEl=null;
+function editableOf(a){return (a&&(/INPUT|TEXTAREA|SELECT/.test(a.tagName||'')||a.isContentEditable))?a:null}
+function kbUp(){
+ var vv=window.visualViewport;if(!vv)return false;
+ var full=Math.max(window.innerHeight||0,document.documentElement.clientHeight||0);
+ return full-vv.height>80;
+}
+document.addEventListener('focusin',function(e){
+ var ed=editableOf(e.target);if(ed){focusEl=ed;focusAt=Date.now()}
+},true);
+document.addEventListener('focusout',function(e){
+ if(e.target===focusEl){focusEl=null;focusAt=0}
+},true);
+/* 已聚焦超過700ms鍵盤還沒升(vv沒縮)=鍵盤卡住;再點先blur,
+   不preventDefault,這次點按的原生聚焦會重新升鍵盤 */
+document.addEventListener('pointerdown',function(e){
+ var ed=editableOf(e.target);if(!ed)return;
+ if(ed===document.activeElement&&focusEl===ed&&focusAt&&Date.now()-focusAt>700&&!kbUp()){
+  try{ed.blur()}catch(_){}
+  focusEl=null;focusAt=0;
+ }
+},true);
+window.__kb259={isIOS:true,kbUp:kbUp};
+}catch(e){}})();
+</script>
 </body>
 
 </html>
