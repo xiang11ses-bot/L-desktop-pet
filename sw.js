@@ -2,8 +2,8 @@
 /* L · Pocket Companion — Service Worker（离线优先 · 安全更新）
  * 改了 sw.js 本身或想强制所有设备换新缓存时，把 VERSION 加 1 即可。
  * 发版四件套一起 bump：本文件 VERSION、index 的 L_SW_VER、meta l-version＋L_VERSION、index 尾部 L_MAIN_END 标记。 */
-const VERSION='v322';
-const SHELL_VER='20261226-230'; /*230 必須與 index L_VERSION 同步bump:凍在215時快取>=215就永不背景下新殼,自用更新不到*/
+const VERSION='v323';
+const SHELL_VER='20261226-231'; /*230 必須與 index L_VERSION 同步bump:凍在215時快取>=215就永不背景下新殼,自用更新不到*/
 const BAD_SHELLS=['20261226-87'];
 const STUCK_VER='20261226-165' /*218 凍結真卡住版,永不再bump*/; /*188 known-stuck <=165 rescue-nav once; 166+ not force-navigated*/ /* <=138 鎖屏卡住更新套不上,導航救援直拉新殼 */ /* -87 開站即無限遞迴崩潰，絕不再餵給頁面，走救援頁直拉新殼 */ /* 與 index meta l-version 一起 bump；安裝時核對，CDN 還沒同步到新 index 就不把舊外殼裝成新版 */
 const CACHE='l-companion-'+VERSION;          // 程序外壳（随版本更换）
@@ -141,12 +141,7 @@ const isCore=url=>CORE.concat(ASSETS).some(f=>new URL(f,self.location).href===ur
 /* 打开页面：外壳优先读缓存，同时后台检查更新 */
 async function handleNavigate(event){
 const navUrl=new URL(event.request.url);
-let info=null;
-try{const _fast221=await Promise.race([caches.match('./index.html'),
- new Promise(r=>setTimeout(()=>r(null),800))]);
- if(_fast221){let _fv228=null;try{const _b228=await _fast221.clone().blob().then(b=>b.slice(0,8192).arrayBuffer());_fv228=shellVerBuf(_b228)}catch(_){}
-  info={res:_fast221,ver:_fv228||SHELL_VER,own:true}}}catch(_){} /*228 快路讀實測殼版,不假設最新(iOS主畫面舊殼被當新版永不更新)*/
-if(!info)info=await cachedShellInfo(); /*221 自用有殼立刻進鎖屏,不等掃描/網路*/
+let info=await cachedShellInfo(); /*231 取實測最高版殼:caches.match跨快取先撈到prev199舊備份(228),新殼下好也輪不到,永遠卡舊版*/
 if(info&&!BAD_SHELLS.includes(info.ver)){
  try{const _att=await meta199('bootattempt'),_ok=await meta199('bootok');
   if(_att===info.ver&&_ok!==info.ver){
@@ -170,7 +165,7 @@ if(info&&!BAD_SHELLS.includes(info.ver)){
 if(info&&BAD_SHELLS.includes(info.ver)){event.waitUntil(ensureShell());return rescueRes()} /*162 有殼先進站*/
 if(navUrl.searchParams.has('lfresh')){
  try{const buf=await fetchShellBuf();const v=shellVerBuf(buf);
- if(v&&!BAD_SHELLS.includes(v)&&verCmpSw(v,SHELL_VER)>=0){await cacheShellBuf(buf,v);return shellResponse(buf)}}catch(_){}
+ if(v&&!BAD_SHELLS.includes(v)&&(verCmpSw(v,SHELL_VER)>=0||(info&&info.ver&&verCmpSw(v,info.ver)>0))){await cacheShellBuf(buf,v);return shellResponse(buf)} /*231*/}catch(_){}
  if(info)return info.res;
  return rescueRes();
 }

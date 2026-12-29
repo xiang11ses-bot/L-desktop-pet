@@ -2,7 +2,7 @@
 <html lang="zh-Hans">
 <head>
 <meta charset="utf-8">
-<meta name="l-version" content="20261226-230">
+<meta name="l-version" content="20261226-231">
 <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#7d8087">
@@ -5533,7 +5533,7 @@ prefetchPin();
  * 锁屏/密码盘不挡更新（刷新后仍是锁屏，无数据丢失）；只有解锁后正在打字才短暂延后。
  * 发版一起 bump：sw.js VERSION、L_SW_VER、meta l-version＋L_VERSION、L_MAIN_END。 */
 (function(){
-var L_VERSION='20261226-230',L_SW_VER=322;
+var L_VERSION='20261226-231',L_SW_VER=323;
 var checking=false,pendingVer=null,pendingForce=false,updTimer=null,regRef=null,lastCheck=0,reloading=false,composing=false,busySince=0;
 var bootAt=Date.now(),hiddenAt=0,returnUntil=0,userTouched=false,lastTouchAt=0;
 function autoUpd153(){try{return localStorage.getItem('auto_update_pref_v1')!=='0'}catch(e){return true}} /* -153 自動更新開關，預設開 */function markTouchedL(){userTouched=true;lastTouchAt=Date.now()}['pointerdown','touchstart','keydown','wheel','scroll'].forEach(function(ev){document.addEventListener(ev,markTouchedL,{capture:true,passive:true})});function canApplyL(force){try{if(!force){var _ae199=document.activeElement;
@@ -5547,7 +5547,7 @@ document.addEventListener('compositionend',function(){composing=false},true);
 function lockVisible(){try{var l=document.getElementById('lockScreen');return !!(l&&!l.classList.contains('hidden'))}catch(e){return false}}
 function lockBusy(){try{var l=document.getElementById('lockScreen');return !!(window.__earlyPin||(l&&!l.classList.contains('hidden')))}catch(e){return false}}
 function busy(){return composing||lockBusy()}
-var shownOnce={};function banner(txt,btn,onceKey){try{if(onceKey){if(shownOnce[onceKey])return;shownOnce[onceKey]=1}var el=document.getElementById('lUpdBanner');
+var shownOnce={};function banner(txt,btn,onceKey){try{if(onceKey&&!btn){if(shownOnce[onceKey])return;shownOnce[onceKey]=1} /*231 藥丸不吞*/var el=document.getElementById('lUpdBanner');
 if(el&&el.style.display!=='none'&&el.__txt===txt&&el.__btn===!!btn)return;
 if(!el){el=document.createElement('div');el.id='lUpdBanner';
 el.style.cssText='position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 104px);transform:translateX(-50%);z-index:99999;background:rgba(30,30,36,.92);color:#fff;font-size:13px;padding:7px 8px 7px 14px;border-radius:999px;box-shadow:0 6px 24px rgba(0,0,0,.25);display:flex;gap:8px;align-items:center;width:max-content;max-width:92vw;white-space:nowrap';
@@ -5633,12 +5633,12 @@ return v}).catch(function(e){return fail(e&&e.message?e.message:String(e||'网�
 window.__lUpdate={version:L_VERSION,swVer:L_SW_VER,check:checkUpdate,force:function(){return checkUpdate(true)},maybeReload:maybeReload,busy:busy,lockVisible:lockVisible,pending:function(){return pendingVer},isNewer:isNewer,guard:guard};
 document.addEventListener('DOMContentLoaded',function(){try{var e=document.getElementById('lVerInfo');if(e)e.textContent='当前版本：'+L_VERSION}catch(_){}});
 document.addEventListener('visibilitychange',function(){if(document.hidden){hiddenAt=Date.now();return}hiddenAt=0;/*187 回前台不重置userTouched不重載,只橫幅+靜默檢查*/if(pendingVer&&isNewer(pendingVer)&&autoUpd153()){banner('新版本已下好',true,'upd'+pendingVer)}if(!(window.__syEntered214&&window.__syEntered214()))checkUpdate()}); /*214*/
-window.addEventListener('pageshow',function(e){if(e&&e.persisted)return;checkUpdate()});
+window.addEventListener('pageshow',function(e){checkUpdate()}); /*231 bfcache回來也查*/
 window.addEventListener('focus',function(){checkUpdate()});
 window.addEventListener('online',function(){checkUpdate()});
 document.addEventListener('click',function(e){if(e.target&&e.target.closest&&e.target.closest('#lCheckUpdate'))checkUpdate(true)},true);
 setInterval(function(){if(!document.hidden)checkUpdate()},300000);
-if(!('serviceWorker' in navigator)||!/^https?:$/.test(location.protocol)){setTimeout(function(){checkUpdate()},45000);return}
+if(!('serviceWorker' in navigator)||!/^https?:$/.test(location.protocol)){setTimeout(function(){checkUpdate()},4000) /*231*/;return}
 navigator.serviceWorker.addEventListener('message',function(e){var d=e.data||{};
 var mv=d.version?Number(String(d.version).replace(/\D/g,'')):null;
 if(d.type==='SW_UPDATED'&&mv&&mv>L_SW_VER)maybeReload('sw'+mv);
@@ -5650,7 +5650,7 @@ try{r.update()}catch(_){} /*192 SW更新是救援,關自動更新也不擋*/
 if(r.waiting){try{r.waiting.postMessage({type:'SKIP_WAITING'})}catch(_){}}
 r.addEventListener('updatefound',function(){var w=r.installing;
 if(w)w.addEventListener('statechange',function(){if(w.state==='installed'&&navigator.serviceWorker.controller)checkUpdate()})});
-setTimeout(function(){checkUpdate()},45000)}).catch(function(){setTimeout(function(){checkUpdate()},45000)});
+setTimeout(function(){checkUpdate()},4000) /*231*/}).catch(function(){setTimeout(function(){checkUpdate()},4000) /*231*/});
 })();</script>
 <main class="phone" id="phone"><div class="statusbar" aria-hidden="true"></div>
 
@@ -52997,7 +52997,7 @@ setTimeout(function(){clearInterval(iv)},120000);
 }catch(e){}})();
 </script>
 
-<!--L_MAIN_END_20261226-230-->
+<!--L_MAIN_END_20261226-231-->
 
 <script type="text/plain" data-sy216="naFix205" id="naFix205">
 /*205 切后台回来绝不重新加载:进站后自动更新只出药丸,手动点才套用。
