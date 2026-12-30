@@ -2,7 +2,7 @@
 <html lang="zh-Hans">
 <head>
 <meta charset="utf-8">
-<meta name="l-version" content="20261226-252">
+<meta name="l-version" content="20261226-253">
 <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#7d8087">
@@ -4791,6 +4791,16 @@ body:has(#naDM) #na_xhsNav,body:has(#naDM) #na_dyNav{display:none!important}
 </style>
 
 
+
+<style id="flush283Css">
+/*283 输入栏贴底:聊天屏不再叠 .screen 的 safe-area 底距(输入栏自己已有),
+  输入栏 margin-top:auto 兜底贴齐底端,键盘开/收都一样*/
+#chatScreen,#imsgScreen,#moruChatScreen,#chuanxunChatScreen,#threadsScreen,#zyScreen263,#groupChatScreen{padding-bottom:0!important}
+.chat-compose,.im-compose,.moru-compose,.dm-bar,.igc-bottom,.sp-bar,.sp-cbar,.grp-compose,.th-compose{flex:none;margin-top:auto}
+#chatScreen .chat-body,#imsgScreen .im-body{flex:1;min-height:0}
+/*283 顶部毛玻璃去掉:所有聊天顶栏无模糊(moru气泡玻璃保留)*/
+.appbar,.im-head,.moru-head,.moru-c-head,.moru-appbar,.cx-head,.ig-head,.th-head,.wb-head,.wx-top,.grp-head,.zy-head,.dy-msg-head,.xhs-msg-head,.na-dm-head,.pl-head,.kl-top,.mom-cp-head{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+</style>
 <style id="callTop251Css">
 /*251 來電全屏置頂:原 .full-call z30 且困在 .phone isolation 層內,
   被公告/鎖屏/更新條等外層高 z 蓋住,APP 內只剩通知欄。*/
@@ -5853,7 +5863,7 @@ prefetchPin();
  * 锁屏/密码盘不挡更新（刷新后仍是锁屏，无数据丢失）；只有解锁后正在打字才短暂延后。
  * 发版一起 bump：sw.js VERSION、L_SW_VER、meta l-version＋L_VERSION、L_MAIN_END。 */
 (function(){
-var L_VERSION='20261226-252',L_SW_VER=344;
+var L_VERSION='20261226-253',L_SW_VER=345;
 var checking=false,pendingVer=null,pendingForce=false,updTimer=null,regRef=null,lastCheck=0,reloading=false,composing=false,busySince=0;
 var bootAt=Date.now(),hiddenAt=0,returnUntil=0,userTouched=false,lastTouchAt=0;
 function autoUpd153(){try{return localStorage.getItem('auto_update_pref_v1')!=='0'}catch(e){return true}} /* -153 自動更新開關，預設開 */function markTouchedL(){userTouched=true;lastTouchAt=Date.now()}['pointerdown','touchstart','keydown','wheel','scroll'].forEach(function(ev){document.addEventListener(ev,markTouchedL,{capture:true,passive:true})});function canApplyL(force){try{if(!force){var _ae199=document.activeElement;
@@ -52749,7 +52759,7 @@ function measure(){
  var vvb=vv?Math.round((vv.offsetTop||0)+vv.height):0;
  var cand=Math.max(ih,ch,vvb);
  /* 鍵盤疑似開著時不學矮值:有聚焦且 vv 明顯比候選全高矮 */
- var kbGuess=!!(ed&&vv&&cand&&(cand-vv.height)>80);
+ var kbGuess=!!(ed&&vv&&cand&&(cand-vv.height)>Math.max(140,cand*0.18)); /*283 工具栏≠键盘*/
  if(!kbGuess){
   var pr=probeH();
   /*177 100dvh探針/記憶全高不得超過真可視底邊,否則.phone比螢幕高,輸入欄被切*/
@@ -52759,7 +52769,7 @@ function measure(){
  }
  var full=kbGuess?Math.max(cand,maxFull):cand;
  var kbTop156=0;try{if(ed&&window.__na156)kbTop156=window.__na156.kbTop(ed,full,vv)||0}catch(e){}
- var kb=!!(ed&&full&&((vv&&(full-vv.height)>80)||kbTop156)); /*259 offsetTop不當鍵盤*/
+ var kb=!!(ed&&full&&((vv&&(full-vv.height)>Math.max(140,full*0.18))||kbTop156)); /*283*/ /*259 offsetTop不當鍵盤*/
  var target;
  if(kb&&overlayCtx(ed))target=full;
  else if(kb){target=vvb||full;if(kbTop156&&kbTop156<target)target=kbTop156}
@@ -52830,6 +52840,7 @@ if(window.visualViewport){
  });
 }
 document.addEventListener('focusin',function(){setTimeout(enforce,40);setTimeout(enforce,300)});
+document.addEventListener('click',function(){setTimeout(enforce,60);setTimeout(enforce,380)},true); /*283 切屏后校高*/
 document.addEventListener('focusout',function(){setTimeout(enforce,40);setTimeout(enforce,300);setTimeout(enforce,700)});
 document.addEventListener('visibilitychange',function(){if(!document.hidden)setTimeout(enforce,60)});
 window.__na155={enforce:enforce,measure:measure,target:function(){return lastH}};
@@ -53687,7 +53698,7 @@ setTimeout(function(){clearInterval(iv)},120000);
 }catch(e){}})();
 </script>
 
-<!--L_MAIN_END_20261226-252-->
+<!--L_MAIN_END_20261226-253-->
 
 <script type="text/plain" data-sy216="naFix205" id="naFix205">
 /*205 切后台回来绝不重新加载:进站后自动更新只出药丸,手动点才套用。
