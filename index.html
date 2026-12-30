@@ -2,7 +2,7 @@
 <html lang="zh-Hans">
 <head>
 <meta charset="utf-8">
-<meta name="l-version" content="20261226-264">
+<meta name="l-version" content="20261226-265">
 <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#7d8087">
@@ -5814,7 +5814,7 @@ prefetchPin();
  * 锁屏/密码盘不挡更新（刷新后仍是锁屏，无数据丢失）；只有解锁后正在打字才短暂延后。
  * 发版一起 bump：sw.js VERSION、L_SW_VER、meta l-version＋L_VERSION、L_MAIN_END。 */
 (function(){
-var L_VERSION='20261226-264',L_SW_VER=356;
+var L_VERSION='20261226-265',L_SW_VER=357;
 var checking=false,pendingVer=null,pendingForce=false,updTimer=null,regRef=null,lastCheck=0,reloading=false,composing=false,busySince=0;
 var bootAt=Date.now(),hiddenAt=0,returnUntil=0,userTouched=false,lastTouchAt=0;
 function autoUpd153(){try{return localStorage.getItem('auto_update_pref_v1')!=='0'}catch(e){return true}} /* -153 自動更新開關，預設開 */function markTouchedL(){userTouched=true;lastTouchAt=Date.now()}['pointerdown','touchstart','keydown','wheel','scroll'].forEach(function(ev){document.addEventListener(ev,markTouchedL,{capture:true,passive:true})});function canApplyL(force){try{if(!force){var _ae199=document.activeElement;
@@ -25205,7 +25205,7 @@ try{$('cxEmojiBtn').onclick=()=>{renderCxStickers();$('cxPlusPanel').classList.r
 try{const __cxSyncSend=()=>{const has=!!$('cxInput').value.trim();$('cxSendBtn').classList.toggle('hidden',!has);$('cxPlusBtn').classList.toggle('hidden',has)};$('cxInput').addEventListener('input',__cxSyncSend);__cxSyncSend()}catch(e){}
 $('cxPlusPhoto').onclick=()=>$('cxPhotoFile').click();
 $('cxPhotoFile').onchange=e=>{const f=e.target.files[0];if(!f)return;readImage(f,1200).then(v=>{addCxMsg(1,'',{k:'img',src:v});$('cxPlusPanel').classList.remove('show');cxScheduleReply()})};
-function renderCxStickers(){const g=$('cxStickerGrid');if(g)renderStickerGridInto(g,sid=>{addCxMsg(1,'',{k:'s',sid});cxScheduleReply()})}
+function renderCxStickers(){const g=$('cxStickerGrid');if(g)renderStickerGridInto(g,sid=>{const q=(typeof cxQuoteRef!=='undefined')?cxQuoteRef:null;try{cxQuoteRef=null}catch(e){}addCxMsg(1,'',{k:'s',sid,q});try{$('cxQuoteBar').classList.add('hidden')}catch(e){}cxScheduleReply()})} /*299*/
 $('cxPlusSticker').onclick=e=>{e.stopPropagation();renderCxStickers();$('cxPlusPanel').classList.remove('show');$('cxStickerPanel').classList.remove('hidden')};
 try{$('cxStClose').onclick=()=>$('cxStickerPanel').classList.add('hidden')}catch(e){}
 $('cxPlusHeart').onclick=()=>{addCxMsg(1,'♡');$('cxPlusPanel').classList.remove('show');cxScheduleReply()};
@@ -30963,7 +30963,7 @@ var tries=0;
 </script>
 
 <script type="text/plain" data-sy216="tail18">try{document.addEventListener('contextmenu',e=>{if(!e.target.closest('input,textarea,select,[contenteditable]'))e.preventDefault()})}catch(e){}
-/*L_MAIN_END_20261226-264*/</script>
+/*L_MAIN_END_20261226-265*/</script>
 
 <style id="tap-reliability-css">
 /* 点击可靠性：提示/已退场通知不拦点击；行内子元素不抢点击；去掉双击缩放等待 */
