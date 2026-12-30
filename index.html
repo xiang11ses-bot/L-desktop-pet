@@ -2,7 +2,7 @@
 <html lang="zh-Hans">
 <head>
 <meta charset="utf-8">
-<meta name="l-version" content="20261226-260">
+<meta name="l-version" content="20261226-261">
 <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#7d8087">
@@ -3891,7 +3891,7 @@ body{background:#eceef2}
 </style>
 
 <style id="wx-chat-beauty">
-/*290 全站頭像正方形單一規則:不被flex壓扁/拉寬,圖裁切填滿*/img.av,img[class*="-av"],img[class*="avatar"],.avatar>img,.avs>img,.duo-avatars img,.contact img,.char-row img,.home-char-row img{aspect-ratio:1/1!important;flex-shrink:0!important;object-fit:cover!important}.wx-contact-row img.av{width:52px!important;height:52px!important;flex:0 0 52px!important;border-radius:8px!important}
+/*291 全站頭像內圖填滿:容器正方形但內圖窄條,內圖100%x100%裁切填滿不留灰邊*/img.av,img[class*="-av"],img[class*="avatar"],.duo-avatars img,.contact img,.char-row img,.home-char-row img{aspect-ratio:1/1!important;flex-shrink:0!important;object-fit:cover!important;object-position:center!important;padding:0!important}.avatar>img,.avatar img,.grp-avs>img,.grp-avs img,.ig-ring>img,.wx-me-av-btn>img,.avs>img{width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;min-width:0!important;padding:0!important;object-fit:cover!important;object-position:center!important;display:block!important}.avatar,.grp-avs{overflow:hidden!important}.wx-contact-row img.av{width:52px!important;height:52px!important;min-width:52px!important;max-width:52px!important;flex:0 0 52px!important;border-radius:8px!important;padding:0!important;object-fit:cover!important;object-position:center!important}
 
 /* 微信聊天室美化：浅色 / 深色（自定义气泡 CSS 与聊天背景仍优先） */
 #chatScreen{--wxb-bg:#ededed;--wxb-bar:#f7f7f7;--wxb-line:#e3e3e3;--wxb-ink:#111;--wxb-sub:#8a8a8a;--wxb-me:#95ec69;--wxb-him:#fff;--wxb-input:#fff;--wxb-pill:rgba(255,255,255,.55);--wxb-pill-ink:#6a7268;--wxb-pill-me-ink:#49603f;--wxb-sys:rgba(255,255,255,.72);--wxb-sys-line:rgba(0,0,0,.08);--wxb-trans:#3a3a3a;color:var(--wxb-ink)}
@@ -5814,7 +5814,7 @@ prefetchPin();
  * 锁屏/密码盘不挡更新（刷新后仍是锁屏，无数据丢失）；只有解锁后正在打字才短暂延后。
  * 发版一起 bump：sw.js VERSION、L_SW_VER、meta l-version＋L_VERSION、L_MAIN_END。 */
 (function(){
-var L_VERSION='20261226-260',L_SW_VER=352;
+var L_VERSION='20261226-261',L_SW_VER=353;
 var checking=false,pendingVer=null,pendingForce=false,updTimer=null,regRef=null,lastCheck=0,reloading=false,composing=false,busySince=0;
 var bootAt=Date.now(),hiddenAt=0,returnUntil=0,userTouched=false,lastTouchAt=0;
 function autoUpd153(){try{return localStorage.getItem('auto_update_pref_v1')!=='0'}catch(e){return true}} /* -153 自動更新開關，預設開 */function markTouchedL(){userTouched=true;lastTouchAt=Date.now()}['pointerdown','touchstart','keydown','wheel','scroll'].forEach(function(ev){document.addEventListener(ev,markTouchedL,{capture:true,passive:true})});function canApplyL(force){try{if(!force){var _ae199=document.activeElement;
@@ -30963,7 +30963,7 @@ var tries=0;
 </script>
 
 <script type="text/plain" data-sy216="tail18">try{document.addEventListener('contextmenu',e=>{if(!e.target.closest('input,textarea,select,[contenteditable]'))e.preventDefault()})}catch(e){}
-/*L_MAIN_END_20261226-260*/</script>
+/*L_MAIN_END_20261226-261*/</script>
 
 <style id="tap-reliability-css">
 /* 点击可靠性：提示/已退场通知不拦点击；行内子元素不抢点击；去掉双击缩放等待 */
