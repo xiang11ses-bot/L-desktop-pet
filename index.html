@@ -2,7 +2,7 @@
 <html lang="zh-Hans">
 <head>
 <meta charset="utf-8">
-<meta name="l-version" content="20261226-285">
+<meta name="l-version" content="20261226-286">
 <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#7d8087">
@@ -6117,7 +6117,7 @@ prefetchPin();
  * 锁屏/密码盘不挡更新（刷新后仍是锁屏，无数据丢失）；只有解锁后正在打字才短暂延后。
  * 发版一起 bump：sw.js VERSION、L_SW_VER、meta l-version＋L_VERSION、L_MAIN_END。 */
 (function(){
-var L_VERSION='20261226-285',L_SW_VER=377;
+var L_VERSION='20261226-286',L_SW_VER=378;
 var checking=false,pendingVer=null,pendingForce=false,updTimer=null,regRef=null,lastCheck=0,reloading=false,composing=false,busySince=0;
 var bootAt=Date.now(),hiddenAt=0,returnUntil=0,userTouched=false,lastTouchAt=0;
 function autoUpd153(){try{return localStorage.getItem('auto_update_pref_v1')!=='0'}catch(e){return true}} /* -153 自動更新開關，預設開 */function markTouchedL(){userTouched=true;lastTouchAt=Date.now()}['pointerdown','touchstart','keydown','wheel','scroll'].forEach(function(ev){document.addEventListener(ev,markTouchedL,{capture:true,passive:true})});function canApplyL(force){try{if(!force){var _ae199=document.activeElement;
@@ -31341,7 +31341,7 @@ var tries=0;
 </script>
 
 <script type="text/plain" data-sy216="tail18">try{document.addEventListener('contextmenu',e=>{if(!e.target.closest('input,textarea,select,[contenteditable]'))e.preventDefault()})}catch(e){}
-/*L_MAIN_END_20261226-285*/</script>
+/*L_MAIN_END_20261226-286*/</script>
 
 <style id="tap-reliability-css">
 /* 点击可靠性：提示/已退场通知不拦点击；行内子元素不抢点击；去掉双击缩放等待 */
@@ -32951,7 +32951,7 @@ var naTries=0;var naIv=setInterval(function(){naTries++;if(naRegister()||naTries
 .na-root .mix-actions .half{flex:1.15}
 .na-root .mix-actions .done{flex:1.5;background:#222;border-color:#222;color:#fff;font-weight:700;font-size:14.5px}
 .na-root .mix-actions button:disabled{opacity:.38}
-.na-root .mix-actions .done:disabled{background:#e9e6df;border-color:#e9e6df;color:#a9a49a;opacity:1}
+.na-root .mix-actions .done:disabled{background:#e9e6df;border-color:#e9e6df;color:#a9a49a;opacity:1}.na-root #v-mix .scroll.pad{padding-top:calc(env(safe-area-inset-top,0px) + 10px);padding-bottom:14px}.na-root #v-mix .kicker{font-size:10px}.na-root #v-mix .title{font-size:24px;margin:2px 0 0;line-height:1.15}.na-root #v-mix .cook-seg{margin:8px 0 0;padding:3px}.na-root #v-mix .cook-seg button{padding:7px;font-size:13.5px}.na-root #v-mix .mix-topbtns{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-top:8px;padding-bottom:2px}.na-root #v-mix .mix-topbtns::-webkit-scrollbar{display:none}.na-root #v-mix .mix-topbtns .pill{padding:6px 10px;font-size:12px;white-space:nowrap;flex:0 0 auto}.na-root #v-mix .mix-target{padding:8px 12px;margin-top:7px;border-radius:18px;gap:11px}.na-root #v-mix .mix-swatch{width:96px;height:56px;border-radius:13px}.na-root #v-mix .mix-target h3{font-size:18px;margin:1px 0 3px}.na-root #v-mix .mix-say{margin-top:7px;min-height:34px;align-items:center}.na-root #v-mix .mix-say .bub2{padding:6px 11px;font-size:12.5px;line-height:1.45}.na-root #v-mix .mix-canvas-card{padding:7px;margin-top:7px;border-radius:20px}.na-root #v-mix #mixCanvas{height:clamp(132px,21dvh,210px)}.na-root #v-mix .mix-stirbar{margin-top:6px}.na-root #v-mix .mix-amount{margin-top:7px}.na-root #v-mix .mix-amount button{padding:7px 0}.na-root #v-mix .mix-palette{margin-top:5px;row-gap:2px}.na-root #v-mix .mix-paint{padding:5px 0 0;gap:3px;font-size:10.5px}.na-root #v-mix .mix-paint .blob{width:42px;height:34px}.na-root #v-mix .mix-actions{margin-top:8px}.na-root #v-mix .mix-actions button{padding:10px 6px}
 .na-root .mix-pk{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid var(--line);border-radius:22px;padding:13px 16px;margin-top:12px;text-align:center}
 .na-root .mix-pk .side{flex:1}
 .na-root .mix-pk .side .avatar{width:38px;height:38px;font-size:14px;margin:0 auto 4px}
@@ -34485,7 +34485,7 @@ na_html+='<section class="na_view cook" id="v-cook"><div class="scroll pad" id="
 /* 一起调色 */
 na_html+='<section class="na_view mix" id="v-mix"><div class="scroll pad" id="mixScroll">'
  +'<div class="kicker">COLOR TOGETHER</div><h2 class="title">一起调色</h2>'
- +'<p class="sub">照着上面的颜色调。颜料可以连点加很多坨、不同颜色都挤在底色团上，也可以选一次加 x2、x3、x5 坨，拖着调色刀画圈搅一次全部化开。加的顺序、什么时候倒掉一半，结果都不一样。</p>'
+ +''
  +'<div class="cook-seg"><button id="segMixTogether" class="on" onclick="na_mixModeSet(\'together\')">一起调</button>'
  +'<button id="segMixPk" onclick="na_mixModeSet(\'pk\')">轮流 PK</button></div>'
  +'<div class="mix-topbtns"><button class="pill" id="mixSeasonBtn" onclick="na_mixSeasonOpen()">季节：全部 '+na_ico('chevD')+'</button>'
