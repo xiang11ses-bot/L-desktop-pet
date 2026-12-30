@@ -2,7 +2,7 @@
 <html lang="zh-Hans">
 <head>
 <meta charset="utf-8">
-<meta name="l-version" content="20261226-273">
+<meta name="l-version" content="20261226-274">
 <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#7d8087">
@@ -4721,6 +4721,10 @@ textarea.cx-input{height:auto;min-height:42px;padding-top:10px;padding-bottom:10
 .chat-sticker img,.im-row img.im-sticker,.ig-row img.im-sticker,.dm-row img.im-sticker,.moru-row img.moru-sticker,img.im-sticker,img.moru-sticker,img.th-sticker{width:min(112px,34vw)!important;height:min(112px,34vw)!important;max-width:min(112px,34vw)!important;max-height:112px!important;object-fit:contain!important;flex:none!important}
 .chat-sticker,.im-stkcol,.dm-stkcol{max-width:min(112px,34vw)!important}
 .cx-col:has(>img.cx-sticker){max-width:min(130px,38vw)!important}
+/*305 微信表情包贴头像:图靠头像一侧对齐,头像顶与表情包顶齐平*/
+#chatScreen .chat-message.mine .chat-sticker img{margin-left:auto!important;object-position:right top!important}
+#chatScreen .chat-message:not(.mine) .chat-sticker img{margin-right:auto!important;object-position:left top!important}
+#chatScreen .chat-message.mine:has(.chat-sticker)>img.av{margin-top:0!important;align-self:flex-start!important}
 </style>
 <script>/*108-early-standee*/(function(){try{var off=false;var m=localStorage.getItem('l_home_standee');if(m==='0')off=true;else if(m!=='1'){var r=localStorage.getItem('l_free_layout_v1');if(r){var o=JSON.parse(r);if(o&&o.standee===0)off=true}}if(off)document.documentElement.classList.add('na-standee-off-early')}catch(e){}})();</script>
 
@@ -5889,7 +5893,7 @@ prefetchPin();
  * 锁屏/密码盘不挡更新（刷新后仍是锁屏，无数据丢失）；只有解锁后正在打字才短暂延后。
  * 发版一起 bump：sw.js VERSION、L_SW_VER、meta l-version＋L_VERSION、L_MAIN_END。 */
 (function(){
-var L_VERSION='20261226-273',L_SW_VER=365;
+var L_VERSION='20261226-274',L_SW_VER=366;
 var checking=false,pendingVer=null,pendingForce=false,updTimer=null,regRef=null,lastCheck=0,reloading=false,composing=false,busySince=0;
 var bootAt=Date.now(),hiddenAt=0,returnUntil=0,userTouched=false,lastTouchAt=0;
 function autoUpd153(){try{return localStorage.getItem('auto_update_pref_v1')!=='0'}catch(e){return true}} /* -153 自動更新開關，預設開 */function markTouchedL(){userTouched=true;lastTouchAt=Date.now()}['pointerdown','touchstart','keydown','wheel','scroll'].forEach(function(ev){document.addEventListener(ev,markTouchedL,{capture:true,passive:true})});function canApplyL(force){try{if(!force){var _ae199=document.activeElement;
@@ -31038,7 +31042,7 @@ var tries=0;
 </script>
 
 <script type="text/plain" data-sy216="tail18">try{document.addEventListener('contextmenu',e=>{if(!e.target.closest('input,textarea,select,[contenteditable]'))e.preventDefault()})}catch(e){}
-/*L_MAIN_END_20261226-273*/</script>
+/*L_MAIN_END_20261226-274*/</script>
 
 <style id="tap-reliability-css">
 /* 点击可靠性：提示/已退场通知不拦点击；行内子元素不抢点击；去掉双击缩放等待 */
@@ -44758,7 +44762,7 @@ window.__na129={fix:fix};
 .chat-message.mine>div{align-items:flex-end}
 .chat-message>div>.chat-bubble:first-child{margin-top:0!important}
 /* quote/name sits above bubble in preview: drop avatar to bubble top, not quote top */
-.chat-message:has(>div>:first-child:not(.chat-bubble))>img.av{margin-top:26px!important}
+.chat-message:has(>div>:first-child:not(.chat-bubble):not(.chat-sticker):not(.chat-img))>img.av{margin-top:26px!important}
 html:not(.na131-custom) .chat-message .chat-bubble{position:relative!important;overflow:visible!important}
 html:not(.na131-custom) .chat-message:not(.mine) .chat-bubble::before{content:""!important;display:block!important;position:absolute!important;top:12px!important;left:-7px!important;right:auto!important;width:0!important;height:0!important;border:7px solid transparent!important;border-left:0!important;border-right-color:#fff!important;background:none!important;box-shadow:none!important;transform:none!important;opacity:1!important;z-index:1!important}
 html:not(.na131-custom) .chat-message.mine .chat-bubble::before{content:""!important;display:block!important;position:absolute!important;top:12px!important;right:-7px!important;left:auto!important;width:0!important;height:0!important;border:7px solid transparent!important;border-right:0!important;border-left-color:#95ec69!important;background:none!important;box-shadow:none!important;transform:none!important;opacity:1!important;z-index:1!important}
@@ -55692,6 +55696,7 @@ setTimeout(initDel,9000);
 #ys303Entry::before{content:'';width:5px;height:5px;border-radius:50%;background:#1a1b1f;box-shadow:0 0 0 3px rgba(26,27,31,.07);flex:none}
 #ys303Entry small{font-size:8px;font-weight:500;letter-spacing:.16em;color:#9a9da6}
 #ys303Entry:active{transform:scale(.97)}
+#ys303SetRow:after{margin-left:8px}
 #ys303Wrap{position:fixed;inset:0;z-index:2147483000;background:#e9eaed;overflow:auto;display:none;font-family:-apple-system,"PingFang SC","Helvetica Neue",sans-serif;color:#1a1b1f}
 #ys303Wrap.on{display:block}
 .ys303-phone{width:min(430px,100vw);min-height:100dvh;margin:0 auto;background:#f6f6f7;padding:26px 24px 40px;box-sizing:border-box}
@@ -55743,48 +55748,76 @@ setTimeout(initDel,9000);
 (function(){
 'use strict';
 function isOpen(d){d=d||new Date();return d.getMonth()===11&&(d.getDate()===30||d.getDate()===31)}
-function get(k){try{if(window.LSX&&LSX.getItem){var v=LSX.getItem(k);if(v!=null)return v}}catch(e){}try{return localStorage.getItem(k)}catch(e){return null}}
+function get(k){try{if(typeof ls==='function'){var v0=ls(k);if(v0!=null)return v0}}catch(e){}try{if(window.LSX&&LSX.getItem){var v=LSX.getItem(k);if(v!=null)return v}}catch(e){}try{return localStorage.getItem(k)}catch(e){return null}}
 function set(k,v){try{if(window.LSX&&LSX.setItem){LSX.setItem(k,v);return}}catch(e){}try{localStorage.setItem(k,v)}catch(e){}}
 function J(k,fb){try{var v=get(k);if(v==null)return fb;var o=JSON.parse(v);return o==null?fb:o}catch(e){return fb}}
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 function fmt(n){return String(Math.round(n||0)).replace(/\B(?=(\d{3})+(?!\d))/g,',')}
+function isMultiSite(){try{return typeof loadCharacters==='function'&&typeof charById==='function'}catch(e){return false}}
 function chars(){
- var a=J('pc_characters_v1',[]);
- if(Array.isArray(a)&&a.length)return a.filter(function(c){return c&&c.id}).map(function(c){return{id:String(c.id),name:c.name||'梦角',avatar:c.avatar||'',self:false}});
- return[{id:'pet',name:get('l_name_pet')||'L',avatar:get('l_chat_pet')||'',self:true}];
+ if(isMultiSite()){
+  var list=[],seen={};
+  try{list=loadCharacters()||[]}catch(e){list=[]}
+  var out=[];
+  list.forEach(function(c){
+   if(!c||!c.id||seen[c.id])return;seen[c.id]=1;
+   var nm='';try{nm=(typeof cName==='function'?cName(c):c.name)||''}catch(e){nm=c.name||''}
+   if(!nm||nm==='梦角')nm=c.wxName||c.imName||c.imRemark||c.imNick||get('l_duo_name_char_'+c.id)||get('l_call_name_'+c.id)||nm||'梦角';
+   var av=c.avatar||'';
+   if(!av){try{var cfg=J('l_cfg_'+c.id,{});av=(cfg&&(cfg.avatar||cfg.avatarUrl))||''}catch(e){}}
+   out.push({id:String(c.id),name:nm,avatar:av,self:false});
+  });
+  if(out.length)return out;
+  return[{id:'pet',name:'梦角',avatar:'',self:false}];
+ }
+ /* 自用单人:只认他一个人,pc_characters_v1 是同步/残留数据,绝不读 */
+ return[{id:'pet',name:get('l_name_pet')||'L',avatar:get('l_chat_pet')||get('l_custom_avatar_pet')||'',self:true}];
 }
 function mineOf(m,cid){
  if(!m||typeof m!=='object')return null;
- if(m.k==='sys'||m.from==='sys')return null;
- if(m.m===1||m.m===true||m.me===1||m.me===true||m.from==='me'||m.w==='me')return true;
- if(m.m===0||m.m===false||m.me===0||m.me===false||m.from==='pet'||m.w==='pet'||m.from===cid||m.w===cid||m.from==='c:'+cid||m.w==='c:'+cid)return false;
+ var kind=m.k||m.kind||'';
+ if(kind==='sys'||m.from==='sys'||m.who==='sys'||m.w==='sys')return null;
+ if(m.del===1||m.deleted===1)return null;
+ if(m.m===1||m.m===true||m.me===1||m.me===true||m.from==='me'||m.w==='me'||m.who==='me')return true;
+ if(m.m===0||m.m===false||m.me===0||m.me===false||m.from==='pet'||m.w==='pet'||m.who==='pet'||m.from==='him'||m.who==='him'||m.from===cid||m.w===cid||m.who===cid||m.from==='c:'+cid||m.w==='c:'+cid||m.who==='c:'+cid)return false;
  return null;
 }
 function collect(cid,self){
  var out=[],seen={};
- function addArr(arr){
+ function addArr(arr,delIds){
   if(!Array.isArray(arr))return;
   arr.forEach(function(m){
    var mine=mineOf(m,cid);if(mine===null)return;
-   var key=(m.id||'')+'|'+(m.ts||'')+'|'+mine+'|'+(m.t||m.text||m.k||'');
-   if(m.id&&seen[key])return;seen[key]=1;
-   out.push({mine:mine,t:String(m.t||m.text||''),k:m.k||'t',ts:Number(m.ts||m.time||0)||0});
+   if(delIds&&m.id&&delIds[m.id])return;
+   var tx=m.t!=null?m.t:(m.text!=null?m.text:(m.content!=null?m.content:''));
+   var ts=Number(m.ts||m.time||m.at||0)||0;
+   var key=m.id?('id:'+m.id):(ts?(mine+'|'+ts+'|'+tx):null);
+   if(key){if(seen[key])return;seen[key]=1}
+   out.push({mine:mine,t:String(tx||''),k:m.k||m.kind||'t',ts:ts});
   });
  }
  if(self){
-  ['l_chat_log','l_imsg_log','l_moru','l_cx','l_threads_posts'].forEach(function(k){addArr(J(k,[]))});
+  /* 自用真键(同 realLines):微信/iMessage 无后缀,moru/传讯是 _pet */
+  ['l_chat_log','l_imsg_log','l_moru_pet','l_cx_pet','l_threads_posts','l_moru','l_cx'].forEach(function(k){addArr(J(k,[]))});
  }else{
   ['l_chat_log_','l_imsg_log_','l_moru_','l_cx_','l_threads_posts_'].forEach(function(p){addArr(J(p+cid,[]))});
  }
  var zy=J('l_zhenyu_v1',null);
  if(zy&&zy.chars){
-  if(self)Object.keys(zy.chars).forEach(function(k){addArr((zy.chars[k]||{}).msgs)});
-  else if(zy.chars[cid])addArr(zy.chars[cid].msgs);
+  var zc=self?(zy.chars.pet||(Object.keys(zy.chars).length===1?zy.chars[Object.keys(zy.chars)[0]]:null)):zy.chars[cid];
+  if(zc){var del={};(Array.isArray(zc.del)?zc.del:[]).forEach(function(id){del[id]=1});addArr(zc.msgs,del)}
  }
  var dm=J('l_na_dm_v1',null);
  if(dm&&typeof dm==='object'){
-  var entries=self?Object.keys(dm).map(function(k){return dm[k]}):[dm[cid]];
-  entries.forEach(function(e){if(e){addArr(e.dy);addArr(e.xhs)}});
+  if(self){
+   /* 同 addDm204:候选键取第一个有记录的,单键兜底,不混其他梦角 */
+   ['dy','xhs'].forEach(function(kind){
+    var cands=[cid,'load','self','default'],done=false;
+    for(var i=0;i<cands.length&&!done;i++){var e=dm[cands[i]];
+     if(e&&Array.isArray(e[kind])&&e[kind].length){addArr(e[kind]);done=true}}
+    if(!done){var ks=Object.keys(dm);if(ks.length===1&&dm[ks[0]])addArr(dm[ks[0]][kind])}
+   });
+  }else if(dm[cid]){addArr(dm[cid].dy);addArr(dm[cid].xhs)}
  }
  var ig=J('l_ig',null);
  if(ig&&typeof ig==='object'){
@@ -55801,7 +55834,7 @@ function collect(cid,self){
 function most(msgs){
  var c={},best=null;
  msgs.forEach(function(m){
-  if(m.k&&m.k!=='t')return;
+  if(m.k&&m.k!=='t'&&m.k!=='text')return;
   var t=m.t.trim();if(!t||t.length>120)return;
   c[t]=(c[t]||0)+1;
   if(!best||c[t]>best.n)best={t:t,n:c[t]};
@@ -55846,7 +55879,7 @@ function render(){
  if(!curId||!list.some(function(c){return c.id===curId}))curId=list[0].id;
  var c=list.filter(function(x){return x.id===curId})[0];
  var st=stats(c.id,c.self),year=new Date().getFullYear();
- var meName=get('l_name_user')||'你',meAv=get('l_chat_me')||'';
+ var meName=get('l_name_user')||'你',meAv=get('l_chat_me')||get('l_custom_avatar_you')||'';
  var chips=list.length>1?'<div class="ys303-chips">'+list.map(function(x){
    return '<button type="button" class="ys303-chip'+(x.id===curId?' on':'')+'" data-ys303-cid="'+esc(x.id)+'">'+esc(x.name)+'</button>'}).join('')+'</div>':'';
  var trows=PERIODS.map(function(p,i){
@@ -55967,8 +56000,8 @@ function tickEntry(){
  if(!openNow){var w=document.getElementById('ys303Wrap');if(w)w.classList.remove('on')}
  var menu=document.getElementById('setMenu');
  if(menu&&openNow&&!document.getElementById('ys303SetRow')){
-  var b=document.createElement('button');b.type='button';b.id='ys303SetRow';b.className='nb-set-row';
-  b.innerHTML='<span>年度结算</span><span style="margin-left:auto;color:#b0b3ba;font-size:11px;letter-spacing:.14em">12.30 — 12.31</span>';
+  var b=document.createElement('button');b.type='button';b.id='ys303SetRow';b.className='nav-row';
+  b.innerHTML='<span class="i"><svg class="ins-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5.5" width="16" height="15" rx="3"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/><circle cx="12" cy="15.2" r="1.3" fill="currentColor" stroke="none"/></svg></span>年度结算<span style="margin-left:auto;color:#b0b3ba;font-size:11px;letter-spacing:.14em">12.30 — 12.31</span>';
   b.onclick=open;menu.insertBefore(b,menu.firstChild);
  }
  var row=document.getElementById('ys303SetRow');
