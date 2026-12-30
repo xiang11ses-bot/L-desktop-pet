@@ -2,7 +2,7 @@
 <html lang="zh-Hans">
 <head>
 <meta charset="utf-8">
-<meta name="l-version" content="20261226-266">
+<meta name="l-version" content="20261226-267">
 <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#7d8087">
@@ -4836,13 +4836,19 @@ window.win252=function(arr,key,container,rerender){var n=window[key]||50;var st=
   /* ---------- 小工具 ---------- */
   function parse(v) { try { return JSON.parse(v); } catch (e) { return undefined; } }
   function isEmptyVal(v) {
+    /*297 結構空值遞迴判定:{"chars":{}}是空、{"cards":[],"del":[...]}不是空
+      (墓碑是數據)、{"chars":{},"prof":{...}}不是空、0/false是設定值不是空*/
     if (v == null || v === '' || v === 'null' || v === 'undefined') return true;
     var p = parse(v);
-    if (Array.isArray(p)) return p.length === 0;
-    if (p && typeof p === 'object') { var ks=Object.keys(p); if (!ks.length) return true;
-      if (p.chars && typeof p.chars==='object' && !Object.keys(p.chars).length && ks.every(function(k){return k==='chars'||k==='prof'||k==='selWall'})) return true;
-      if (Array.isArray(p.cards) && !p.cards.length && ks.length<=2) return true; return false; }
-    return false;
+    if (p === undefined) return false;
+    function e(x) {
+      if (x == null || x === '') return true;
+      if (Array.isArray(x)) return x.every(e);
+      if (x && typeof x === 'object')
+        return Object.keys(x).every(function (k) { return e(x[k]); });
+      return false;
+    }
+    return e(p);
   }
   function fnv(str) { // 校驗用輕量雜湊（非加密）
     var h = 0x811c9dc5;
@@ -4871,12 +4877,13 @@ window.win252=function(arr,key,container,rerender){var n=window[key]||50;var st=
       /*275 字卡分組聯集:空/未分組永不蓋有分組的;cats 並集+由卡片 c 還原組名*/
       var ca = parse(primary), cb = parse(incoming);
       var delSet278 = {}; [ca, cb].forEach(function (src) { Object.keys(src || {}).forEach(function (kk) { var pp = src[kk];  if (pp && Array.isArray(pp.del)) pp.del.forEach(function (d) { if (d && d.k) delSet278[d.k] = d; });  if (kk === 'del' && Array.isArray(pp)) pp.forEach(function (d) { if (d && d.k) delSet278[d.k] = d; }); }); });
-      var unionCards275 = function (x, y) {
+      var unionCards275 = function (x, y, delSet) {
+        delSet = delSet || delSet278;
         var by = {}, out = [];
         (Array.isArray(x) ? x : []).concat(Array.isArray(y) ? y : []).forEach(function (c) {
           if (!c || typeof c !== 'object') return;
           var id = c.id || ('t:' + (c.t || ''));
-          if (delSet278[c.id ? ('i:' + c.id) : ('t:' + (c.t || ''))]) return;
+          if (delSet[c.id ? ('i:' + c.id) : ('t:' + (c.t || ''))]) return;
           if (!by[id]) { var cp = Object.assign({}, c); by[id] = cp; out.push(cp); }
           else if (!by[id].c && c.c) by[id].c = c.c;
         });
@@ -4890,8 +4897,10 @@ window.win252=function(arr,key,container,rerender){var n=window[key]||50;var st=
             Object.keys(src).forEach(function (cid) {
               var sp = src[cid] || {};
               if (!cout[cid]) cout[cid] = Object.assign({}, sp, { cards: [] });
-              cout[cid].cards = unionCards275(cout[cid].cards, sp.cards);
+              /*297 墓碑按夢角分開:先併本夢角墓碑再聯集,不串到其他夢角*/
               if (Array.isArray(sp.del)) { cout[cid].del = cout[cid].del || []; sp.del.forEach(function (d) { if (d && d.k && !cout[cid].del.some(function (x) { return x.k === d.k; })) cout[cid].del.push(d); }); }
+              var ownDel297 = {}; (cout[cid].del || []).forEach(function (d) { if (d && d.k) ownDel297[d.k] = d; });
+              cout[cid].cards = unionCards275(cout[cid].cards, sp.cards, ownDel297);
             });
           });
         } else {
@@ -4953,12 +4962,35 @@ window.win252=function(arr,key,container,rerender){var n=window[key]||50;var st=
       return JSON.stringify(out);
     }
     if (a && b && typeof a === 'object' && typeof b === 'object') {
+      /*297 深合併:巢狀物件逐欄補缺(另一夢角的 chars 不再整包被蓋掉),
+        純量衝突仍保留 primary;msgs/cards/cats/del 陣列聯集,其餘陣列不動*/
       var merged = JSON.parse(JSON.stringify(a)), changed = false;
-      Object.keys(b).forEach(function (f) {
-        if (!(f in merged)) { merged[f] = b[f]; changed = true; }
-        else if (JSON.stringify(merged[f]) !== JSON.stringify(b[f]) && report)
-          report.conflicts.push({ key: key, field: f, kept: 'primary' });
-      });
+      var deep297 = function (m, bv, path) {
+        Object.keys(bv).forEach(function (f) {
+          if (!(f in m) || (isEmptyVal(JSON.stringify(m[f])) && !isEmptyVal(JSON.stringify(bv[f])))) {
+            m[f] = bv[f]; changed = true;
+          } else if (m[f] && bv[f] && typeof m[f] === 'object' && typeof bv[f] === 'object'
+                     && !Array.isArray(m[f]) && !Array.isArray(bv[f])) {
+            deep297(m[f], bv[f], path + '.' + f);
+          } else if (Array.isArray(m[f]) && Array.isArray(bv[f])
+                     && /^(msgs|cards|cats|del|items)$/.test(f)) {
+            var seen = {};
+            m[f].forEach(function (x) { seen[(x && x.k) || (x && x.id) || JSON.stringify(x)] = 1; });
+            bv[f].forEach(function (x) {
+              var id = (x && x.k) || (x && x.id) || JSON.stringify(x);
+              if (!seen[id]) { m[f].push(x); seen[id] = 1; changed = true; }
+            });
+            if (f === 'del') { /* 墓碑濾掉同層已刪卡/消息 */
+              var dead = {}; m[f].forEach(function (d) { if (d && d.k) dead[d.k] = 1; });
+              if (Array.isArray(m.cards)) m.cards = m.cards.filter(function (c) {
+                return c && !dead[c.id ? ('i:' + c.id) : ('t:' + (c.t || ''))]; });
+            }
+          } else if (JSON.stringify(m[f]) !== JSON.stringify(bv[f]) && report) {
+            report.conflicts.push({ key: key, field: path + '.' + f, kept: 'primary' });
+          }
+        });
+      };
+      deep297(merged, b, '');
       return changed ? JSON.stringify(merged) : primary;
     }
     if (report) report.conflicts.push({ key: key, kept: 'primary' });
@@ -5814,7 +5846,7 @@ prefetchPin();
  * 锁屏/密码盘不挡更新（刷新后仍是锁屏，无数据丢失）；只有解锁后正在打字才短暂延后。
  * 发版一起 bump：sw.js VERSION、L_SW_VER、meta l-version＋L_VERSION、L_MAIN_END。 */
 (function(){
-var L_VERSION='20261226-266',L_SW_VER=358;
+var L_VERSION='20261226-267',L_SW_VER=359;
 var checking=false,pendingVer=null,pendingForce=false,updTimer=null,regRef=null,lastCheck=0,reloading=false,composing=false,busySince=0;
 var bootAt=Date.now(),hiddenAt=0,returnUntil=0,userTouched=false,lastTouchAt=0;
 function autoUpd153(){try{return localStorage.getItem('auto_update_pref_v1')!=='0'}catch(e){return true}} /* -153 自動更新開關，預設開 */function markTouchedL(){userTouched=true;lastTouchAt=Date.now()}['pointerdown','touchstart','keydown','wheel','scroll'].forEach(function(ev){document.addEventListener(ev,markTouchedL,{capture:true,passive:true})});function canApplyL(force){try{if(!force){var _ae199=document.activeElement;
@@ -30963,7 +30995,7 @@ var tries=0;
 </script>
 
 <script type="text/plain" data-sy216="tail18">try{document.addEventListener('contextmenu',e=>{if(!e.target.closest('input,textarea,select,[contenteditable]'))e.preventDefault()})}catch(e){}
-/*L_MAIN_END_20261226-266*/</script>
+/*L_MAIN_END_20261226-267*/</script>
 
 <style id="tap-reliability-css">
 /* 点击可靠性：提示/已退场通知不拦点击；行内子元素不抢点击；去掉双击缩放等待 */
@@ -55188,10 +55220,19 @@ function delFilter(obj){try{if(!obj||!Array.isArray(obj.cards)||!Array.isArray(o
  return obj.cards.length!==b}catch(e){return false}}
 /* 墓碑另存獨立鍵:字卡池存檔/聯集覆寫時墓碑不跟著丟,重開仍認 */
 function delStoreSave278(){try{var out={pub:[],chars:{},pet:[]};
- if(typeof CL!=='undefined'&&CL&&Array.isArray(CL.del))out.pub=CL.del;
- if(typeof PCL!=='undefined'&&PCL&&Array.isArray(PCL.del))out.pet=PCL.del;
+ /*297 先讀回已存墓碑再聯集:沒載入的池(其他夢角/寵物)墓碑不被整包覆寫掉*/
+ try{var _raw=null;try{_raw=localStorage.getItem('l_del278')}catch(e){}
+  if(!_raw&&window.LSX)try{_raw=LSX.getItem('l_del278')}catch(e){}
+  var _old=_raw?JSON.parse(_raw):null;
+  if(_old&&typeof _old==='object'){if(Array.isArray(_old.pub))out.pub=_old.pub;
+   if(Array.isArray(_old.pet))out.pet=_old.pet;
+   if(_old.chars&&typeof _old.chars==='object')out.chars=_old.chars}}catch(e){}
+ function _u297(dst,src){var seen={};dst.forEach(function(d){if(d&&d.k)seen[d.k]=1});
+  (src||[]).forEach(function(d){if(d&&d.k&&!seen[d.k]){dst.push(d);seen[d.k]=1}});return dst}
+ if(typeof CL!=='undefined'&&CL&&Array.isArray(CL.del))out.pub=_u297(out.pub,CL.del);
+ if(typeof PCL!=='undefined'&&PCL&&Array.isArray(PCL.del))out.pet=_u297(out.pet,PCL.del);
  if(typeof CHAR_LIBS!=='undefined'&&CHAR_LIBS)Object.keys(CHAR_LIBS).forEach(function(cid){
-  if(CHAR_LIBS[cid]&&Array.isArray(CHAR_LIBS[cid].del))out.chars[cid]=CHAR_LIBS[cid].del});
+  if(CHAR_LIBS[cid]&&Array.isArray(CHAR_LIBS[cid].del))out.chars[cid]=_u297(Array.isArray(out.chars[cid])?out.chars[cid]:[],CHAR_LIBS[cid].del)});
  var str=JSON.stringify(out);
  try{localStorage.setItem('l_del278',str)}catch(e){}
  try{if(window.LSX)LSX.setItem('l_del278',str)}catch(e){}}catch(e){}}
