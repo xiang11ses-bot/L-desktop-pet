@@ -2,7 +2,7 @@
 <html lang="zh-Hans">
 <head>
 <meta charset="utf-8">
-<meta name="l-version" content="20261226-274">
+<meta name="l-version" content="20261226-275">
 <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#7d8087">
@@ -5893,7 +5893,7 @@ prefetchPin();
  * 锁屏/密码盘不挡更新（刷新后仍是锁屏，无数据丢失）；只有解锁后正在打字才短暂延后。
  * 发版一起 bump：sw.js VERSION、L_SW_VER、meta l-version＋L_VERSION、L_MAIN_END。 */
 (function(){
-var L_VERSION='20261226-274',L_SW_VER=366;
+var L_VERSION='20261226-275',L_SW_VER=367;
 var checking=false,pendingVer=null,pendingForce=false,updTimer=null,regRef=null,lastCheck=0,reloading=false,composing=false,busySince=0;
 var bootAt=Date.now(),hiddenAt=0,returnUntil=0,userTouched=false,lastTouchAt=0;
 function autoUpd153(){try{return localStorage.getItem('auto_update_pref_v1')!=='0'}catch(e){return true}} /* -153 自動更新開關，預設開 */function markTouchedL(){userTouched=true;lastTouchAt=Date.now()}['pointerdown','touchstart','keydown','wheel','scroll'].forEach(function(ev){document.addEventListener(ev,markTouchedL,{capture:true,passive:true})});function canApplyL(force){try{if(!force){var _ae199=document.activeElement;
@@ -11689,40 +11689,40 @@ let url=apiBase()+path;
 if(auth&&LSX.getItem('l_netease_cookie')){
 url+=(url.includes('?')?'&':'?')+'cookie='+encodeURIComponent(LSX.getItem('l_netease_cookie'));
 }
-let lastE;
-for(let i=0;i<tries;i++){
-const ac=new AbortController();const tm=setTimeout(()=>ac.abort(),15000);
-try{
-const r=await fetch(url,{cache:'no-store',signal:ac.signal});
-clearTimeout(tm);
-if(!r.ok)throw Error('接口返回 '+r.status);
-return await r.json();
-}catch(e){
-clearTimeout(tm);
-lastE=e&&e.name==='AbortError'?Error('接口超时'):e;
-if(i<tries-1)await new Promise(r=>setTimeout(r,600));
-}
-}
-throw lastE;
+/*307 竞速重试:第一发2.5秒没回就并行发第二发,谁先成功用谁*/
+return await new Promise((resolve,reject)=>{
+let done=false,launched=0,settled=0,lastE=null;const ctrls=[];
+const launch=()=>{
+ if(done||launched>=tries)return;launched++;
+ const ac=new AbortController();ctrls.push(ac);const tm=setTimeout(()=>ac.abort(),8000);
+ fetch(url,{cache:'no-store',signal:ac.signal}).then(async r=>{
+  clearTimeout(tm);if(!r.ok)throw Error('接口返回 '+r.status);return await r.json();
+ }).then(d=>{if(done)return;done=true;ctrls.forEach(c=>{try{c.abort()}catch(e){}});resolve(d)})
+ .catch(e=>{clearTimeout(tm);settled++;lastE=e&&e.name==='AbortError'?Error('接口超时'):e;
+  if(done)return;if(launched<tries)launch();else if(settled>=tries)reject(lastE)});
+ if(launched<tries)setTimeout(()=>{if(!done)launch()},2500);
+};
+launch();
+});
 }
 /* 备用线路：主接口在锁屏/后台取不到播放地址时，用公开接口取（不带登录 cookie，不动她自己的接口设置） */
 const ALT_APIS=['https://zm.wwoyun.cn','https://wyyapi.9ll.uk'];
 async function apiAlt(path){
 const good=ls('l_netease_alt_good');
 const bases=ALT_APIS.slice().sort((a,b)=>(b===good?1:0)-(a===good?1:0));
-let lastE;
-for(const base of bases){
-const ac=new AbortController();const tm=setTimeout(()=>ac.abort(),9000);
-try{
-const r=await fetch(base+path,{cache:'no-store',signal:ac.signal});
-clearTimeout(tm);
-if(!r.ok)throw Error('备用接口返回 '+r.status);
-const d=await r.json();
-try{lsSet('l_netease_alt_good',base)}catch(e){}
-return d;
-}catch(e){clearTimeout(tm);lastE=e&&e.name==='AbortError'?Error('备用接口超时'):e}
-}
-throw lastE||Error('备用接口不可用');
+/*307 备用线路并行竞速,谁先回用谁;失败不删上次能用的*/
+return await new Promise((resolve,reject)=>{
+let done=false,settled=0,lastE=null;const ctrls=[];
+bases.forEach(base=>{
+ const ac=new AbortController();ctrls.push(ac);const tm=setTimeout(()=>ac.abort(),8000);
+ fetch(base+path,{cache:'no-store',signal:ac.signal}).then(async r=>{
+  clearTimeout(tm);if(!r.ok)throw Error('备用接口返回 '+r.status);return await r.json();
+ }).then(d=>{if(done)return;done=true;ctrls.forEach(c=>{try{c.abort()}catch(e){}});
+  try{lsSet('l_netease_alt_good',base)}catch(e){}resolve(d)})
+ .catch(e=>{clearTimeout(tm);settled++;lastE=e&&e.name==='AbortError'?Error('备用接口超时'):e;
+  if(!done&&settled>=bases.length)reject(lastE||Error('备用接口不可用'))});
+});
+});
 }
 window.__s=2063;let qrKey='',musicTracks=[],trackIndex=-1;
 async function qrLogin(){
@@ -11908,7 +11908,7 @@ audio.src=u;
 audio.load();
 const p=audio.play();
 if(p&&p.catch)p.catch(()=>{});
-const to=new Promise((_,rej)=>setTimeout(()=>rej(Error('加载超时')),14000));
+const to=new Promise((_,rej)=>setTimeout(()=>rej(Error('加载超时')),8000));
 try{await Promise.race([p,to])}catch(e){
 if(req!==playReq)return 'stale';
 if(e&&e.name==='NotAllowedError')return 'blocked';
@@ -11983,6 +11983,41 @@ try{$('mcClearBtn').onclick=async()=>{
 try{macBtn();
 }catch(__e){__rep(__e,2310)}try{macInfo();
 }catch(__e){__rep(__e,2310)}
+
+/*307 切歌加速:下一首/上一首播放地址预取(10分钟缓存,失败不删旧的)*/
+window.__ne307=window.__ne307||{map:new Map(),preAudio:null};
+function ne307Fetch(song){
+ const id=String(song.id),lv=($('qualitySel')||{}).value||'standard',auth=!!LSX.getItem('l_netease_cookie');
+ const go=async()=>{
+  try{const d=await api('/song/url/v1?id='+id+'&level='+(auth?lv:'standard')+'&realIP=116.25.146.177&timestamp='+Date.now(),auth);
+   const it=d.data&&d.data[0];if(it&&it.url)return{u:httpsUrl(it.url),trial:!!it.freeTrialInfo,pre:1};throw Error('no url');
+  }catch(e){const d2=await api('/song/url?id='+id+'&br='+(auth?320000:128000)+'&realIP=116.25.146.177&timestamp='+Date.now(),auth);
+   const it2=d2.data&&d2.data[0];if(!it2||!it2.url)throw e;return{u:httpsUrl(it2.url),trial:!!it2.freeTrialInfo,pre:1}}
+ };
+ return go();
+}
+function ne307Prefetch(){
+ try{
+  const n=musicTracks.length;if(!n||trackIndex<0||navigator.onLine===false)return;
+  [(trackIndex+1)%n,(trackIndex-1+n)%n].forEach((j,k)=>{
+   const song=musicTracks[j];if(!song)return;const id=String(song.id);
+   const old=window.__ne307.map.get(id);
+   if(old&&Date.now()-old.ts<10*60*1000)return;
+   const p=ne307Fetch(song);p.catch(()=>{});
+   window.__ne307.map.set(id,{p:p,ts:Date.now()});
+   if(k===0)p.then(it=>{setTimeout(()=>{try{
+     if(window.__ne307.preAudio){window.__ne307.preAudio.removeAttribute('src')}
+     const a=new Audio();a.preload='metadata';a.src=it.u;window.__ne307.preAudio=a;
+   }catch(e){}},3000)}).catch(()=>{});
+  });
+  if(window.__ne307.map.size>24){const first=window.__ne307.map.keys().next().value;window.__ne307.map.delete(first)}
+ }catch(e){}
+}
+function ne307Get(id){
+ const e=window.__ne307.map.get(String(id));
+ if(e&&Date.now()-e.ts<10*60*1000)return e.p;
+ return null;
+}
 async function playTrack(i,auto){
 trackIndex=i;
 const s=musicTracks[i];
@@ -12012,6 +12047,7 @@ const it=d.data?.[0];
 if(!it||!it.url)throw Error('没有播放地址（可能无版权，或需要登录 VIP 账号）');
 return{u:httpsUrl(it.url),trial:!!it.freeTrialInfo};
 };
+const apiP=fromApi(lv);apiP.catch(()=>{});
 const cached=await macGet(String(s.id));
 if(req!==playReq)return;
 if(!cached&&navigator.onLine===false){
@@ -12025,7 +12061,8 @@ if(cached)sources.push(async()=>{macTouch(String(s.id));macUrl=URL.createObjectU
 /* 上一首播放时预抓好的地址：锁屏切歌不用再等接口 */
 const pf=window.__lNextPrefetch;
 if(pf&&pf.id===String(s.id)&&pf.u&&Date.now()-pf.ts<10*60*1000)sources.push(async()=>({u:pf.u,trial:!!pf.trial,pre:1}));
-sources.push(()=>fromApi(lv));
+const pf307=ne307Get(s.id);if(pf307)sources.push(()=>pf307);
+sources.push(()=>apiP);
 if(lv!=='standard')sources.push(()=>fromApi('standard'));
 /* 备用公开线路（不带 cookie）：主接口在后台/锁屏取不到时兜底 */
 sources.push(async()=>{
@@ -12060,7 +12097,7 @@ return;
 }
 $('musicStatus').textContent=it.cache?'正在播放（离线缓存）':it.trial?'仅能试听片段：账号不是 VIP，或登录已失效':'正在播放';
 if(it.trial)toast('这首只能试听片段');
-window.__lMusicFail=null;transDone();
+window.__lMusicFail=null;transDone();ne307Prefetch();
 /* 整首下载缓存延后：别在切歌/起播时跟串流抢带宽 */
 if(!it.cache&&!it.trial)setTimeout(()=>{if(req===playReq)macSave(s,it.u,lv,!!it.weak)},25000);
 return;
@@ -28867,7 +28904,7 @@ musicAutoNext=function(){
 const nextBtn=document.getElementById('nextSong');
 if(nextBtn)nextBtn.onclick=async()=>{
   const n=musicTracks.length;if(!n)return;
-  if((modeLabel==='心动'||modeLabel==='漫游')&&trackIndex>=n-2)await refillQueue();
+  if((modeLabel==='心动'||modeLabel==='漫游')&&trackIndex>=n-2){const rp=refillQueue();rp.catch(()=>{});if(trackIndex>=n-1)await rp;}
   playTrack(getMode()==='shuffle'?randOther():(trackIndex+1)%musicTracks.length,true);
 };
 
@@ -31042,7 +31079,7 @@ var tries=0;
 </script>
 
 <script type="text/plain" data-sy216="tail18">try{document.addEventListener('contextmenu',e=>{if(!e.target.closest('input,textarea,select,[contenteditable]'))e.preventDefault()})}catch(e){}
-/*L_MAIN_END_20261226-274*/</script>
+/*L_MAIN_END_20261226-275*/</script>
 
 <style id="tap-reliability-css">
 /* 点击可靠性：提示/已退场通知不拦点击；行内子元素不抢点击；去掉双击缩放等待 */
