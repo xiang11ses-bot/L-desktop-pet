@@ -2,7 +2,7 @@
 <html lang="zh-Hans">
 <head>
 <meta charset="utf-8">
-<meta name="l-version" content="20261226-283">
+<meta name="l-version" content="20261226-284">
 <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#7d8087">
@@ -5069,15 +5069,27 @@ window.syTomb300=(function(){var K='l_tomb300';
 
   /* 校驗：遷移前後 key 數 / 聊天條數 / 字卡數 / 布局是否原樣 */
   function verifyMigration(before, after) {
-    var checks = [], ok = true;
-    function count(arr, k) { var p = parse(arr[k]); return Array.isArray(p) ? p.length : null; }
+    var checks = [], ok = true, same317 = (before === after);
+    function count(arr, k) { if (same317) return null; var p = parse(arr[k]); return Array.isArray(p) ? p.length : null; }
     Object.keys(before || {}).forEach(function (k) {
       if (!(k in after)) { ok = false; checks.push({ key: k, problem: 'missing' }); return; }
       var bc = count(before, k), ac = count(after, k);
       if (bc != null && ac != null && ac < bc) { ok = false; checks.push({ key: k, problem: 'shrunk ' + bc + '->' + ac }); }
     });
+    /*317 校驗不再把全庫拼成一條巨字串(iOS開機記憶體尖峰崩潰):串流餵雜湊,
+      大值只取頭/中/尾取樣+長度,校驗報告用途不變,數據原樣不動*/
+    var h317 = 0x811c9dc5;
+    function feed317(str) { for (var i = 0; i < str.length; i++) { h317 ^= str.charCodeAt(i); h317 = (h317 * 0x01000193) >>> 0; } }
+    Object.keys(after || {}).sort().forEach(function (k, idx) {
+      if (idx) feed317('\n');
+      feed317(k); feed317('=');
+      var v = String(after[k] == null ? '' : after[k]);
+      feed317(String(v.length)); feed317(':');
+      if (v.length <= 8192) feed317(v);
+      else { var mid = v.length >> 1; feed317(v.slice(0, 4096)); feed317(v.slice(mid - 2048, mid + 2048)); feed317(v.slice(-4096)); }
+    });
     return { ok: ok, checks: checks,
-      checksum: fnv(Object.keys(after).sort().map(function (k) { return k + '=' + after[k]; }).join('\n')) };
+      checksum: ('0000000' + h317.toString(16)).slice(-8) };
   }
 
   /* ---------- IndexedDB 後端（瀏覽器） ---------- */
@@ -5962,7 +5974,7 @@ prefetchPin();
  * 锁屏/密码盘不挡更新（刷新后仍是锁屏，无数据丢失）；只有解锁后正在打字才短暂延后。
  * 发版一起 bump：sw.js VERSION、L_SW_VER、meta l-version＋L_VERSION、L_MAIN_END。 */
 (function(){
-var L_VERSION='20261226-283',L_SW_VER=375;
+var L_VERSION='20261226-284',L_SW_VER=376;
 var checking=false,pendingVer=null,pendingForce=false,updTimer=null,regRef=null,lastCheck=0,reloading=false,composing=false,busySince=0;
 var bootAt=Date.now(),hiddenAt=0,returnUntil=0,userTouched=false,lastTouchAt=0;
 function autoUpd153(){try{return localStorage.getItem('auto_update_pref_v1')!=='0'}catch(e){return true}} /* -153 自動更新開關，預設開 */function markTouchedL(){userTouched=true;lastTouchAt=Date.now()}['pointerdown','touchstart','keydown','wheel','scroll'].forEach(function(ev){document.addEventListener(ev,markTouchedL,{capture:true,passive:true})});function canApplyL(force){try{if(!force){var _ae199=document.activeElement;
@@ -7603,7 +7615,7 @@ function __sySwitchStore254(shim){
   var rep=store.openSeed(seed);
   window.__syStoreShadow=rep;
   if(!rep||!rep.ok)return null;
-  window.__syStore=store;return store;
+  window.__syStore=store;try{if(shim.__release317)shim.__release317()}catch(_){}return store;
  }catch(e){try{window.__syStoreShadow={ok:false,error:String(e&&e.message||e)}}catch(_){}return null}
 }
 function start(shim){
@@ -7718,7 +7730,7 @@ removeItem:function(k){k=String(k);map.delete(k);enq({t:1,k:k})},
 clear:function(){map.clear();enq({t:2})},
 key:function(i){var a=Array.from(map.keys());return i<a.length?a[i]:null},
 get length(){return map.size},
-flush:function(){drain();return pending}
+flush:function(){drain();return pending},__release317:function(){map.clear()}
 });
 }
 };
@@ -31155,7 +31167,7 @@ var tries=0;
 </script>
 
 <script type="text/plain" data-sy216="tail18">try{document.addEventListener('contextmenu',e=>{if(!e.target.closest('input,textarea,select,[contenteditable]'))e.preventDefault()})}catch(e){}
-/*L_MAIN_END_20261226-283*/</script>
+/*L_MAIN_END_20261226-284*/</script>
 
 <style id="tap-reliability-css">
 /* 点击可靠性：提示/已退场通知不拦点击；行内子元素不抢点击；去掉双击缩放等待 */
