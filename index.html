@@ -2,7 +2,7 @@
 <html lang="zh-Hans">
 <head>
 <meta charset="utf-8">
-<meta name="l-version" content="20261226-256">
+<meta name="l-version" content="20261226-257">
 <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#7d8087">
@@ -4025,7 +4025,7 @@ body{background:#eceef2}
 #chatScreen #messages{display:flex!important;flex-direction:column!important;width:100%!important;box-sizing:border-box!important}
 #chatScreen .chat-message{display:flex!important;flex-direction:row!important;width:100%!important;max-width:100%!important;box-sizing:border-box!important;justify-content:flex-start!important;margin-left:0!important;margin-right:0!important;flex:none!important}
 #chatScreen .chat-message.mine{flex-direction:row-reverse!important;justify-content:flex-start!important}
-#chatScreen .chat-message>.av{flex:none!important;width:38px!important;height:38px!important}
+#chatScreen .chat-message>.av{flex:none!important;width:38px!important;height:38px!important;aspect-ratio:1!important;object-fit:cover!important}
 #chatScreen .chat-message.mine>.av{margin-top:0!important;margin-left:0!important;margin-right:0!important}
 #chatScreen .chat-message:not(.mine)>.av{margin-top:17px!important;margin-left:0!important;margin-right:0!important}
 #chatScreen .chat-col{display:flex!important;flex-direction:column!important;width:fit-content!important;min-width:0!important;max-width:min(74vw,340px)!important;flex:0 1 auto!important;margin-left:0!important;margin-right:0!important}
@@ -5849,7 +5849,7 @@ prefetchPin();
  * 锁屏/密码盘不挡更新（刷新后仍是锁屏，无数据丢失）；只有解锁后正在打字才短暂延后。
  * 发版一起 bump：sw.js VERSION、L_SW_VER、meta l-version＋L_VERSION、L_MAIN_END。 */
 (function(){
-var L_VERSION='20261226-256',L_SW_VER=348;
+var L_VERSION='20261226-257',L_SW_VER=349;
 var checking=false,pendingVer=null,pendingForce=false,updTimer=null,regRef=null,lastCheck=0,reloading=false,composing=false,busySince=0;
 var bootAt=Date.now(),hiddenAt=0,returnUntil=0,userTouched=false,lastTouchAt=0;
 function autoUpd153(){try{return localStorage.getItem('auto_update_pref_v1')!=='0'}catch(e){return true}} /* -153 自動更新開關，預設開 */function markTouchedL(){userTouched=true;lastTouchAt=Date.now()}['pointerdown','touchstart','keydown','wheel','scroll'].forEach(function(ev){document.addEventListener(ev,markTouchedL,{capture:true,passive:true})});function canApplyL(force){try{if(!force){var _ae199=document.activeElement;
@@ -30998,7 +30998,7 @@ var tries=0;
 </script>
 
 <script type="text/plain" data-sy216="tail18">try{document.addEventListener('contextmenu',e=>{if(!e.target.closest('input,textarea,select,[contenteditable]'))e.preventDefault()})}catch(e){}
-/*L_MAIN_END_20261226-256*/</script>
+/*L_MAIN_END_20261226-257*/</script>
 
 <style id="tap-reliability-css">
 /* 点击可靠性：提示/已退场通知不拦点击；行内子元素不抢点击；去掉双击缩放等待 */
@@ -54812,7 +54812,7 @@ function zyBind(){
   if(id!=='zyScreen263'&&last==='zyScreen263'){zyClosePanel();zyHideMenu()}
   last=id;
  }
- try{new MutationObserver(function(){var h=document.getElementById('homeScreen');if(!h||!h.classList.contains('active'))return;if(window.__chk278t)return;window.__chk278t=setTimeout(function(){window.__chk278t=0;chk()},300)}).observe(document.documentElement,{attributes:true,subtree:true,attributeFilter:['class']})}catch(e){}
+ try{new MutationObserver(function(){if(window.__chk278t)return;window.__chk278t=setTimeout(function(){window.__chk278t=0;chk()},300)}) /*287 進枕語要重繪選角,刪 home-active 守衛*/.observe(document.documentElement,{attributes:true,subtree:true,attributeFilter:['class']})}catch(e){}
  document.addEventListener('click',function(e){
   var ic=e.target.closest&&e.target.closest('[data-app="zhenyu"]');
   if(ic)setTimeout(chk,60);
