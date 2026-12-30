@@ -2,7 +2,7 @@
 <html lang="zh-Hans">
 <head>
 <meta charset="utf-8">
-<meta name="l-version" content="20261226-259">
+<meta name="l-version" content="20261226-260">
 <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#7d8087">
@@ -501,20 +501,6 @@ window.__na129boot=1;
 #autoUpdSwitch153[aria-checked="true"]{background:#7d6ba3}
 #autoUpdSwitch153[aria-checked="true"]::after{left:23px}
 </style>
-<script id="na154Boot">/*184 na154 dismantled: cover/surface owned solely by SYBOOT(173).
-   Kept only as compat API; no ticker, no showCover, no repair, no fighting. */
-(function(){
-function vis(x){if(!x)return false;try{var cs=getComputedStyle(x);if(cs.display==='none'||cs.visibility==='hidden'||cs.opacity==='0')return false;var r=x.getBoundingClientRect();return r.width>0&&r.height>0}catch(e){return false}}
-function uiVisible(){try{if(window.__syBoot&&window.__syBoot.anyVis)return window.__syBoot.anyVis()}catch(e){}
- var g=document.getElementById('syGate');if(vis(g)&&!g.classList.contains('sy-gate-hide'))return true;
- var l=document.getElementById('lockScreen');if(vis(l)&&!l.classList.contains('hidden'))return true;
- try{var ss=document.querySelectorAll('.screen.active');for(var i=0;i<ss.length;i++)if(vis(ss[i]))return true}catch(e){}
- return false}
-function ensureUI(){try{if(window.__syBoot)window.__syBoot.showSurface()}catch(e){}return uiVisible()}
-window.__na154={uiVisible:uiVisible,ensureUI:ensureUI,
- showCover:function(){try{if(window.__syBoot)window.__syBoot.dismiss()}catch(e){}},
- tick:function(){}};
-})();</script>
 <!--NA154-END-->
 <!--NA159-START-->
 <!--NA159-END-->
@@ -608,19 +594,9 @@ window.__na154={uiVisible:uiVisible,ensureUI:ensureUI,
 (function(){try{
  var t0=Date.now();window.__syBoot166=t0;
  function $(id){return document.getElementById(id)}
- function splashOn(){var sp=$('sySplash');return !!(sp&&sp.style.display!=='none'&&!sp.classList.contains('sy-fade'))}
- function dismissSplash(){try{if(window.__syBoot){window.__syBoot.dismiss();return true}}catch(e){}return false} /*184*/
- function realDom(){return !!($('syGate')||$('lockScreen')||$('homeScreen'))}
- function showLockWait(){
-  try{var l=$('lockScreen');
-   if(l&&!window.__earlyUnlocked){l.classList.remove('booting');
-    var sh=l.querySelector('.lock-swipe-hint');
-    if(sh&&!window.__appReady)sh.textContent='点击进入';}
-  }catch(e){}
- }
  function fixScreens(){
   try{
-   if(!window.__appReady||splashOn())return;
+   if(!window.__appReady)return;
    var act=document.querySelectorAll('.screen.active');
    if(act.length>1){
     var want=null;try{want=sessionStorage.getItem('sy_screen')}catch(e){}
@@ -638,7 +614,6 @@ window.__na154={uiVisible:uiVisible,ensureUI:ensureUI,
    }
   }catch(e){}
  }
- var lastHint=0;
  /*173:封面開關收歸SYBOOT單一權威,本模組只留fixScreens+圖片解碼*/
  function tick(){try{fixScreens()}catch(e){}}
  /* ---------- 拍照/圖片多路解碼 ---------- */
@@ -724,7 +699,7 @@ window.__na154={uiVisible:uiVisible,ensureUI:ensureUI,
  };
  var iv=setInterval(tick,1500);tick(); /*167 降頻防閃*/
  setTimeout(function(){clearInterval(iv);setInterval(tick,3000)},90000);
- window.__na166={tick:tick,dismissSplash:dismissSplash,fixScreens:fixScreens,
+ window.__na166={tick:tick,fixScreens:fixScreens,
   readImage:window.__readImage166};
 }catch(e){}})();
 </script>
@@ -774,18 +749,6 @@ window.__readImage166=function(file,max,png){
 if(window.__na166)window.__na166.readImage=window.__readImage166;
 }catch(e){}})();
 </script>
-
-<!--NA167-START-->
-<style id="na167Css">
-/*167 登入門點不動輸不了:登入門置於一切覆蓋層之上,輸入/按鈕強制可點可輸;
-  登入門在時封面/密碼盤/更新條不許蓋它。*/
-#syGate{z-index:2147483000!important;pointer-events:auto!important}
-#syGate .sy-gate-card,#syGate input,#syGate button{pointer-events:auto!important;touch-action:manipulation}
-#syGate input{font-size:16px!important;-webkit-user-select:text!important;user-select:text!important}
-body:has(#syGate:not(.sy-gate-hide)) #sySplash,
-body:has(#syGate:not(.sy-gate-hide)) #pinEntry,
-body:has(#syGate:not(.sy-gate-hide)) #syApkUpdateBar{display:none!important}
-</style>
 
 <!--NA167-END-->
 <!--NA168-START-->
@@ -3928,6 +3891,8 @@ body{background:#eceef2}
 </style>
 
 <style id="wx-chat-beauty">
+/*290 全站頭像正方形單一規則:不被flex壓扁/拉寬,圖裁切填滿*/img.av,img[class*="-av"],img[class*="avatar"],.avatar>img,.avs>img,.duo-avatars img,.contact img,.char-row img,.home-char-row img{aspect-ratio:1/1!important;flex-shrink:0!important;object-fit:cover!important}.wx-contact-row img.av{width:52px!important;height:52px!important;flex:0 0 52px!important;border-radius:8px!important}
+
 /* 微信聊天室美化：浅色 / 深色（自定义气泡 CSS 与聊天背景仍优先） */
 #chatScreen{--wxb-bg:#ededed;--wxb-bar:#f7f7f7;--wxb-line:#e3e3e3;--wxb-ink:#111;--wxb-sub:#8a8a8a;--wxb-me:#95ec69;--wxb-him:#fff;--wxb-input:#fff;--wxb-pill:rgba(255,255,255,.55);--wxb-pill-ink:#6a7268;--wxb-pill-me-ink:#49603f;--wxb-sys:rgba(255,255,255,.72);--wxb-sys-line:rgba(0,0,0,.08);--wxb-trans:#3a3a3a;color:var(--wxb-ink)}
 #chatScreen.wx-dark{--wxb-bg:#111;--wxb-bar:#191919;--wxb-line:#262626;--wxb-ink:#ededed;--wxb-sub:#8f8f8f;--wxb-me:#07c160;--wxb-him:#2c2c2c;--wxb-input:#2c2c2c;--wxb-pill:rgba(255,255,255,.14);--wxb-pill-ink:#c9c9c9;--wxb-pill-me-ink:#d7efce;--wxb-sys:rgba(44,44,44,.82);--wxb-sys-line:rgba(255,255,255,.1);--wxb-trans:#3a3a3a}
@@ -5849,7 +5814,7 @@ prefetchPin();
  * 锁屏/密码盘不挡更新（刷新后仍是锁屏，无数据丢失）；只有解锁后正在打字才短暂延后。
  * 发版一起 bump：sw.js VERSION、L_SW_VER、meta l-version＋L_VERSION、L_MAIN_END。 */
 (function(){
-var L_VERSION='20261226-259',L_SW_VER=351;
+var L_VERSION='20261226-260',L_SW_VER=352;
 var checking=false,pendingVer=null,pendingForce=false,updTimer=null,regRef=null,lastCheck=0,reloading=false,composing=false,busySince=0;
 var bootAt=Date.now(),hiddenAt=0,returnUntil=0,userTouched=false,lastTouchAt=0;
 function autoUpd153(){try{return localStorage.getItem('auto_update_pref_v1')!=='0'}catch(e){return true}} /* -153 自動更新開關，預設開 */function markTouchedL(){userTouched=true;lastTouchAt=Date.now()}['pointerdown','touchstart','keydown','wheel','scroll'].forEach(function(ev){document.addEventListener(ev,markTouchedL,{capture:true,passive:true})});function canApplyL(force){try{if(!force){var _ae199=document.activeElement;
@@ -30998,7 +30963,7 @@ var tries=0;
 </script>
 
 <script type="text/plain" data-sy216="tail18">try{document.addEventListener('contextmenu',e=>{if(!e.target.closest('input,textarea,select,[contenteditable]'))e.preventDefault()})}catch(e){}
-/*L_MAIN_END_20261226-259*/</script>
+/*L_MAIN_END_20261226-260*/</script>
 
 <style id="tap-reliability-css">
 /* 点击可靠性：提示/已退场通知不拦点击；行内子元素不抢点击；去掉双击缩放等待 */
@@ -31027,7 +30992,7 @@ button img,button svg,a img,a svg{-webkit-user-drag:none;pointer-events:none}
  }
  function staleCleanup(t){
   try{
-   document.querySelectorAll('.inn.out,.sy-splash.sy-fade').forEach(function(e){e.remove()});
+   document.querySelectorAll('.inn.out').forEach(function(e){e.remove()});
    if(t&&t.classList&&t.classList.contains('mm-more-veil')&&!document.querySelector('.mm-more-menu'))t.remove();
   }catch(e){}
  }

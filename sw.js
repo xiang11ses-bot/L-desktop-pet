@@ -2,8 +2,8 @@
 /* L · Pocket Companion — Service Worker（离线优先 · 安全更新）
  * 改了 sw.js 本身或想强制所有设备换新缓存时，把 VERSION 加 1 即可。
  * 发版四件套一起 bump：本文件 VERSION、index 的 L_SW_VER、meta l-version＋L_VERSION、index 尾部 L_MAIN_END 标记。 */
-const VERSION='v351';
-const SHELL_VER='20261226-259'; /*230 必須與 index L_VERSION 同步bump:凍在215時快取>=215就永不背景下新殼,自用更新不到*/
+const VERSION='v352';
+const SHELL_VER='20261226-260'; /*230 必須與 index L_VERSION 同步bump:凍在215時快取>=215就永不背景下新殼,自用更新不到*/
 const BAD_SHELLS=['20261226-87'];
 const STUCK_VER='20261226-165' /*218 凍結真卡住版,永不再bump*/; /*188 known-stuck <=165 rescue-nav once; 166+ not force-navigated*/ /* <=138 鎖屏卡住更新套不上,導航救援直拉新殼 */ /* -87 開站即無限遞迴崩潰，絕不再餵給頁面，走救援頁直拉新殼 */ /* 與 index meta l-version 一起 bump；安裝時核對，CDN 還沒同步到新 index 就不把舊外殼裝成新版 */
 const CACHE='l-companion-'+VERSION;          // 程序外壳（随版本更换）
@@ -44,12 +44,9 @@ async function meta199(k,v){try{const c=await caches.open(CACHE);
  if(v===undefined){const r=await c.match('./__l_'+k+'199');return r?await r.text():''}
  await c.put('./__l_'+k+'199',new Response(String(v)))}catch(_){return ''}}
 async function cacheShellBuf(buf,v){
-try{if(v&&v===await meta199('badshell'))return}catch(_){} /*199 回滾壞版不重快取*/
 try{const _cur=await cachedShellInfo();
- if(_cur&&_cur.ver&&_cur.ver!==v){const _pc=await caches.open(PREV199);
-  await _pc.put('./index.html',_cur.res.clone());
-  await _pc.put('./__l_shell_ver',new Response(JSON.stringify({ver:_cur.ver,ok:1})))}
-}catch(_){} /*199 換殼前備份上一版*/
+ if(_cur&&_cur.ver&&v&&verCmpSw(v,_cur.ver)<0)return; /*290 不降級寫殼*/
+}catch(_){}
 const cache=await caches.open(CACHE);
 await cache.put('./index.html',shellResponse(buf));
 try{await cache.put('./__l_shell_ver',new Response(JSON.stringify({ver:v,ok:1})))}catch(_){}
@@ -72,7 +69,6 @@ async function ensureShell(){if(Date.now()-ensure163At<60000)return;ensure163At=
 try{const info=await cachedShellInfo();
 if(info&&info.ver&&verCmpSw(info.ver,STUCK_VER)>0&&!BAD_SHELLS.includes(info.ver)&&!(await autoUpd153()))return; /* -153 關自動更新：不背景換殼，壞殼救援除外 */
  if(info&&info.ver&&verCmpSw(info.ver,SHELL_VER)>=0)return;
- if(info&&verCmpSw(info.ver,SHELL_VER)>=0)await new Promise(r=>setTimeout(r,25000)); /*228 殼已舊不延後背景下新殼*/
  const buf=await fetchShellBuf();const v=shellVerBuf(buf);
  if(!v||verCmpSw(v,SHELL_VER)<0)return; /* Pages 未同步就等下次；比自己新也收，不卡等號 */
  try{await cacheShellBuf(buf,v)}catch(_){return} /*163 寫殼失敗不導航重載,留在當前頁*/
@@ -142,26 +138,7 @@ const isCore=url=>CORE.concat(ASSETS).some(f=>new URL(f,self.location).href===ur
 async function handleNavigate(event){
 const navUrl=new URL(event.request.url);
 let info=await cachedShellInfo(); /*231 取實測最高版殼:caches.match跨快取先撈到prev199舊備份(228),新殼下好也輪不到,永遠卡舊版*/
-if(info&&!BAD_SHELLS.includes(info.ver)){
- try{const _att=await meta199('bootattempt'),_ok=await meta199('bootok');
-  if(_att===info.ver&&_ok!==info.ver){
-   const _pc=await caches.open(PREV199);const _prev=await _pc.match('./index.html');
-   let _pv=null;try{const _b=await _prev.clone().blob().then(b=>b.slice(0,8192).arrayBuffer());_pv=shellVerBuf(_b)}catch(_){}
-   if(_prev&&_pv&&verCmpSw(_pv,info.ver)<0){
-    await meta199('badshell',info.ver);
-    const _keys=await caches.keys();
-    for(const _k of _keys){if(_k===PREV199||!_k.startsWith('l-companion-'))continue;
-     try{const _c=await caches.open(_k);const _h=await _c.match('./index.html');
-      let _hv=null;try{const _b2=await _h.clone().blob().then(b=>b.slice(0,8192).arrayBuffer());_hv=shellVerBuf(_b2)}catch(_){}
-      if(_hv===info.ver){await _c.delete('./index.html');await _c.delete('./__l_shell_ver')}}catch(_){}}
-    await meta199('bootattempt',_pv);
-    event.waitUntil(ensureShell());
-    return _prev; /*199 回滾上一版可用殼*/
-   }
-  }
-  await meta199('bootattempt',info.ver);
- }catch(_){}
-}
+/*290 刪單次boot-attempt誤判回滾:關頁/重載未回報bootok就把新殼打成壞殼永久黑名單,與siyu一致不猜測回滾*/
 if(info&&BAD_SHELLS.includes(info.ver)){event.waitUntil(ensureShell());return rescueRes()} /*162 有殼先進站*/
 if(navUrl.searchParams.has('lfresh')){
  try{const buf=await fetchShellBuf();const v=shellVerBuf(buf);
@@ -169,12 +146,6 @@ if(navUrl.searchParams.has('lfresh')){
  if(info)return info.res;
  return rescueRes();
 }
-if(info&&verCmpSw(info.ver,SHELL_VER)<0){ /*228 冷啟舊殼有界拉新殼,拉不到退回快取*/
- try{const _buf228=await Promise.race([fetchShellBuf(),new Promise(r=>setTimeout(()=>r(null),4000))]);
-  const _v228=_buf228?shellVerBuf(_buf228):null;
-  if(_buf228&&_v228&&!BAD_SHELLS.includes(_v228)&&verCmpSw(_v228,SHELL_VER)>=0){
-   event.waitUntil(cacheShellBuf(_buf228,_v228));return shellResponse(_buf228)}}catch(_){}
- event.waitUntil(ensureShell());return info.res}
 if(info){event.waitUntil(ensureShell());return info.res}
 try{const buf=await fetchShellBuf();const v=shellVerBuf(buf);
 if(!v||BAD_SHELLS.includes(v))return rescueRes();
