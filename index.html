@@ -2,7 +2,7 @@
 <html lang="zh-Hans">
 <head>
 <meta charset="utf-8">
-<meta name="l-version" content="20261226-272">
+<meta name="l-version" content="20261226-273">
 <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#7d8087">
@@ -5889,7 +5889,7 @@ prefetchPin();
  * 锁屏/密码盘不挡更新（刷新后仍是锁屏，无数据丢失）；只有解锁后正在打字才短暂延后。
  * 发版一起 bump：sw.js VERSION、L_SW_VER、meta l-version＋L_VERSION、L_MAIN_END。 */
 (function(){
-var L_VERSION='20261226-272',L_SW_VER=364;
+var L_VERSION='20261226-273',L_SW_VER=365;
 var checking=false,pendingVer=null,pendingForce=false,updTimer=null,regRef=null,lastCheck=0,reloading=false,composing=false,busySince=0;
 var bootAt=Date.now(),hiddenAt=0,returnUntil=0,userTouched=false,lastTouchAt=0;
 function autoUpd153(){try{return localStorage.getItem('auto_update_pref_v1')!=='0'}catch(e){return true}} /* -153 自動更新開關，預設開 */function markTouchedL(){userTouched=true;lastTouchAt=Date.now()}['pointerdown','touchstart','keydown','wheel','scroll'].forEach(function(ev){document.addEventListener(ev,markTouchedL,{capture:true,passive:true})});function canApplyL(force){try{if(!force){var _ae199=document.activeElement;
@@ -31038,7 +31038,7 @@ var tries=0;
 </script>
 
 <script type="text/plain" data-sy216="tail18">try{document.addEventListener('contextmenu',e=>{if(!e.target.closest('input,textarea,select,[contenteditable]'))e.preventDefault()})}catch(e){}
-/*L_MAIN_END_20261226-272*/</script>
+/*L_MAIN_END_20261226-273*/</script>
 
 <style id="tap-reliability-css">
 /* 点击可靠性：提示/已退场通知不拦点击；行内子元素不抢点击；去掉双击缩放等待 */
@@ -55685,7 +55685,13 @@ setTimeout(initDel,9000);
 
 <!--303 年度结算:只12.30-12.31,按梦角,真实记录,不编数字-->
 <style id="ys303Css">
-#ys303Entry{position:fixed;top:calc(env(safe-area-inset-top,0px) + 54px);right:16px;z-index:2147482000;border:1px solid #d9dade;background:rgba(246,246,247,.92);color:#1a1b1f;border-radius:999px;padding:8px 14px;font-size:11px;letter-spacing:.18em;box-shadow:0 6px 20px rgba(26,27,31,.08);display:none}
+/*304 年度结算胶囊:桌面顶栏流式排版,标题与双头像之间,不固定定位、不盖头像/小组件*/
+#homeScreen .home-top{gap:8px}
+#homeScreen .home-title{min-width:0;flex:1 1 auto;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#ys303Entry{position:static;flex:none;margin-left:auto;display:none;align-items:center;gap:6px;height:28px;padding:0 11px;border:1px solid rgba(255,255,255,.78);background:linear-gradient(135deg,rgba(255,255,255,.9),rgba(236,237,240,.74));color:#34363d;border-radius:999px;font-size:10.5px;font-weight:600;letter-spacing:.14em;line-height:1;white-space:nowrap;cursor:pointer;box-shadow:0 4px 14px rgba(35,37,45,.08),inset 0 1px 0 rgba(255,255,255,.95);backdrop-filter:blur(14px) saturate(1.12);-webkit-backdrop-filter:blur(14px) saturate(1.12);-webkit-tap-highlight-color:transparent}
+#ys303Entry::before{content:'';width:5px;height:5px;border-radius:50%;background:#1a1b1f;box-shadow:0 0 0 3px rgba(26,27,31,.07);flex:none}
+#ys303Entry small{font-size:8px;font-weight:500;letter-spacing:.16em;color:#9a9da6}
+#ys303Entry:active{transform:scale(.97)}
 #ys303Wrap{position:fixed;inset:0;z-index:2147483000;background:#e9eaed;overflow:auto;display:none;font-family:-apple-system,"PingFang SC","Helvetica Neue",sans-serif;color:#1a1b1f}
 #ys303Wrap.on{display:block}
 .ys303-phone{width:min(430px,100vw);min-height:100dvh;margin:0 auto;background:#f6f6f7;padding:26px 24px 40px;box-sizing:border-box}
@@ -55731,7 +55737,7 @@ setTimeout(initDel,9000);
 .ys303-tbar{height:3px;background:#e6e7ea}.ys303-tbar i{display:block;height:100%;background:#c9ccd2}.ys303-trow.peak .ys303-tbar i{background:#1a1b1f}
 .ys303-trow .pct{text-align:right;font-size:12px;color:#8a8d95}.ys303-trow.peak .pct{color:#1a1b1f;font-weight:700}
 </style>
-<button id="ys303Entry" type="button">年度结算</button>
+<button id="ys303Entry" type="button" aria-label="年度结算">年度结算<small>2026</small></button>
 <div id="ys303Wrap" role="dialog" aria-label="年度结算"></div>
 <script>
 (function(){
@@ -55951,7 +55957,13 @@ function tickEntry(){
  var openNow=isOpen(),entry=document.getElementById('ys303Entry');
  var home=document.getElementById('homeScreen');
  var homeOn=home&&(home.classList.contains('active')||home.offsetParent!==null);
- if(entry)entry.style.display=(openNow&&homeOn)?'block':'none';
+ var top=home&&home.querySelector('.home-top');
+ if(entry&&top&&entry.parentNode!==top){
+  var av=top.querySelector('#homeCharBtn,#homeDuo,.home-char-btn,.home-duo');
+  top.insertBefore(entry,av||null);
+ }
+ var editing=top&&(top.classList.contains('editing')||(top.querySelector('.edit-bar')&&!top.querySelector('.edit-bar').classList.contains('hidden')));
+ if(entry)entry.style.display=(openNow&&homeOn&&top&&entry.parentNode===top&&!editing)?'flex':'none';
  if(!openNow){var w=document.getElementById('ys303Wrap');if(w)w.classList.remove('on')}
  var menu=document.getElementById('setMenu');
  if(menu&&openNow&&!document.getElementById('ys303SetRow')){
