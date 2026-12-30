@@ -2,7 +2,7 @@
 <html lang="zh-Hans">
 <head>
 <meta charset="utf-8">
-<meta name="l-version" content="20261226-251">
+<meta name="l-version" content="20261226-252">
 <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#7d8087">
@@ -5853,7 +5853,7 @@ prefetchPin();
  * 锁屏/密码盘不挡更新（刷新后仍是锁屏，无数据丢失）；只有解锁后正在打字才短暂延后。
  * 发版一起 bump：sw.js VERSION、L_SW_VER、meta l-version＋L_VERSION、L_MAIN_END。 */
 (function(){
-var L_VERSION='20261226-251',L_SW_VER=343;
+var L_VERSION='20261226-252',L_SW_VER=344;
 var checking=false,pendingVer=null,pendingForce=false,updTimer=null,regRef=null,lastCheck=0,reloading=false,composing=false,busySince=0;
 var bootAt=Date.now(),hiddenAt=0,returnUntil=0,userTouched=false,lastTouchAt=0;
 function autoUpd153(){try{return localStorage.getItem('auto_update_pref_v1')!=='0'}catch(e){return true}} /* -153 自動更新開關，預設開 */function markTouchedL(){userTouched=true;lastTouchAt=Date.now()}['pointerdown','touchstart','keydown','wheel','scroll'].forEach(function(ev){document.addEventListener(ev,markTouchedL,{capture:true,passive:true})});function canApplyL(force){try{if(!force){var _ae199=document.activeElement;
@@ -7922,7 +7922,7 @@ let callFrom='homeScreen';
 var __scrMem={};
 function __scrSig(el){return el.tagName+'#'+(el.id||'')+'.'+String(el.className||'').replace(/\s+/g,'.')}
 function __scrSkip(el){return /^(chatBody|imBody|moruBody|cxBody|igCBody|thBody|naDMBody|dyFeed|pager)$/.test(el.id||'')||/(^|\s)(zy-body|wb-dm-thread|dy276-dm-body|xh277-dm-body)(\s|$)/.test(String(el.className||''))}
-function __scrSaveEl(root,key){if(!root)return;var m={};try{if(root.scrollTop>0)m.__self=root.scrollTop;root.querySelectorAll('*').forEach(function(el){if(el.scrollTop>0&&el.scrollHeight>el.clientHeight+4&&!__scrSkip(el))m[__scrSig(el)]=el.scrollTop})}catch(e){}__scrMem[key]=m}
+function __scrSaveEl(root,key){if(!root)return;var m={};try{if(root.scrollTop>0)m.__self=root.scrollTop;if(root.querySelectorAll('*').length>500)return;root.querySelectorAll('*').forEach(function(el){if(el.scrollTop>0&&el.scrollHeight>el.clientHeight+4&&!__scrSkip(el))m[__scrSig(el)]=el.scrollTop})}catch(e){}__scrMem[key]=m}
 function __scrRestoreEl(root,key){var m=__scrMem[key];if(!root||!m)return;var apply=function(){try{if(m.__self&&root.scrollTop===0)root.scrollTop=m.__self;root.querySelectorAll('*').forEach(function(el){var v=m[__scrSig(el)];if(v&&el.scrollTop===0&&!__scrSkip(el))el.scrollTop=v})}catch(e){}};apply();requestAnimationFrame(apply);setTimeout(apply,80)}
 function __scrSaveScreen(id){if(id&&id!=='homeScreen'&&id!=='lockScreen'&&id!=='settingsScreen')__scrSaveEl(document.getElementById(id),'scr:'+id)}
 function __scrRestoreScreen(id){if(id&&id!=='homeScreen'&&id!=='lockScreen'&&id!=='settingsScreen')__scrRestoreEl(document.getElementById(id),'scr:'+id)}
@@ -53687,7 +53687,7 @@ setTimeout(function(){clearInterval(iv)},120000);
 }catch(e){}})();
 </script>
 
-<!--L_MAIN_END_20261226-251-->
+<!--L_MAIN_END_20261226-252-->
 
 <script type="text/plain" data-sy216="naFix205" id="naFix205">
 /*205 切后台回来绝不重新加载:进站后自动更新只出药丸,手动点才套用。
