@@ -2,7 +2,7 @@
 <html lang="zh-Hans">
 <head>
 <meta charset="utf-8">
-<meta name="l-version" content="20261226-249">
+<meta name="l-version" content="20261226-250">
 <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#7d8087">
@@ -5853,7 +5853,7 @@ prefetchPin();
  * 锁屏/密码盘不挡更新（刷新后仍是锁屏，无数据丢失）；只有解锁后正在打字才短暂延后。
  * 发版一起 bump：sw.js VERSION、L_SW_VER、meta l-version＋L_VERSION、L_MAIN_END。 */
 (function(){
-var L_VERSION='20261226-249',L_SW_VER=341;
+var L_VERSION='20261226-250',L_SW_VER=342;
 var checking=false,pendingVer=null,pendingForce=false,updTimer=null,regRef=null,lastCheck=0,reloading=false,composing=false,busySince=0;
 var bootAt=Date.now(),hiddenAt=0,returnUntil=0,userTouched=false,lastTouchAt=0;
 function autoUpd153(){try{return localStorage.getItem('auto_update_pref_v1')!=='0'}catch(e){return true}} /* -153 自動更新開關，預設開 */function markTouchedL(){userTouched=true;lastTouchAt=Date.now()}['pointerdown','touchstart','keydown','wheel','scroll'].forEach(function(ev){document.addEventListener(ev,markTouchedL,{capture:true,passive:true})});function canApplyL(force){try{if(!force){var _ae199=document.activeElement;
@@ -53666,7 +53666,7 @@ setTimeout(function(){clearInterval(iv)},120000);
 }catch(e){}})();
 </script>
 
-<!--L_MAIN_END_20261226-249-->
+<!--L_MAIN_END_20261226-250-->
 
 <script type="text/plain" data-sy216="naFix205" id="naFix205">
 /*205 切后台回来绝不重新加载:进站后自动更新只出药丸,手动点才套用。
@@ -55454,6 +55454,48 @@ window.__dy241={menu:showMenu241,append:appendRow241,install:install241};
 #naDM[data-app="dy"]{overflow-x:hidden!important;max-width:100%!important;box-sizing:border-box!important;touch-action:pan-y!important}
 #naDM[data-app="dy"] #naDMBody{overflow-x:hidden!important;overflow-y:auto!important;touch-action:pan-y!important;max-width:100%!important;box-sizing:border-box!important}
 #naDM[data-app="dy"] #naDMBody>*{max-width:100%!important;min-width:0!important;box-sizing:border-box!important}
+
+/*280 引用贴合内容:引用条与被引用消息的主气泡只占内容宽,长文本在上限内换行,不拉满整行*/
+html body .chat-quote.chat-quote,html body .im-quote.im-quote,html body .cx-quote.cx-quote,
+html body .moru-quote-b.moru-quote-b,html body .ig-qb.ig-qb,html body .th-quote.th-quote,
+html body .quote-block.quote-block,html body .zy-quote.zy-quote,html body .zy-quote-wrap.zy-quote-wrap,
+html body .na-dm-quote.na-dm-quote,html body .na103-quote.na103-quote,html body .na108-quote.na108-quote,
+html body .dy276-quote.dy276-quote,html body .xh277-quote.xh277-quote{
+width:fit-content!important;max-width:min(72vw,330px)!important;min-width:0!important;
+white-space:normal!important;overflow-wrap:anywhere!important;word-break:break-word!important;
+overflow:visible!important;text-overflow:clip!important;-webkit-line-clamp:unset!important;
+line-clamp:unset!important;box-sizing:border-box!important;flex:0 1 auto!important}
+html body .moru-quote.moru-quote{width:fit-content!important;max-width:100%!important;min-width:0!important;
+white-space:normal!important;overflow-wrap:anywhere!important;word-break:break-word!important;
+overflow:visible!important;text-overflow:clip!important;box-sizing:border-box!important}
+html body .chat-quote>*,html body .im-quote>*,html body .cx-quote>*,html body .moru-quote>*,
+html body .moru-quote-b>*,html body .ig-qb>*,html body .th-quote>*,html body .quote-block>*,
+html body .zy-quote>*,html body .na-dm-quote>*,html body .na103-quote>*,html body .na108-quote>*,
+html body .dy276-quote>*,html body .xh277-quote>*{
+white-space:normal!important;overflow:visible!important;text-overflow:clip!important;
+overflow-wrap:anywhere!important;word-break:break-word!important;max-width:100%!important}
+html body .chat-message:has(.chat-quote) .chat-bubble,
+html body .im-row:has(.im-quote) .bubble,
+html body .cx-row:has(.cx-quote) .cx-bubble,
+html body .ig-row:has(.ig-qb) .ig-b,html body .ig-row:has(.im-quote) .ig-b,
+html body .moru-row:has(.moru-quote-b) .moru-b,html body .moru-row:has(.moru-quote) .moru-b,
+html body .moru-row:has(.moru-quote-b) .bubble,html body .moru-row:has(.moru-quote) .bubble,
+html body .dm-row:has(.im-quote) .t,html body .dm-row:has(.quote-block) .t,
+html body .grp-msg:has(.chat-quote) .bubble,html body .grp-msg:has(.quote-block) .bubble,
+html body .zy-row:has(.zy-quote) .zy-b,
+html body #naDM .na-dm-col:has(.na-dm-quote) .na-dm-bub,
+html body #naDM .na-dm-col:has(.na103-quote) .na-dm-bub,
+html body #naDM .na-dm-col:has(.na108-quote) .na-dm-bub,
+html body .dy276-row:has(.dy276-quote) .dy276-bub,
+html body .xh277-row:has(.xh277-quote) .xh277-bub{
+width:fit-content!important;max-width:min(74vw,340px)!important;min-width:0!important;
+flex:0 1 auto!important;box-sizing:border-box!important;overflow-wrap:anywhere!important;
+word-break:break-word!important}
+html body .chat-message:has(.chat-quote)>div,html body .zy-row:has(.zy-quote) .zy-col,
+html body .dy276-row:has(.dy276-quote) .dy276-col,html body .xh277-row:has(.xh277-quote) .xh277-col,
+html body #naDM .na-dm-col:has(.na-dm-quote),html body #naDM .na-dm-col:has(.na103-quote),
+html body #naDM .na-dm-col:has(.na108-quote){
+max-width:min(76vw,350px)!important;min-width:0!important;flex:0 1 auto!important;box-sizing:border-box!important}
 </style>
 
 <script>/*278 字卡刪除墓碑+主動消息立刻通知+後台排程(不疊救援:刪卡走墓碑聯集,通知走原生鬧鐘/系統通知)*/
