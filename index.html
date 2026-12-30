@@ -2,7 +2,7 @@
 <html lang="zh-Hans">
 <head>
 <meta charset="utf-8">
-<meta name="l-version" content="20261226-253">
+<meta name="l-version" content="20261226-254">
 <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#7d8087">
@@ -5863,7 +5863,7 @@ prefetchPin();
  * 锁屏/密码盘不挡更新（刷新后仍是锁屏，无数据丢失）；只有解锁后正在打字才短暂延后。
  * 发版一起 bump：sw.js VERSION、L_SW_VER、meta l-version＋L_VERSION、L_MAIN_END。 */
 (function(){
-var L_VERSION='20261226-253',L_SW_VER=345;
+var L_VERSION='20261226-254',L_SW_VER=346;
 var checking=false,pendingVer=null,pendingForce=false,updTimer=null,regRef=null,lastCheck=0,reloading=false,composing=false,busySince=0;
 var bootAt=Date.now(),hiddenAt=0,returnUntil=0,userTouched=false,lastTouchAt=0;
 function autoUpd153(){try{return localStorage.getItem('auto_update_pref_v1')!=='0'}catch(e){return true}} /* -153 自動更新開關，預設開 */function markTouchedL(){userTouched=true;lastTouchAt=Date.now()}['pointerdown','touchstart','keydown','wheel','scroll'].forEach(function(ev){document.addEventListener(ev,markTouchedL,{capture:true,passive:true})});function canApplyL(force){try{if(!force){var _ae199=document.activeElement;
@@ -20244,9 +20244,12 @@ function voiceCancelArmed(){return __voiceCancel}
 let __voiceMicStream=null,__voiceMicIdle=null,__voiceMicPending=null;
 /*273 錄完不停軌道也不disable:iOS停掉/停用後下次getUserMedia就再彈麥克風權限。
    同一次開啟共用同一條stream,10分鐘沒再錄才真停;切后台/關頁照舊立刻停。*/
-function voiceReleaseMic(st){const t=st||__voiceMicStream;if(!t)return;clearTimeout(__voiceMicIdle);__voiceMicIdle=setTimeout(()=>{try{t.getTracks().forEach(x=>{try{x.stop()}catch(e){}})}catch(e){}if(__voiceMicStream===t)__voiceMicStream=null},600000)}
-try{document.addEventListener('visibilitychange',()=>{if(document.hidden&&__voiceMicStream){try{__voiceMicStream.getTracks().forEach(x=>{try{x.stop()}catch(e){}})}catch(e){}__voiceMicStream=null}});window.addEventListener('pagehide',()=>{if(__voiceMicStream){try{__voiceMicStream.getTracks().forEach(x=>{try{x.stop()}catch(e){}})}catch(e){}__voiceMicStream=null}})}catch(e){}
-async function voiceGetMic(){if(__voiceMicStream&&__voiceMicStream.getAudioTracks&&__voiceMicStream.getAudioTracks().some(t=>t.readyState==='live')){clearTimeout(__voiceMicIdle);return __voiceMicStream}if(__voiceMicPending)return __voiceMicPending;__voiceMicStream=null;__voiceMicPending=(async()=>{try{const st=await navigator.mediaDevices.getUserMedia({audio:true});__voiceMicStream=st;try{localStorage.setItem('l_mic_granted','1')}catch(e){}return st}finally{__voiceMicPending=null}})();return __voiceMicPending}
+function voiceReleaseMic(st){const t=st||__voiceMicStream;if(!t)return;clearTimeout(__voiceMicIdle);voiceKeepAlive(t)} /*284 整次開啟共用:錄完不停軌/不disable/無閒置停*/
+/*284 切後台/隱藏不停軌(停了回來 iOS 必再彈允許);完全關閉頁面系統自然結束*/
+
+/*284 保活:靜音 sink 掛住 stream,iOS 播放語音/閒置時不結束軌道;引用不放防 GC*/
+function voiceKeepAlive(st){try{var AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;if(!window.__micKeepCtx)window.__micKeepCtx=new AC();var ctx=window.__micKeepCtx;if(ctx.state==='suspended')ctx.resume();if(window.__micKeepStream!==st){try{if(window.__micKeepSrc)window.__micKeepSrc.disconnect()}catch(e){}var src=ctx.createMediaStreamSource(st);var g=ctx.createGain();g.gain.value=0;src.connect(g);g.connect(ctx.destination);window.__micKeepSrc=src;window.__micKeepStream=st}}catch(e){}}
+async function voiceGetMic(){if(__voiceMicStream&&__voiceMicStream.getAudioTracks&&__voiceMicStream.getAudioTracks().some(t=>t.readyState==='live')){clearTimeout(__voiceMicIdle);__voiceMicStream.getAudioTracks().forEach(t=>{try{t.enabled=true}catch(e){}});voiceKeepAlive(__voiceMicStream);return __voiceMicStream} /*284 muted-but-live 也复用*/if(__voiceMicPending)return __voiceMicPending;__voiceMicStream=null;__voiceMicPending=(async()=>{try{const st=await navigator.mediaDevices.getUserMedia({audio:true});__voiceMicStream=st;voiceKeepAlive(st);st.getAudioTracks().forEach(t=>{try{t.addEventListener('ended',()=>{if(__voiceMicStream===st)__voiceMicStream=null})}catch(e){}});try{localStorage.setItem('l_mic_granted','1')}catch(e){}return st}finally{__voiceMicPending=null}})();return __voiceMicPending}
 function voiceStart(onDone,app){
 if(__voiceRec)return;
 if(window.isSecureContext===false){__voiceDown=false;toast('录音需要安全连接，请用 https 打开');return}
@@ -53698,7 +53701,7 @@ setTimeout(function(){clearInterval(iv)},120000);
 }catch(e){}})();
 </script>
 
-<!--L_MAIN_END_20261226-253-->
+<!--L_MAIN_END_20261226-254-->
 
 <script type="text/plain" data-sy216="naFix205" id="naFix205">
 /*205 切后台回来绝不重新加载:进站后自动更新只出药丸,手动点才套用。
@@ -54881,7 +54884,7 @@ function zyMicToggle(){
   if(btn)btn.classList.add('rec');
   try{toast('正在录音，再点一次麦克风发送')}catch(e){}
   var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
-  if(SR){
+  if(SR&&!/iPhone|iPad|iPod/i.test(navigator.userAgent||'')){ /*284 iOS識別start另外彈麥克風允許,跳過(語音照常錄/發)*/
    try{
     zyRecog=window.__zyRecog273||(window.__zyRecog273=new SR());zyRecog.lang='zh-CN';zyRecog.interimResults=false;zyRecog.continuous=true;
     zyRecog.onresult=function(e){
