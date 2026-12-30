@@ -2,7 +2,7 @@
 <html lang="zh-Hans">
 <head>
 <meta charset="utf-8">
-<meta name="l-version" content="20261226-277">
+<meta name="l-version" content="20261226-278">
 <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#7d8087">
@@ -5893,7 +5893,7 @@ prefetchPin();
  * 锁屏/密码盘不挡更新（刷新后仍是锁屏，无数据丢失）；只有解锁后正在打字才短暂延后。
  * 发版一起 bump：sw.js VERSION、L_SW_VER、meta l-version＋L_VERSION、L_MAIN_END。 */
 (function(){
-var L_VERSION='20261226-277',L_SW_VER=369;
+var L_VERSION='20261226-278',L_SW_VER=370;
 var checking=false,pendingVer=null,pendingForce=false,updTimer=null,regRef=null,lastCheck=0,reloading=false,composing=false,busySince=0;
 var bootAt=Date.now(),hiddenAt=0,returnUntil=0,userTouched=false,lastTouchAt=0;
 function autoUpd153(){try{return localStorage.getItem('auto_update_pref_v1')!=='0'}catch(e){return true}} /* -153 自動更新開關，預設開 */function markTouchedL(){userTouched=true;lastTouchAt=Date.now()}['pointerdown','touchstart','keydown','wheel','scroll'].forEach(function(ev){document.addEventListener(ev,markTouchedL,{capture:true,passive:true})});function canApplyL(force){try{if(!force){var _ae199=document.activeElement;
@@ -31079,7 +31079,7 @@ var tries=0;
 </script>
 
 <script type="text/plain" data-sy216="tail18">try{document.addEventListener('contextmenu',e=>{if(!e.target.closest('input,textarea,select,[contenteditable]'))e.preventDefault()})}catch(e){}
-/*L_MAIN_END_20261226-277*/</script>
+/*L_MAIN_END_20261226-278*/</script>
 
 <style id="tap-reliability-css">
 /* 点击可靠性：提示/已退场通知不拦点击；行内子元素不抢点击；去掉双击缩放等待 */
@@ -31576,7 +31576,7 @@ window.__na189={pin:pin,shouldPin:shouldPin,track:track,markSent:markSent,
 .im-compose button.im-emoji,.im-compose button.poke-btn{box-shadow:none!important}
 </style>
 <script type="text/plain" data-sy216="naHostAdapter" id="naHostAdapter">
-(function(){
+(function(){window.DEF_AV=window.DEF_AV||'./avatar.png?v=9';/*278 尾部腳本先於mainApp跑,naModule初始化時DEF_AV還不存在就炸、NA沒建起來新APP圖標全點不進去;提前給值,mainApp自己的const不受影響*/
 var NA_APPS=[['nadouyin','仿抖音','douyin'],['naxhs','仿小红书','xhs'],['naloc','地点','loc'],['nawx','天气','wx'],['nacheck','双向查岗','check'],['naemo','情绪条','emo'],['nacook','一起下厨','cook'],['namix','一起调色','mix'],['naalbum','相簿','album'],['nafood','外卖','food'],['nastore','App Store','store']];
 var NA_STORE2HOST={douyin:'nadouyin',xhs:'naxhs',loc:'naloc',wx:'nawx',check:'nacheck',emo:'naemo',cook:'nacook',mix:'namix',album:'naalbum',food:'nafood',storeapp:'nastore',chat:'wechat',wechat:'wechat',ig:'instagram',tarot:'tarot',cinema:'cinema',netease:'music',calendar:'period',insync:'tongpin',letter:'letter',settings:'settings'};
 function naUninstalled(){try{return JSON.parse((typeof ls==='function'?ls('l_uninstalled_apps'):localStorage.getItem('l_uninstalled_apps'))||'[]')}catch(e){return[]}}
