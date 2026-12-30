@@ -2,7 +2,7 @@
 <html lang="zh-Hans">
 <head>
 <meta charset="utf-8">
-<meta name="l-version" content="20261226-267">
+<meta name="l-version" content="20261226-268">
 <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#7d8087">
@@ -5846,7 +5846,7 @@ prefetchPin();
  * 锁屏/密码盘不挡更新（刷新后仍是锁屏，无数据丢失）；只有解锁后正在打字才短暂延后。
  * 发版一起 bump：sw.js VERSION、L_SW_VER、meta l-version＋L_VERSION、L_MAIN_END。 */
 (function(){
-var L_VERSION='20261226-267',L_SW_VER=359;
+var L_VERSION='20261226-268',L_SW_VER=360;
 var checking=false,pendingVer=null,pendingForce=false,updTimer=null,regRef=null,lastCheck=0,reloading=false,composing=false,busySince=0;
 var bootAt=Date.now(),hiddenAt=0,returnUntil=0,userTouched=false,lastTouchAt=0;
 function autoUpd153(){try{return localStorage.getItem('auto_update_pref_v1')!=='0'}catch(e){return true}} /* -153 自動更新開關，預設開 */function markTouchedL(){userTouched=true;lastTouchAt=Date.now()}['pointerdown','touchstart','keydown','wheel','scroll'].forEach(function(ev){document.addEventListener(ev,markTouchedL,{capture:true,passive:true})});function canApplyL(force){try{if(!force){var _ae199=document.activeElement;
@@ -30995,7 +30995,7 @@ var tries=0;
 </script>
 
 <script type="text/plain" data-sy216="tail18">try{document.addEventListener('contextmenu',e=>{if(!e.target.closest('input,textarea,select,[contenteditable]'))e.preventDefault()})}catch(e){}
-/*L_MAIN_END_20261226-267*/</script>
+/*L_MAIN_END_20261226-268*/</script>
 
 <style id="tap-reliability-css">
 /* 点击可靠性：提示/已退场通知不拦点击；行内子元素不抢点击；去掉双击缩放等待 */
@@ -33710,19 +33710,22 @@ function na_profTx(app){return app==='dy'
  ?{edit:'编辑主页',settings:'设置',menuSec:'我的',splashRow:'开屏图设置',splash:'开屏图',splashSub:'打开仿抖音时先看到的那张',preset:'预设',na_custom:'自定义',upload:'上传更换',reset:'恢复预设',preview:'预览开屏',splashNote:'换好立刻预览给你看。换好会存进设置。',save:'保存',saved:'保存好了，主页更新了',na_name:'名字',idLab:'抖音号',bio:'简介',city:'城市',tag:'标签',bgChange:'更换背景图',avaChange:'点头像更换',avaRemove:'移除头像',bgRemove:'恢复默认背景',namePh:'你的名字',idPh:'字母、数字、下划线',bioPh:'介绍一下自己',cityPh:'你所在的城市',tagPh:'例如：只陪一个人',note:'保存后立刻显示在你的主页上。保存后存进你的账号。',nameEmpty:'名字不能为空',idBad:'抖音号只能用字母、数字、下划线和点'}
  :{edit:'编辑主页',settings:'设置',menuSec:'我的',splashRow:'开屏图设置',splash:'开屏图',splashSub:'打开仿小红书时先看到的那张',preset:'预设',na_custom:'自定义',upload:'上传更换',reset:'恢复预设',preview:'预览开屏',splashNote:'换好立刻预览给你看。换好会存进设置。',save:'保存',saved:'保存好了，主页更新了',na_name:'名字',idLab:'小红书号',bio:'简介',city:'城市',tag:'标签',bgChange:'更换背景图',avaChange:'点头像更换',avaRemove:'移除头像',bgRemove:'恢复预设背景',namePh:'你的名字',idPh:'字母、数字、下划线',bioPh:'介绍一下自己',cityPh:'你所在的城市',tagPh:'例如：只陪一个人',note:'保存后立刻显示在你的主页上。保存后存进你的账号。',nameEmpty:'名字不能为空',idBad:'小红书号只能用字母、数字、下划线和点'}}
 function na_profAvaHtml(app,size){var p=na_prof[app];
+ var _app=app==='dy'?'抖音':'小红书',_src='';try{_src=av259Get(_app,'me',p.avatar||'')}catch(e){_src=p.avatar||''}
+ if(_src===DEF_AV&&!p.avatar)_src='';
+ var _nm=p.na_name;try{_nm=nick259Get(_app,'me',p.na_name)||p.na_name}catch(e){}
  return '<span class="avatar a-me" style="width:'+size+'px;height:'+size+'px">'
- +(p.avatar?'<img src="'+p.avatar+'" alt="">':na_esc((p.na_name||'我').charAt(0)||'我'))+'</span>'}
+ +(_src?'<img src="'+_src+'" alt="">':na_esc((_nm||'我').charAt(0)||'我'))+'</span>'}
 function na_applyProf(app){var p=na_prof[app],el;
  function set(id,fn){el=document.getElementById(id);if(el)fn(el)}
  if(app==='dy'){
-  set('dyOwnName',function(e){e.textContent=p.na_name});
+  set('dyOwnName',function(e){try{e.textContent=nick259Get('抖音','me',p.na_name)||p.na_name}catch(_){e.textContent=p.na_name}});
   set('dyOwnId',function(e){e.textContent='抖音号：'+p.id});
   set('dyOwnBio',function(e){e.textContent=p.bio});
   set('dyOwnTags',function(e){e.innerHTML=[p.city,p.tag].filter(function(x){return x}).map(function(x){return '<span>'+na_esc(x)+'</span>'}).join('')});
   set('dyOwnAvaWrap',function(e){e.innerHTML='<span class="ring">'+na_profAvaHtml('dy',92)+'</span><span class="gplus">'+na_ico('plus')+'</span>'});
   set('dyOwnBg',function(e){e.innerHTML=p.na_bg?'<img src="'+p.na_bg+'" alt="">':na_illu('cocoa')});
  }else{
-  set('xhsOwnName',function(e){e.textContent=p.na_name});
+  set('xhsOwnName',function(e){try{e.textContent=nick259Get('小红书','me',p.na_name)||p.na_name}catch(_){e.textContent=p.na_name}});
   set('xhsOwnId',function(e){e.innerHTML='小红书号：'+na_esc(p.id)+'<br>IP：'+na_esc(p.city)});
   set('xhsOwnBio',function(e){e.textContent=p.bio});
   set('xhsOwnTags',function(e){e.innerHTML=p.tag?'<span>'+na_esc(p.tag)+'</span>':''});
@@ -33736,7 +33739,7 @@ function na_openProfMenu(app){var t=na_profTx(app),p=na_prof[app],w=document.get
  w.innerHTML='<div class="pm-back" onclick="na_closeProfMenu(\''+app+'\')"></div>'
  +'<div class="pm-drawer '+(app==='dy'?'right':'left')+'" role="dialog" aria-label="'+t.settings+'">'
  +'<button class="pm-head" onclick="na_closeProfMenu(\''+app+'\');na_openProfEdit(\''+app+'\')">'+na_profAvaHtml(app,52)
- +'<span class="who"><b>'+na_esc(p.na_name)+'</b><span>'+t.idLab+'：'+na_esc(p.id)+'</span></span><span class="chev">'+na_ico('chevR')+'</span></button>'
+ +'<span class="who"><b>'+na_esc((function(){try{return nick259Get(app==='dy'?'抖音':'小红书','me',p.na_name)||p.na_name}catch(e){return p.na_name}})())+'</b><span>'+t.idLab+'：'+na_esc(p.id)+'</span></span><span class="chev">'+na_ico('chevR')+'</span></button>'
  +'<div class="pm-sec">'+t.menuSec+'</div>'
  +'<button class="pm-row" onclick="na_closeProfMenu(\''+app+'\');na_openProfEdit(\''+app+'\')">'+na_ico('pencil')+t.edit+'<span class="chev">'+na_ico('chevR')+'</span></button>'
  +'<div class="pm-sec">'+t.settings+'</div>'
@@ -38961,14 +38964,16 @@ function applyHis(app){
   var p=document.getElementById('dyDreamPanel');if(!p)return;
   var bg=p.querySelector('.prof-bg');if(bg&&hp.bg)bg.innerHTML='<img src="'+hp.bg+'" alt="" style="width:100%;height:100%;object-fit:cover">';
   var wrap=p.querySelector('.ringwrap');
-  if(wrap)wrap.innerHTML='<span class="ring">'+(hp.avatar?'<span class="avatar" style="width:76px;height:76px"><img src="'+hp.avatar+'" style="width:100%;height:100%;object-fit:cover;border-radius:50%"></span>':na_avaHtml(c,76))+'</span>';
-  var h=p.querySelector('.dy-prof-id h3');if(h)h.textContent=c.name;
+  var _av='';try{_av=av259Get('抖音','pet',hp.avatar||'')}catch(e){_av=hp.avatar||''}if(_av===DEF_AV&&!hp.avatar)_av='';
+  if(wrap)wrap.innerHTML='<span class="ring">'+(_av?'<span class="avatar" style="width:76px;height:76px"><img src="'+_av+'" style="width:100%;height:100%;object-fit:cover;border-radius:50%"></span>':na_avaHtml(c,76))+'</span>';
+  var h=p.querySelector('.dy-prof-id h3');if(h){try{h.textContent=nick259Get('抖音','pet',c.name)||c.name}catch(e){h.textContent=c.name}}
  }else{
   var p2=document.getElementById('xhsDreamPanel');if(!p2)return;
   var bg2=p2.querySelector('.prof-bg');if(bg2&&hp.bg)bg2.innerHTML='<img src="'+hp.bg+'" alt="" style="width:100%;height:100%;object-fit:cover">';
   var idrow=p2.querySelector('.xhs-prof-id');
-  if(idrow&&idrow.firstElementChild)idrow.firstElementChild.innerHTML=hp.avatar?'<span class="avatar" style="width:80px;height:80px"><img src="'+hp.avatar+'" style="width:100%;height:100%;object-fit:cover;border-radius:50%"></span>':na_avaHtml(c,80);
-  var h2=p2.querySelector('.xhs-prof-id h3');if(h2)h2.textContent=c.name;
+  var _av2='';try{_av2=av259Get('小红书','pet',hp.avatar||'')}catch(e){_av2=hp.avatar||''}if(_av2===DEF_AV&&!hp.avatar)_av2='';
+  if(idrow&&idrow.firstElementChild)idrow.firstElementChild.innerHTML=_av2?'<span class="avatar" style="width:80px;height:80px"><img src="'+_av2+'" style="width:100%;height:100%;object-fit:cover;border-radius:50%"></span>':na_avaHtml(c,80);
+  var h2=p2.querySelector('.xhs-prof-id h3');if(h2){try{h2.textContent=nick259Get('小红书','pet',c.name)||c.name}catch(e){h2.textContent=c.name}}
  }
  injectBtn(app);
 }
@@ -49539,15 +49544,17 @@ function myProf149(app){var p=null;try{p=(typeof na_prof!=='undefined'&&na_prof)
  if(!p)p={na_name:'我',avatar:null};
  var name=p.na_name||p.name||'我';
  if(name==='我'){try{name=localStorage.getItem('l_name_user')||name}catch(e){}}
- return{name:name,avatar:p.avatar||''}}
+ var _app=(app==='dy')?'抖音':'小红书',_av=p.avatar||'';
+ try{_av=av259Get(_app,'me',_av);if(_av===DEF_AV&&!p.avatar)_av='';name=nick259Get(_app,'me',name)||name}catch(e){}
+ return{name:name,avatar:_av}}
 function ava149(who,size,app){
  var src='',name='';
  if(who==='me'){var p=myProf149(app);src=p.avatar;name=p.name}
- else{var c=(who&&typeof who==='object')?who:char149();src=c.avatar||'';name=c.name||'他'}
+ else{var c=(who&&typeof who==='object')?who:char149();src=c.avatar||'';name=c.name||'他';try{var _a2=(app==='dy')?'抖音':'小红书';src=av259Get(_a2,'pet',src);if(src===DEF_AV&&!c.avatar)src='';name=nick259Get(_a2,'pet',name)||name}catch(e){}}
  return '<span class="na149-ava" style="width:'+size+'px;height:'+size+'px;font-size:'+Math.round(size*.42)+'px">'
   +(src?'<img src="'+esc149(src)+'" alt="">':esc149(String(name||'他').charAt(0)||'他'))+'</span>';
 }
-function name149(who,app){return who==='me'?myProf149(app).name:(char149().name||'他')}
+function name149(who,app){if(who==='me')return myProf149(app).name;var _n=char149().name||'他';try{return nick259Get(app==='dy'?'抖音':'小红书','pet',_n)||_n}catch(e){return _n}}
 var ICO149={
  heart:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 20.5S3.5 15.4 3.5 9.6A4.6 4.6 0 0 1 12 6.7a4.6 4.6 0 0 1 8.5 2.9c0 5.8-8.5 10.9-8.5 10.9z"/></svg>',
  broken:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20.5S3.5 15.4 3.5 9.6A4.6 4.6 0 0 1 12 6.7l-1.6 3 2.4 2-2 2.4 1.2 6.4z"/><path d="M12 6.7a4.6 4.6 0 0 1 8.5 2.9c0 5.8-8.5 10.9-8.5 10.9l-1.2-6.4 2-2.4-2.4-2z"/></svg>',
