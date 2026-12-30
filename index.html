@@ -2,7 +2,7 @@
 <html lang="zh-Hans">
 <head>
 <meta charset="utf-8">
-<meta name="l-version" content="20261226-265">
+<meta name="l-version" content="20261226-266">
 <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#7d8087">
@@ -3609,10 +3609,10 @@ html.hb-doc-hidden .hb-runwin,html.hb-doc-hidden .hb-runin,html.hb-doc-hidden .h
 .wg-count .dt{font-size:10.5px;letter-spacing:.1em;opacity:.75}
 .wg-count .leaf{position:absolute;right:13px;top:11px;font-size:14px;opacity:.7}
 /* ===== 微信输入栏：表情包 / 加号在右侧，有字变发送 ===== */
-#chatScreen .chat-compose input{border-radius:8px}
+
 #chatScreen .chat-compose button.emo{background:none;border:0;color:#333;width:38px;height:38px}
 #chatScreen .chat-compose button.emo svg,.plus-menu .pi svg{fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;display:block;margin:auto}
-#chatScreen .chat-compose button.emo svg{width:30px;height:30px}
+
 #chatScreen .chat-compose svg .f{fill:currentColor;stroke:none}
 .plus-menu .pi svg .f{fill:currentColor;stroke:none}
 #chatScreen .chat-compose button.plus{width:34px;height:34px;border-color:#333;color:#333}
@@ -3620,16 +3620,16 @@ html.hb-doc-hidden .hb-runwin,html.hb-doc-hidden .hb-runin,html.hb-doc-hidden .h
 /* 微信输入栏仿微信（细版，与另一版一致） */
 #chatScreen .chat-compose{background:#f6f6f6;border-top:1px solid #e5e5e5;gap:8px;padding:5px 9px calc(5px + env(safe-area-inset-bottom))}
 #chatScreen .wx-voice-btn{width:27px;height:27px;border:1.6px solid #111;color:#111;background:transparent;box-sizing:border-box;padding:0;border-radius:50%;flex:none;display:grid;place-items:center}
-#chatScreen .wx-voice-btn svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;display:block}
+
 #chatScreen .chat-compose input{height:36px;border-radius:8px;background:#fff;padding:0 10px;font-size:15px;color:#111;box-sizing:border-box;text-align:left;font-weight:400}
-#chatScreen .chat-compose input::placeholder{color:#a8a8a8;font-weight:400;text-align:left}
+
 #chatScreen .chat-compose button.emo{width:27px;height:27px;color:#111}
-#chatScreen .chat-compose button.emo svg{width:25px;height:25px;stroke-width:1.6}
+
 #chatScreen .chat-compose button.plus{width:27px;height:27px;border:0;color:#111;background:transparent;padding:0;display:grid;place-items:center}
-#chatScreen .chat-compose button.plus svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;display:block}
+
 #chatScreen .chat-compose button.wx-hold-btn{height:36px;border-radius:8px;background:#fff;color:#a8a8a8;font-size:15px;font-weight:600;text-align:center}
-#chatScreen .chat-compose.recording .wx-hold-btn{background:#e8e8e8;color:#555}
-#chatScreen .chat-compose #messageSend{height:32px;border-radius:7px;font-size:14px;padding:0 12px}
+
+
 #chatScreen .chat-compose.voice-mode input{text-align:center;font-weight:600}
 #chatScreen .chat-compose.voice-mode input::placeholder{color:#a8a8a8;font-weight:600}
 #chatScreen .plus-menu{position:static;display:grid;grid-template-columns:repeat(4,1fr);gap:18px 0;background:#f7f7f7;border-radius:0;box-shadow:none;border-top:1px solid #e3e3e3;min-width:0;overflow:visible;padding:20px 10px calc(16px + env(safe-area-inset-bottom));flex:none}
@@ -3911,8 +3911,8 @@ body{background:#eceef2}
 #chatScreen .chat-message>.av-fallback{display:grid;place-items:center;color:#8a8f98;font-size:15px;font-weight:600}
 #chatScreen .chat-message.mine>img.av,#chatScreen .chat-message.mine>.av-fallback{margin-top:0}
 #chatScreen .chat-message:not(.mine):has(>div>.chat-name)>img.av,#chatScreen .chat-message:not(.mine):has(>div>.chat-name)>.av-fallback{margin-top:17px}#chatScreen .chat-message:not(:has(>div>.chat-name))>img.av,#chatScreen .chat-message:not(:has(>div>.chat-name))>.av-fallback{margin-top:0!important;align-self:flex-start!important}
-#chatScreen .chat-bubble:before{top:14px;left:-4px;border-width:4px}
-#chatScreen .chat-message.mine .chat-bubble:before{right:-4px;border-width:4px}
+
+
 #chatScreen .chat-msg-time,#chatScreen .rd-tag{display:none!important}
 #chatScreen .chat-message .rd-tag.wx-rd-hide{display:none}
 #chatScreen .chat-message{display:flex;flex-direction:row;width:100%;max-width:100%;box-sizing:border-box;gap:8px;flex:none;align-self:stretch;justify-content:flex-start;margin-left:0;margin-right:0}
@@ -3971,7 +3971,7 @@ body{background:#eceef2}
 #chatScreen .chat-compose.recording .wx-hold-btn{background:#d9d9d9;color:#111}
 #chatScreen.wx-dark .chat-compose.recording .wx-hold-btn{background:#3a3a3a;color:#fff}
 #chatScreen .chat-compose button.emo{width:34px;height:34px;padding:0;border:0;background:transparent;color:var(--wxb-ink)}
-#chatScreen .chat-compose button.emo svg{width:29px;height:29px}
+
 #chatScreen .chat-compose button.plus{width:31px;height:31px;border:1.6px solid var(--wxb-ink);border-radius:50%;background:transparent;color:var(--wxb-ink);font-size:23px;font-weight:300}
 #chatScreen .chat-compose #messageSend{height:36px;padding:0 14px;border:0;border-radius:6px;background:#07c160;color:#fff;font-size:15px}
 #chatScreen .plus-menu{background:var(--wxb-bar);border-top:1px solid var(--wxb-line)}
@@ -5511,8 +5511,8 @@ html.kb259-ios textarea,html.kb259-ios input[type=text],html.kb259-ios input:not
 #zyScreen263 .zy-row.mine .zy-bline{flex-direction:row-reverse}
 #zyScreen263 .zy-time{flex:none;font-size:10.5px;color:#a9adb6;padding-bottom:2px}
 #zyScreen263 .zy-b{box-sizing:border-box;padding:7px 11px;border-radius:5px;font-size:14.5px;line-height:1.45;word-break:break-word;white-space:pre-wrap;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
-#zyScreen263 .zy-row.mine .zy-b{background:#f6ead2;color:#4a3f2a}
-#zyScreen263 .zy-row:not(.mine) .zy-b{background:#e9eaed;color:#2c2e34}
+
+
 #zyChatView[data-zy-preset="coldgrey"] .zy-row.mine .zy-b{background:#e3e6ec;color:#333842}
 #zyChatView[data-zy-preset="coldgrey"] .zy-row:not(.mine) .zy-b{background:#f4f5f7;color:#2c2e34;border:1px solid #e4e6ea}
 #zyChatView[data-zy-preset="mistblue"] .zy-row.mine .zy-b{background:#e2edf8;color:#1d1d1f}
@@ -5542,17 +5542,17 @@ html.kb259-ios textarea,html.kb259-ios input[type=text],html.kb259-ios input:not
 #zyScreen263 .zy-quotechip span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #zyScreen263 .zy-quotechip button{flex:none;border:0;background:none;color:#9aa0ab;font-size:15px;cursor:pointer;padding:0 2px}
 #zyScreen263 .zy-inputbar{flex:none;display:flex;align-items:center;gap:8px;padding:8px 12px calc(env(safe-area-inset-bottom,0px) + 10px);background:rgba(247,248,250,.88);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid rgba(35,37,43,.06)}
-#zyScreen263 .zy-plus{flex:none;width:34px;height:34px;border:0;background:none;color:#555a64;cursor:pointer;display:grid;place-items:center;padding:0}
-#zyScreen263 .zy-plus svg{width:25px;height:25px}
+
+
 #zyScreen263 .zy-pill{flex:1;min-width:0;display:flex;align-items:center;gap:4px;background:#fff;border:1px solid rgba(35,37,43,.08);border-radius:999px;padding:4px 6px 4px 16px;box-shadow:0 4px 16px rgba(35,37,43,.05)}
-#zyScreen263 .zy-pill input{flex:1;min-width:0;border:0;outline:0;background:none;font-size:14.5px;color:#23252b;font-family:inherit;padding:6px 0}
-#zyScreen263 .zy-pill input::placeholder{color:#b3b7bf}
+
+
 #zyScreen263 .zy-mic,#zyScreen263 .zy-send{flex:none;width:34px;height:34px;border:0;border-radius:50%;background:none;color:#555a64;cursor:pointer;display:grid;place-items:center;padding:0}
-#zyScreen263 .zy-mic svg{width:20px;height:20px}
+
 #zyScreen263 .zy-mic.rec{color:#d84a4a;animation:zyPulse 1s ease-in-out infinite}
 @keyframes zyPulse{0%,100%{opacity:1}50%{opacity:.45}}
-#zyScreen263 .zy-send{background:#23252b;color:#fff}
-#zyScreen263 .zy-send svg{width:17px;height:17px;margin-left:-2px}
+
+
 #zyScreen263 .zy-panel{flex:none;display:none;background:rgba(250,250,251,.97);border-top:1px solid rgba(35,37,43,.06);padding:10px 12px calc(env(safe-area-inset-bottom,0px) + 12px)}
 #zyScreen263 .zy-panel.on{display:block}
 #zyScreen263 .zy-tabs{display:flex;gap:8px;margin-bottom:10px}
@@ -5624,15 +5624,15 @@ html.kb259-ios textarea,html.kb259-ios input[type=text],html.kb259-ios input:not
 #zyScreen263 .zy-time{font-size:11px;color:#9b9b9e}
 #zyScreen263 .zy-quote{background:#f2f2f4;border:1px solid rgba(17,17,20,.035);border-radius:15px;padding:6px 11px;font-size:12px;color:#8e8e94}
 #zyScreen263 .zy-inputbar{gap:4px;padding:8px 12px calc(env(safe-area-inset-bottom,0px) + 16px);background:none;backdrop-filter:none;border:0}
-#zyScreen263 .zy-plus{width:40px;height:44px;color:#a9a9ad;background:rgba(255,255,255,.94);border-radius:28px 0 0 28px;box-shadow:0 8px 26px rgba(80,70,60,.13)}
-#zyScreen263 .zy-plus svg{width:26px;height:26px}
-#zyScreen263 .zy-pill{background:rgba(255,255,255,.94);border:0;border-radius:0;padding:5px 5px 5px 2px;box-shadow:0 8px 26px rgba(80,70,60,.13)}
-#zyScreen263 .zy-pill input{font-size:15px;padding:11px 2px;color:#222}
-#zyScreen263 .zy-pill input::placeholder{color:#b5b5b9}
-#zyScreen263 .zy-mic{width:40px;height:44px;color:#a9a9ad}
-#zyScreen263 .zy-send{width:52px;height:44px;border-radius:0 28px 28px 0;background:#eceef2;color:#a9adb6;box-shadow:0 8px 26px rgba(80,70,60,.13)}
-#zyScreen263 .zy-send.ready{background:#f3e7cf;color:#8a6d3b}
-#zyScreen263 .zy-send svg{width:23px;height:23px}
+
+
+
+
+
+
+
+
+
 #zyScreen263 .zy-panel{margin:0 12px 8px;background:rgba(255,255,255,.97);border:1px solid #ece5da;border-radius:22px;padding:12px 14px 14px;box-shadow:0 12px 32px rgba(60,50,40,.12)}
 #zyScreen263 .zy-tabs{background:#f5efe6;border-radius:999px;padding:3px;gap:0}
 #zyScreen263 .zy-tabs button{flex:1;border:0;background:none;border-radius:999px;padding:8px 4px;font-size:13.5px;color:#9a8a76}
@@ -5814,7 +5814,7 @@ prefetchPin();
  * 锁屏/密码盘不挡更新（刷新后仍是锁屏，无数据丢失）；只有解锁后正在打字才短暂延后。
  * 发版一起 bump：sw.js VERSION、L_SW_VER、meta l-version＋L_VERSION、L_MAIN_END。 */
 (function(){
-var L_VERSION='20261226-265',L_SW_VER=357;
+var L_VERSION='20261226-266',L_SW_VER=358;
 var checking=false,pendingVer=null,pendingForce=false,updTimer=null,regRef=null,lastCheck=0,reloading=false,composing=false,busySince=0;
 var bootAt=Date.now(),hiddenAt=0,returnUntil=0,userTouched=false,lastTouchAt=0;
 function autoUpd153(){try{return localStorage.getItem('auto_update_pref_v1')!=='0'}catch(e){return true}} /* -153 自動更新開關，預設開 */function markTouchedL(){userTouched=true;lastTouchAt=Date.now()}['pointerdown','touchstart','keydown','wheel','scroll'].forEach(function(ev){document.addEventListener(ev,markTouchedL,{capture:true,passive:true})});function canApplyL(force){try{if(!force){var _ae199=document.activeElement;
@@ -30963,7 +30963,7 @@ var tries=0;
 </script>
 
 <script type="text/plain" data-sy216="tail18">try{document.addEventListener('contextmenu',e=>{if(!e.target.closest('input,textarea,select,[contenteditable]'))e.preventDefault()})}catch(e){}
-/*L_MAIN_END_20261226-265*/</script>
+/*L_MAIN_END_20261226-266*/</script>
 
 <style id="tap-reliability-css">
 /* 点击可靠性：提示/已退场通知不拦点击；行内子元素不抢点击；去掉双击缩放等待 */
@@ -31220,29 +31220,29 @@ window.__syPush={subscribe:subscribe,sync:sync,deviceId:deviceId};
 </style>
 <style id="naFix101a">
 /* -79 每聊天APP輸入欄：單圓不變形，表情/加號放大，有字消失、輸入變長、發送在最右 */
-.l79-bar{align-items:center!important}
-.l79-bar textarea,.l79-bar input[type="text"],.l79-bar input:not([type]){flex:1 1 auto!important;min-width:0!important}
-.l79-bar .moru-input-pill,.l79-bar.ig-bar,.l79-bar .ig-bar{flex:1 1 auto!important;min-width:0!important;display:flex!important;align-items:center!important;gap:6px!important}
-.l79-btn{flex:0 0 40px!important;width:40px!important;height:40px!important;min-width:40px!important;max-width:40px!important;min-height:40px!important;max-height:40px!important;aspect-ratio:1/1!important;padding:0!important;margin:0!important;border:0!important;background:transparent!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;border-radius:50%!important;display:grid!important;place-items:center!important;color:inherit!important;box-sizing:border-box!important}
-.l79-btn svg{width:33px!important;height:33px!important;min-width:33px!important;flex:none!important;display:block!important;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
-.l79-btn svg .f{fill:currentColor;stroke:none}
-.l79-voice{order:-2!important}
-#moruPlusBtn.l79-plus{order:-3!important}
-.l79-emoji{order:2!important}
-.l79-plus{order:3!important}
-.l79-extra{order:4!important}
-.l79-poke{order:-3!important;border:1.6px solid currentColor!important;font-size:17px!important;line-height:1!important}
-#imPokeBtn.l79-poke{order:4!important}
-.l79-cam{order:-4!important;background:linear-gradient(135deg,#7c5cff,#4b5bff)!important;color:#fff!important}
-.l79-cam svg{width:22px!important;height:22px!important;min-width:22px!important}
-.l79-send{order:10!important;flex:none!important;height:40px!important;min-height:40px!important;display:grid!important;place-items:center!important;box-sizing:border-box!important}
-.l79-send.l79-arrow{flex:0 0 40px!important;width:40px!important;min-width:40px!important;max-width:40px!important;aspect-ratio:1/1!important;border-radius:50%!important;padding:0!important;font-size:18px!important}
-.l79-send.l79-text{width:auto!important;min-width:58px!important;border-radius:999px!important;padding:0 16px!important}
-#messageSend.l79-send,#cxSendBtn.l79-text{border-radius:8px!important}
-.l79-has .l79-emoji,.l79-has .l79-plus,.l79-has .l79-extra,.l79-has #imPokeBtn{display:none!important}
-.l79-empty .l79-send{display:none!important}
-.l79-has .l79-send{display:grid!important}
-#naDM .l79-btn{color:#222!important}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 </style>
 <style id="syChatLayoutV72">
 #chatScreen,#imsgScreen,#moruChatScreen,#igChatScreen,#threadsScreen,#chuanxunChatScreen,#groupChatScreen{overflow:hidden!important;padding-bottom:0!important}
@@ -40134,7 +40134,7 @@ hide();})();
 .l79-plus{order:3!important}
 .l79-extra{order:4!important}
 .l79-poke{order:-3!important;border:1.6px solid currentColor!important;font-size:17px!important;line-height:1!important}
-#imPokeBtn.l79-poke{order:4!important}
+
 .l79-cam{order:-4!important;background:linear-gradient(135deg,#7c5cff,#4b5bff)!important;color:#fff!important}
 .l79-cam svg{width:22px!important;height:22px!important;min-width:22px!important}
 .l79-send{order:10!important;flex:none!important;height:40px!important;min-height:40px!important;display:grid!important;place-items:center!important;box-sizing:border-box!important}
@@ -53637,7 +53637,7 @@ html body #moruChatScreen .moru-b{background:linear-gradient(118deg,rgba(255,255
 html body #moruChatScreen .moru-row.mine .moru-b{background:linear-gradient(118deg,rgba(255,255,255,.68),rgba(255,255,255,.44) 55%,rgba(255,255,255,.28))}
 html body #moruChatScreen .moru-compose{position:absolute!important;left:0!important;right:0!important;bottom:0!important;z-index:8!important;display:flex!important;align-items:center!important;gap:8px!important;padding:6px 12px 10px!important;padding:6px 12px calc(10px + env(safe-area-inset-bottom))!important;background:transparent!important;background-image:none!important;border:0!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;pointer-events:none}
 html body #moruChatScreen .moru-compose>*{pointer-events:auto}
-html body #moruChatScreen .moru-compose .moru-round-btn{flex:0 0 38px!important}
+
 html body #moruChatScreen .moru-input-pill{flex:1 1 auto!important;min-width:0!important;min-height:48px!important;display:flex!important;align-items:center!important;gap:4px!important;border-radius:999px!important;padding:4px 8px 4px 18px!important;box-sizing:border-box!important}
 html body #moruChatScreen #moruInput{flex:1 1 auto!important;min-width:0!important;border:0!important;outline:0!important;background:transparent!important;font-size:16px!important;color:#161616!important;padding:0!important;max-height:96px!important}
 html body #moruChatScreen #moruInput::placeholder{color:rgba(22,22,22,.45)!important}
