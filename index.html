@@ -2,7 +2,7 @@
 <html lang="zh-Hans">
 <head>
 <meta charset="utf-8">
-<meta name="l-version" content="20261226-250">
+<meta name="l-version" content="20261226-251">
 <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#7d8087">
@@ -5853,7 +5853,7 @@ prefetchPin();
  * 锁屏/密码盘不挡更新（刷新后仍是锁屏，无数据丢失）；只有解锁后正在打字才短暂延后。
  * 发版一起 bump：sw.js VERSION、L_SW_VER、meta l-version＋L_VERSION、L_MAIN_END。 */
 (function(){
-var L_VERSION='20261226-250',L_SW_VER=342;
+var L_VERSION='20261226-251',L_SW_VER=343;
 var checking=false,pendingVer=null,pendingForce=false,updTimer=null,regRef=null,lastCheck=0,reloading=false,composing=false,busySince=0;
 var bootAt=Date.now(),hiddenAt=0,returnUntil=0,userTouched=false,lastTouchAt=0;
 function autoUpd153(){try{return localStorage.getItem('auto_update_pref_v1')!=='0'}catch(e){return true}} /* -153 自動更新開關，預設開 */function markTouchedL(){userTouched=true;lastTouchAt=Date.now()}['pointerdown','touchstart','keydown','wheel','scroll'].forEach(function(ev){document.addEventListener(ev,markTouchedL,{capture:true,passive:true})});function canApplyL(force){try{if(!force){var _ae199=document.activeElement;
@@ -7918,7 +7918,16 @@ badges();
 }
 window.__s=168;let lastScreenId='';
 let callFrom='homeScreen';
-function setScreen(id){
+/*281 捲動位置保存:列表進詳情返回不跳頂,單一權威,不疊救援*/
+var __scrMem={};
+function __scrSig(el){return el.tagName+'#'+(el.id||'')+'.'+String(el.className||'').replace(/\s+/g,'.')}
+function __scrSkip(el){return /^(chatBody|imBody|moruBody|cxBody|igCBody|thBody|naDMBody|dyFeed|pager)$/.test(el.id||'')||/(^|\s)(zy-body|wb-dm-thread|dy276-dm-body|xh277-dm-body)(\s|$)/.test(String(el.className||''))}
+function __scrSaveEl(root,key){if(!root)return;var m={};try{if(root.scrollTop>0)m.__self=root.scrollTop;root.querySelectorAll('*').forEach(function(el){if(el.scrollTop>0&&el.scrollHeight>el.clientHeight+4&&!__scrSkip(el))m[__scrSig(el)]=el.scrollTop})}catch(e){}__scrMem[key]=m}
+function __scrRestoreEl(root,key){var m=__scrMem[key];if(!root||!m)return;var apply=function(){try{if(m.__self&&root.scrollTop===0)root.scrollTop=m.__self;root.querySelectorAll('*').forEach(function(el){var v=m[__scrSig(el)];if(v&&el.scrollTop===0&&!__scrSkip(el))el.scrollTop=v})}catch(e){}};apply();requestAnimationFrame(apply);setTimeout(apply,80)}
+function __scrSaveScreen(id){if(id&&id!=='homeScreen'&&id!=='lockScreen'&&id!=='settingsScreen')__scrSaveEl(document.getElementById(id),'scr:'+id)}
+function __scrRestoreScreen(id){if(id&&id!=='homeScreen'&&id!=='lockScreen'&&id!=='settingsScreen')__scrRestoreEl(document.getElementById(id),'scr:'+id)}
+function setScreen(id){__scrSaveScreen(typeof activeScreen!=='undefined'?activeScreen:null);
+
 try{if(window.__loadDeferred)window.__loadDeferred(id)}catch(e){}
 if(PL&&PL.stack&&PL.stack.length)plClose();
 if(activeScreen==='igScreen'&&id!=='igScreen'){try{igNotifLeave()}catch(e){}}
@@ -7949,6 +7958,7 @@ if(id==='moruChatScreen')scrollElToBottom($('moruBody'));
 if(id!=='chatScreen'){hideMenu();$('plusMenu').classList.add('hidden');const _wm=$('wxChatMenu');if(_wm)_wm.classList.add('hidden')}
 if(id!=='imsgScreen'){hideMenu();$('imStickerPanel').classList.add('hidden')}
 if(id!=='moruChatScreen'){$('moruStickerPanel').classList.add('hidden');$('moruPlus').classList.add('hidden');$('moruMenu').classList.add('hidden');try{hideMoruMsgMenu()}catch(e){}}
+__scrRestoreScreen(id);
 }
 /* 切屏保持聊天页：visibility 回来不跳列表（不重载就不动；万一 active 类丢了只补回当前页）；
    被系统回收重载后，解锁（有密码先输密码）回到原聊天页。只恢复聊天类页面，
@@ -11493,7 +11503,7 @@ if(curSec==='avatars'){
 $('setTitle').textContent=avView==='me'?'我的头像':avView==='pet'?'他的头像':'头像';
 $('setBack').textContent=avView?'‹ 头像':'‹ 设置';
 }
-document.querySelector('#settingsScreen .app-body').scrollTop=0;
+{var _ab=document.querySelector('#settingsScreen .app-body');if(_ab){if(avView){__setScroll.__avList=_ab.scrollTop;_ab.scrollTop=0}else _ab.scrollTop=__setScroll.__avList||0}}
 renderAvHub();
 }
 
@@ -11509,7 +11519,7 @@ $('setMenu').classList.toggle('hidden',!!curSec);
 $('setTitle').textContent=curSec?SEC_TITLES[curSec]:'总设置';
 $('setBack').textContent=curSec?'‹ 设置':'‹ 主屏幕';
 if(curSec==='chat'&&setFromChat)$('setBack').textContent='‹ WeChat';
-{var __bd=__setBd();if(__bd)__bd.scrollTop=curSec?0:(__setScroll.__menu||0)}
+{var __bd=__setBd();if(__bd)__bd.scrollTop=curSec?(__setScroll[curSec]||0):(__setScroll.__menu||0)}
 if(curSec==='avatars'){avView='';showAvView('')}
 if(curSec==='bubbles')bubRenderHome();
 if(curSec==='fontlib'&&typeof renderFontLib==='function')renderFontLib();
@@ -11534,7 +11544,7 @@ if(curSec==='stickers'&&stkReturn){const r=stkReturn;stkReturn='';setScreen(r);r
 if(curSec==='chat'&&setFromChat){setFromChat=false;setScreen('chatScreen');return}
 if(curSec==='avatars'&&avView){showAvView('');return}
 if(curSec==='bubbles'&&bubView&&bubFromMoru){bubFromMoru=false;setScreen('moruChatScreen');return}
-if(curSec==='bubbles'&&bubView){bubRenderHome();return}
+if(curSec==='bubbles'&&bubView){bubRenderHome();{var _bub=document.querySelector('#settingsScreen .app-body');if(_bub)requestAnimationFrame(()=>{_bub.scrollTop=__setScroll.__bubList||0})}return}
 if(curSec==='probs'&&curPG){curPG='';renderProbs();const bd=document.querySelector('#settingsScreen .app-body');if(bd)bd.scrollTop=(typeof __setScroll!=='undefined'&&__setScroll.__probs)||0;return}
 curSec?showSec(''):setScreen('homeScreen');
 };
@@ -12839,13 +12849,17 @@ plOpen(page,true);
 window.__s=3013;var PL={stack:[],el:null};
 function plEnsure(){if(PL.el)return;const d=mel('div','pl-layer hidden');d.id='plLayer';$('phone').append(d);PL.el=d}
 function plRender(){
+try{if(PL.__curFn&&PL.__curFn.__scrId)__scrSaveEl(PL.el,'pl:'+PL.__curFn.__scrId)}catch(e){}
 plEnsure();
 const fn=PL.stack[PL.stack.length-1];
+PL.__curFn=fn||null;
+if(fn&&!fn.__scrId)fn.__scrId='p'+(window.__plScrN=(window.__plScrN||0)+1);
 PL.el.replaceChildren();
 PL.el.classList.remove('white');
 if(!fn){PL.el.classList.add('hidden');return}
 PL.el.classList.remove('hidden');
 fn(PL.el);
+__scrRestoreEl(PL.el,'pl:'+fn.__scrId);
 }
 function plOpen(fn,live){fn.live=!!live;PL.stack.push(fn);plRender()}
 function plReplace(fn,live){fn.live=!!live;PL.stack[PL.stack.length-1]=fn;plRender()}
@@ -14818,6 +14832,8 @@ function renderWechatSuite(){
 applyWxVisualPrefs();
 const scroll=$('wxMainScroll');
 if(!scroll)return;
+if(window.__wxScrKey)__scrSaveEl(scroll,'wx:'+window.__wxScrKey);
+window.__wxScrKey=wxSubPage||wxTab;
 scroll.replaceChildren();
 
 if(wxSubPage==='moments'){
@@ -14844,6 +14860,7 @@ const _wxNav=$('wxBottomNav');if(_wxNav)_wxNav.style.display=wxSubPage==='moment
 document.querySelectorAll('#wxBottomNav button').forEach(b=>{
 b.classList.toggle('on',!wxSubPage&&b.dataset.wxtab===wxTab);
 });
+__scrRestoreEl(scroll,'wx:'+window.__wxScrKey);
 }
 try{RENDER.wechatScreen=renderWechatSuite;
 }catch(__e){__rep(__e,4650)}
@@ -19386,6 +19403,7 @@ $('phone').append(scr);
 
 const bd=$('icBody');
 icApplyTheme();
+if(window.__icScrKey)__scrSaveEl(bd,'ic:'+window.__icScrKey);window.__icScrKey=IC_TAB;
 bd.replaceChildren();
 document.querySelectorAll('#icityScreen .icity-nav button[data-ictab]').forEach(b=>{
 b.classList.toggle('on',b.dataset.ictab===IC_TAB);
@@ -19407,6 +19425,7 @@ favs.forEach(p=>bd.append(renderIcFeedCard(p)));
 }else if(IC_TAB==='me'){
 renderIcityMe(bd);
 }
+__scrRestoreEl(bd,'ic:'+window.__icScrKey);
 }
 try{RENDER.icityScreen=renderIcity;
 }catch(__e){__rep(__e,8567)}
@@ -21542,7 +21561,7 @@ sec.append(hd,bd,tb);$('phone').append(sec);
 }
 function renderIg(){
 ensureIg();
-const bd=$('igBody');bd.replaceChildren();
+const bd=$('igBody');if(window.__igScrKey)__scrSaveEl(bd,'ig:'+window.__igScrKey);window.__igScrKey=igTab+':'+igAcct;bd.replaceChildren();
 document.querySelectorAll('#igScreen .ig-tabs button').forEach(b=>{
 b.classList.toggle('on',b.dataset.k===igTab);
 b.querySelectorAll('.tab-dot').forEach(x=>x.remove());
@@ -21550,6 +21569,7 @@ if(b.dataset.k==='dm'&&unreadN('l_ig_unread')>0)b.append(mel('span','tab-dot',bd
 if(b.dataset.k==='notif'&&igTab!=='notif'&&igNotifUnread()>0)b.append(mel('span','tab-dot',bdgTxt(igNotifUnread())));
 });
 if(igTab==='home')igHome(bd);else if(igTab==='notif')igNotifPage(bd);else if(igTab==='dm')igDm(bd);else igProfile(bd);
+__scrRestoreEl(bd,'ig:'+window.__igScrKey);
 }
 try{RENDER.igScreen=renderIg;
 }catch(__e){__rep(__e,9460)}
@@ -23721,7 +23741,7 @@ try{pv.append(wgPrevEl(k))}catch(e){}
 const row=mel('div','wgwall-row');
 row.append(mel('span','wgwall-name',m.name),mel('span','wgwall-st'+(m.added?' on':''),m.added?'已添加 '+(m.count||1):'点击添加'));
 t.append(pv,row);
-t.onclick=()=>{wgDetailKey=k;wgDetailInst=null;renderWgtSet();scrollTop()};
+t.onclick=()=>{var _wb0=box.closest('.app-body')||box.closest('.screen');if(_wb0&&typeof __setScroll!=='undefined')__setScroll.__wgList=_wb0.scrollTop;wgDetailKey=k;wgDetailInst=null;renderWgtSet();scrollTop()};
 wall.append(t);
 });
 box.append(wall);
@@ -23736,7 +23756,7 @@ const instKey=baseKey?wgDetailInst:null;
 const icfg=baseKey?wgInstCfg(instKey):null;
 if(baseKey&&k!=='__hb')c[k]=icfg;
 const back=mel('button','wgdetail-back','‹ 返回小组件列表');
-back.onclick=()=>{wgDetailKey=null;wgDetailInst=null;renderWgtSet();scrollTop()};
+back.onclick=()=>{wgDetailKey=null;wgDetailInst=null;renderWgtSet();{var _wb=box.closest('.app-body')||box.closest('.screen');if(_wb)_wb.scrollTop=(typeof __setScroll!=='undefined'&&__setScroll.__wgList)||0}};
 box.append(back);
 const pv=mel('div','wgdetail-prev');pv.id='wgDetailPrev';pv.dataset.w=(k==='__hb'||(k[0]!=='_'&&freeSize('wg:'+k)[0]===4))?'4':'2';pv.append(mel('span','wgwall-tag',m.tag));
 try{pv.append(wgPrevEl(k,instKey))}catch(e){}
@@ -24334,7 +24354,7 @@ home.append(mel('div','bub-tip','选择要更换气泡的 APP。每个 APP 都�
 Object.keys(BUB_APPS).forEach(a=>{
 const A=BUB_APPS[a];const b=mel('button','bub-app');
 const tx=mel('div');tx.append(mel('b','',A.n),mel('small','',bubStatus(a)));
-b.append(mel('span','bi',A.ic),tx);b.onclick=()=>bubOpenApp(a);home.append(b);
+b.append(mel('span','bi',A.ic),tx);b.onclick=()=>{var _bb=document.querySelector('#settingsScreen .app-body');if(_bb)__setScroll.__bubList=_bb.scrollTop;bubOpenApp(a)};home.append(b);
 });
 }
 function bubOpenApp(a){
@@ -25623,7 +25643,7 @@ try{
   $("pd-tileCycle").addEventListener("click",function(){showPage("pd-sec-stats");});
   function showPage(id){
     Array.prototype.forEach.call(document.querySelectorAll("#periodScreen .page"), function(pg){
-      var on = pg.id===id; pg.classList.toggle("active",on); if(on) pg.scrollTop=0;
+      var on = pg.id===id; pg.classList.toggle("active",on);
     });
     Array.prototype.forEach.call(document.querySelectorAll("#periodScreen .bottom-nav a"), function(a){
       a.classList.toggle("active", a.getAttribute("href")==="#"+id);
@@ -25837,7 +25857,7 @@ APPS.notes={n:'备忘录',g:'📝',open:'notesScreen'};if(!DEF_LAYOUT.flat().inc
 const S=document.getElementById('notesScreen')||document.createElement('section');S.className='screen app-screen';S.id='notesScreen';S.innerHTML='';$('phone').append(S);
 let D;try{D=JSON.parse(ls('l_notes'))}catch(e){}
 D=D||{list:[],last:0};D.last=D.last||0;
-let view='home',folder='me',cur=null,allow=false,asked=0,q='';
+let view='home',folder='me',cur=null,allow=false,asked=0,q='';const ntScr={};const ntKey=()=>view+':'+folder;let ntPrev='home:me';
 const save=()=>lsSet('l_notes',JSON.stringify(D));
 const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
 const B=(x,f,c)=>{const b=el('button',c,x);b.onclick=f;b.onpointerdown=b.onmousedown=e=>e.preventDefault();return b};
@@ -25961,15 +25981,15 @@ i.oninput=()=>{q=i.value;if(view==='home'&&q){view='list';folder='all';render();
 w.append(i,I('mic',()=>{const R=window.SpeechRecognition||window.webkitSpeechRecognition;if(!R)return i.focus();const r=new R();r.lang='zh-CN';r.onresult=e=>{i.value=e.results[0][0].transcript;i.oninput()};r.start()}));
 f.append(w,I('pen',create,'nt-pill'));return f}
 function addFolder(){const i=el('input');i.placeholder='名稱';dlg('新增檔案夾',[['儲存',()=>{const v=i.value.trim();if(v&&!['all','me','load','bin',...D.dirs].includes(v)){D.dirs.push(v);save();render()}}],['取消']],i)}
-function render(){S.replaceChildren();S.classList.toggle('ed',view==='edit');S.classList.remove('typing','marking');const body=el('div','nt-body');
+function render(){const _ob=S.querySelector('.nt-body');if(_ob)ntScr[ntPrev]=_ob.scrollTop;if(view==='home'||view==='list')ntPrev=ntKey();S.replaceChildren();S.classList.toggle('ed',view==='edit');S.classList.remove('typing','marking');const body=el('div','nt-body');const ntRestore=()=>{const v=ntScr[ntKey()];if(v)requestAnimationFrame(()=>{body.scrollTop=v})};
 if(view==='home'){const e=B(editing?'完成':'編輯',()=>{editing=!editing;render()},'nt-pill nt-txt');
 const c=el('div','nt-card');['all','me','load',...D.dirs,'bin'].forEach(f=>{const lock=f==='load'&&!allow,custom=D.dirs.includes(f);
 const b=B('',()=>{if(editing&&custom){D.list.forEach(n=>{if(n.f===f)n.f='me'});D.dirs=D.dirs.filter(x=>x!==f);save();render();return}folder=f;view='list';q='';render()},'nt-fold');b.innerHTML=svg(f==='bin'?'trash':'folder');
 const sp=el('span','',nameOf(f)),n=el('em','',editing&&custom?'刪除':lock?'🔒':inF(f).length);sp.append(n);sp.insertAdjacentHTML('beforeend',svg('go'));b.append(sp);c.append(b)});
-body.append(el('h1','','檔案夾'),el('h3','','iCloud'),c);S.append(bar(I('back',()=>setScreen('homeScreen'),'nt-pill'),el('i'),I('newf',addFolder,'nt-pill'),e),body,footer(el('div')));return}
+body.append(el('h1','','檔案夾'),el('h3','','iCloud'),c);S.append(bar(I('back',()=>setScreen('homeScreen'),'nt-pill'),el('i'),I('newf',addFolder,'nt-pill'),e),body,footer(el('div')));ntRestore();return}
 if(view==='list'){const top=bar(I('back',()=>{view='home';q='';render()},'nt-pill'),el('i'),I('more',()=>dlg('排序方式',[['編輯日期',()=>{byTitle=false;render()}],['標題',()=>{byTitle=true;render()}],['取消']]),'nt-pill'));body.append(el('h1','',nameOf(folder)));
 if(folder==='load'&&!allow){body.append(el('h3','','🔒 Load 寫了 '+inF('load').length+' 則祕密'),B('請求查看權限',request,'nt-pill'));S.append(top,body);return}
-const box=el('div');groups(box);body.append(box);S.append(top,body,footer(box));return}
+const box=el('div');groups(box);body.append(box);S.append(top,body,footer(box));ntRestore();return}
 const mine=mineF(cur),live=mine&&!cur.del,wrap=el('div','nt-wrap '+(cur.paper||'')),ed=el('div'),ink=el('img','nt-ink');ed.id='ntEd';ed.className=cur.small?'sm':'';ed.contentEditable=live;ed.innerHTML=cur.h;ink.hidden=!cur.ink;if(cur.ink)ink.src=cur.ink;wrap.append(ed,ink);
 const top=bar(I('back',leave,'nt-pill'),el('i'));S.append(top,wrap);if(!mine)return;
 const done=I('ok',()=>{const c=wrap.querySelector('canvas');if(c)c.end();ed.blur();S.classList.remove('typing')},'nt-pill nt-done nt-type');
@@ -27539,9 +27559,10 @@ function renderRecords(){
     el.addEventListener("click",function(){openRecord(r);});
     host.appendChild(el);
   });
+  if(window.__trRecScr)requestAnimationFrame(function(){bodyEl.scrollTop=window.__trRecScr});
 }
 function openRecord(r){
-  curRec=r;
+  curRec=r;window.__trRecScr=bodyEl.scrollTop;
   $("tr-recList").style.display="none";$("tr-recDetail").style.display="block";
   $("tr-recMeta").textContent=fmtDate(r.date)+(r.q?(" · 「"+r.q+"」"):"");
   $("tr-recPanel").innerHTML="";
@@ -29687,7 +29708,7 @@ function showPage(p){
   if(p==='follow')renderFollow();
   if(p==='msg')renderMsg();
   if(p==='me')renderMe();
-  home.scrollTop=0;syncNav();
+  syncNav();
 }
 /* 卡片 ⋯ 加稍后再看（事件代理，卡片本身是 button） */
 feed.addEventListener('click',e=>{
@@ -53666,7 +53687,7 @@ setTimeout(function(){clearInterval(iv)},120000);
 }catch(e){}})();
 </script>
 
-<!--L_MAIN_END_20261226-250-->
+<!--L_MAIN_END_20261226-251-->
 
 <script type="text/plain" data-sy216="naFix205" id="naFix205">
 /*205 切后台回来绝不重新加载:进站后自动更新只出药丸,手动点才套用。
