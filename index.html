@@ -2,7 +2,7 @@
 <html lang="zh-Hans">
 <head>
 <meta charset="utf-8">
-<meta name="l-version" content="20261226-275">
+<meta name="l-version" content="20261226-276">
 <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#7d8087">
@@ -5893,7 +5893,7 @@ prefetchPin();
  * 锁屏/密码盘不挡更新（刷新后仍是锁屏，无数据丢失）；只有解锁后正在打字才短暂延后。
  * 发版一起 bump：sw.js VERSION、L_SW_VER、meta l-version＋L_VERSION、L_MAIN_END。 */
 (function(){
-var L_VERSION='20261226-275',L_SW_VER=367;
+var L_VERSION='20261226-276',L_SW_VER=368;
 var checking=false,pendingVer=null,pendingForce=false,updTimer=null,regRef=null,lastCheck=0,reloading=false,composing=false,busySince=0;
 var bootAt=Date.now(),hiddenAt=0,returnUntil=0,userTouched=false,lastTouchAt=0;
 function autoUpd153(){try{return localStorage.getItem('auto_update_pref_v1')!=='0'}catch(e){return true}} /* -153 自動更新開關，預設開 */function markTouchedL(){userTouched=true;lastTouchAt=Date.now()}['pointerdown','touchstart','keydown','wheel','scroll'].forEach(function(ev){document.addEventListener(ev,markTouchedL,{capture:true,passive:true})});function canApplyL(force){try{if(!force){var _ae199=document.activeElement;
@@ -31079,7 +31079,7 @@ var tries=0;
 </script>
 
 <script type="text/plain" data-sy216="tail18">try{document.addEventListener('contextmenu',e=>{if(!e.target.closest('input,textarea,select,[contenteditable]'))e.preventDefault()})}catch(e){}
-/*L_MAIN_END_20261226-275*/</script>
+/*L_MAIN_END_20261226-276*/</script>
 
 <style id="tap-reliability-css">
 /* 点击可靠性：提示/已退场通知不拦点击；行内子元素不抢点击；去掉双击缩放等待 */
@@ -45006,7 +45006,7 @@ function shotDom273(cid,app204){
    var orig=[src].concat(Array.prototype.slice.call(src.querySelectorAll('*')));
    var copy=[clone].concat(Array.prototype.slice.call(clone.querySelectorAll('*')));
    if(orig.length!==copy.length){cleanup();window.__shot278Path='fallback-mismatch';resolve('');return}
-   var removeIdx={};
+   var removeIdx={},bgMap308={},bgCss308='',bgN308=0;
    for(var i=0;i<orig.length;i++){
     var o=orig[i],c=copy[i];
     if(o.tagName==='SCRIPT'||o.tagName==='IFRAME'||o.tagName==='VIDEO'||o.tagName==='CANVAS'){removeIdx[i]=1;continue}
@@ -45020,12 +45020,27 @@ function shotDom273(cid,app204){
     try{
      var cs=getComputedStyle(o),txt='';
      /* 只內聯影響版式/外觀的屬性:全量計算樣式會讓克隆圖膨脹到幾MB存不進相簿 */
-     var KEEP=/^(display|position|top|left|right|bottom|width|height|min-|max-|margin|padding|box-sizing|flex|align-|justify-|gap|order|overflow|background|color|font|line-height|letter-spacing|text-|white-space|word-|overflow-wrap|border|box-shadow|opacity|transform|visibility|z-index|object-fit|vertical-align|list-style|fill|stroke|float|clear|direction|unicode-bidi|writing-mode|aspect-ratio|inset)/;
+     var KEEP=/^(display|position|top|left|right|bottom|width|height|min-width|min-height|max-width|max-height|margin|padding|box-sizing|flex|grid(?![a-z-])|grid-template|grid-auto|grid-column|grid-row|grid-area|place-items|place-content|place-self|align-|justify-|gap|row-gap|column-gap|order|overflow|background-|color|font|line-height|letter-spacing|text-|white-space|word-|overflow-wrap|border|box-shadow|opacity|transform|visibility|z-index|object-fit|object-position|vertical-align|list-style|fill|stroke|float|clear|direction|unicode-bidi|writing-mode|aspect-ratio|inset|clip-path|filter|backdrop-filter|border-collapse|border-spacing)/;
      for(var j=0;j<cs.length;j++){var pr=cs[j];
       if(!KEEP.test(pr))continue;
       var val=cs.getPropertyValue(pr);
       if(pr==='position'&&val==='fixed')val='absolute';
+      if(pr.indexOf('grid-template')===0&&val==='none')continue;
+      /*308 背景圖去重:同一張壁紙/氣泡底圖只在克隆樣式表寫一次,
+        不再每個元素內聯一份 data URL 把截圖撐爆到行行重疊*/
+      if(pr==='background-image'&&val&&val!=='none'&&val.indexOf('data:')>=0){
+       var bgk=bgMap308[val];
+       if(!bgk){bgk='shotbg308_'+(++bgN308);bgMap308[val]=bgk;
+        bgCss308+='.'+bgk+'{background-image:'+val+'!important}\n'}
+       c.classList.add(bgk);continue}
       txt+=pr+':'+val+';'}
+     /*308 圖片/表情包釘死實際渲染尺寸,不許在克隆裡按原圖大小撐開重疊*/
+     if(o.tagName==='IMG'||o.tagName==='SVG'){
+      try{var rr308=o.getBoundingClientRect();
+       if(rr308.width>0&&rr308.height>0)
+        txt+='width:'+rr308.width+'px;height:'+rr308.height+'px;'
+         +'max-width:'+rr308.width+'px;max-height:'+rr308.height+'px;flex:none;';
+      }catch(e){}}
      c.setAttribute('style',txt);
     }catch(e){}
     /* id 保留:火花漸層 url(#id) 與偽元素 CSS 都靠它;克隆是獨立 SVG,不怕重複 */
@@ -45059,6 +45074,7 @@ function shotDom273(cid,app204){
        if(r2.selectorText&&/::?(before|after)/.test(r2.selectorText))pseudo+=r2.cssText+'\n'});
      })}catch(e){}
     });
+    pseudo+=bgCss308;
     if(pseudo){var stEl=document.createElement('style');stEl.textContent=pseudo;
      clone.insertBefore(stEl,clone.firstChild);window.__shotStyleIns278=1}else window.__shotStyleIns278=0
    }catch(e){}
@@ -45100,10 +45116,14 @@ function shotDom273(cid,app204){
     el.style.opacity='1';el.style.visibility='visible'}
    function inUnflip302(el){var p=el.parentNode;
     while(p&&p!==clone){if(p.__unflip302)return true;p=p.parentNode}return false}
-   Array.prototype.slice.call(clone.children).forEach(function(ch){
+   /*308 頂欄/輸入欄不一定是克隆直系子元素:全頁找最外層的反鏡像回原樣*/
+   Array.prototype.slice.call(clone.querySelectorAll('header,footer')).forEach(function(ch){
+    if(!inUnflip302(ch))unflip302(ch);
+   });
+   Array.prototype.slice.call(clone.querySelectorAll('*')).forEach(function(ch){
     var c2=String(ch.className||''),id2=ch.id||'';
-    if(ch.tagName==='HEADER'||ch.tagName==='FOOTER'
-     ||/(appbar|topbar|compose|input-bar|chat-input|footer)/.test(c2+' '+id2))unflip302(ch);
+    if(/(^|[-_ ])(appbar|topbar|compose|input-bar|chat-input)([-_ ]|$)/.test(c2+' '+id2)
+     &&!inUnflip302(ch))unflip302(ch);
    });
    Array.prototype.slice.call(clone.querySelectorAll('img,svg')).forEach(function(el){
     if(!inUnflip302(el))unflip302(el);
