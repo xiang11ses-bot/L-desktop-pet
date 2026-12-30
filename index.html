@@ -2,7 +2,7 @@
 <html lang="zh-Hans">
 <head>
 <meta charset="utf-8">
-<meta name="l-version" content="20261226-290">
+<meta name="l-version" content="20261226-291">
 <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#7d8087">
@@ -6117,7 +6117,7 @@ prefetchPin();
  * 锁屏/密码盘不挡更新（刷新后仍是锁屏，无数据丢失）；只有解锁后正在打字才短暂延后。
  * 发版一起 bump：sw.js VERSION、L_SW_VER、meta l-version＋L_VERSION、L_MAIN_END。 */
 (function(){
-var L_VERSION='20261226-290',L_SW_VER=382;
+var L_VERSION='20261226-291',L_SW_VER=383;
 var checking=false,pendingVer=null,pendingForce=false,updTimer=null,regRef=null,lastCheck=0,reloading=false,composing=false,busySince=0;
 var bootAt=Date.now(),hiddenAt=0,returnUntil=0,userTouched=false,lastTouchAt=0;
 function autoUpd153(){try{return localStorage.getItem('auto_update_pref_v1')!=='0'}catch(e){return true}} /* -153 自動更新開關，預設開 */function markTouchedL(){userTouched=true;lastTouchAt=Date.now()}['pointerdown','touchstart','keydown','wheel','scroll'].forEach(function(ev){document.addEventListener(ev,markTouchedL,{capture:true,passive:true})});function canApplyL(force){try{if(!force){var _ae199=document.activeElement;
@@ -9960,7 +9960,9 @@ window.__s=850;const PROB_UI=[
 {t:'num',k:'cinemaInviteTick',l:'【影厅】他邀请我一起看的判定间隔（分钟，默认 240，可填 120–360）',min:1,max:10080}
 ];
 function numInput(val,min,max){
-const i=document.createElement('input');i.type='number';i.min=min;i.max=max;i.value=val;i.inputMode='numeric';return i;
+const i=document.createElement('input');i.type='number';i.min=min;i.max=max;i.value=val;i.inputMode='numeric';
+i.addEventListener('focus',()=>setTimeout(()=>{try{i.select()}catch(e){}},0));
+return i;
 }
 window.__s=924;const PROB_GROUPS=[
 ['notes','📝','备忘录','Load 写字画图、互相请求查看'],
@@ -10077,6 +10079,7 @@ ta.oninput=()=>lsSet('l_cg_phrases',ta.value);w.append(ta);
 }else if(d.t==='num'){
 const r=document.createElement('div');r.className='row';
 const i=numInput(cfg(d.k),d.min,d.max);
+i.oninput=()=>{if(i.value!==''&&isFinite(Number(i.value)))setCfg(d.k,Math.max(d.min,Math.min(d.max,Number(i.value))))};
 i.onchange=()=>{const v=Math.max(d.min,Math.min(d.max,Number(i.value)||0));i.value=v;setCfg(d.k,v)};
 r.append(i);w.append(r);
 }else{
@@ -10090,7 +10093,11 @@ if(d.optMax&&b.value===''){a.value=x;setCfg(d.k[0],x);const all=cfgAll();delete 
 if(x>y)[x,y]=[y,x];
 a.value=x;b.value=y;setCfg(d.k[0],x);setCfg(d.k[1],y);
 };
-a.onchange=commit;b.onchange=commit;a.oninput=commit;b.oninput=commit;
+const live324=()=>{let x=a.value===''?null:Math.max(d.min,Math.min(d.max,Number(a.value))),y=b.value===''?null:Math.max(d.min,Math.min(d.max,Number(b.value)));
+if(x!==null&&!isFinite(x))x=null;if(y!==null&&!isFinite(y))y=null;
+if(x!==null&&y!==null){const lo=Math.min(x,y),hi=Math.max(x,y);setCfg(d.k[0],lo);setCfg(d.k[1],hi)}
+else if(x!==null)setCfg(d.k[0],x);else if(y!==null&&!d.optMax)setCfg(d.k[1],y)};
+a.onchange=commit;b.onchange=commit;a.oninput=live324;b.oninput=live324;
 r.append(a,sep,b);w.append(r);
 }
 box.append(w);
@@ -31341,7 +31348,7 @@ var tries=0;
 </script>
 
 <script type="text/plain" data-sy216="tail18">try{document.addEventListener('contextmenu',e=>{if(!e.target.closest('input,textarea,select,[contenteditable]'))e.preventDefault()})}catch(e){}
-/*L_MAIN_END_20261226-290*/</script>
+/*L_MAIN_END_20261226-291*/</script>
 
 <style id="tap-reliability-css">
 /* 点击可靠性：提示/已退场通知不拦点击；行内子元素不抢点击；去掉双击缩放等待 */
@@ -39050,7 +39057,11 @@ window.na_openDM=function(app,cid){
   else if(m.audio)inner+=window.__naVoiceHtml315(m.dur,i);
   else if(m.loc)inner+='<div>📍 '+esc(m.loc)+'</div>';
   else inner+=esc(m.t||'');
-  var bub='<div class="na-dm-bub" data-i="'+i+'" style="width:fit-content;max-width:min(72vw,420px);white-space:pre-wrap;overflow-wrap:break-word;background:'+(m.me?(app==='xhs'?'#3b82f6':'#fe2c55'):'#f3f3f3')+';color:'+(m.me?'#fff':'#222')+';padding:9px 13px;border-radius:'+(m.me?'16px 4px 16px 16px':'4px 16px 16px 16px')+';font-size:14.5px;line-height:1.55;word-break:break-word;-webkit-user-select:none;user-select:none">'+inner+'</div>';
+  var isFlame324=app==='dy'&&m.kind==='flame324'&&window.__flameCard324;
+  if(isFlame324)inner=window.__flameCard324(m,na_av('a-me','我',64),na_av('a-him',na_ini(),64));
+  var bub=isFlame324
+   ?'<div class="na-dm-bub" data-i="'+i+'" style="width:fit-content;max-width:min(84vw,360px);background:transparent;padding:0">'+inner+'</div>'
+   :'<div class="na-dm-bub" data-i="'+i+'" style="width:fit-content;max-width:min(72vw,420px);white-space:pre-wrap;overflow-wrap:break-word;background:'+(m.me?(app==='xhs'?'#3b82f6':'#fe2c55'):'#f3f3f3')+';color:'+(m.me?'#fff':'#222')+';padding:9px 13px;border-radius:'+(m.me?'16px 4px 16px 16px':'4px 16px 16px 16px')+';font-size:14.5px;line-height:1.55;word-break:break-word;-webkit-user-select:none;user-select:none">'+inner+'</div>';
   var read=m.me?'<div class="na-dm-read">'+(m.read?'已读':'未读')+'</div>':'';
   return m.me
    ?'<div style="display:flex;justify-content:flex-end;align-items:flex-start;gap:8px;width:100%"><div style="display:flex;flex-direction:column;align-items:flex-end;min-width:0;max-width:calc(100% - 44px)">'+bub+read+'</div>'+na_av('a-me','我',36)+'</div>'
@@ -52073,6 +52084,34 @@ function openFlameMark323(cid,onPick){
  };
 }
 
+
+/*324 火花邀請卡:邀請卡+更改卡,更改卡兩邊各自頭像夾標識*/
+function flameCard324(m,meAv,himAv){
+ var mk=flameMarkOf323(m.mark||'default');
+ var name=mk.k==='default'?'火花标识':mk.n+'火花';
+ var foot='<div style="border-top:1px solid #f0f0f2;padding:10px 16px;display:flex;align-items:center;gap:7px;color:#8a8b93;font-size:13.5px">'
+  +flameMarkSvg323(mk.k,16)+'<span>聊天火花</span></div>';
+ var wrap=function(inner){
+  return '<div class="flame-card324" style="width:min(78vw,340px);background:linear-gradient(180deg,#fdfdff,#fff 55%);'
+   +'border-radius:16px;box-shadow:0 2px 14px rgba(22,24,35,.10);overflow:hidden;color:#161823;text-align:left">'+inner+foot+'</div>'};
+ if(m.phase==='changed'){
+  var av=function(h){return '<span style="width:64px;height:64px;border-radius:50%;overflow:hidden;flex:none;display:inline-flex;align-items:center;justify-content:center;background:#f2f2f3">'+h+'</span>'};
+  return wrap('<div style="display:flex;align-items:center;justify-content:center;gap:14px;padding:26px 16px 8px">'
+   +av(meAv||'')+flameMarkSvg323(mk.k,54)+av(himAv||'')+'</div>'
+   +'<div style="display:flex;align-items:center;gap:12px;padding:14px 16px 18px"><div style="flex:1;min-width:0">'
+   +'<div style="font-size:17px;font-weight:700">更改为'+esc(name)+'</div>'
+   +'<div style="color:#8a8b93;font-size:13.5px;margin-top:4px">我们开始拥有'+esc(name)+'啦</div></div>'
+   +'<button type="button" onclick="this.textContent=\'已纪念\'" style="flex:none;border:0;background:#ffeef2;color:#fe2c55;'
+   +'font-size:14.5px;font-weight:600;border-radius:12px;padding:11px 16px;cursor:pointer">纪念一下</button></div>');
+ }
+ return wrap('<div style="text-align:center;padding:26px 16px 4px">'+flameMarkSvg323(mk.k,88)+'</div>'
+  +'<div style="display:flex;align-items:center;gap:12px;padding:14px 16px 18px"><div style="flex:1;min-width:0">'
+  +'<div style="font-size:17px;font-weight:700">邀请你更改为'+esc(name)+'</div>'
+  +'<div style="color:#8a8b93;font-size:13.5px;margin-top:4px">更改后标识将会替换 ›</div></div>'
+  +'<span style="flex:none;background:#f2f2f3;color:#b6b7bd;font-size:14.5px;border-radius:12px;padding:11px 16px">已接受</span></div>');
+}
+try{window.__flameCard324=flameCard324}catch(e){}
+
 /*323 抖音聊天资讯页:照小红书聊天设置版式,只放真功能行(主页/查找/拉黑/删除)*/
 function openDyDmInfo323(){
  var dm=document.getElementById('naDM');if(!dm)return;
@@ -52112,7 +52151,7 @@ function openDyDmInfo323(){
  page.querySelector('#na323Flame').onclick=function(){openFlameMark323(info.cid,function(k,m){
    var cur=page.querySelector('#na323FlameCur');if(cur)cur.innerHTML=flameMarkSvg323(k,20);
    paintFlameMark323(info.cid);
-   try{var soc=na_soc();soc.dyDM.push({me:1,t:'邀请你更改火花标识为「'+m.n+'」',ts:Date.now()});if(typeof na_save==='function')na_save()}catch(e){}
+   try{var soc=na_soc();soc.dyDM.push({me:1,kind:'flame324',phase:'invite',mark:m.k,t:'邀请你更改为'+m.n+'火花',ts:Date.now()});soc.dyDM.push({me:1,kind:'flame324',phase:'changed',mark:m.k,t:'更改为'+m.n+'火花，我们开始拥有'+m.n+'火花啦',ts:Date.now()+1});if(typeof na_save==='function')na_save()}catch(e){}
  })};
  page.querySelector('#na323Search').onclick=function(){
   var body=page.querySelector('.na150b-body');if(!body)return;
@@ -52153,7 +52192,7 @@ setInterval(function(){begTick();purgeWeibo()},20000);
 setTimeout(begTick,3000);
 window.__na150b={isBlocked:isBlocked,block:doBlock,unblock:doUnblock,
  confirmBlock:confirmBlock,begNow:begNow,begTick:begTick,state:state,
- openXhsDmSettings:openXhsDmSettings,openDyDmInfo323:openDyDmInfo323,getFlameMark323:getFlameMark323,flameMarkSvg323:flameMarkSvg323,openFlameMark323:openFlameMark323,paintFlameMark323:paintFlameMark323,openProfMenu:openProfMenu,dmSet:dmSet};
+ openXhsDmSettings:openXhsDmSettings,openDyDmInfo323:openDyDmInfo323,getFlameMark323:getFlameMark323,flameMarkSvg323:flameMarkSvg323,openFlameMark323:openFlameMark323,paintFlameMark323:paintFlameMark323,flameCard324:flameCard324,openProfMenu:openProfMenu,dmSet:dmSet};
 }catch(e){try{console.error('na150b',e)}catch(_){}}})();
 </script>
 <!--NA150B-END-->
