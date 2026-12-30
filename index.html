@@ -2,7 +2,7 @@
 <html lang="zh-Hans">
 <head>
 <meta charset="utf-8">
-<meta name="l-version" content="20261226-286">
+<meta name="l-version" content="20261226-287">
 <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#7d8087">
@@ -6117,7 +6117,7 @@ prefetchPin();
  * 锁屏/密码盘不挡更新（刷新后仍是锁屏，无数据丢失）；只有解锁后正在打字才短暂延后。
  * 发版一起 bump：sw.js VERSION、L_SW_VER、meta l-version＋L_VERSION、L_MAIN_END。 */
 (function(){
-var L_VERSION='20261226-286',L_SW_VER=378;
+var L_VERSION='20261226-287',L_SW_VER=379;
 var checking=false,pendingVer=null,pendingForce=false,updTimer=null,regRef=null,lastCheck=0,reloading=false,composing=false,busySince=0;
 var bootAt=Date.now(),hiddenAt=0,returnUntil=0,userTouched=false,lastTouchAt=0;
 function autoUpd153(){try{return localStorage.getItem('auto_update_pref_v1')!=='0'}catch(e){return true}} /* -153 自動更新開關，預設開 */function markTouchedL(){userTouched=true;lastTouchAt=Date.now()}['pointerdown','touchstart','keydown','wheel','scroll'].forEach(function(ev){document.addEventListener(ev,markTouchedL,{capture:true,passive:true})});function canApplyL(force){try{if(!force){var _ae199=document.activeElement;
@@ -31341,7 +31341,7 @@ var tries=0;
 </script>
 
 <script type="text/plain" data-sy216="tail18">try{document.addEventListener('contextmenu',e=>{if(!e.target.closest('input,textarea,select,[contenteditable]'))e.preventDefault()})}catch(e){}
-/*L_MAIN_END_20261226-286*/</script>
+/*L_MAIN_END_20261226-287*/</script>
 
 <style id="tap-reliability-css">
 /* 点击可靠性：提示/已退场通知不拦点击；行内子元素不抢点击；去掉双击缩放等待 */
@@ -32951,7 +32951,7 @@ var naTries=0;var naIv=setInterval(function(){naTries++;if(naRegister()||naTries
 .na-root .mix-actions .half{flex:1.15}
 .na-root .mix-actions .done{flex:1.5;background:#222;border-color:#222;color:#fff;font-weight:700;font-size:14.5px}
 .na-root .mix-actions button:disabled{opacity:.38}
-.na-root .mix-actions .done:disabled{background:#e9e6df;border-color:#e9e6df;color:#a9a49a;opacity:1}.na-root #v-mix .scroll.pad{padding-top:calc(env(safe-area-inset-top,0px) + 10px);padding-bottom:14px}.na-root #v-mix .kicker{font-size:10px}.na-root #v-mix .title{font-size:24px;margin:2px 0 0;line-height:1.15}.na-root #v-mix .cook-seg{margin:8px 0 0;padding:3px}.na-root #v-mix .cook-seg button{padding:7px;font-size:13.5px}.na-root #v-mix .mix-topbtns{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-top:8px;padding-bottom:2px}.na-root #v-mix .mix-topbtns::-webkit-scrollbar{display:none}.na-root #v-mix .mix-topbtns .pill{padding:6px 10px;font-size:12px;white-space:nowrap;flex:0 0 auto}.na-root #v-mix .mix-target{padding:8px 12px;margin-top:7px;border-radius:18px;gap:11px}.na-root #v-mix .mix-swatch{width:96px;height:56px;border-radius:13px}.na-root #v-mix .mix-target h3{font-size:18px;margin:1px 0 3px}.na-root #v-mix .mix-say{margin-top:7px;min-height:34px;align-items:center}.na-root #v-mix .mix-say .bub2{padding:6px 11px;font-size:12.5px;line-height:1.45}.na-root #v-mix .mix-canvas-card{padding:7px;margin-top:7px;border-radius:20px}.na-root #v-mix #mixCanvas{height:clamp(132px,21dvh,210px)}.na-root #v-mix .mix-stirbar{margin-top:6px}.na-root #v-mix .mix-amount{margin-top:7px}.na-root #v-mix .mix-amount button{padding:7px 0}.na-root #v-mix .mix-palette{margin-top:5px;row-gap:2px}.na-root #v-mix .mix-paint{padding:5px 0 0;gap:3px;font-size:10.5px}.na-root #v-mix .mix-paint .blob{width:42px;height:34px}.na-root #v-mix .mix-actions{margin-top:8px}.na-root #v-mix .mix-actions button{padding:10px 6px}
+.na-root .mix-actions .done:disabled{background:#e9e6df;border-color:#e9e6df;color:#a9a49a;opacity:1}.na-root #v-mix .scroll.pad{padding-top:calc(env(safe-area-inset-top,0px) + 10px);padding-bottom:14px}.na-root #v-mix .kicker{font-size:10px}.na-root #v-mix .title{font-size:24px;margin:2px 0 0;line-height:1.15}.na-root #v-mix .cook-seg{margin:8px 0 0;padding:3px}.na-root #v-mix .cook-seg button{padding:7px;font-size:13.5px}.na-root #v-mix .mix-topbtns{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-top:8px;padding-bottom:2px}.na-root #v-mix .mix-topbtns::-webkit-scrollbar{display:none}.na-root #v-mix .mix-topbtns .pill{padding:6px 10px;font-size:12px;white-space:nowrap;flex:0 0 auto}.na-root #v-mix .mix-target{padding:8px 12px;margin-top:7px;border-radius:18px;gap:11px}.na-root #v-mix .mix-swatch{width:96px;height:56px;border-radius:13px}.na-root #v-mix .mix-target h3{font-size:18px;margin:1px 0 3px}.na-root #v-mix .mix-say{margin-top:7px;min-height:34px;align-items:center}.na-root #v-mix .mix-say .bub2{padding:6px 11px;font-size:12.5px;line-height:1.45}.na-root #v-mix .mix-canvas-card{padding:7px;margin-top:7px;border-radius:20px}.na-root #v-mix #mixCanvas{height:clamp(132px,21dvh,210px)}.na-root #v-mix .mix-stirbar{margin-top:6px}.na-root #v-mix .mix-amount{margin-top:7px}.na-root #v-mix .mix-amount button{padding:7px 0}.na-root #v-mix .mix-palette{margin-top:5px;row-gap:2px}.na-root #v-mix .mix-paint{padding:5px 0 0;gap:3px;font-size:10.5px}.na-root #v-mix .mix-paint .blob{width:42px;height:34px}.na-root #v-mix .mix-actions{margin-top:8px}.na-root #v-mix .mix-actions button{padding:10px 6px}.na-root #v-mix .scroll.pad{padding-bottom:calc(env(safe-area-inset-bottom,0px) + 118px)}.na-root #v-mix .mix-knife{left:82%;top:20%;width:28px;height:92px}.na-root #v-mix .mix-knife .blade{width:22px;height:54px}.na-root #v-mix .mix-knife .paint{top:13px;width:16px;height:35px}.na-root #v-mix .mix-knife .neck{top:50px;height:10px}.na-root #v-mix .mix-knife .grip{top:59px;width:11px;height:33px}.na-root #v-mix .mix-knife .grip:after{box-shadow:0 20px 0 #e8d9b8}.na-root #v-mix .mix-actions .undo{flex:0 0 44px}.na-root #v-mix .mix-actions .clear{flex:1.15;font-size:13px}.na-root #v-mix .mix-actions .half{flex:1}.na-root #v-mix .mix-actions .done{flex:1.25}
 .na-root .mix-pk{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid var(--line);border-radius:22px;padding:13px 16px;margin-top:12px;text-align:center}
 .na-root .mix-pk .side{flex:1}
 .na-root .mix-pk .side .avatar{width:38px;height:38px;font-size:14px;margin:0 auto 4px}
@@ -34511,10 +34511,10 @@ na_html+='<section class="na_view mix" id="v-mix"><div class="scroll pad" id="mi
  +'<span class="hint2">坨</span></div>'
  +'<div class="mix-palette" id="mixPalette"></div>'
  +'<div class="mix-actions"><button class="undo" id="mixUndoBtn" onclick="na_mixUndo()" aria-label="复原">'+na_ico('undo')+'</button>'
- +'<button class="clear" id="mixClearBtn" onclick="na_mixClear()" aria-label="全部清除">'+na_ico('x')+'</button>'
+ +'<button class="clear" id="mixClearBtn" onclick="na_mixClear()" aria-label="清空颜料重来">清空重来</button>'
  +'<button class="half" id="mixHalfBtn" onclick="na_mixHalf()">倒掉一半</button>'
  +'<button class="done" id="mixDoneBtn" onclick="na_mixDone()" disabled>完成</button></div>'
- +'<p class="note-line" style="margin-top:13px">颜料不用一坨一坨等：连点加很多坨、换颜色继续加，都挤在底色团上，搅一次一起化进去；上方选 x2、x3、x5，点一次就加对应坨数。每一份都加在已调好的底色上，颜料有强弱、后加的分量看这团现在多大，所以顺序不同、倒半时机不同，调出来的颜色就不同。倒掉一半后下一份影响变大，适合微调。复原退回上一步（包括倒半），清除全部重来。相似度 100% 要配方、顺序、倒半时机全对；差一点最高 99%。调好的收进色卡本，卸载了也留着。</p>'
+ 
  +'<div class="mix-overlay" id="mixResult"></div>'
  +'<div class="mix-overlay" id="na_mixBook"></div>'
  +'<div class="mix-overlay" id="mixHexBox"></div>'
@@ -36531,8 +36531,8 @@ function na_mixRenderPk(){
    全化开后整团就是新的底色，再加颜料在这团基础上继续深/浅。 */
 function na_mixCtx(){var c=document.getElementById('mixCanvas');return c?c.getContext('2d'):null}
 function na_mixRgba(rgb,a){return 'rgba('+Math.round(rgb[0])+','+Math.round(rgb[1])+','+Math.round(rgb[2])+','+a+')'}
-function na_mixShade(rgb,f){return rgb.map(function(na_v){return f>=0?na_v+(255-v)*f:na_v*(1+f)})}
-function na_mixLerpRgb(a,b,t){return a.map(function(na_v,i){return na_v+(b[i]-v)*t})}
+function na_mixShade(rgb,f){return rgb.map(function(na_v){return f>=0?na_v+(255-na_v)*f:na_v*(1+f)})}
+function na_mixLerpRgb(a,b,t){return a.map(function(na_v,i){return na_v+(b[i]-na_v)*t})}
 function na_mixEaseOutBack(t){var c=1.70158;return 1+(c+1)*Math.pow(t-1,3)+c*Math.pow(t-1,2)}
 function na_mixRng(seed){var s=(seed*9301+49297)%233280;return function(){s=(s*9301+49297)%233280;return s/233280}}
 function na_mixCommittedCount(){var n=0;na_mixW.forEach(function(w){if(w>=1)n++});return n}
