@@ -2,7 +2,7 @@
 <html lang="zh-Hans">
 <head>
 <meta charset="utf-8">
-<meta name="l-version" content="20261226-279">
+<meta name="l-version" content="20261226-280">
 <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#7d8087">
@@ -4856,6 +4856,7 @@ window.syTomb300=(function(){var K='l_tomb300';
   var DB_STORE = 'kv';
   var MIRROR_PREFIX = 'sy_store_mirror:';
   var MIRROR_MAX = 60000;       // 鏡像只放小 key（字元數）
+  var MIRROR_BUDGET = 700000;   /*313 鏡像總量上限:舊版只限單鍵,幾十個60k鏡像照樣擠爆localStorage配額,降級時聊天寫不進*/
   var FLUSH_DELAY = 150;        // 寫入合併窗口 ms
 
   /* ---------- key 分類 ---------- */
@@ -5161,9 +5162,40 @@ window.syTomb300=(function(){var K='l_tomb300';
     var stats = { writes: 0, flushes: 0, transactions: 0, blockedEmpty: 0, evicted: 0 };
 
     function emit(ev, arg) { (listeners[ev] || []).forEach(function (f) { try { f(arg); } catch (e) {} }); }
+    function pruneMirror(keepKey) {
+      if (!mirror) return 0;
+      var ents = [], total = 0, n = 0;
+      try {
+        for (var i = 0; i < mirror.length; i++) {
+          var mk = mirror.key(i);
+          if (!mk || mk.indexOf(MIRROR_PREFIX) !== 0) continue;
+          var mv = mirror.getItem(mk) || '';
+          ents.push([mk, mv.length]); total += mv.length;
+        }
+        if (total <= MIRROR_BUDGET) return 0;
+        /* 先刪最大的非受保護鏡像,再刪受保護的;鏡像只是緊急副本,主庫IDB原樣不動 */
+        ents.sort(function (a, b) {
+          var pa = isProtected(a[0].slice(MIRROR_PREFIX.length)) ? 1 : 0;
+          var pb = isProtected(b[0].slice(MIRROR_PREFIX.length)) ? 1 : 0;
+          return pa - pb || b[1] - a[1];
+        });
+        for (var j = 0; j < ents.length && total > MIRROR_BUDGET; j++) {
+          if (ents[j][0] === MIRROR_PREFIX + keepKey) continue;
+          try { mirror.removeItem(ents[j][0]); total -= ents[j][1]; n++; } catch (e) {}
+        }
+      } catch (e) {}
+      return n;
+    }
     function mirrorWrite(k, v) {
-      if (!mirror || isSecret(k) || CHAT_RE.test(k) || v.length > MIRROR_MAX) return; // 聊天不進鏡像
-      try { mirror.setItem(MIRROR_PREFIX + k, v); } catch (e) { /* 鏡像滿了不擋主庫 */ }
+      if (!mirror) return;
+      if (isSecret(k) || CHAT_RE.test(k) || v.length > MIRROR_MAX) {
+        /*313 值變大/聊天鍵:刪掉舊鏡像,不留陳舊副本占配額也不誤導恢復*/
+        try { mirror.removeItem(MIRROR_PREFIX + k); } catch (e) {}
+        return;
+      }
+      try { mirror.setItem(MIRROR_PREFIX + k, v); }
+      catch (e) { pruneMirror(k); try { mirror.setItem(MIRROR_PREFIX + k, v); } catch (_) {} }
+      pruneMirror(k);
     }
     function mirrorReadAll() {
       var out = {};
@@ -5250,7 +5282,7 @@ window.syTomb300=(function(){var K='l_tomb300';
           if (seed[k] != null) data[k] = String(seed[k]);
         });
         cache = new Map(Object.entries(data));
-        dirty.clear(); deleted.clear();
+        dirty.clear(); deleted.clear(); pruneMirror(); /*313 開機先瘦身舊鏡像,配額還給聊天*/
         var v = verifyMigration(data, data);
         var exact = Object.keys(data).every(function (k) { return cache.get(k) === data[k]; })
           && cache.size === Object.keys(data).length;
@@ -5324,28 +5356,57 @@ window.syTomb300=(function(){var K='l_tomb300';
         if (!backend) return Promise.resolve(false); // degraded：留在 cache+鏡像，明說
         var puts = Array.from(dirty.entries()), dels = Array.from(deleted);
         dirty.clear(); deleted.clear(); stats.flushes++;
-        function attempt() {
+        /*313 分片落盤+聊天優先:舊版全部塞一個transaction,一個大貼圖/配額失敗
+          整批回滾,聊天跟著沒存住還只跳儲存不足。現在按大小分片逐片寫,
+          片失敗先清可再生緩存/鏡像再逐條試,存得進的先存住,失敗的留佇列重試。*/
+        puts.sort(function (a, b) {
+          var pa = (CHAT_RE.test(a[0]) || isProtected(a[0])) ? 0 : 1;
+          var pb = (CHAT_RE.test(b[0]) || isProtected(b[0])) ? 0 : 1;
+          return pa - pb || a[1].length - b[1].length;
+        });
+        var chunks = [], cur = [], curLen = 0;
+        puts.forEach(function (e) {
+          if (cur.length && curLen + e[1].length > 1500000) { chunks.push(cur); cur = []; curLen = 0; }
+          cur.push(e); curLen += e[1].length;
+        });
+        if (cur.length) chunks.push(cur);
+        var failed = [];
+        function putChunk(chunk) {
           stats.transactions++;
-          return Promise.all([
-            puts.length ? backend.putMany(puts) : null,
-            dels.length ? backend.deleteMany(dels) : null
-          ]).then(function () { return true; });
-        }
-        flushing = attempt().catch(function () {
-          store.evictCaches(true);       // 先清可再生緩存再重試（不另排 flush）
-          return attempt().catch(function () {
-            puts.forEach(function (e) { if (!dirty.has(e[0])) dirty.set(e[0], e[1]); }); // 失敗放回佇列不丟
-            dels.forEach(function (k) { deleted.add(k); });
-            emit('flush-failed', { puts: puts.length });
-            try { global.__lsxFail = (global.__lsxFail || 0) + 1;
-              if (global.dispatchEvent && typeof Event !== 'undefined')
-                global.dispatchEvent(new Event('lsx-fail')); } catch (e) {}
-            if (!retryTimer) {           // 退避重試，不 150ms 連環打壞掉的 IDB
-              retryTimer = setTimeout(function () { retryTimer = null; store.flush(); }, 5000);
-              if (retryTimer && retryTimer.unref) retryTimer.unref();
-            }
-            return false;
+          return backend.putMany(chunk).catch(function () {
+            store.evictCaches(true); pruneMirror();
+            try { if (typeof indexedDB !== 'undefined') indexedDB.deleteDatabase('l_music_audio'); } catch (e) {}
+            var chain = Promise.resolve();
+            chunk.forEach(function (e) {
+              chain = chain.then(function () {
+                stats.transactions++;
+                return backend.putMany([e]).catch(function () { failed.push(e); });
+              });
+            });
+            return chain;
           });
+        }
+        var seq = Promise.resolve();
+        chunks.forEach(function (c) { seq = seq.then(function () { return putChunk(c); }); });
+        if (dels.length) seq = seq.then(function () {
+          return backend.deleteMany(dels).catch(function () {
+            dels.forEach(function (k) { deleted.add(k); }); failed.push(['(del)', '']);
+          });
+        });
+        flushing = seq.then(function () {
+          if (!failed.length) return true;
+          failed.forEach(function (e) {
+            if (e[0] !== '(del)' && !dirty.has(e[0])) dirty.set(e[0], e[1]);
+          });
+          emit('flush-failed', { puts: failed.length });
+          try { global.__lsxFail = (global.__lsxFail || 0) + 1;
+            if (global.dispatchEvent && typeof Event !== 'undefined')
+              global.dispatchEvent(new Event('lsx-fail')); } catch (e) {}
+          if (!retryTimer) {
+            retryTimer = setTimeout(function () { retryTimer = null; store.flush(); }, 5000);
+            if (retryTimer && retryTimer.unref) retryTimer.unref();
+          }
+          return false;
         }).then(function (ok) { flushing = null; return ok; });
         return flushing;
       },
@@ -5357,6 +5418,13 @@ window.syTomb300=(function(){var K='l_tomb300';
           if (isCache(k)) { cache.delete(k); dirty.delete(k); deleted.add(k); n++; }
         });
         stats.evicted += n;
+        n += pruneMirror();
+        try { /*313 SW runtime快取也是可再生,配額滿時清掉給聊天騰地方*/
+          if (typeof caches !== 'undefined' && caches.keys)
+            caches.keys().then(function (ks) {
+              ks.forEach(function (k) { if (/-runtime$/.test(k)) caches.delete(k); });
+            }).catch(function () {});
+        } catch (e) {}
         if (n && !silent) scheduleFlush();
         return n;
       },
@@ -5893,7 +5961,7 @@ prefetchPin();
  * 锁屏/密码盘不挡更新（刷新后仍是锁屏，无数据丢失）；只有解锁后正在打字才短暂延后。
  * 发版一起 bump：sw.js VERSION、L_SW_VER、meta l-version＋L_VERSION、L_MAIN_END。 */
 (function(){
-var L_VERSION='20261226-279',L_SW_VER=371;
+var L_VERSION='20261226-280',L_SW_VER=372;
 var checking=false,pendingVer=null,pendingForce=false,updTimer=null,regRef=null,lastCheck=0,reloading=false,composing=false,busySince=0;
 var bootAt=Date.now(),hiddenAt=0,returnUntil=0,userTouched=false,lastTouchAt=0;
 function autoUpd153(){try{return localStorage.getItem('auto_update_pref_v1')!=='0'}catch(e){return true}} /* -153 自動更新開關，預設開 */function markTouchedL(){userTouched=true;lastTouchAt=Date.now()}['pointerdown','touchstart','keydown','wheel','scroll'].forEach(function(ev){document.addEventListener(ev,markTouchedL,{capture:true,passive:true})});function canApplyL(force){try{if(!force){var _ae199=document.activeElement;
@@ -7632,7 +7700,7 @@ if(real&&real.length&&!window.__syMirror216Done){
 var _added188=[],_mi216=0,_mlen216=real.length;
 var _mstep216=function(){
  var _end216=Math.min(_mlen216,_mi216+20);
- for(;_mi216<_end216;_mi216++){var k=real.key(_mi216);if(k&&!map.has(k)){var _v=real.getItem(k);if(_v!=null){map.set(k,_v);_added188.push(k)}}}
+ for(;_mi216<_end216;_mi216++){var k=real.key(_mi216);if(k&&k.indexOf('sy_store_mirror:')!==0&&!/^(sy_tail|.*_cache$)/.test(k)&&!map.has(k)){var _v=real.getItem(k);if(_v!=null){map.set(k,_v);_added188.push(k)}}} /*313 鏡像副本/緩存不進IDB,不膨脹主庫*/
  if(_mi216<_mlen216){setTimeout(_mstep216,0);return}
  window.__syMirror216Done=1;
  if(_added188.length)run(function(st){_added188.forEach(function(k){st.put(map.get(k),k)})});
@@ -7754,7 +7822,7 @@ window.__errs=window.__errs||[];function __rep(e,l){try{window.__errs.push({l:l,
 
 window.__s=2;const $=id=>document.getElementById(id);
 window.__s=3;const ls=k=>{try{if(window.__ls253&&k in window.__ls253)return window.__ls253[k]}catch(_){}try{return LSX.getItem(k)}catch{return null}};
-window.__s=4;const lsSet=(k,v)=>{try{LSX.setItem(k,v);try{if(window.__ls253)delete window.__ls253[k]}catch(_){}return true}catch(e){
+window.__s=4;const lsSet=(k,v)=>{try{if(window.LSX===window.localStorage&&window.__store253&&/^(l_chat_log|l_imsg_log|l_moru_|l_cx_|l_threads|l_wb_dms|l_groups|l_cardlib|l_stickers|pc_characters|l_ig$|l_zhenyu_v1|l_newapps_v1|l_na_dm_v1)/.test(k)){window.__store253.rescue(k,v);return true}}catch(_){}try{LSX.setItem(k,v);try{if(window.__ls253)delete window.__ls253[k]}catch(_){}return true}catch(e){
  try{window.__store253&&window.__store253.evict();LSX.setItem(k,v);return true}catch(_){}
  try{if(window.__store253){window.__store253.rescue(k,v);return true}}catch(_){}
  return false}}; /*253 滿了先清緩存重試,再直寫IDB*/
@@ -31079,7 +31147,7 @@ var tries=0;
 </script>
 
 <script type="text/plain" data-sy216="tail18">try{document.addEventListener('contextmenu',e=>{if(!e.target.closest('input,textarea,select,[contenteditable]'))e.preventDefault()})}catch(e){}
-/*L_MAIN_END_20261226-279*/</script>
+/*L_MAIN_END_20261226-280*/</script>
 
 <style id="tap-reliability-css">
 /* 点击可靠性：提示/已退场通知不拦点击；行内子元素不抢点击；去掉双击缩放等待 */
