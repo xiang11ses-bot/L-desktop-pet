@@ -2,7 +2,7 @@
 <html lang="zh-Hans">
 <head>
 <meta charset="utf-8">
-<meta name="l-version" content="20261226-263">
+<meta name="l-version" content="20261226-264">
 <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#7d8087">
@@ -5814,7 +5814,7 @@ prefetchPin();
  * 锁屏/密码盘不挡更新（刷新后仍是锁屏，无数据丢失）；只有解锁后正在打字才短暂延后。
  * 发版一起 bump：sw.js VERSION、L_SW_VER、meta l-version＋L_VERSION、L_MAIN_END。 */
 (function(){
-var L_VERSION='20261226-263',L_SW_VER=355;
+var L_VERSION='20261226-264',L_SW_VER=356;
 var checking=false,pendingVer=null,pendingForce=false,updTimer=null,regRef=null,lastCheck=0,reloading=false,composing=false,busySince=0;
 var bootAt=Date.now(),hiddenAt=0,returnUntil=0,userTouched=false,lastTouchAt=0;
 function autoUpd153(){try{return localStorage.getItem('auto_update_pref_v1')!=='0'}catch(e){return true}} /* -153 自動更新開關，預設開 */function markTouchedL(){userTouched=true;lastTouchAt=Date.now()}['pointerdown','touchstart','keydown','wheel','scroll'].forEach(function(ev){document.addEventListener(ev,markTouchedL,{capture:true,passive:true})});function canApplyL(force){try{if(!force){var _ae199=document.activeElement;
@@ -9507,7 +9507,7 @@ window.__s=850;const PROB_UI=[
 {t:'prob',k:'petFav',l:'【收藏】L 收藏我发的内容（文字 / 图片 / 表情包，显示在「他的手机」里）的概率（我每发一条判定一次；只有文字才会另外判定「加入字卡库」）'},
 {t:'prob',k:'proactive',l:'L 主动发消息概率（你离开后回来时判定）'},
 {t:'num',k:'proactiveMin',l:'离线满多少分钟才可能触发',min:0,max:10080},
-{t:'range',k:['msgMin','msgMax'],l:'可连续发送消息数量（最小～最大，微信 / iMessage / 微博私信 / Instagram 私信 / moru / Threads 通用）',min:1,max:30},
+{t:'range',k:['msgMin','msgMax'],l:'可连续发送消息数量（最小～最大，微信 / iMessage / 微博私信 / Instagram 私信 / moru / Threads / 传讯 / 抖音 / 小红书私信通用，离线补发也按这个上限）',min:1,max:30},
 {t:'range',k:['gapMin','gapMax'],l:'连续发送时每条消息之间的随机等待（秒，六个聊天通用）',min:0,max:60},
 {t:'range',k:['rdMin','rdMax'],l:'对方看到消息并变成「已读」前的随机等待（秒，五个私信通用，期间显示「未读」；Threads 不显示已读）',min:0,max:600},
 {t:'prob',k:'cardMix',l:'字卡拼接概率'},
@@ -9755,7 +9755,7 @@ if(d.optMax&&b.value===''){a.value=x;setCfg(d.k[0],x);const all=cfgAll();delete 
 if(x>y)[x,y]=[y,x];
 a.value=x;b.value=y;setCfg(d.k[0],x);setCfg(d.k[1],y);
 };
-a.onchange=commit;b.onchange=commit;
+a.onchange=commit;b.onchange=commit;a.oninput=commit;b.oninput=commit;
 r.append(a,sep,b);w.append(r);
 }
 box.append(w);
@@ -30963,7 +30963,7 @@ var tries=0;
 </script>
 
 <script type="text/plain" data-sy216="tail18">try{document.addEventListener('contextmenu',e=>{if(!e.target.closest('input,textarea,select,[contenteditable]'))e.preventDefault()})}catch(e){}
-/*L_MAIN_END_20261226-263*/</script>
+/*L_MAIN_END_20261226-264*/</script>
 
 <style id="tap-reliability-css">
 /* 点击可靠性：提示/已退场通知不拦点击；行内子元素不抢点击；去掉双击缩放等待 */
@@ -31107,7 +31107,7 @@ var iv=setInterval(function(){if(window.__appReady){clearInterval(iv);if(window.
 .edit-bar button{background:#fff!important;color:#4a4e5a!important}
 .home-widgets .widget{background:#fff!important}
 .hh-pill .hh-flame-live,.hh-pill .hh-flame-live svg{animation:none!important;filter:none!important}
-.spark-head svg{filter:none!important}
+.spark-head{background:transparent!important;padding:0!important;border:0!important;border-radius:0!important;box-shadow:none!important}.spark-head svg{filter:none!important}
 /* 顶栏内容本身也全清晰：名字/头像/按钮无滤镜无阴影无半透明，传讯各导航实底 */
 .cx-head,.cx-head *,.appbar,.appbar *,.im-head,.im-head *,.moru-appbar,.moru-appbar *,.ig-head,.ig-head *,.ig-chead,.ig-chead *,.th-head,.th-head *,.wb-head,.wb-head *,.wb-dm-head,.wb-dm-head *{filter:none!important;text-shadow:none!important;opacity:1!important;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
 .cx-head{background:#fff!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
@@ -44356,6 +44356,8 @@ function process(now,final){
   var awayStart=ST.awayStart;
   targets().forEach(function(cid){
    var due=dueCount(cid,now),already=+ST.sent[cid]||0,n=due-already;
+   var cap298=3;try{cap298=Math.max(1,Math.round(+cfg('msgMax',cid))||3)}catch(e){try{cap298=Math.max(1,Math.round(+cfg('msgMax'))||3)}catch(e2){}}
+   if(n>cap298)n=cap298; /*298 一次最多回 msgMax 條,總設定說了算,超出不排隊*/
    if(n<=0)return;
    var app=pickApp(cid);if(!app)return;
    var texts=[];for(var ti=0;ti<n;ti++)texts.push((window.__sched278Text?window.__sched278Text(cid,already+ti+1):'')||cardText(cid));
