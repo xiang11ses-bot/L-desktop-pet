@@ -2,7 +2,7 @@
 <html lang="zh-Hans">
 <head>
 <meta charset="utf-8">
-<meta name="l-version" content="20261226-268">
+<meta name="l-version" content="20261226-269">
 <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#7d8087">
@@ -5780,7 +5780,7 @@ __dt.textContent=__lun?__full+' · '+__lun:__full}}catch(e){}</script>
 /* 解鎖狀態存 session：更新重載/閃爍不重輸密碼；關閉分頁後 session 清除，下次開啟照常鎖 */
 try{var __ua=Number(sessionStorage.getItem('l_unlocked_at')||0);if(__ua&&Date.now()-__ua<30*60*1000){window.__earlyUnlocked=1;window.__earlyPin=0;l.classList.add('hidden');var __pe=document.getElementById('pinEntry');if(__pe)__pe.classList.add('hidden');document.body.classList.remove('locked');sessionStorage.setItem('l_unlocked_at',String(Date.now()))}}catch(e){}
 document.addEventListener('visibilitychange',function(){try{if(document.hidden&&l.classList.contains('hidden'))sessionStorage.setItem('l_unlocked_at',String(Date.now()))}catch(e){}});
-function mirror(){try{var v=localStorage.getItem('l_lock_pin_first');if(!v)return null;var m=JSON.parse(v);if(!m||typeof m.h!=='string')throw new Error('bad');return m}catch(e){try{var raw=localStorage.getItem('l_lock_pin_first');if(raw)localStorage.setItem('l_lock_pin_first_bak156',raw);localStorage.removeItem('l_lock_pin_first')}catch(_){}return null}}
+function mirror(){try{var v=localStorage.getItem('l_lock_pin_first');if(!v)return null;var m=JSON.parse(v);if(!m||typeof m.h!=='string')throw new Error('bad');return m}catch(e){try{var raw=localStorage.getItem('l_lock_pin_first');localStorage.removeItem('l_lock_pin_first')}catch(_){}return null}}
 function hash(pin){var h=2166136261;for(var i=0;i<pin.length;i++)h=Math.imul(h^pin.charCodeAt(i),16777619);return (h>>>0).toString(16)}
 function revealHome(){l.classList.add('hidden');document.body.classList.remove('locked')}
 function doUnlock(){pinMineL=false;window.__earlyUnlocked=1;window.__earlyPin=0;try{sessionStorage.setItem('l_unlocked_at',String(Date.now()))}catch(e){}
@@ -5846,7 +5846,7 @@ prefetchPin();
  * 锁屏/密码盘不挡更新（刷新后仍是锁屏，无数据丢失）；只有解锁后正在打字才短暂延后。
  * 发版一起 bump：sw.js VERSION、L_SW_VER、meta l-version＋L_VERSION、L_MAIN_END。 */
 (function(){
-var L_VERSION='20261226-268',L_SW_VER=360;
+var L_VERSION='20261226-269',L_SW_VER=361;
 var checking=false,pendingVer=null,pendingForce=false,updTimer=null,regRef=null,lastCheck=0,reloading=false,composing=false,busySince=0;
 var bootAt=Date.now(),hiddenAt=0,returnUntil=0,userTouched=false,lastTouchAt=0;
 function autoUpd153(){try{return localStorage.getItem('auto_update_pref_v1')!=='0'}catch(e){return true}} /* -153 自動更新開關，預設開 */function markTouchedL(){userTouched=true;lastTouchAt=Date.now()}['pointerdown','touchstart','keydown','wheel','scroll'].forEach(function(ev){document.addEventListener(ev,markTouchedL,{capture:true,passive:true})});function canApplyL(force){try{if(!force){var _ae199=document.activeElement;
@@ -30995,7 +30995,7 @@ var tries=0;
 </script>
 
 <script type="text/plain" data-sy216="tail18">try{document.addEventListener('contextmenu',e=>{if(!e.target.closest('input,textarea,select,[contenteditable]'))e.preventDefault()})}catch(e){}
-/*L_MAIN_END_20261226-268*/</script>
+/*L_MAIN_END_20261226-269*/</script>
 
 <style id="tap-reliability-css">
 /* 点击可靠性：提示/已退场通知不拦点击；行内子元素不抢点击；去掉双击缩放等待 */
@@ -33698,8 +33698,8 @@ function na_splashSkip(app){
 }
 /* ===== 自己的主页：汉堡选单／设置（开屏图收这里）／编辑主页 ===== */
 var na_prof={
- dy:{na_name:'我',id:'wode_zhanghao',bio:'我的作品、喜欢和收藏都在这里。',city:'上海',tag:'只陪一个人',avatar:null,na_bg:null},
- na_xhs:{na_name:'我',id:'wode_zhanghao',bio:'我的笔记、收藏和赞过都在这里。',city:'上海',tag:'',avatar:null,na_bg:null}
+ dy:{na_name:'我',id:'',bio:'',city:'',tag:'',avatar:null,na_bg:null},
+ na_xhs:{na_name:'我',id:'',bio:'',city:'',tag:'',avatar:null,na_bg:null}
 };
 var na_profDraft={dy:null,na_xhs:null};
 function na_esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
@@ -34691,14 +34691,14 @@ function na_interact(k){var c=na_CHARS[na_curChar];
 
 /* ===== 小红书市集：金币结账，送梦角 ===== */
 var na_PRODUCTS=[
- {na_name:'初雪围巾 · 软糯不扎脖子',na_price:428,na_sold:'1.2万',na_cat:'礼物送他',na_art:'scarf',h:216,pos:'50% 30%',desc:'雪夜同款配色，围上像被他抱着。礼盒包装，附手写小卡位置。',na_reply:'……给我的？围上。只准给我买，听见没有。'},
- {na_name:'冰可可杯 · 双层防烫',na_price:260,na_sold:'8431',na_cat:'家居',na_art:'cup',h:178,pos:'50% 65%',desc:'冰可可专用杯，杯身不冒水珠，放桌上不留圈。',na_reply:'杯子收到了。今晚的冰可可，用它装，给你。'},
- {na_name:'桃子香氛 · 清甜不腻',na_price:350,na_sold:'6210',na_cat:'美妆',na_art:'peach',h:196,pos:'50% 20%',desc:'水蜜桃前调，后面是淡淡的雪松。喷一点就够。',na_reply:'桃子味的。……你身上也有。很好闻。'},
- {na_name:'雨天透明伞 · 加大伞面',na_price:199,na_sold:'4022',na_cat:'日常',na_art:'umbrella',h:228,pos:'50% 40%',desc:'两个人撑也够大，伞骨抗风，收起来小小一把。',na_reply:'伞收到了。下雨天，站我旁边，别自己淋。'},
- {na_name:'雪夜毛衣 · 雾蓝宽松款',na_price:689,na_sold:'3210',na_cat:'穿搭',na_art:'sweater',h:186,pos:'50% 55%',desc:'软糯针织，不起球。雾蓝色，像雪夜的天。',na_reply:'毛衣我穿上了。……好看吗。只问你一个人。'},
- {na_name:'桃子果酱礼盒 · 两罐装',na_price:320,na_sold:'5120',na_cat:'美食',na_art:'jam',h:172,pos:'50% 80%',desc:'整颗桃子熬的，配松饼配吐司都行，不甜腻。',na_reply:'果酱收到了。明早的松饼，我来做，你等吃。'},
- {na_name:'数独本 · 从易到难一百题',na_price:180,na_sold:'2870',na_cat:'日常',na_art:'sudoku',h:204,pos:'50% 70%',desc:'纸质不洇墨，答案在最后一页，陪他一起做。',na_reply:'数独本。下一题，你陪我。做不完不准睡。'},
- {na_name:'狗狗抱枕 · 软乎乎',na_price:450,na_sold:'1980',na_cat:'家居',na_art:'pillow',h:192,pos:'50% 85%',desc:'抱着睡刚好，耳朵可以捏，洗了也不塌。',na_reply:'抱枕？……我不在的时候，准你抱它。只准那时候。'}];
+ {na_name:'初雪围巾 · 软糯不扎脖子',na_price:428,na_cat:'礼物送他',na_art:'scarf',h:216,pos:'50% 30%',desc:'雪夜同款配色，围上像被他抱着。礼盒包装，附手写小卡位置。'},
+ {na_name:'冰可可杯 · 双层防烫',na_price:260,na_cat:'家居',na_art:'cup',h:178,pos:'50% 65%',desc:'冰可可专用杯，杯身不冒水珠，放桌上不留圈。'},
+ {na_name:'桃子香氛 · 清甜不腻',na_price:350,na_cat:'美妆',na_art:'peach',h:196,pos:'50% 20%',desc:'水蜜桃前调，后面是淡淡的雪松。喷一点就够。'},
+ {na_name:'雨天透明伞 · 加大伞面',na_price:199,na_cat:'日常',na_art:'umbrella',h:228,pos:'50% 40%',desc:'两个人撑也够大，伞骨抗风，收起来小小一把。'},
+ {na_name:'雪夜毛衣 · 雾蓝宽松款',na_price:689,na_cat:'穿搭',na_art:'sweater',h:186,pos:'50% 55%',desc:'软糯针织，不起球。雾蓝色，像雪夜的天。'},
+ {na_name:'桃子果酱礼盒 · 两罐装',na_price:320,na_cat:'美食',na_art:'jam',h:172,pos:'50% 80%',desc:'整颗桃子熬的，配松饼配吐司都行，不甜腻。'},
+ {na_name:'数独本 · 从易到难一百题',na_price:180,na_cat:'日常',na_art:'sudoku',h:204,pos:'50% 70%',desc:'纸质不洇墨，答案在最后一页，陪他一起做。'},
+ {na_name:'狗狗抱枕 · 软乎乎',na_price:450,na_cat:'家居',na_art:'pillow',h:192,pos:'50% 85%',desc:'抱着睡刚好，耳朵可以捏，洗了也不塌。'}];
 var na_MKT_CATS=['全部','礼物送他','穿搭','美食','家居','美妆','日常'];
 var na_MKT_CAT_ICO={'全部':'grid','礼物送他':'gift','穿搭':'shirt','美食':'cloche','家居':'home','美妆':'sparkle','日常':'sun'};
 var na_mktCat='全部',na_coins=1000,na_cart={},na_mktIdx=0,na_mktQty=1,na_mktSpec='雪白',na_lastOrder=null;
@@ -34717,7 +34717,7 @@ function na_renderMarket(){
   if(na_mktCat!=='全部'&&pr.na_cat!==na_mktCat)return '';
   return '<button class="note" onclick="na_openProduct('+i+')"><span class="na_cover" style="height:'+pr.h+'px">'+na_illu(pr.na_art)+'</span>'
   +'<span class="tx"><b>'+pr.na_name+'</b><span class="meta"><span class="mkt-price"><small>¥</small>'+na_fmt(pr.na_price)+'</span>'
-  +'<span class="mkt-sold">已售 '+pr.na_sold+'</span></span></span></button>'}).join('')}
+  +'</span></span></button>'}).join('')}
 function na_addCoins(){na_coins+=500;na_renderMarket();na_toast('xhsToast','零钱 +¥500，不花真钱')}
 function na_openProduct(i){na_mktIdx=i;na_mktQty=1;na_mktSpec='雪白';na_renderProduct();
  document.getElementById('mktDetail').classList.add('on')}
@@ -34725,7 +34725,7 @@ function na_renderProduct(){var pr=na_PRODUCTS[na_mktIdx];
  document.getElementById('mktDetail').innerHTML=
  '<div class="mkt-phead"><button class="back" onclick="document.getElementById(\'mktDetail\').classList.remove(\'on\')" aria-label="返回">'+na_ico('chevL')+'</button><b>商品详情</b><button class="mkt-cartbtn" onclick="na_openCart()" aria-label="购物车">'+na_ico('na_cart')+'</button></div>'
  +'<div class="mkt-pbody"><div class="mkt-hero-art">'+na_illu(pr.na_art)+'</div>'
- +'<div class="mkt-sec"><span class="mkt-price"><small>¥</small>'+na_fmt(pr.na_price)+'</span><span class="mkt-sold">已售 '+pr.na_sold+' · 站内配送免运</span>'
+ +'<div class="mkt-sec"><span class="mkt-price"><small>¥</small>'+na_fmt(pr.na_price)+'</span><span class="mkt-sold">站内配送免运</span>'
  +'<div class="ttl">'+pr.na_name+'</div><div class="sub2">'+pr.desc+'</div>'
  +'<div style="font-size:13px;color:#999;margin-top:15px">颜色</div><div class="spec-row">'
  +['雪白','雾蓝','桃粉'].map(function(sp){return '<button class="'+(sp===na_mktSpec?'on':'')+'" onclick="na_mktSpec=\''+sp+'\';na_renderProduct()">'+sp+'</button>'}).join('')
@@ -34791,7 +34791,7 @@ function na_giftToHim(){var pr=na_PRODUCTS[na_lastOrder[0]];
  +'<div class="mkt-pbody"><div class="gift-wrap">'
  +'<div class="gift-card"><div class="gift-art">'+na_illu(pr.na_art)+'</div><div class="tx">'
  +'<b style="font-size:16px">'+pr.na_name+'</b><div class="sub" style="margin-top:5px">'+na_esc(na_hn())+' 已收到</div></div></div>'
- +'<div class="wx-bubble" style="text-align:left">'+na_av('a-him',na_ini(),38)+'<div class="bub2">'+pr.na_reply
+ +'<div class="wx-bubble" style="text-align:left">'+na_av('a-him',na_ini(),38)+'<div class="bub2">'+na_esc(na_card()||'他收到了')
  +'<div style="color:#aaa;font-size:11px;margin-top:5px">'+na_esc(na_hn())+' · 字卡回复</div></div></div>'
  +'</div></div><div class="mkt-bar"><button class="solid" onclick="na_closeMktPages()">回市集逛逛</button></div>'}
 function na_closeMktPages(){['mktDetail','mktCart','mktCheckout'].forEach(function(id){
@@ -47907,7 +47907,7 @@ window.__na142b={applyWall:applyWall142,pinsRead:pinsRead142,pinsWrite:pinsWrite
 (function(){try{
 var KEY='l_na_prof_v1';
 var FIELDS=['na_name','id','bio','city','tag','gender','birthday','profession','school','avatar','na_bg'];
-var DEFAULTS={na_name:'我',id:'wode_zhanghao',city:'上海'};
+var DEFAULTS={na_name:'我',id:'',city:''};
 function lsGet144(k){try{var v=(window.LSX&&LSX.getItem(k));if(v!=null)return v}catch(e){}try{return localStorage.getItem(k)}catch(e){return null}}
 function lsSet144(k,v){try{if(window.LSX)LSX.setItem(k,v)}catch(e){}try{localStorage.setItem(k,v)}catch(e){}}
 function clean144(p){
@@ -52688,7 +52688,6 @@ function readMirror(){
   /* 損壞 JSON:備份後只移除該 key,不動其他資料,改走 IDB/LSX */
   mirrorCorrupt=true;
   try{var raw=localStorage.getItem('l_lock_pin_first');
-   if(raw)localStorage.setItem('l_lock_pin_first_bak156',raw);
    localStorage.removeItem('l_lock_pin_first')}catch(_){}
   return null;
  }
@@ -52696,7 +52695,6 @@ function readMirror(){
 function writeMirror(h,len){
  var v=JSON.stringify({h:h||'',len:len||4});
  try{localStorage.setItem('l_lock_pin_first',v);return true}catch(e){}
- try{sessionStorage.setItem('l_lock_pin_first',v)}catch(_){}
  return false;
 }
 function syncMirror(){
