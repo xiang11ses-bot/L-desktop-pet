@@ -2,7 +2,7 @@
 <html lang="zh-Hans">
 <head>
 <meta charset="utf-8">
-<meta name="l-version" content="20261226-305">
+<meta name="l-version" content="20261226-306">
 <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#7d8087">
@@ -6585,7 +6585,7 @@ prefetchPin();
  * 锁屏/密码盘不挡更新（刷新后仍是锁屏，无数据丢失）；只有解锁后正在打字才短暂延后。
  * 发版一起 bump：sw.js VERSION、L_SW_VER、meta l-version＋L_VERSION、L_MAIN_END。 */
 (function(){
-var L_VERSION='20261226-305',L_SW_VER=397;
+var L_VERSION='20261226-306',L_SW_VER=398;
 var checking=false,pendingVer=null,pendingForce=false,updTimer=null,regRef=null,lastCheck=0,reloading=false,composing=false,busySince=0;
 var bootAt=Date.now(),hiddenAt=0,returnUntil=0,userTouched=false,lastTouchAt=0;
 function autoUpd153(){try{return localStorage.getItem('auto_update_pref_v1')!=='0'}catch(e){return true}} /* -153 自動更新開關，預設開 */function markTouchedL(){userTouched=true;lastTouchAt=Date.now()}['pointerdown','touchstart','keydown','wheel','scroll'].forEach(function(ev){document.addEventListener(ev,markTouchedL,{capture:true,passive:true})});function canApplyL(force){try{if(!force){var _ae199=document.activeElement;
@@ -9446,7 +9446,7 @@ __dotsPage=-1;updateDots();
 let __dotsPage=-1;function paintDots(p){if(p===__dotsPage)return;__dotsPage=p;[...$('dots').children].forEach((b,i)=>b.classList.toggle('on',i===p))}
 function applyDeskPageClass(){const p=curPage(),hs=$('homeScreen');paintDots(p);if(hs){hs.classList.toggle('p2',p===1);hs.classList.toggle('p3',p>=2);hs.classList.toggle('desk-full',p>0||!standeeOn());if(p>0)hs.classList.add('paging-full');else if(pager.scrollLeft<4)hs.classList.remove('paging-full');hs.dataset.page=p;const __db=$('delPageBtn');if(__db){__db.disabled=deskPageCount()<=3||p<=0;__db.style.display=p<=0?'none':''}}}
 function updateDots(){applyDeskPageClass()}
-try{let __pgRaf=0,__pgSettle=0;const __pgDone=()=>{clearTimeout(__pgSettle);__pgSettle=0;try{$('homeScreen').classList.remove('paging')}catch(_){}const w=Math.max(1,pager.clientWidth),target=curPage()*w;if(Math.abs(pager.scrollLeft-target)>2)pager.scrollLeft=target;/*345直达*/applyDeskPageClass()};const __pgScroll=()=>{if(!__pgRaf)__pgRaf=requestAnimationFrame(()=>{__pgRaf=0;paintDots(curPage());try{$('homeScreen').classList.add('paging')}catch(_){}if(pager.scrollLeft>4)$('homeScreen').classList.add('paging-full')});clearTimeout(__pgSettle);__pgSettle=setTimeout(__pgDone,220)};pager.addEventListener('scroll',__pgScroll,{passive:true});pager.addEventListener('scrollend',()=>{clearTimeout(__pgSettle);__pgSettle=setTimeout(__pgDone,60)},{passive:true});document.addEventListener('visibilitychange',()=>{if(document.hidden)__pgDone()});
+try{let __pgRaf=0,__pgSettle=0,__pgTouch=false;const __pgDone=()=>{if(__pgTouch){clearTimeout(__pgSettle);__pgSettle=setTimeout(__pgDone,220);return}clearTimeout(__pgSettle);__pgSettle=0;try{$('homeScreen').classList.remove('paging')}catch(_){}const w=Math.max(1,pager.clientWidth),target=curPage()*w;if(Math.abs(pager.scrollLeft-target)>2)pager.scrollLeft=target;/*345直达*/applyDeskPageClass()};const __pgScroll=()=>{if(!__pgRaf)__pgRaf=requestAnimationFrame(()=>{__pgRaf=0;paintDots(curPage());try{$('homeScreen').classList.add('paging')}catch(_){}if(pager.scrollLeft>0)$('homeScreen').classList.add('paging-full')});clearTimeout(__pgSettle);__pgSettle=setTimeout(__pgDone,220)};pager.addEventListener('scroll',__pgScroll,{passive:true});pager.addEventListener('touchstart',()=>{__pgTouch=true;clearTimeout(__pgSettle)},{passive:true});const __pgTouchEnd=()=>{__pgTouch=false;clearTimeout(__pgSettle);__pgSettle=setTimeout(__pgDone,220)};pager.addEventListener('touchend',__pgTouchEnd,{passive:true});pager.addEventListener('touchcancel',__pgTouchEnd,{passive:true});pager.addEventListener('scrollend',()=>{clearTimeout(__pgSettle);__pgSettle=setTimeout(__pgDone,60)},{passive:true});document.addEventListener('visibilitychange',()=>{if(document.hidden)__pgDone()});
 /* 小组件/立绘区不在 pager 里：在整页任意空白处左右滑都跟手换页，纵向仍交给小组件滚动 */
 let __sw=null;const __hs=$('homeScreen');
 __hs.addEventListener('touchstart',e=>{__sw=null;if((typeof drag!=='undefined'&&drag)||e.touches.length!==1)return;if(e.target.closest('#pager,.dock,#editBar,button,input,textarea,select,a'))return;const t=e.touches[0];__sw={x:t.clientX,y:t.clientY,dx:0,left:pager.scrollLeft,page:curPage(),lock:0,w:Math.max(1,pager.clientWidth)}},{passive:true});
@@ -32330,7 +32330,7 @@ setInterval(function(){settings347();syncSettings347();
 },1200);
 })();
 
-/*L_MAIN_END_20261231-305*/</script>
+/*L_MAIN_END_20261231-306*/</script>
 
 <style id="tap-reliability-css">
 /* 点击可靠性：提示/已退场通知不拦点击；行内子元素不抢点击；去掉双击缩放等待 */
@@ -43594,7 +43594,7 @@ html.na-standee-off-early .pet-stage,html.na-standee-off-early .home-widgets,htm
 html.na-standee-off-early #homeScreen .pager{flex:1!important;height:auto!important;min-height:0}
 /* 滑页顺：只做合成层/绘制隔离，美化原样不降 */
 #homeScreen .pager{transform:translateZ(0);-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
-#homeScreen .pager .page{contain:layout paint}
+#homeScreen .pager .page{contain:layout}
 #homeScreen .app-icon img,#homeScreen .widget img,#homeScreen .wg img{backface-visibility:hidden;-webkit-backface-visibility:hidden}
 #homeScreen.na-paging .free-item,#homeScreen.na-paging .app-icon{animation-play-state:paused!important}
 /* 地点头像钉：真头像圆钉+小尾巴，看得见 */
@@ -55951,7 +55951,7 @@ window.__kb259={isIOS:true,kbUp:kbUp};
 /* -263 桌面一頁一頁吸附:頁寬=容器寬,不重疊不停半頁 */
 #pager{scroll-snap-type:x mandatory!important;overflow-x:auto!important;overflow-y:hidden!important}
 #pager>.page{flex:0 0 100%!important;width:100%!important;min-width:100%!important;max-width:100%!important;box-sizing:border-box!important;scroll-snap-align:start!important;scroll-snap-stop:always!important}
-#pager.dragging{scroll-snap-type:none!important}
+#pager.dragging{scroll-snap-type:none!important} #homeScreen.paging #pager{scroll-snap-type:none!important}/*349*/
 </style>
 <script id="pg263">
 (function(){try{
