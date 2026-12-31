@@ -2,7 +2,7 @@
 <html lang="zh-Hans">
 <head>
 <meta charset="utf-8">
-<meta name="l-version" content="20261226-300">
+<meta name="l-version" content="20261226-301">
 <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#7d8087">
@@ -6297,7 +6297,7 @@ prefetchPin();
  * 锁屏/密码盘不挡更新（刷新后仍是锁屏，无数据丢失）；只有解锁后正在打字才短暂延后。
  * 发版一起 bump：sw.js VERSION、L_SW_VER、meta l-version＋L_VERSION、L_MAIN_END。 */
 (function(){
-var L_VERSION='20261226-300',L_SW_VER=392;
+var L_VERSION='20261226-301',L_SW_VER=393;
 var checking=false,pendingVer=null,pendingForce=false,updTimer=null,regRef=null,lastCheck=0,reloading=false,composing=false,busySince=0;
 var bootAt=Date.now(),hiddenAt=0,returnUntil=0,userTouched=false,lastTouchAt=0;
 function autoUpd153(){try{return localStorage.getItem('auto_update_pref_v1')!=='0'}catch(e){return true}} /* -153 自動更新開關，預設開 */function markTouchedL(){userTouched=true;lastTouchAt=Date.now()}['pointerdown','touchstart','keydown','wheel','scroll'].forEach(function(ev){document.addEventListener(ev,markTouchedL,{capture:true,passive:true})});function canApplyL(force){try{if(!force){var _ae199=document.activeElement;
@@ -11226,8 +11226,8 @@ return;
 try{const src=await readImage(f,720);addMsg({m:1,k:'img',src,q:qr});if(qr&&quoteRef===qr)clearQuote();try{window.petMaybeFav&&window.petMaybeFav({k:'img',src})}catch(e){}scheduleReply()}catch{toast('图片读取失败')}};
 i.click();
 }
-else if(a==='voice')startOutgoing('voice');
-else if(a==='video')startOutgoing('video');
+else if(a==='voice')startOutgoing('voice',null,'wechat');
+else if(a==='video')startOutgoing('video',null,'wechat');
 else if(a==='survey')setScreen('surveyScreen');
 else if(a==='sticker'){renderStickers();$('stickerPanel').classList.remove('hidden')}
 else openSendMoney(a==='redpacket'?'rp':'tf');
@@ -11640,7 +11640,7 @@ callKind=kind;saveActiveCall();
 if(kind==='video'){showOverlay('fullCall',false);openVideo(false);setVcInput(true);if(!$('miniCall').classList.contains('hidden')){showOverlay('videoCall',false);syncMiniMeta()}}
 else{hideCam();showOverlay('videoCall',false);applyCallSkin();$('callStatus').textContent=currentCallClockText();$('minWrap').classList.remove('hidden');if($('miniCall').classList.contains('hidden'))showOverlay('fullCall',true);else syncMiniMeta()}
 }
-function startOutgoing(kind='voice'){
+function startOutgoing(kind='voice',charId,app){try{if(window.__call341)__call341.apply(app||__call341.detect())}catch(e){}/*344*/
 if(callState)return toast('正在通话中');
 callKind=kind;
 callState='dialing';
@@ -11686,7 +11686,7 @@ function callForceOn(){try{return ls('l_call_force')!=='0'}catch(e){return true}
 function callRingSec(){const v=Number(ls('l_call_ring_sec'));return ls('l_call_ring_sec')===null||isNaN(v)||v<0?0:v}
 function stopRingFx(){clearInterval(ringVibrateTimer);ringVibrateTimer=null;try{navigator.vibrate&&navigator.vibrate(0)}catch(e){}try{window.SiyuNative&&SiyuNative.stopIncomingCall&&SiyuNative.stopIncomingCall(ringCallId)}catch(e){}try{navigator.serviceWorker&&navigator.serviceWorker.ready.then(r=>r.getNotifications&&r.getNotifications({tag:'sy-incoming-call'})).then(ns=>ns&&ns.forEach(n=>n.close())).catch(()=>{})}catch(e){}}
 window.__syCallAction=function(act,id){if(id&&ringCallId&&id!==ringCallId)return;if(callState!=='ringing')return;if(act==='accept')$('acceptCall').onclick();else if(act==='decline')$('declineCall').onclick();else if(act==='missed'){clearTimeout(ringTimeout);stopRingFx();hideInc();callState=null;logCall('missed',0);toast(petName()+' 的未接来电');if(activeScreen==='callScreen')renderRecents()}};
-function showIncoming(kind='voice'){
+function showIncoming(kind='voice',charId,app){try{if(window.__call341)__call341.apply(app||__call341.detect())}catch(e){}/*344*/
 if(callState)return false;
 if(persistedActiveCall()){restoreActiveCall();return false}
 callKind=kind;
@@ -11780,9 +11780,9 @@ try{$('switchVideoCall').onclick=()=>switchCallKind('video')}catch(e){}
 try{$('vcSwitchVoice').onclick=()=>switchCallKind('voice')}catch(e){}
 try{$('vcCamToggle').onclick=()=>{camOn=!camOn;if(camOn){$('vcSelfOff').classList.add('hidden');startCam()}else{stopCam();$('vcSelf').classList.remove('hidden');$('vcSelfOff').classList.remove('hidden');$('vcSelfOff').textContent='镜头已关';$('vcCamToggle').textContent='开镜头'}}}catch(e){}
 try{$('vcCamFlip').onclick=()=>{camFacing=camFacing==='user'?'environment':'user';stopCam();camOn=true;startCam()}}catch(e){}
-try{$('callContactL').onclick=()=>startOutgoing('voice');
+try{$('callContactL').onclick=()=>startOutgoing('voice',null,'original');
 }catch(__e){__rep(__e,1782)}
-try{$('callVideoL').onclick=()=>startOutgoing('video');
+try{$('callVideoL').onclick=()=>startOutgoing('video',null,'original');
 }catch(__e){__rep(__e,1783)}
 try{$('hangupCall').onclick=endCall;
 }catch(__e){__rep(__e,1784)}
@@ -11924,13 +11924,13 @@ try{if(navigator.serviceWorker)navigator.serviceWorker.addEventListener('message
 try{$('testCall').onclick=()=>{
 if(callState)return toast('正在通话中');
 setScreen('homeScreen');
-setTimeout(()=>showIncoming('voice'),600);
+setTimeout(()=>showIncoming('voice',null,'original'),600);
 };
 }catch(__e){__rep(__e,1897)}
 try{$('testVideo').onclick=()=>{
 if(callState)return toast('正在通话中');
 setScreen('homeScreen');
-setTimeout(()=>showIncoming('video'),600);
+setTimeout(()=>showIncoming('video',null,'original'),600);
 };
 }catch(__e){__rep(__e,1902)}
 
@@ -20200,7 +20200,7 @@ try{RENDER.imsgContactsScreen=renderImContacts;
 
 try{$('imBackContacts').onclick=()=>setScreen('imsgContactsScreen');
 }catch(__e){__rep(__e,8718)}
-try{$('imQuickVideo').onclick=()=>startOutgoing('video');
+try{$('imQuickVideo').onclick=()=>startOutgoing('video',null,'facetime');
 }catch(__e){__rep(__e,8719)}
 try{$('imOpenInfo').onclick=()=>setScreen('imsgInfoScreen');
 }catch(__e){__rep(__e,8720)}
@@ -31791,7 +31791,7 @@ else boot341();
 setTimeout(boot341,800);setTimeout(boot341,2500);
 })();
 
-/*L_MAIN_END_20261231-300*/</script>
+/*L_MAIN_END_20261231-301*/</script>
 
 <style id="tap-reliability-css">
 /* 点击可靠性：提示/已退场通知不拦点击；行内子元素不抢点击；去掉双击缩放等待 */
@@ -32380,7 +32380,7 @@ function naRegister(){
   ['plusMenu','moruPlus','cxPlusPanel'].forEach(function(id){
     var m=document.getElementById(id);if(!m||m.querySelector('.na-ck-entry'))return;
     var b=document.createElement('button');b.className='na-ck-entry';b.type='button';
-    b.innerHTML='<span class="pi"></span>查岗他';
+    b.innerHTML='<span class="pi"><svg viewBox="0 0 24 24"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3.2"/></svg></span>查岗他';/*344*/
     b.onclick=function(){m.classList.add('hidden');m.classList.remove('show');
       var cid=null;try{cid=(typeof ctxChar==='function'&&ctxChar())?ctxChar().id:null}catch(err){}
       if(window.NA){NA.open('check',cid);setTimeout(function(){NA.checkHim(cid)},80)}};
@@ -41479,7 +41479,7 @@ function dyTransform(d){
    var ph=document.createElement('button');
    ph.className='na103-headbtn na103-phone';ph.setAttribute('aria-label','语音通话');
    ph.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h4l1.5 4.5L8 10a12 12 0 0 0 6 6l1.5-2.5L20 15v4a1.6 1.6 0 0 1-1.8 1.6C10.6 19.7 4.3 13.4 3.4 5.8A1.6 1.6 0 0 1 5 4z"/></svg>';
-   ph.onclick=function(){toast103('语音通话去微信里打')};
+   ph.onclick=function(){try{if(window.__call341)__call341.apply('douyin')}catch(e){}if(typeof startOutgoing==='function')startOutgoing('voice',null,'douyin');else if(window.startOutgoing)window.startOutgoing('voice',null,'douyin')};/*344*/
    more.parentNode.insertBefore(ph,more);
    var sp=document.createElement('span');sp.style.flex='1';
    more.parentNode.insertBefore(sp,ph);
@@ -52879,8 +52879,8 @@ function clear326(cfg,page){
  d.querySelector('#na326No').onclick=closeSheet;
 }
 function group326(app){try{if(window.__groups&&__groups.create){__groups.create(app);return}}catch(e){}toast150('群聊入口在消息页右上角')}
-function call326(cfg){try{if(typeof startOutgoing==='function'){startOutgoing('voice',cfg.cid);return}}catch(e){}
- try{if(window.startOutgoing){window.startOutgoing('voice',cfg.cid);return}}catch(e){}toast150('语音通话去微信里打')}
+function call326(cfg){var _a=cfg.app326==='xhs'?'xiaohongshu':'douyin';try{if(window.__call341)__call341.apply(_a)}catch(e){}try{if(typeof startOutgoing==='function'){startOutgoing('voice',cfg.cid,_a);return}}catch(e){}
+ try{if(window.startOutgoing){window.startOutgoing('voice',cfg.cid,_a);return}}catch(e){}toast150('通话没打出去，再点一次')}/*344*/
 function xhsInfo326(cfg){
  cfg.app326='xhs';cfg.reopen326=function(){xhsInfo326(cfg)};
  var page=page326(cfg,'',null);if(!page)return;
@@ -58191,8 +58191,8 @@ function scene(extra){var d=document.createElement('div');d.className='ny343';
  +'<circle cx="242" cy="22" r="3.2" fill="#c9a45c"/><circle cx="242" cy="22" r="9" fill="rgba(233,210,154,.4)"/></svg>'
  +'<div class="ny-sea"><div class="ny-glints"></div></div><div class="ny-vignette"></div><div class="ny-frame"></div>'+extra;
  document.body.appendChild(d);return d}
-function makeFx(d){try{return makeFx(d)}catch(e){
- return{launch:function(){},sparkleAt:function(){},dustAt:function(){},setAuto:function(){},stop:function(){}}}}
+function makeFx(d){try{var cv=d.querySelector('canvas.ny-fx');var fx=new Fireworks(cv);fx.resize();fx.start();return fx}catch(e){
+ return{launch:function(){},sparkleAt:function(){},dustAt:function(){},setAuto:function(){},stop:function(){}}}}/*344*/
 function bindSky(d,fx){d.addEventListener('pointerdown',function(e){if(e.target.closest('.ny-close'))return;
   var r=d.getBoundingClientRect();fx.launch(e.clientX-r.left,Math.max(e.clientY-r.top,40));fx.sparkleAt(e.clientX-r.left,e.clientY-r.top)});
  d.addEventListener('pointermove',function(e){if(e.buttons){var r=d.getBoundingClientRect();fx.sparkleAt(e.clientX-r.left,e.clientY-r.top)}})}
