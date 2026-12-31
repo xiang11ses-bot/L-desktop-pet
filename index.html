@@ -2,7 +2,7 @@
 <html lang="zh-Hans">
 <head>
 <meta charset="utf-8">
-<meta name="l-version" content="20261226-295">
+<meta name="l-version" content="20261226-296">
 <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#7d8087">
@@ -6117,7 +6117,7 @@ prefetchPin();
  * 锁屏/密码盘不挡更新（刷新后仍是锁屏，无数据丢失）；只有解锁后正在打字才短暂延后。
  * 发版一起 bump：sw.js VERSION、L_SW_VER、meta l-version＋L_VERSION、L_MAIN_END。 */
 (function(){
-var L_VERSION='20261226-295',L_SW_VER=387;
+var L_VERSION='20261226-296',L_SW_VER=388;
 var checking=false,pendingVer=null,pendingForce=false,updTimer=null,regRef=null,lastCheck=0,reloading=false,composing=false,busySince=0;
 var bootAt=Date.now(),hiddenAt=0,returnUntil=0,userTouched=false,lastTouchAt=0;
 function autoUpd153(){try{return localStorage.getItem('auto_update_pref_v1')!=='0'}catch(e){return true}} /* -153 自動更新開關，預設開 */function markTouchedL(){userTouched=true;lastTouchAt=Date.now()}['pointerdown','touchstart','keydown','wheel','scroll'].forEach(function(ev){document.addEventListener(ev,markTouchedL,{capture:true,passive:true})});function canApplyL(force){try{if(!force){var _ae199=document.activeElement;
@@ -6780,6 +6780,12 @@ setTimeout(function(){checkUpdate()},4000) /*231*/}).catch(function(){setTimeout
 <h3>字卡回复时长（秒）</h3>
 <div class="row" style="margin-top:4px"><input id="replyMin" type="number" min="0" max="3600" step="0.1" placeholder="最短 10"><span style="flex:none">～</span><input id="replyMax" type="number" min="0" max="3600" step="0.1" placeholder="最长 30"></div>
 <p>自己填最短～最长秒数，他每次回复会在这个范围内随机等。微信、iMessage、moru、Instagram、Threads、传讯、微博私信的字卡回复都按这个时长，填完自动保存。默认 10～30 秒。</p>
+</div>
+<div class="settings-card">
+<h3>复读</h3>
+<div class="pin-row"><span>开启复读</span><label class="pin-sw"><input type="checkbox" id="echo296On"><i></i></label></div>
+<div style="display:flex;align-items:center;gap:8px;margin-top:10px;font-size:13px">复读概率 <input id="echo296Prob" type="number" min="0" max="100" step="1" inputmode="numeric" style="width:76px;text-align:center"> %</div>
+<p>开启后，他回复时有这个概率不抽字卡，而是从你刚说的话里随机挑几个字复读回来，不会整句照抄，标点可有可无、跟平常说话一样。微信、iMessage、moru、Instagram、Threads、传讯、微博私信、枕语、抖音私信、小红书私信都会用。概率自己填，0% 不复读，100% 每次回复第一条都复读；改完自动保存。</p>
 </div>
 <div class="settings-card"><h3>回车键</h3><div class="pin-row"><span>回车发送消息</span><label class="pin-sw"><input type="checkbox" id="enterSendSwitch" checked><i></i></label></div><p>开启时，在所有聊天软件里按回车直接发送；关闭时，按回车换行，再点发送按钮发送。默认开启。</p></div>
 
@@ -10875,6 +10881,72 @@ function kaoEmoPool(kind){const prefix=kind==='kao'?'颜文字·':'Emoji·',stor
 function kaoEmoSolo(){if(chance(cfg('kaoSolo'))){const a=kaoEmoPool('kao');if(a.length)return pick(a)}if(chance(cfg('emoSolo'))){const a=kaoEmoPool('emo');if(a.length)return pick(a)}return null}
 function kaoEmoTail(t){t=String(t==null?'':t);if(!t.trim())return t;if(chance(cfg('kaoTail'))){const a=kaoEmoPool('kao');if(a.length){const k=pick(a);if(!t.endsWith(k))t=t.replace(/\s+$/,'')+' '+k}}if(chance(cfg('emoTail'))){const a=kaoEmoPool('emo');if(a.length){const k=pick(a);if(!t.endsWith(k))t=t.replace(/\s+$/,'')+' '+k}}return t}
 window.__kaoEmo={pool:kaoEmoPool,solo:kaoEmoSolo,tail:kaoEmoTail};
+
+/* ===== 296 复读(自用专属):从她刚说的话里随机挑关键词片段复读,不整句照抄 =====
+概率按每轮回复判定一次,命中时该轮第一条改发复读片段(其余照常字卡/表情/语音);
+标点自然可有可无。开关+概率她自己填,存 l_echo296。私屿不加。 */
+function echoCfg296(){const x=J('l_echo296',null);if(x&&typeof x==='object')return{on:x.on!==false,prob:Math.max(0,Math.min(100,Number(x.prob)==null||isNaN(Number(x.prob))?20:Number(x.prob)))};return{on:true,prob:20}}
+function echoSave296(c){lsSet('l_echo296',JSON.stringify({on:!!c.on,prob:Math.max(0,Math.min(100,Number(c.prob)||0))}))}
+function echoFragment296(text){
+let t=String(text==null?'':text).replace(/https?:\/\/\S+/g,' ').trim();
+if(!t)return null;
+/* 按标点/空白切段,留有字的段;纯笑声/纯语气段降权不优先 */
+const segs=t.split(/[\s，。！？!?、；;：:…~～·|/\\()（）\[\]{}<>《》「」『』"'“”‘’]+/)
+.map(v=>v.replace(/[^\p{L}\p{N}]/gu,'')).filter(v=>v.length>=2);
+let pool=segs.filter(v=>!/^(哈+|呵+|嘿+|嘻+|嗯+|哦+|啊+|呀+|呢+|吧+|嘛+|啦+|哇+|呜+|哼+|唉+|哎+)$/.test(v));
+if(!pool.length)pool=segs;
+if(!pool.length){
+const clean=t.replace(/[^\p{L}\p{N}]/gu,'');
+if(clean.length<2)return null;
+pool=[clean];
+}
+const seg=pick(pool);
+const chars=[...seg];
+let frag;
+if(chars.length<=4)frag=seg;
+else{
+const len=2+Math.floor(Math.random()*3); /* 2~4 字 */
+const start=Math.floor(Math.random()*(chars.length-len+1));
+frag=chars.slice(start,start+len).join('');
+}
+/* 避免只剩纯语气词 */
+if(/^(的|了|呢|啊|呀|吧|吗|嘛|啦|哦|嗯|哈|呵|嘿|嘻)+$/.test(frag)&&chars.length>frag.length){
+const alt=chars.filter(c=>!'的了呢啊呀吧吗嘛啦哦嗯哈呵嘿嘻'.includes(c));
+if(alt.length>=2)frag=alt.slice(0,Math.min(3,alt.length)).join('');
+}
+if(!frag||frag.length<2)return null;
+/* 标点自然可有可无:约一半不带,其余随机带一个 */
+if(chance(45))frag+=pick(['？','！','～','…','。','？！']);
+return frag;
+}
+function echoMaybe296(text){
+try{
+const c=echoCfg296();
+if(!c.on||!(c.prob>0))return null;
+if(!chance(c.prob))return null;
+return echoFragment296(text);
+}catch(e){return null}
+}
+function echoLastMine296(list,isMine,textOf){
+try{for(let i=(list||[]).length-1;i>=0;i--){const v=list[i];if(v&&isMine(v)){const t=textOf(v);if(t&&String(t).trim())return String(t)}}}catch(e){}
+return '';
+}
+function echoRender296(){
+const c=echoCfg296(),sw=$('echo296On'),inp=$('echo296Prob');
+if(sw)sw.checked=c.on;
+if(inp&&document.activeElement!==inp)inp.value=c.prob;
+}
+try{
+const _esw=$('echo296On'),_ein=$('echo296Prob');
+if(_esw)_esw.onchange=()=>{const c=echoCfg296();c.on=_esw.checked;echoSave296(c);echoRender296()};
+if(_ein){
+_ein.addEventListener('focus',()=>setTimeout(()=>{try{_ein.select()}catch(e){}},0));
+_ein.oninput=()=>{if(_ein.value!==''&&isFinite(Number(_ein.value))){const c=echoCfg296();c.prob=Math.max(0,Math.min(100,Number(_ein.value)));echoSave296(c)}};
+_ein.onchange=()=>{const c=echoCfg296();c.prob=Math.max(0,Math.min(100,Number(_ein.value)||0));echoSave296(c);_ein.value=c.prob};
+}
+echoRender296();
+}catch(e){}
+window.__echo296={cfg:echoCfg296,save:echoSave296,fragment:echoFragment296,maybe:echoMaybe296,lastMine:echoLastMine296,render:echoRender296};
 function punctChatText(){
 const solo=kaoEmoSolo();if(solo)return solo;
 if(chance(cfg('punctSolo'))){const p=punctPick();if(p)return p}
@@ -10905,19 +10977,20 @@ try{
 if(chance(cfg('pat')))addMsg({k:'sys',t:wechatName()+' '+pick(patLList())});
 lMaybeMoney();
 const n=randInt(cfg('msgMin'),cfg('msgMax'));
+const echo296=opts.proactive?null:echoMaybe296(echoLastMine296(LOG,v=>!!v.m&&v.k==='t',v=>v.t));
 for(let i=0;i<n;i++){
 if(i>0){setTyping(true);await sleep(randInt(cfg('gapMin')*1000,cfg('gapMax')*1000))}
 const st=getStickers();
 let x;
 const qt=(!opts.proactive&&chance(cfg('quote')))?lPickQuoteAny(LOG,v=>['t','s','img','vid','d'].includes(v.k),v=>!!v.m):null;
 const q=qt?{w:qt.m?'me':'pet',t:preview(qt),id:qt.id}:null;
-const vlE=vlMaybe('vlWx');
+const vlE=(i===0&&echo296)?null:vlMaybe('vlWx');
 if(vlE){
 x=addMsg({m:0,k:'v',vl:vlE.id,dur:vlE.dur,vt:vlE.text||'',q},{notify:true});
-}else if(st.length&&chance(cfg('sticker'))){
+}else if(!(i===0&&echo296)&&st.length&&chance(cfg('sticker'))){
 x=addMsg({m:0,k:'s',sid:pick(st).id,q},{notify:true});
 }else{
-const ct=punctChatText();
+const ct=(i===0&&echo296)?echo296:punctChatText();
 x=addMsg({m:0,t:ct,petCard:cardTextHasPet(ct),q},{notify:true});
 if(chance(cfg('recall'))){
 const id=x.id;
@@ -18121,13 +18194,14 @@ wbDmBusy=true;
 setTimeout(async()=>{
 try{
 const n=randInt(cfg('msgMin'),cfg('msgMax'));
+const echo296=echoMaybe296(echoLastMine296(thread,v=>v.from==='me'&&!!v.t,v=>v.t));
 for(let i=0;i<n;i++){
 if(i>0)await sleep(randInt(cfg('gapMin')*1000,cfg('gapMax')*1000));
 const st=getStickers();let m;
 const lm=(i===0&&chance(cfg('wbQuote')))?lPickQuoteAny(thread,v=>v.k==='s'||!!v.t,v=>v.from==='me'):null;
 const lq=lm?{w:lm.from==='me'?'me':'pet',t:lm.k==='s'?'[表情包]':String(lm.t).slice(0,40),id:lm.id}:null;
-if(st.length&&chance(cfg('sticker')))m={k:'s',sid:pick(st).id,t:'',q:lq};
-else m={k:'t',t:punctChatText(),q:lq};
+if(!(i===0&&echo296)&&st.length&&chance(cfg('sticker')))m={k:'s',sid:pick(st).id,t:'',q:lq};
+else m={k:'t',t:(i===0&&echo296)?echo296:punctChatText(),q:lq};
 rdAll(()=>thread,v=>v.from==='me',saveWbDms);
 thread.push({id:uid(),from:'pet',ts:Date.now(),...m});saveWbDms();
 if(activeScreen==='weiboScreen'&&wbTab==='dm'&&wbDmContact==='pet'&&!document.hidden){
@@ -20113,15 +20187,16 @@ imTimer=setTimeout(async()=>{
 imTimer=null;imBusy=true;
 try{
 const n=randInt(cfg('msgMin'),cfg('msgMax'));
+const echo296=echoMaybe296(echoLastMine296(IM,v=>!!v.m&&!!v.t,v=>v.t));
 for(let i=0;i<n;i++){
 if(i>0){$('imSub').textContent='正在输入…';await sleep(randInt(cfg('gapMin')*1000,cfg('gapMax')*1000))}
 const st=getStickers();
 const lm=(i===0&&chance(cfg('imQuote')))?lPickQuoteAny(IM,v=>v.k!=='sys'&&(v.k==='s'||!!v.t),v=>!!v.m):null;
 const lq=lm?{w:lm.m?'me':'pet',t:lm.k==='s'?'[表情包]':String(lm.t||'').slice(0,40),id:lm.id}:null;
-const vlE=vlMaybe('vlIm');
+const vlE=(i===0&&echo296)?null:vlMaybe('vlIm');
 if(vlE)addImMsg(0,'',{k:'v',vl:vlE.id,dur:vlE.dur,vt:vlE.text||'',q:lq});
-else if(st.length&&chance(cfg('sticker')))addImMsg(0,'',{k:'s',sid:pick(st).id,q:lq});
-else addImMsg(0,punctChatText(),{q:lq});
+else if(!(i===0&&echo296)&&st.length&&chance(cfg('sticker')))addImMsg(0,'',{k:'s',sid:pick(st).id,q:lq});
+else addImMsg(0,(i===0&&echo296)?echo296:punctChatText(),{q:lq});
 $('imSub').textContent='';
 }
 }finally{imBusy=false;$('imSub').textContent=''}
@@ -20387,15 +20462,16 @@ try{
 if(chance(cfg('moruPat')))addMoruMsg(0,'',{k:'sys',t:petName()+' '+pick(patLList())});
 lMaybeMoney('moru');
 const n=randInt(cfg('msgMin'),cfg('msgMax'));
+const echo296=echoMaybe296(echoLastMine296(MORU,v=>!!v.m&&!!v.t,v=>v.t));
 for(let i=0;i<n;i++){
 if(i>0){$('moruSub').textContent='正在输入…';await sleep(randInt(cfg('gapMin')*1000,cfg('gapMax')*1000))}
 const st=getStickers();
 const lm=(i===0&&chance(cfg('moruQuote')))?lPickQuoteAny(MORU,v=>v.k!=='sys'&&(v.k==='s'||!!v.t),v=>!!v.m):null;
 const lq=lm?{w:lm.m?'me':'pet',t:lm.k==='s'?'[表情包]':String(lm.t||'').slice(0,40),id:lm.id}:null;
-const vlE=vlMaybe('vlMoru');
+const vlE=(i===0&&echo296)?null:vlMaybe('vlMoru');
 if(vlE)addMoruMsg(0,'',{k:'v',vl:vlE.id,dur:vlE.dur,vt:vlE.text||'',q:lq});
-else if(st.length&&chance(cfg('moruSticker')))addMoruMsg(0,'',{k:'s',sid:pick(st).id,q:lq});
-else{const ct=punctChatText();const x=addMoruMsg(0,ct,{petCard:cardTextHasPet(ct),q:lq});
+else if(!(i===0&&echo296)&&st.length&&chance(cfg('moruSticker')))addMoruMsg(0,'',{k:'s',sid:pick(st).id,q:lq});
+else{const ct=(i===0&&echo296)?echo296:punctChatText();const x=addMoruMsg(0,ct,{petCard:cardTextHasPet(ct),q:lq});
 if(chance(cfg('moruRecall'))){const id=x.id;await sleep(2500+Math.random()*2000);const y=MORU.find(v=>v.id===id);if(y){y.k='sys';y.t=petName()+' 撤回了一条消息';y.q=null;y.petCard=false;saveMoru();renderMoru()}}}
 $('moruSub').textContent='';
 }
@@ -23255,16 +23331,17 @@ igTimer=setTimeout(async()=>{
 igTimer=null;igBusy=true;
 try{
 const n=randInt(cfg('msgMin'),cfg('msgMax'));
+const echo296=echoMaybe296(echoLastMine296(IG.chat,v=>!!v.m&&!!v.t,v=>v.t));
 for(let i=0;i<n;i++){
 if(i>0){igSetTyping(true);await sleep(randInt(cfg('gapMin')*1000,cfg('gapMax')*1000))}
 igSetTyping(false);
 const st=getStickers();let m;
 const lm=(i===0&&chance(cfg('igQuote')))?lPickQuoteAny(IG.chat,v=>v.k==='t'||v.k==='s',v=>!!v.m):null;
 const lq=lm?{w:lm.m?'me':'pet',t:lm.k==='s'?'[表情包]':String(lm.t||'').slice(0,40),id:lm.id}:null;
-const vlE=vlMaybe('vlIg');
+const vlE=(i===0&&echo296)?null:vlMaybe('vlIg');
 if(vlE)m={k:'v',t:'',vl:vlE.id,dur:vlE.dur,vt:vlE.text||'',q:lq};
-else if(st.length&&chance(cfg('sticker')))m={k:'s',sid:pick(st).id,t:'',q:lq};
-else m={k:'t',t:punctChatText(),q:lq};
+else if(!(i===0&&echo296)&&st.length&&chance(cfg('sticker')))m={k:'s',sid:pick(st).id,t:'',q:lq};
+else m={k:'t',t:(i===0&&echo296)?echo296:punctChatText(),q:lq};
 igPushPet(m);
 }
 }finally{igBusy=false;igSetTyping(false)}
@@ -23580,6 +23657,7 @@ thTimer=setTimeout(async()=>{
 thTimer=null;thBusy=true;thSetTyping();
 try{
 const n=randInt(cfg('msgMin'),cfg('msgMax'));
+const echo296=echoMaybe296(echoLastMine296(TH,v=>!!v.m&&!!v.t,v=>v.t));
 for(let i=0;i<n;i++){
 if(i>0){
 thSetTyping();
@@ -23589,10 +23667,10 @@ await sleep(randInt(cfg('gapMin')*1000,cfg('gapMax')*1000));
 const st=getStickers();let m;
 const lm=(i===0&&chance(cfg('thQuote')))?(()=>{const mine=TH.filter(v=>v.m&&(v.k==='t'||v.k==='s'||v.k==='v')).slice(-10);return mine.length?pick(mine):lPickQuoteAny(TH,v=>v.k==='t'||v.k==='s'||v.k==='v',v=>!!v.m)})():null;
 const lq=lm?{w:lm.m?'me':'pet',t:thQuoteText(lm),id:lm.id}:null;
-const vlE=vlMaybe('vlTh');
+const vlE=(i===0&&echo296)?null:vlMaybe('vlTh');
 if(vlE)m={k:'v',t:'',vl:vlE.id,dur:vlE.dur,vt:vlE.text||'',q:lq};
-else if(st.length&&chance(cfg('thSticker')))m={k:'s',sid:pick(st).id,t:'',q:lq};
-else m={k:'t',t:punctChatText(),q:lq};
+else if(!(i===0&&echo296)&&st.length&&chance(cfg('thSticker')))m={k:'s',sid:pick(st).id,t:'',q:lq};
+else m={k:'t',t:(i===0&&echo296)?echo296:punctChatText(),q:lq};
 thPushPet(m);
 }
 }finally{
@@ -25545,15 +25623,16 @@ cxTimer=null;cxBusy=true;
 try{
 if(chance(cfg('cxPat')))addCxMsg(0,'',{k:'sys',t:petName()+' '+pick(patLList())});
 const n=randInt(cfg('msgMin'),cfg('msgMax'));
+const echo296=echoMaybe296(echoLastMine296(CX,v=>!!v.m&&!!v.t,v=>v.t));
 for(let i=0;i<n;i++){
 if(i>0){renderCx();await sleep(randInt(cfg('gapMin')*1000,cfg('gapMax')*1000))}
 const st=getStickers();
 const lm=(i===0&&chance(cfg('cxQuote')))?lPickQuoteAny(CX,v=>v.k!=='sys'&&(v.k==='s'||!!v.t),v=>!!v.m):null;
 const lq=lm?{w:lm.m?'me':'pet',t:lm.k==='s'?'[表情包]':String(lm.t||'').slice(0,40),id:lm.id}:null;
-const vlE=vlMaybe('vlCx');
+const vlE=(i===0&&echo296)?null:vlMaybe('vlCx');
 if(vlE)addCxMsg(0,'',{k:'v',vl:vlE.id,dur:vlE.dur,vt:vlE.text||'',q:lq});
-else if(st.length&&chance(cfg('cxSticker')))addCxMsg(0,'',{k:'s',sid:pick(st).id,q:lq});
-else{const x=addCxMsg(0,punctChatText(),{q:lq});
+else if(!(i===0&&echo296)&&st.length&&chance(cfg('cxSticker')))addCxMsg(0,'',{k:'s',sid:pick(st).id,q:lq});
+else{const x=addCxMsg(0,(i===0&&echo296)?echo296:punctChatText(),{q:lq});
 if(chance(cfg('cxRecall'))){const id=x.id;await sleep(2500+Math.random()*2000);
 const y=CX.find(v=>v.id===id);
 if(y){y.k='sys';y.t=petName()+' 撤回了一条消息';y.q=null;saveCx();renderCx()}}}
@@ -31378,7 +31457,7 @@ var tries=0;
 </script>
 
 <script type="text/plain" data-sy216="tail18">try{document.addEventListener('contextmenu',e=>{if(!e.target.closest('input,textarea,select,[contenteditable]'))e.preventDefault()})}catch(e){}
-/*L_MAIN_END_20261226-295*/</script>
+/*L_MAIN_END_20261226-296*/</script>
 
 <style id="tap-reliability-css">
 /* 点击可靠性：提示/已退场通知不拦点击；行内子元素不抢点击；去掉双击缩放等待 */
@@ -44961,9 +45040,15 @@ window.na_dmReplyLater=function(app){
  setTimeout(function(){
   var n=c.burstMin+Math.floor(Math.random()*(Math.max(c.burstMin,c.burst)-c.burstMin+1));
   var sent=0;
+  var echo296=null;
+  try{
+   var s296=na_soc(),list296=app==='dy'?s296.dyDM:s296.xhsDM,last296='';
+   for(var i296=list296.length-1;i296>=0;i296--){var m296=list296[i296];if(m296&&m296.me&&m296.t){last296=m296.t;break}}
+   if(window.__echo296)echo296=__echo296.maybe(last296);
+  }catch(e){}
   (function next(){
    if(sent>=n){if(window.__na118Typing)__na118Typing(app,false);return}
-   var card=(typeof na_card==='function')?na_card():'';
+   var card=(sent===0&&echo296)?echo296:((typeof na_card==='function')?na_card():'');
    if(!card){if(window.__na118Typing)__na118Typing(app,false);return}
    var s=na_soc(),list=app==='dy'?s.dyDM:s.xhsDM;
    list.push({me:0,t:card});sent++;
@@ -55339,9 +55424,16 @@ function zyPoolReply(cid){
  }catch(e){return ''}
 }
 function zyReplyNow(cid){
- var t=zyPoolReply(cid);
- if(!t)return null;
- return zyPush(cid,{who:'him',kind:'text',text:t});
+var echo296=null;
+try{
+var st296=zyState(),cs296=zyCharState(st296,cid);
+var last296='';
+for(var i296=cs296.msgs.length-1;i296>=0;i296--){var m296=cs296.msgs[i296];if(m296&&m296.who==='me'&&m296.kind==='text'&&m296.text){last296=m296.text;break}}
+if(window.__echo296)echo296=__echo296.maybe(last296);
+}catch(e){}
+var t=echo296||zyPoolReply(cid);
+if(!t)return null;
+return zyPush(cid,{who:'him',kind:'text',text:t});
 }
 window.zy263ReplyNow=zyReplyNow;
 function zyScheduleReply(cid){
@@ -55349,7 +55441,7 @@ function zyScheduleReply(cid){
  var delay=1200;
  try{delay=isMulti()?randomReplyDelayMs(cid):randomReplyDelayMs()}catch(e){}
  if(!(delay>=0))delay=1200;
- if(zyHasPool266(cid))zySetTyping266(cid,true);
+ if(zyHasPool266(cid)||(window.__echo296&&__echo296.cfg().on&&__echo296.cfg().prob>0))zySetTyping266(cid,true);
  zyTimers[cid]=setTimeout(function(){delete zyTimers[cid];zySetTyping266(cid,false);zyReplyNow(cid)},delay);
 }
 function zySendText(text){
@@ -56136,9 +56228,15 @@ if(origReply241)window.na_dmReplyLater=function(app){
  var wait=(typeof randomReplyDelayMs==='function')?randomReplyDelayMs():((Math.max(0,+c.delayMin||0)+Math.random()*Math.max(0,(+c.delayMax||0)-(+c.delayMin||0)))*1000); /*242 通用回覆延遲,正在輸入中維持*/
  setTimeout(function(){
   var n=1+Math.floor(Math.random()*Math.max(1,+c.burst||1)),sent=0;
+  var echo296=null;
+  try{
+   var list296=list241(),last296='';
+   for(var i296=list296.length-1;i296>=0;i296--){var m296=list296[i296];if(m296&&m296.me&&m296.t){last296=m296.t;break}}
+   if(window.__echo296)echo296=__echo296.maybe(last296);
+  }catch(e){}
   (function next(){
    if(sent>=n){if(window.__na118Typing)__na118Typing(app,false);return}
-   var card='';try{card=na_card()}catch(e){}
+   var card='';if(sent===0&&echo296)card=echo296;else{try{card=na_card()}catch(e){}}
    if(!card){if(window.__na118Typing)__na118Typing(app,false);return}
    var list=list241(),m={me:0,t:card};list.push(m);sent++;
    var d=document.getElementById('naDM');
