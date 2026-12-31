@@ -2,7 +2,7 @@
 <html lang="zh-Hans">
 <head>
 <meta charset="utf-8">
-<meta name="l-version" content="20261226-294">
+<meta name="l-version" content="20261226-295">
 <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#7d8087">
@@ -6117,7 +6117,7 @@ prefetchPin();
  * 锁屏/密码盘不挡更新（刷新后仍是锁屏，无数据丢失）；只有解锁后正在打字才短暂延后。
  * 发版一起 bump：sw.js VERSION、L_SW_VER、meta l-version＋L_VERSION、L_MAIN_END。 */
 (function(){
-var L_VERSION='20261226-294',L_SW_VER=386;
+var L_VERSION='20261226-295',L_SW_VER=387;
 var checking=false,pendingVer=null,pendingForce=false,updTimer=null,regRef=null,lastCheck=0,reloading=false,composing=false,busySince=0;
 var bootAt=Date.now(),hiddenAt=0,returnUntil=0,userTouched=false,lastTouchAt=0;
 function autoUpd153(){try{return localStorage.getItem('auto_update_pref_v1')!=='0'}catch(e){return true}} /* -153 自動更新開關，預設開 */function markTouchedL(){userTouched=true;lastTouchAt=Date.now()}['pointerdown','touchstart','keydown','wheel','scroll'].forEach(function(ev){document.addEventListener(ev,markTouchedL,{capture:true,passive:true})});function canApplyL(force){try{if(!force){var _ae199=document.activeElement;
@@ -31378,7 +31378,7 @@ var tries=0;
 </script>
 
 <script type="text/plain" data-sy216="tail18">try{document.addEventListener('contextmenu',e=>{if(!e.target.closest('input,textarea,select,[contenteditable]'))e.preventDefault()})}catch(e){}
-/*L_MAIN_END_20261226-294*/</script>
+/*L_MAIN_END_20261226-295*/</script>
 
 <style id="tap-reliability-css">
 /* 点击可靠性：提示/已退场通知不拦点击；行内子元素不抢点击；去掉双击缩放等待 */
@@ -39114,12 +39114,10 @@ window.na_openDM=function(app,cid){
  d.querySelector('#naDMBack').onclick=function(){d.remove()};
  d.querySelectorAll('.na-dm-ava,.na-dm-name').forEach(function(b){b.onclick=function(){openProfile(app)}});
  d.querySelector('#naDMFlame').onclick=function(e){e.stopPropagation();toast('火花 '+flameDays(app)+' 天，今天已续上')};
- d.querySelector('#naDMMore').onclick=function(){
-  var p=d.querySelector('#naDMPanel');p.style.display='block';
-  p.innerHTML='<div style="display:flex;gap:10px"><button id="naDMMoreProf" style="flex:1;background:#f5f5f5;border-radius:12px;padding:12px;font-size:14px">他的主页</button>'
-  +'<button id="naDMMoreClear" style="flex:1;background:#f5f5f5;border-radius:12px;padding:12px;font-size:14px;color:#e5484d">清空私信</button></div>';
-  p.querySelector('#naDMMoreProf').onclick=function(){openProfile(app)};
-  p.querySelector('#naDMMoreClear').onclick=function(){listOf(app).length=0;if(typeof na_save==='function')na_save();window.na_openDM(app,true);toast('私信已清空')};
+ d.querySelector('#naDMMore').onclick=function(e){ /*330 右上角三点=326信息页,不再旧底栏*/
+  if(e)e.stopPropagation();
+  var p=d.querySelector('#naDMPanel');if(p)p.style.display='none';
+  if(window.__na150b){if(app==='xhs')__na150b.openXhsDmSettings();else __na150b.openDyDmInfo323()}
  };
  /* 表情面板 */
  d.querySelector('#naDMEmoji').onclick=function(){
@@ -41075,22 +41073,10 @@ function dyTransform(d){
   }
   /* 更多：照真抖音列表，不要回复延迟/概率 */
   if(more){
-   more.onclick=function(){
-    var p=d.querySelector('#naDMPanel');
-    if(p.style.display==='block'&&p.dataset.kind==='more103'){p.style.display='none';return}
-    p.dataset.kind='more103';p.style.display='block';p.style.padding='2px 14px 10px';
-    p.innerHTML='<button class="na103-more-row" id="na103Prof">查看主页</button>'
-     +'<button class="na103-more-row" id="na103FlameSet">火花 · '+(flameInfo().lit?('已点亮 '+flameInfo().days+' 天'):('点亮中 '+flameInfo().prog+'/'+flameInfo().need))+'</button>'
-     +'<button class="na103-more-row red" id="na103Clear">清空聊天记录</button>';
-    p.querySelector('#na103Prof').onclick=openHisProfile;
-    p.querySelector('#na103FlameSet').onclick=function(){
-     var f=flameInfo();
-     toast103('抖音火花在 设置 → 续火花 里设置 · 今天 '+f.prog+'/'+f.need);
-    };
-    p.querySelector('#na103Clear').onclick=function(){
-     try{var soc=na_soc();soc.dyDM.length=0;prevDyLen=0;save()}catch(e){}
-     window.na_openDM('dy',true);toast103('聊天记录已清空');
-    };
+   more.onclick=function(e){ /*330 抖音三点=聊天信息页,不再旧底栏*/
+    if(e)e.stopPropagation();
+    var p=d.querySelector('#naDMPanel');if(p)p.style.display='none';
+    if(window.__na150b)__na150b.openDyDmInfo323();
    };
   }
  }
@@ -41508,16 +41494,9 @@ function bindMoreToggle(d,app){
   if(e)e.stopPropagation();
   var p=d.querySelector('#naDMPanel');
   if(p&&p.style.display==='block'&&(p.dataset.kind==='more108'||p.dataset.kind==='more103')){closePanel(d);return}
-  if(app==='xhs'){
-   if(!p)return;
-   p.dataset.kind='more108';p.style.display='block';p.style.padding='2px 14px 10px';
-   p.innerHTML='<button class="na108-more-row" id="na108Prof">他的主页</button>'
-    +'<button class="na108-more-row red" id="na108Clear">清空私信</button>';
-   p.querySelector('#na108Prof').onclick=openHisProfile;
-   p.querySelector('#na108Clear').onclick=function(){
-    try{var soc=na_soc();soc.xhsDM.length=0;save()}catch(err){}
-    window.na_openDM('xhs',true);toast108('私信已清空');
-   };
+  if(app==='xhs'){ /*330 小红书三点=信息页,不再旧底栏*/
+   if(p)p.style.display='none';
+   if(window.__na150b)__na150b.openXhsDmSettings();
   }else if(orig){orig.call(more,e)}
  };
  /* 点面板外面收回（点输入框/消息区/顶栏都收；面板内按钮不收） */
