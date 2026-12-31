@@ -2,7 +2,7 @@
 <html lang="zh-Hans">
 <head>
 <meta charset="utf-8">
-<meta name="l-version" content="20261226-306">
+<meta name="l-version" content="20261226-307">
 <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#7d8087">
@@ -6585,7 +6585,7 @@ prefetchPin();
  * 锁屏/密码盘不挡更新（刷新后仍是锁屏，无数据丢失）；只有解锁后正在打字才短暂延后。
  * 发版一起 bump：sw.js VERSION、L_SW_VER、meta l-version＋L_VERSION、L_MAIN_END。 */
 (function(){
-var L_VERSION='20261226-306',L_SW_VER=398;
+var L_VERSION='20261226-307',L_SW_VER=399;
 var checking=false,pendingVer=null,pendingForce=false,updTimer=null,regRef=null,lastCheck=0,reloading=false,composing=false,busySince=0;
 var bootAt=Date.now(),hiddenAt=0,returnUntil=0,userTouched=false,lastTouchAt=0;
 function autoUpd153(){try{return localStorage.getItem('auto_update_pref_v1')!=='0'}catch(e){return true}} /* -153 自動更新開關，預設開 */function markTouchedL(){userTouched=true;lastTouchAt=Date.now()}['pointerdown','touchstart','keydown','wheel','scroll'].forEach(function(ev){document.addEventListener(ev,markTouchedL,{capture:true,passive:true})});function canApplyL(force){try{if(!force){var _ae199=document.activeElement;
@@ -32330,7 +32330,7 @@ setInterval(function(){settings347();syncSettings347();
 },1200);
 })();
 
-/*L_MAIN_END_20261231-306*/</script>
+/*L_MAIN_END_20261231-307*/</script>
 
 <style id="tap-reliability-css">
 /* 点击可靠性：提示/已退场通知不拦点击；行内子元素不抢点击；去掉双击缩放等待 */
@@ -46261,7 +46261,7 @@ function shotDom273(cid,app204){
     try{
      var cs=getComputedStyle(o),txt='';
      /* 只內聯影響版式/外觀的屬性:全量計算樣式會讓克隆圖膨脹到幾MB存不進相簿 */
-     var KEEP=/^(display|position|top|left|right|bottom|width|height|min-width|min-height|max-width|max-height|margin|padding|box-sizing|flex|grid(?![a-z-])|grid-template|grid-auto|grid-column|grid-row|grid-area|place-items|place-content|place-self|align-|justify-|gap|row-gap|column-gap|order|overflow|background-|color|font|line-height|text-|white-space|word-|overflow-wrap|border|box-shadow|opacity|transform|visibility|z-index|object-fit|object-position|vertical-align|list-style|fill|stroke|float|clear|direction|unicode-bidi|writing-mode|aspect-ratio|inset|clip-path|filter|backdrop-filter|border-collapse|border-spacing)/;
+     var KEEP=/^(display|position|top|left|right|bottom|width|height|min-width|min-height|max-width|max-height|margin|padding|box-sizing|flex|grid(?![a-z-])|grid-template|grid-auto|grid-column|grid-row|grid-area|place-items|place-content|place-self|align-|justify-|gap|row-gap|column-gap|order|overflow|background-|color|font|line-height|text-|white-space|word-|overflow-wrap|border|box-shadow|opacity|transform|visibility|z-index|object-fit|object-position|vertical-align|list-style|fill|stroke|float|clear|direction|unicode-bidi|writing-mode|aspect-ratio|inset|clip-path|filter|border-collapse|border-spacing)/;
      for(var j=0;j<cs.length;j++){var pr=cs[j];
       if(!KEEP.test(pr))continue;
       var val=cs.getPropertyValue(pr);
@@ -46269,6 +46269,7 @@ function shotDom273(cid,app204){
       if(pr.indexOf('grid-template')===0&&val==='none')continue;
       /*308 背景圖去重:同一張壁紙/氣泡底圖只在克隆樣式表寫一次,
         不再每個元素內聯一份 data URL 把截圖撐爆到行行重疊*/
+      if(pr==='background-image'&&val&&val!=='none'&&val.indexOf('data:')<0&&/url\(/.test(val))continue;
       if(pr==='background-image'&&val&&val!=='none'&&val.indexOf('data:')>=0){
        var bgk=bgMap308[val];
        if(!bgk){bgk='shotbg308_'+(++bgN308);bgMap308[val]=bgk;
@@ -46287,7 +46288,7 @@ function shotDom273(cid,app204){
     /* id 保留:火花漸層 url(#id) 與偽元素 CSS 都靠它;克隆是獨立 SVG,不怕重複 */
     if(c.tagName==='IMG'){
      var s2=c.getAttribute('src')||'';
-     if(/^https?:/i.test(s2))c.removeAttribute('src');
+     if(/^(https?:|blob:)/i.test(s2))c.removeAttribute('src');
     }
    }
    /* 輸入欄:iOS foreignObject 裡 input 不渲染,換成同樣式的 div 顯示 placeholder/文字 */
@@ -46401,21 +46402,30 @@ function shotDom273(cid,app204){
    var fin=function(v,path){if(!done){done=true;
     window.__shot278Path=path;
     try{if(url)URL.revokeObjectURL(url)}catch(e){}resolve(v||'')}};
+   /*350 克隆图必须真画出来才发:加载失败/超时/canvas污染/整片空白
+     一律 resolve('') 走 canvas 兜底,绝不把坏 SVG 原样发进聊天
+     (那就是空白大矩形+点开黑屏)。*/
+   if(svg.length>4500000){cleanup();window.__shot278Path='fallback-huge';resolve('');return}
    im.onload=function(){
     try{
-     var scale=2,cv=document.createElement('canvas');
-     cv.width=W*scale;cv.height=H*scale;
+     var scale=Math.min(2,1600/Math.max(W,1));if(scale<1)scale=1;
+     var cv=document.createElement('canvas');
+     cv.width=Math.round(W*scale);cv.height=Math.round(H*scale);
      var g=cv.getContext('2d');g.fillStyle='#ffffff';g.fillRect(0,0,cv.width,cv.height);
      g.drawImage(im,0,0,cv.width,cv.height);
-     fin(cv.toDataURL('image/jpeg',0.9),'clone-canvas');
-    }catch(e){
-     /* Safari foreignObject 污染 canvas:直接用克隆 SVG 圖,不退回手繪 */
-     fin(svgUrl,'clone-svg');
-    }
+     /*抽样验非空白:安卓大图/foreignObject 解码失败会画成整片纯白*/
+     var px=g.getImageData(0,0,cv.width,cv.height).data,nonWhite=0,sampled=0;
+     for(var pi=0;pi<px.length;pi+=4*97){sampled++;
+      if(px[pi]<248||px[pi+1]<248||px[pi+2]<248)nonWhite++}
+     if(!sampled||nonWhite/sampled<0.002){fin('','clone-blank');return}
+     var out=cv.toDataURL('image/jpeg',0.88);
+     if(!out||out.indexOf('data:image/jpeg')!==0||out.length<8000){fin('','clone-tiny');return}
+     fin(out,'clone-canvas');
+    }catch(e){fin('','clone-tainted')}
    };
-   im.onerror=function(){fin(svgUrl,'clone-svg')};
+   im.onerror=function(){fin('','clone-error')};
    im.src=url||svgUrl;
-   setTimeout(function(){fin(svgUrl,'clone-svg-timeout')},6000);
+   setTimeout(function(){fin('','clone-timeout')},6000);
    }catch(e){cleanup();window.__shot278Path='fallback-error';resolve('')}
    })});
   }catch(e){cleanup();window.__shot278Path='fallback-error';resolve('')}
@@ -46686,7 +46696,7 @@ async function doShot(cid,force,app204){
   }
   var dest=c.dest;
   if(dest==='random')dest=Math.random()<0.5?'moments':'chat';
-  var img=await shotDom273(cid,app204);if(!img)img=await shotImage(cid,lines,app204);
+  var img=await shotDom273(cid,app204);if(img&&img.indexOf('data:image/svg')===0)img='';if(!img)img=await shotImage(cid,lines,app204);
   var it=saveAlbum(cid,lines,img,dest,app204);
   var caption=cardText(cid);
   var sent=false;
