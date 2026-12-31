@@ -2,7 +2,7 @@
 <html lang="zh-Hans">
 <head>
 <meta charset="utf-8">
-<meta name="l-version" content="20261226-293">
+<meta name="l-version" content="20261226-294">
 <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#7d8087">
@@ -6117,7 +6117,7 @@ prefetchPin();
  * 锁屏/密码盘不挡更新（刷新后仍是锁屏，无数据丢失）；只有解锁后正在打字才短暂延后。
  * 发版一起 bump：sw.js VERSION、L_SW_VER、meta l-version＋L_VERSION、L_MAIN_END。 */
 (function(){
-var L_VERSION='20261226-293',L_SW_VER=385;
+var L_VERSION='20261226-294',L_SW_VER=386;
 var checking=false,pendingVer=null,pendingForce=false,updTimer=null,regRef=null,lastCheck=0,reloading=false,composing=false,busySince=0;
 var bootAt=Date.now(),hiddenAt=0,returnUntil=0,userTouched=false,lastTouchAt=0;
 function autoUpd153(){try{return localStorage.getItem('auto_update_pref_v1')!=='0'}catch(e){return true}} /* -153 自動更新開關，預設開 */function markTouchedL(){userTouched=true;lastTouchAt=Date.now()}['pointerdown','touchstart','keydown','wheel','scroll'].forEach(function(ev){document.addEventListener(ev,markTouchedL,{capture:true,passive:true})});function canApplyL(force){try{if(!force){var _ae199=document.activeElement;
@@ -31378,7 +31378,7 @@ var tries=0;
 </script>
 
 <script type="text/plain" data-sy216="tail18">try{document.addEventListener('contextmenu',e=>{if(!e.target.closest('input,textarea,select,[contenteditable]'))e.preventDefault()})}catch(e){}
-/*L_MAIN_END_20261226-293*/</script>
+/*L_MAIN_END_20261226-294*/</script>
 
 <style id="tap-reliability-css">
 /* 点击可靠性：提示/已退场通知不拦点击；行内子元素不抢点击；去掉双击缩放等待 */
@@ -38951,12 +38951,7 @@ function openProfile(app,cid){
  if(!p){toast('主页没找到');return}
  p.classList.add('on');p.style.zIndex='80';p.style.display='block';
  var sc=p.querySelector('.p-scroll');if(sc)sc.scrollTop=0;
- if(!p.querySelector('.na-prof-back')){
-  var b=document.createElement('button');b.className='na-prof-back';b.textContent='‹';b.setAttribute('aria-label','返回');
-  b.style.cssText='position:absolute;top:calc(10px + env(safe-area-inset-top,0px));left:12px;z-index:90;width:36px;height:36px;border-radius:50%;background:rgba(0,0,0,.35);color:#fff;font-size:24px;line-height:1';
-  b.onclick=function(){p.classList.remove('on');p.style.display=''};
-  p.appendChild(b);
- }
+ /*327 主页头已有返回,不再注入第二颗返回*/
 }
 window.na_dyDream=function(cid){openProfile('dy',cid)};
 window.na_xhsDream=function(cid){openProfile('xhs',cid)};
@@ -51728,6 +51723,23 @@ window.__na150={sweep:sweep150};
 .na326-colors{display:flex;gap:10px;flex-wrap:wrap;padding:6px 2px}
 .na326-color{width:44px;height:44px;border-radius:50%;border:2px solid #eee;padding:0}
 .na326-color.on{border-color:#ff2442}
+
+/*327 小红书主页/发现:双列明确排版(不用多列平衡)/统计拉开/主页顶部不留空行*/
+#xhScreen277 .xhs-feed .water,#xhScreen277 .xhs-sheet .water,#xhScreen277 #mktGrid.water,
+#v-xhs .xhs-feed .water,#v-xhs .xhs-sheet .water,#v-xhs #mktGrid.water{
+ display:flex!important;flex-wrap:wrap!important;align-items:flex-start!important;
+ columns:auto!important;column-count:auto!important;gap:5px!important;padding:5px!important}
+#xhScreen277 .xhs-feed .water .note,#xhScreen277 .xhs-sheet .water .note,#xhScreen277 #mktGrid.water .note,
+#v-xhs .xhs-feed .water .note,#v-xhs .xhs-sheet .water .note,#v-xhs #mktGrid.water .note{
+ flex:0 0 calc(50% - 2.5px)!important;width:calc(50% - 2.5px)!important;max-width:calc(50% - 2.5px)!important;
+ display:block!important;margin:0!important;break-inside:auto!important;contain:none!important}
+#xhScreen277 .water>div,#v-xhs .water>div{flex:0 0 100%!important;width:100%!important}
+#xhScreen277 .xhs-stats,#v-xhs .xhs-stats{gap:30px!important;position:relative;z-index:2}
+#xhScreen277 .xhs-stats>span,#v-xhs .xhs-stats>span{min-width:52px;text-shadow:0 1px 5px rgba(0,0,0,.45)}
+#xhScreen277 .xhs-stats>span b,#v-xhs .xhs-stats>span b{text-shadow:0 1px 5px rgba(0,0,0,.45)}
+#xhsDreamPanel .xhs-prof-head .inner,#dyDreamPanel .dy-prof-head .inner{
+ padding-top:calc(env(safe-area-inset-top,0px) + 15px)!important}
+.na-prof-back{display:none!important}
 </style>
 <script type="text/plain" data-sy216="naFix150b" id="naFix150b">
 (function(){try{
