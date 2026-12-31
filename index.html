@@ -2,7 +2,7 @@
 <html lang="zh-Hans">
 <head>
 <meta charset="utf-8">
-<meta name="l-version" content="20261226-311">
+<meta name="l-version" content="20261226-312">
 <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#7d8087">
@@ -6608,7 +6608,7 @@ prefetchPin();
  * 锁屏/密码盘不挡更新（刷新后仍是锁屏，无数据丢失）；只有解锁后正在打字才短暂延后。
  * 发版一起 bump：sw.js VERSION、L_SW_VER、meta l-version＋L_VERSION、L_MAIN_END。 */
 (function(){
-var L_VERSION='20261226-311',L_SW_VER=403;
+var L_VERSION='20261226-312',L_SW_VER=404;
 var checking=false,pendingVer=null,pendingForce=false,updTimer=null,regRef=null,lastCheck=0,reloading=false,composing=false,busySince=0;
 var bootAt=Date.now(),hiddenAt=0,returnUntil=0,userTouched=false,lastTouchAt=0;
 function autoUpd153(){try{return localStorage.getItem('auto_update_pref_v1')!=='0'}catch(e){return true}} /* -153 自動更新開關，預設開 */function markTouchedL(){userTouched=true;lastTouchAt=Date.now()}['pointerdown','touchstart','keydown','wheel','scroll'].forEach(function(ev){document.addEventListener(ev,markTouchedL,{capture:true,passive:true})});function canApplyL(force){try{if(!force){var _ae199=document.activeElement;
@@ -13470,7 +13470,8 @@ let W;try{W=loadWallet()
 }catch(__e){__rep(__e,2771)}
 window.__s=2772;try{let _kc=0;(W.kin||[]).forEach(c=>{if((c.giver||'pet')==='pet'&&!/1126$/.test(String(c.no||''))){const p=String(c.no||'').replace(/\D/g,'');c.no='8868 '+(p.slice(4,8)||'0000')+' 1126';_kc++}});if(_kc){lsSet('l_wallet',JSON.stringify(W))}}catch(e){}
 window.__s=2773;if(!Array.isArray(W.kin))W.kin=[];W.kin=W.kin.filter(c=>c&&typeof c==='object');if(W.bal){W.bal.me=Number(W.bal.me)||0;W.bal.pet=Number(W.bal.pet)||0}
-window.__s=2774;const saveWallet=()=>{if(!lsSet('l_wallet',JSON.stringify(W)))toast('存储空间不足，钱包未能保存')};
+window.__s=2774;const saveWallet=()=>{const __ok=lsSet('l_wallet',JSON.stringify(W));if(!__ok)toast('存储空间不足，钱包未能保存');try{if(window.__naWalletChanged)window.__naWalletChanged()}catch(e){}return __ok};
+window.__wl350={balMe:()=>Number(W.bal&&W.bal.me)||0,addMe:d=>{if(!W.bal)W.bal={me:100000,pet:100000};W.bal.me=(Number(W.bal.me)||0)+d;saveWallet();return W.bal.me},syncFromStore:()=>{try{const w=loadWallet();if(w&&w.bal){W.bal=w.bal;if(Array.isArray(w.tx))W.tx=w.tx;if(Array.isArray(w.kin))W.kin=w.kin}}catch(e){}return Number(W.bal&&W.bal.me)||0}};
 window.__s=2775;const EXPIRE_MS=24*3600*1000;
 window.__s=2776;const TYPE_NAME={rp:'红包',tf:'转账',adj:'余额调整',kin:'亲属卡'};
 window.__s=2777;const ST_NAME={pending:'待领取',received:'已领取',refunded:'已退还'};
@@ -32353,7 +32354,7 @@ setInterval(function(){settings347();syncSettings347();
 },1200);
 })();
 
-/*L_MAIN_END_20270101-311*/</script>
+/*L_MAIN_END_20270101-312*/</script>
 
 <style id="tap-reliability-css">
 /* 点击可靠性：提示/已退场通知不拦点击；行内子元素不抢点击；去掉双击缩放等待 */
@@ -39408,19 +39409,33 @@ na_iCheckGo=function(k){na__origICheckGo(k);
  if(NA_HOST.onCheck)setTimeout(function(){var cs=na_cstate();
   var src=(k==='img'||k==='both')?(cs.photoPool&&cs.photoPool.length?cs.photoPool[Math.floor(Math.random()*cs.photoPool.length)]:(cs.photoFallback?(na_char().standing||na_char().avatar):'')):'';
   NA_HOST.onCheck(na_char().id,k,src,na_himPlace)},Math.min((na_cstate().ckDelay||3)*1000,15000)+100)};
-/* 零钱与站内钱包共用 l_wallet（分） */
+/* 零钱与站内钱包共用 l_wallet（分）:钱包为唯一权威,零钱只按差额同步。
+   旧写法把启动时的 na_coins 整额写回钱包,充值/他转账后一触发 na_save 就被打回旧数。 */
+var na__coinsBase=null;
 function na_walletSync(){try{
- var raw=na_lsGet('l_wallet');if(!raw)return;
- var W=JSON.parse(raw);if(!W||!W.bal)return;
- na_coins=Math.floor((W.bal.me||0)/100);
+ var cents=null;
+ if(window.__wl350&&window.__wl350.balMe)cents=window.__wl350.balMe();
+ else{var raw=na_lsGet('l_wallet');if(!raw)return;var W=JSON.parse(raw);if(!W||!W.bal)return;cents=Number(W.bal.me)||0}
+ na_coins=Math.floor(cents/100);na__coinsBase=na_coins;
+ if(typeof na_fdSyncCoins==='function')try{na_fdSyncCoins()}catch(e){}
 }catch(e){}}
+window.__naWalletChanged=function(){na_walletSync()};
 var na__origSave=na_save;
 na_save=function(){na__origSave();clearTimeout(na_saveT);na_saveT=setTimeout(function(){
- try{var raw=na_lsGet('l_wallet');var W=raw?JSON.parse(raw):{bal:{me:100000},tx:[],kin:[]};
-  if(!W.bal)W.bal={me:100000};
-  W.bal.me=Math.round(na_coins*100);
-  na_lsSet('l_wallet',JSON.stringify(W));
-  if(typeof loadWallet==='function')try{loadWallet()}catch(e){}
+ try{
+  if(na__coinsBase==null){na_walletSync()}
+  else{
+   var delta=Math.round(na_coins)-na__coinsBase;
+   if(delta!==0){
+    if(window.__wl350&&window.__wl350.addMe){window.__wl350.addMe(delta*100)}
+    else{var raw=na_lsGet('l_wallet');var W=raw?JSON.parse(raw):{bal:{me:100000},tx:[],kin:[]};
+     if(!W.bal)W.bal={me:100000};
+     W.bal.me=(Number(W.bal.me)||0)+delta*100;
+     na_lsSet('l_wallet',JSON.stringify(W));
+     if(window.__wl350&&window.__wl350.syncFromStore)window.__wl350.syncFromStore();
+     na_walletSync()}
+   }else{na_walletSync()}
+  }
  }catch(e){}
  na__origSave();
 },450)};
