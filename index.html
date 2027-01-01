@@ -2,7 +2,7 @@
 <html lang="zh-Hans">
 <head>
 <meta charset="utf-8">
-<meta name="l-version" content="20261226-320">
+<meta name="l-version" content="20261226-321">
 <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#7d8087">
@@ -6633,7 +6633,7 @@ prefetchPin();
  * 锁屏/密码盘不挡更新（刷新后仍是锁屏，无数据丢失）；只有解锁后正在打字才短暂延后。
  * 发版一起 bump：sw.js VERSION、L_SW_VER、meta l-version＋L_VERSION、L_MAIN_END。 */
 (function(){
-var L_VERSION='20261226-320',L_SW_VER=412;
+var L_VERSION='20261226-321',L_SW_VER=413;
 var checking=false,pendingVer=null,pendingForce=false,updTimer=null,regRef=null,lastCheck=0,reloading=false,composing=false,busySince=0;
 var bootAt=Date.now(),hiddenAt=0,returnUntil=0,userTouched=false,lastTouchAt=0;
 function autoUpd153(){try{return localStorage.getItem('auto_update_pref_v1')!=='0'}catch(e){return true}} /* -153 自動更新開關，預設開 */function markTouchedL(){userTouched=true;lastTouchAt=Date.now()}['pointerdown','touchstart','keydown','wheel','scroll'].forEach(function(ev){document.addEventListener(ev,markTouchedL,{capture:true,passive:true})});function canApplyL(force){try{if(!force){var _ae199=document.activeElement;
@@ -32406,7 +32406,7 @@ setInterval(function(){settings347();syncSettings347();
 },1200);
 })();
 
-/*L_MAIN_END_20270101-320*/</script>
+/*L_MAIN_END_20270101-321*/</script>
 
 <style id="tap-reliability-css">
 /* 点击可靠性：提示/已退场通知不拦点击；行内子元素不抢点击；去掉双击缩放等待 */
@@ -56234,13 +56234,24 @@ try{var thT=0;new MutationObserver(function(){var sc=document.getElementById('th
 })();
 </script>
 <style>.pager .page .app-grid.free>.clip232{visibility:hidden!important;pointer-events:none!important}</style>
-<script>/*232 half-row clip: layout untouched, partial bottom row not shown*/
-(function(){function clip(){try{document.querySelectorAll('.pager .page .app-grid.free').forEach(function(g){var gb=g.getBoundingClientRect().bottom;if(!gb)return;[].forEach.call(g.children,function(el){var r=el.getBoundingClientRect();var partial=r.top<gb-4&&r.bottom>gb+2;el.classList.toggle('clip232',partial)})})}catch(e){}}
-var t=0;function sched(){if(t)return;t=requestAnimationFrame(function(){t=0;clip()})}
-window.__clip232=clip;document.addEventListener('DOMContentLoaded',sched);window.addEventListener('resize',sched);window.addEventListener('orientationchange',sched);
-try{var clipT=0;new MutationObserver(function(){var hs=document.getElementById('homeScreen');if(!hs||!hs.classList.contains('active')||clipT)return;clipT=setTimeout(function(){clipT=0;sched()},300)}).observe(document.documentElement,{childList:true,subtree:true})}catch(e){}
-setInterval(function(){var hs=document.getElementById('homeScreen');if(hs&&hs.classList.contains('active'))clip()},4000);sched();setTimeout(sched,600);setTimeout(sched,2000)})();
+<script>/*359 底下半排不闪:没完整露出来一律藏,临界保持原状态,观察只盯pager*/
+(function(){function clip(){try{document.querySelectorAll('.pager .page .app-grid.free').forEach(function(g){
+ var gb=g.getBoundingClientRect().bottom;if(!gb)return;
+ [].forEach.call(g.children,function(el){var r=el.getBoundingClientRect();
+  var fits=r.bottom<=gb+2,cut=r.bottom>gb+14||r.top>=gb-4;
+  if(!el.__clip359){el.__clip359=1;el.classList.toggle('clip232',!fits)}
+  else if(cut)el.classList.add('clip232');
+  else if(fits)el.classList.remove('clip232')})})}catch(e){}}
+ var t=0;function sched(){if(t)return;t=requestAnimationFrame(function(){t=0;clip()})}
+ window.__clip232=clip;document.addEventListener('DOMContentLoaded',sched);
+ window.addEventListener('resize',sched);window.addEventListener('orientationchange',sched);
+ try{var clipT=0,pg=document.getElementById('pager');
+  if(pg)new MutationObserver(function(){var hs=document.getElementById('homeScreen');
+   if(!hs||!hs.classList.contains('active')||clipT)return;
+   clipT=setTimeout(function(){clipT=0;sched()},300)}).observe(pg,{childList:true,subtree:true})}catch(e){}
+ sched();setTimeout(sched,600);setTimeout(sched,2000)})();
 </script>
+
 
 <style id="sy256-css">
 /*256 一起看邀请卡:封面 16:9,标题两行,拒绝小钮*/
