@@ -2,7 +2,7 @@
 <html lang="zh-Hans">
 <head>
 <meta charset="utf-8">
-<meta name="l-version" content="20261226-327">
+<meta name="l-version" content="20261226-328">
 <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#7d8087">
@@ -6672,7 +6672,7 @@ prefetchPin();
  * 锁屏/密码盘不挡更新（刷新后仍是锁屏，无数据丢失）；只有解锁后正在打字才短暂延后。
  * 发版一起 bump：sw.js VERSION、L_SW_VER、meta l-version＋L_VERSION、L_MAIN_END。 */
 (function(){
-var L_VERSION='20261226-327',L_SW_VER=419;
+var L_VERSION='20261226-328',L_SW_VER=420;
 var checking=false,pendingVer=null,pendingForce=false,updTimer=null,regRef=null,lastCheck=0,reloading=false,composing=false,busySince=0;
 var bootAt=Date.now(),hiddenAt=0,returnUntil=0,userTouched=false,lastTouchAt=0;
 function autoUpd153(){try{return localStorage.getItem('auto_update_pref_v1')!=='0'}catch(e){return true}} /* -153 自動更新開關，預設開 */function markTouchedL(){userTouched=true;lastTouchAt=Date.now()}['pointerdown','touchstart','keydown','wheel','scroll'].forEach(function(ev){document.addEventListener(ev,markTouchedL,{capture:true,passive:true})});function canApplyL(force){try{if(!force){var _ae199=document.activeElement;
@@ -11919,7 +11919,7 @@ return callState==='dialing'?'正在呼叫…':'通话中';
 /* 本脚本块里用的落盘小工具（原 fl 在另一个脚本块里，这里读不到） */
 function lsFlush(){try{if(window.LSX&&LSX.flush)LSX.flush()}catch(e){}}
 function saveActiveCall(){try{if(callState!=='active'||!callStarted)return;lsSet('l_call_active',JSON.stringify({kind:callKind,dir:callDir,started:callStarted,updatedAt:Date.now()}));try{localStorage.setItem('l_call_active',ls('l_call_active'))}catch(e){}lsFlush()}catch(e){}}
-function persistedActiveCall(){try{let d=null;try{d=JSON.parse(localStorage.getItem('l_call_active')||'null')}catch(e){}if(!d)d=J('l_call_active',null);if(!d||!d.started)return null;var _now=Date.now();if(_now-Number(d.started)>43200000||_now-Number(d.updatedAt||d.started)>1800000){try{clearActiveCall()}catch(e){}return null}return d}catch(e){return null}}
+function persistedActiveCall(){try{let d=null;try{d=JSON.parse(localStorage.getItem('l_call_active')||'null')}catch(e){}if(!d)d=J('l_call_active',null);if(!d||!d.started)return null;var _now=Date.now();if(_now-Number(d.started)>43200000||Number(d.started)-_now>300000/*366 started在未来=坏存档*/||_now-Number(d.updatedAt||d.started)>1800000){try{clearActiveCall()}catch(e){}return null}return d}catch(e){return null}}
 function callBusy(){return !!callState||!!persistedActiveCall()}
 function clearActiveCall(){try{LSX.removeItem('l_call_active');try{localStorage.removeItem('l_call_active')}catch(e){}lsFlush()}catch(e){}}
 function startTimer(resume){
@@ -11927,7 +11927,7 @@ clearInterval(callTimer);
 if(!resume)callStarted=Date.now();
 saveActiveCall();
 let _saveTick=0;const tick=()=>{
-if(callState==='active'&&++_saveTick%15===0)saveActiveCall();
+if(callState==='active'&&callStarted&&Date.now()-callStarted>43200000){endCall();return}/*366 会话内旧通话超12小时自动结束,不再8417小时小窗占着*/ if(callState==='active'&&++_saveTick%15===0)saveActiveCall();
 const t=currentCallClockText();
 if(callKind==='video')$('vcClock').textContent=t;
 else $('callStatus').textContent=t;
@@ -32468,7 +32468,7 @@ setInterval(function(){settings347();syncSettings347();
 },1200);
 })();
 
-/*L_MAIN_END_20270101-327*/</script>
+/*L_MAIN_END_20270101-328*/</script>
 
 <style id="tap-reliability-css">
 /* 点击可靠性：提示/已退场通知不拦点击；行内子元素不抢点击；去掉双击缩放等待 */
