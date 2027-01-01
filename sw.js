@@ -2,8 +2,8 @@
 /* L · Pocket Companion — Service Worker（离线优先 · 安全更新）
  * 改了 sw.js 本身或想强制所有设备换新缓存时，把 VERSION 加 1 即可。
  * 发版四件套一起 bump：本文件 VERSION、index 的 L_SW_VER、meta l-version＋L_VERSION、index 尾部 L_MAIN_END 标记。 */
-const VERSION='v416';
-const SHELL_VER='20261226-324'; /*230 必須與 index L_VERSION 同步bump:凍在215時快取>=215就永不背景下新殼,自用更新不到*/
+const VERSION='v417';
+const SHELL_VER='20261226-325'; /*230 必須與 index L_VERSION 同步bump:凍在215時快取>=215就永不背景下新殼,自用更新不到*/
 const BAD_SHELLS=['20261226-87'];
 const STUCK_VER='20261226-165' /*218 凍結真卡住版,永不再bump*/; /*188 known-stuck <=165 rescue-nav once; 166+ not force-navigated*/ /* <=138 鎖屏卡住更新套不上,導航救援直拉新殼 */ /* -87 開站即無限遞迴崩潰，絕不再餵給頁面，走救援頁直拉新殼 */ /* 與 index meta l-version 一起 bump；安裝時核對，CDN 還沒同步到新 index 就不把舊外殼裝成新版 */
 const CACHE='l-companion-'+VERSION;          // 程序外壳（随版本更换）
@@ -48,7 +48,12 @@ try{const _cur=await cachedShellInfo();
  if(_cur&&_cur.ver&&v&&verCmpSw(v,_cur.ver)<0)return; /*290 不降級寫殼*/
 }catch(_){}
 const cache=await caches.open(CACHE);
-await cache.put('./index.html',shellResponse(buf));
+try{await cache.put('./index.html',shellResponse(buf))}
+catch(_){/*368 配额满先清旧外壳再写新壳:以前put后才清,写不进就永不清*/
+ try{const ks=await caches.keys();
+  await Promise.all(ks.filter(k=>k.startsWith('l-companion-')&&!KEEP.includes(k))
+   .map(k=>caches.delete(k).catch(()=>{})))}catch(_){}
+ await cache.put('./index.html',shellResponse(buf))}
 try{await cache.put('./__l_shell_ver',new Response(JSON.stringify({ver:v,ok:1})))}catch(_){}
 try{const keys=await caches.keys();
 await Promise.all(keys.filter(k=>k.startsWith('l-companion-')&&!KEEP.includes(k)).map(k=>caches.delete(k)))}catch(_){}}
@@ -97,6 +102,15 @@ event.waitUntil((async()=>{
 /* 清掉舊版誤快取的 sw.js 版本檢查回應（v16 病因：ignoreSearch 匹配到舊 sw.js） */
 try{const rt=await caches.open(RUNTIME);const reqs=await rt.keys();
 await Promise.all(reqs.filter(r=>{try{const u=new URL(r.url);return u.pathname.endsWith('/sw.js')||u.searchParams.has('__vcheck')}catch(_){return false}}).map(r=>rt.delete(r)))}catch(_){}
+try{/*368 activate瘦身:旧外壳只留最高版一份,防配额被旧壳吃满*/
+ const ks=await caches.keys();
+ const shells=ks.filter(k=>/^l-companion-v\d+$/.test(k));
+ let keep=null,keepV=-1;
+ shells.forEach(k=>{const v=parseInt(k.slice(k.lastIndexOf('-v')+2),10)||0;
+  if(v>keepV){keepV=v;keep=k}});
+ await Promise.all(shells.filter(k=>k!==keep&&!KEEP.includes(k))
+  .map(k=>caches.delete(k).catch(()=>{})));
+}catch(_){}
 await self.clients.claim();
 const notify=async()=>{const cs=await self.clients.matchAll({type:'window',includeUncontrolled:true});
 cs.forEach(c=>c.postMessage({type:'SW_UPDATED',version:VERSION}))};
