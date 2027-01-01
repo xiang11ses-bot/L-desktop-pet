@@ -2,7 +2,7 @@
 <html lang="zh-Hans">
 <head>
 <meta charset="utf-8">
-<meta name="l-version" content="20261226-323">
+<meta name="l-version" content="20261226-324">
 <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#7d8087">
@@ -6623,7 +6623,7 @@ prefetchPin();
  * 锁屏/密码盘不挡更新（刷新后仍是锁屏，无数据丢失）；只有解锁后正在打字才短暂延后。
  * 发版一起 bump：sw.js VERSION、L_SW_VER、meta l-version＋L_VERSION、L_MAIN_END。 */
 (function(){
-var L_VERSION='20261226-323',L_SW_VER=415;
+var L_VERSION='20261226-324',L_SW_VER=416;
 var checking=false,pendingVer=null,pendingForce=false,updTimer=null,regRef=null,lastCheck=0,reloading=false,composing=false,busySince=0;
 var bootAt=Date.now(),hiddenAt=0,returnUntil=0,userTouched=false,lastTouchAt=0;
 function autoUpd153(){try{return localStorage.getItem('auto_update_pref_v1')!=='0'}catch(e){return true}} /* -153 自動更新開關，預設開 */function markTouchedL(){userTouched=true;lastTouchAt=Date.now()}['pointerdown','touchstart','keydown','wheel','scroll'].forEach(function(ev){document.addEventListener(ev,markTouchedL,{capture:true,passive:true})});function canApplyL(force){try{if(!force){var _ae199=document.activeElement;
@@ -24970,7 +24970,7 @@ return null;
 }
 function cgAskCam(){
 return new Promise(res=>{
-const ov=mel('div','cg-modal');ov.style.zIndex=230;
+const ov=mel('div','cg-modal');ov.style.zIndex=9999;/*367 选镜头弹窗在相机层上*/
 const card=mel('div','cg-card');
 const row=mel('div','cg-btns');
 const f=mel('button','cg-ok','前置自拍'),k=mel('button','cg-no','后置');
@@ -24994,25 +24994,29 @@ const ov=mel('div','cg-cam cg-sys');cgGuard(ov);
 const tip=mel('div','cg-sys-tip','请现场拍一张照片传给对方');
 const sub=mel('div','cg-sys-sub','点下方按钮，打开系统相机拍照');
 const fb=mel('button','cg-fb','打开相机拍照');
+const ab=mel('button','cg-fb','从相册选择');/*367 相册:不带capture,安卓选图才回得来*/
+const bk=mel('button','cg-fb','返回');bk.style.cssText='background:transparent;color:#ffffffa8;box-shadow:none';
 const done=src=>{ov.remove();cgFinish(src,pend)};
-const open=()=>{
-const i=document.createElement('input');i.type='file';i.accept='image/*';i.setAttribute('capture','user');
+let busy367=false;
+const open=album=>{
+const i=document.createElement('input');i.type='file';i.accept='image/*';if(!album)i.setAttribute('capture','user');
 i.style.cssText='position:fixed;left:-9999px;top:0;opacity:0';
 document.body.append(i);
 const cleanup=()=>setTimeout(()=>{try{i.remove()}catch(e){}},1000);
 i.onchange=async()=>{
 const f=i.files&&i.files[0];cleanup();
-if(!f){sub.textContent='没有拍到照片，请再点一次按钮拍照';return}
-sub.textContent='正在处理照片…';fb.disabled=true;
-try{let src=await readImage(f,1080);let kind=await cgCamKind(f);if(!kind)kind=await cgAskCam();if(kind==='front'&&ls('l_cg_mirror_front')!=='0')src=await cgMirror(src);done(src)}catch(e){fb.disabled=false;sub.textContent='照片读取失败，请重新拍';toast('照片读取失败，请重新拍')}
+if(!f){sub.textContent='没有选到照片，请再点一次按钮';return}
+if(busy367)return;busy367=true;
+sub.textContent='正在处理照片…';fb.disabled=ab.disabled=true;
+try{const work=(async()=>{let src=await readImage(f,1080);let kind=await cgCamKind(f);if(!kind)kind=await cgAskCam();if(kind==='front'&&ls('l_cg_mirror_front')!=='0')src=await cgMirror(src);return src})();
+const src=await Promise.race([work,new Promise((_,rej)=>setTimeout(()=>rej(new Error('timeout367')),25000))]);done(src)}catch(e){busy367=false;fb.disabled=ab.disabled=false;sub.textContent='照片读取失败，请重新拍或从相册选择';toast('照片读取失败，请重试')}
 };
-i.addEventListener('cancel',()=>{sub.textContent='需要拍一张照片才能继续，请再点一次按钮';cleanup()});
+i.addEventListener('cancel',()=>{if(!busy367)sub.textContent='需要一张照片才能继续，拍照或从相册选择都可以';cleanup()});
 i.click();
 };
-fb.onclick=open;
-ov.append(tip,sub,fb);document.body.append(ov);
-/* 若系统允许（无需手势）则直接弹出系统相机；被拦截时点按钮即可 */
-try{open()}catch(e){}
+fb.onclick=()=>open(false);ab.onclick=()=>open(true);
+bk.onclick=()=>{ov.remove();window.__cgLock=0;window.__cgSnooze367=Date.now()+120000};/*367 返回:待处理保留,2分钟后再提醒,不卡死*/
+ov.append(tip,sub,fb,ab,bk);document.body.append(ov);
 }
 
 function cgShow(pend){
@@ -25043,6 +25047,7 @@ card.append(av,mel('div','cg-nm',pend.nm||'查岗'),mel('div','cg-ph',pend.ph),m
 ov.append(card);document.body.append(ov);
 }
 function cgLoop(){
+if(window.__cgSnooze367&&Date.now()<window.__cgSnooze367)return;/*367 返回后暂缓*/
 if(!$('lockScreen').classList.contains('hidden'))return;
 if($('cgModal')||document.querySelector('.cg-cam'))return;
 const pend=J('l_cg_pend',null);
@@ -32409,7 +32414,7 @@ setInterval(function(){settings347();syncSettings347();
 },1200);
 })();
 
-/*L_MAIN_END_20270101-323*/</script>
+/*L_MAIN_END_20270101-324*/</script>
 
 <style id="tap-reliability-css">
 /* 点击可靠性：提示/已退场通知不拦点击；行内子元素不抢点击；去掉双击缩放等待 */
@@ -54297,10 +54302,16 @@ function cg152Camera(pend){
  sub.textContent='点下方按钮，打开系统相机拍照';
  var fb=document.createElement('button');fb.className='cg-fb';fb.type='button';
  fb.textContent='打开相机拍照';
+ var ab=document.createElement('button');ab.className='cg-fb';ab.type='button';
+ ab.textContent='从相册选择';/*367 相册152:不带capture*/
+ var bk=document.createElement('button');bk.className='cg-fb';bk.type='button';
+ bk.textContent='返回';bk.style.cssText='background:transparent;color:#ffffffa8;box-shadow:none';
  var inp=document.createElement('input');
  inp.type='file';inp.accept='image/*';inp.setAttribute('capture','user');
  inp.className='cg152-inp';
- ov.appendChild(tip);ov.appendChild(sub);ov.appendChild(fb);ov.appendChild(inp);
+ var inpA=document.createElement('input');
+ inpA.type='file';inpA.accept='image/*';inpA.className='cg152-inp';
+ ov.appendChild(tip);ov.appendChild(sub);ov.appendChild(fb);ov.appendChild(ab);ov.appendChild(bk);ov.appendChild(inp);ov.appendChild(inpA);
  document.body.appendChild(ov);
  var busy=false,finished=false,openedAt=0;
  function done(src){
@@ -54310,8 +54321,8 @@ function cg152Camera(pend){
  }
  function process(f){
   if(finished||!f)return;
-  busy=true;fb.disabled=true;sub.textContent='正在处理照片…';
-  cg152Read(f).then(function(src){
+  busy=true;fb.disabled=ab.disabled=true;sub.textContent='正在处理照片…';
+  Promise.race([cg152Read(f),new Promise(function(_,rej){setTimeout(function(){rej(new Error('timeout367'))},25000)})]).then(function(src){
    var kindP=(typeof cgCamKind==='function')?cgCamKind(f):Promise.resolve(null);
    return Promise.race([kindP,new Promise(function(r){setTimeout(function(){r(null)},2500)})])
     .then(function(kind){
@@ -54331,8 +54342,8 @@ function cg152Camera(pend){
      return src;
     });
   }).then(done).catch(function(){
-   busy=false;fb.disabled=false;
-   sub.textContent='照片读取失败，请重新拍';
+   busy=false;fb.disabled=ab.disabled=false;
+   sub.textContent='照片读取失败，请重新拍或从相册选择';
    try{if(typeof toast==='function')toast('照片读取失败，请重新拍')}catch(e){}
   });
  }
@@ -54362,17 +54373,19 @@ function cg152Camera(pend){
  }
  document.addEventListener('visibilitychange',onReturn);
  window.addEventListener('focus',onReturn);
- function open(){
+ inpA.addEventListener('change',function(){var f=inpA.files&&inpA.files[0];if(f)process(f);else sub.textContent='没有选到照片，请再点一次按钮'});
+ inpA.addEventListener('cancel',function(){if(!busy)sub.textContent='需要一张照片才能继续，拍照或从相册选择都可以'});
+ function open(album){
   if(busy||finished)return;
   busy=true;openedAt=Date.now();
-  try{inp.value=''}catch(e){}
-  /* busy 只擋重入到相機回來:cancel/change/回前景都會解;8 秒兜底解鎖防卡死 */
+  var el=album?inpA:inp;
+  try{el.value=''}catch(e){}
   setTimeout(function(){if(!finished&&Date.now()-openedAt>=7900)busy=false},8000);
-  inp.click();
+  el.click();
  }
- fb.onclick=open;
- /* 接受查崗的點擊手勢還在,直接開相機;被攔截就點按鈕(同一個 input,不雙開) */
- try{open()}catch(e){busy=false}
+ fb.onclick=function(){open(false)};
+ ab.onclick=function(){open(true)};
+ bk.onclick=function(){try{ov.remove()}catch(e){}window.__cgLock=0;window.__cgSnooze367=Date.now()+120000};
  return ov;
 }
 function installCg152(){
