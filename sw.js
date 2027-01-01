@@ -2,14 +2,14 @@
 /* L · Pocket Companion — Service Worker（离线优先 · 安全更新）
  * 改了 sw.js 本身或想强制所有设备换新缓存时，把 VERSION 加 1 即可。
  * 发版四件套一起 bump：本文件 VERSION、index 的 L_SW_VER、meta l-version＋L_VERSION、index 尾部 L_MAIN_END 标记。 */
-const VERSION='v418';
-const SHELL_VER='20261226-326'; /*230 必須與 index L_VERSION 同步bump:凍在215時快取>=215就永不背景下新殼,自用更新不到*/
+const VERSION='v419';
+const SHELL_VER='20261226-327'; /*230 必須與 index L_VERSION 同步bump:凍在215時快取>=215就永不背景下新殼,自用更新不到*/
 const BAD_SHELLS=['20261226-87'];
 const STUCK_VER='20261226-165' /*218 凍結真卡住版,永不再bump*/; /*188 known-stuck <=165 rescue-nav once; 166+ not force-navigated*/ /* <=138 鎖屏卡住更新套不上,導航救援直拉新殼 */ /* -87 開站即無限遞迴崩潰，絕不再餵給頁面，走救援頁直拉新殼 */ /* 與 index meta l-version 一起 bump；安裝時核對，CDN 還沒同步到新 index 就不把舊外殼裝成新版 */
 const CACHE='l-companion-'+VERSION;          // 程序外壳（随版本更换）
 const RUNTIME='l-companion-runtime';         // 运行时资源（图片、字体等，跨版本保留）
 const PREV199='l-companion-prev199';const ENTERED218='sy-entered218';const KEEP=[CACHE,RUNTIME,PREV199,ENTERED218]; /*218*/ /*199 上一版可用殼備份*/
-const RUNTIME_MAX=150;                       // 运行时缓存最多条数，防止撑爆 iPhone 存储
+const RUNTIME_MAX=60/*365 runtime上限降:150条把配额吃满,聊天写不进*/;                       // 运行时缓存最多条数，防止撑爆 iPhone 存储
 const CORE=['./index.html','./manifest.json','./idle.png','./avatar.png'];
 /* 页面里实际使用的是带 ?v=9 的地址，且表情立绘会随机切换：一并预缓存，首次联网后断网也能完整显示 */
 const MOODS=['idle','happy','cute','shy','smile','worry','okfine','eyes_closed','side','cry'];
@@ -172,7 +172,7 @@ async function handleAsset(event,req,sameOrigin){
 const cached=(await caches.match(req))||(sameOrigin&&/\.png$/i.test(new URL(req.url).pathname)?await caches.match(req,{ignoreSearch:true}):undefined);   // 仅立绘图片可忽略版本参数；sw.js/其他一律精確匹配，避免讀到舊版
 if(cached)return cached; /* 快取優先且不背景重抓：每次開站重抓全部圖標/字體正是鎖屏卡的原因之一；資源帶版本號、隨 SW 版換快取 */
 const fetching=fetch(req,{cache:'no-cache'}).then(async res=>{
-if(res&&(res.status===200||res.type==='opaque')){
+if(res&&(res.status===200/*365 opaque不缓存:Chrome按数MB虚占配额,是存储不足主因之一*/)){
 const name=sameOrigin&&isCore(req.url)?CACHE:RUNTIME;
 try{
 const cache=await caches.open(name);

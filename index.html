@@ -2,7 +2,7 @@
 <html lang="zh-Hans">
 <head>
 <meta charset="utf-8">
-<meta name="l-version" content="20261226-326">
+<meta name="l-version" content="20261226-327">
 <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#7d8087">
@@ -5400,7 +5400,7 @@ window.syTomb300=(function(){var K='l_tomb300';
             return Promise.resolve(store.evictCaches(true)).catch(function () { return 0; })
               .then(function () {
                 pruneMirror();
-                try { if (typeof indexedDB !== 'undefined') indexedDB.deleteDatabase('l_music_audio'); } catch (e) {}
+                try { if (typeof indexedDB !== 'undefined') indexedDB.deleteDatabase('l_music_audio');try{indexedDB.deleteDatabase('l_mc')}catch(e){}/*365 音乐缓存库一起清*/; } catch (e) {}
                 var chain = Promise.resolve();
                 chunk.forEach(function (e) {
                   chain = chain.then(function () {
@@ -5687,7 +5687,7 @@ window.__store253=(function(){
    n+=dels.length;
    return Promise.all(dels.map(function(k){return caches.delete(k).catch(function(){})}));
   }).catch(function(){}))}catch(e){}
-  try{if(window.indexedDB)indexedDB.deleteDatabase('l_music_audio')}catch(e){}
+  try{if(window.indexedDB)indexedDB.deleteDatabase('l_music_audio');try{indexedDB.deleteDatabase('l_mc')}catch(e){}/*365 音乐缓存库一起清*/}catch(e){}
   try{if(window.__syStore&&window.__syStore.evictCaches)
    jobs.push(Promise.resolve(window.__syStore.evictCaches()).catch(function(){return 0}))}catch(e){}
   return Promise.all(jobs).then(function(){return n})}
@@ -5731,6 +5731,19 @@ window.__store253=(function(){
      if(!ok&&window.toast)try{toast('存储空间不足，未能保存')}catch(e){}
      return ok});});
    }})}
+ /*365 开机瘦身:配额满了才清已经晚了(第一次保存就撞墙,记录只剩内存)。
+   闲置时看 estimate,吃紧就先清可再生缓存(旧外壳/runtime/音乐缓存),
+   聊天字卡贴图语音库字体一律不碰;申请持久存储拿更大配额。*/
+ setTimeout(function(){try{
+  if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(function(){});
+  if(!navigator.storage||!navigator.storage.estimate)return;
+  navigator.storage.estimate().then(function(e){
+   var q=e.quota||0,u=e.usage||0;
+   if(!q||(u/q<0.75&&q-u>30*1024*1024))return;
+   Promise.resolve(evict()).catch(function(){return 0})
+    .then(function(){return evictIdb275()}).catch(function(){});
+  }).catch(function(){});
+ }catch(e){}},4000);
  /* 舊貼圖背景壓縮一次:png原圖塞爆配額是主因之一(253 行為保留,key 不改名) */
  var tries=0,iv=setInterval(function(){tries++;
   if(!window.__appReady||!window.LSX){if(tries>40)clearInterval(iv);return}
@@ -6659,7 +6672,7 @@ prefetchPin();
  * 锁屏/密码盘不挡更新（刷新后仍是锁屏，无数据丢失）；只有解锁后正在打字才短暂延后。
  * 发版一起 bump：sw.js VERSION、L_SW_VER、meta l-version＋L_VERSION、L_MAIN_END。 */
 (function(){
-var L_VERSION='20261226-326',L_SW_VER=418;
+var L_VERSION='20261226-327',L_SW_VER=419;
 var checking=false,pendingVer=null,pendingForce=false,updTimer=null,regRef=null,lastCheck=0,reloading=false,composing=false,busySince=0;
 var bootAt=Date.now(),hiddenAt=0,returnUntil=0,userTouched=false,lastTouchAt=0;
 function autoUpd153(){try{return localStorage.getItem('auto_update_pref_v1')!=='0'}catch(e){return true}} /* -153 自動更新開關，預設開 */function markTouchedL(){userTouched=true;lastTouchAt=Date.now()}['pointerdown','touchstart','keydown','wheel','scroll'].forEach(function(ev){document.addEventListener(ev,markTouchedL,{capture:true,passive:true})});function canApplyL(force){try{if(!force){var _ae199=document.activeElement;
@@ -11607,7 +11620,12 @@ else if(a==='photo'||a==='camera'){
 const i=document.createElement('input');i.type='file';i.accept='image/*';
 if(a==='camera')i.setAttribute('capture','environment');
 if(a==='photo')i.accept='image/*,video/*';
-i.onchange=async()=>{const f=i.files[0];if(!f)return;const qr=quoteRef;
+/*365 选图框入DOM:没入DOM的file input在iOS选完不回呼,拍照发图都没反应(pickImg348同修,微信漏了)*/
+i.style.cssText='position:fixed;left:-9999px;top:0;width:1px;height:1px;opacity:0';
+document.body.appendChild(i);
+const done365=()=>setTimeout(()=>{try{i.remove()}catch(e){}},300);
+i.oncancel=done365;
+i.onchange=async()=>{const f=i.files[0];done365();if(!f)return;const qr=quoteRef;
 if(f.type.indexOf('video/')===0){
 if(f.size>150*1024*1024)return toast('视频太大了（上限 150MB）');
 try{const id='v'+uid();toast('正在处理视频…');const poster=await vidPoster(f);await vidPut(id,f);addMsg({m:1,k:'vid',vid:id,poster,q:qr});if(qr&&quoteRef===qr)clearQuote();scheduleReply()}catch(e){toast('视频保存失败')}
@@ -32450,7 +32468,7 @@ setInterval(function(){settings347();syncSettings347();
 },1200);
 })();
 
-/*L_MAIN_END_20270101-326*/</script>
+/*L_MAIN_END_20270101-327*/</script>
 
 <style id="tap-reliability-css">
 /* 点击可靠性：提示/已退场通知不拦点击；行内子元素不抢点击；去掉双击缩放等待 */
