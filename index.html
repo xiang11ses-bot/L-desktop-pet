@@ -2,7 +2,7 @@
 <html lang="zh-Hans">
 <head>
 <meta charset="utf-8">
-<meta name="l-version" content="20261226-314">
+<meta name="l-version" content="20261226-315">
 <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#7d8087">
@@ -6615,7 +6615,7 @@ prefetchPin();
  * 锁屏/密码盘不挡更新（刷新后仍是锁屏，无数据丢失）；只有解锁后正在打字才短暂延后。
  * 发版一起 bump：sw.js VERSION、L_SW_VER、meta l-version＋L_VERSION、L_MAIN_END。 */
 (function(){
-var L_VERSION='20261226-314',L_SW_VER=406;
+var L_VERSION='20261226-315',L_SW_VER=407;
 var checking=false,pendingVer=null,pendingForce=false,updTimer=null,regRef=null,lastCheck=0,reloading=false,composing=false,busySince=0;
 var bootAt=Date.now(),hiddenAt=0,returnUntil=0,userTouched=false,lastTouchAt=0;
 function autoUpd153(){try{return localStorage.getItem('auto_update_pref_v1')!=='0'}catch(e){return true}} /* -153 自動更新開關，預設開 */function markTouchedL(){userTouched=true;lastTouchAt=Date.now()}['pointerdown','touchstart','keydown','wheel','scroll'].forEach(function(ev){document.addEventListener(ev,markTouchedL,{capture:true,passive:true})});function canApplyL(force){try{if(!force){var _ae199=document.activeElement;
@@ -9205,7 +9205,8 @@ function freeLoad(){
   __free={standee:saved.standee===0?0:1,v12:1,ts:saved.ts||0,pages:saved.pages.map(pg=>Array.isArray(pg)?pg.filter(it=>it&&typeof it.k==='string'&&!WG_REMOVED.includes(wgBaseKey(it.k))&&!__seen76.has(it.k)&&(__seen76.add(it.k),true)).map(it=>{const[w,h]=freeSize(it.k);return{k:it.k,x:Math.max(0,Math.min(4-w,it.x|0)),y:Math.max(0,Math.min(20,it.y|0)),w,h}}):[])};
   const seen=new Set();__free.pages.forEach(pg=>pg.forEach(it=>seen.add(it.k)));
   let added=false;
-  Object.keys(APPS).forEach(id=>{if(!seen.has('app:'+id)&&(!id.startsWith('na')||id==='nastore'||(window.__na98HostInstalled&&window.__na98HostInstalled(id)))){freeInsert(1,{k:'app:'+id,x:0,y:99,w:1,h:1});added=true}});
+  let __un353=[];try{__un353=JSON.parse(ls('l_uninstalled_apps')||'[]')||[]}catch(e){} /*353 已卸载不补回*/
+  Object.keys(APPS).forEach(id=>{if(!seen.has('app:'+id)&&id!=='cnm'&&(id==='settings'||id==='nastore'||__un353.indexOf(id)<0)&&(!id.startsWith('na')||id==='nastore'||(window.__na98HostInstalled&&window.__na98HostInstalled(id)))){freeInsert(1,{k:'app:'+id,x:0,y:99,w:1,h:1});added=true}});
   ['home:date','home:status'].forEach((k,i)=>{if(!seen.has(k)){freeInsert(0,{k,x:i*2,y:0,w:2,h:1});added=true}});
   /* -76 布局只認用戶拖放: 載入/更新/雲同步只在記憶體補缺與去重, 不寫存檔、不搬任何既有圖標 */
  }else{const __bak158=ls('l_free_layout_bak_v1');const __raw188=ls(FREE_KEY);__free=freeDefault();deoverlapLayout();normalizeOverflow();if(!__raw188&&!__bak158){freePersist()}else{try{if(__raw188&&!ls('l_free_layout_corrupt_v1'))lsSet('l_free_layout_corrupt_v1',__raw188)}catch(e){}}if(__bak158){try{lsSet('l_free_layout_bak_v1',__bak158)}catch(e){}}}
@@ -9422,6 +9423,7 @@ const sorted=[...items].sort((a,b)=>a.y-b.y||a.x-b.x);
 sorted.forEach(it=>{try{
  if(it.k.startsWith('app:')){
   const id=it.k.slice(4);if(!APPS[id])return;
+  if(id!=='settings'&&id!=='nastore'){try{const __un353=JSON.parse(ls('l_uninstalled_apps')||'[]')||[];if(__un353.indexOf(id)>=0)return}catch(e){}} /*353 已卸载不渲染*/
   const b=document.createElement('button');
   b.className='app-icon';b.dataset.app=id;b.dataset.free=it.k;
   const g=document.createElement('span');g.className='glyph';g.innerHTML=insIcon(APP_ICON[id]||'sticker');
@@ -32372,7 +32374,7 @@ setInterval(function(){settings347();syncSettings347();
 },1200);
 })();
 
-/*L_MAIN_END_20270101-314*/</script>
+/*L_MAIN_END_20270101-315*/</script>
 
 <style id="tap-reliability-css">
 /* 点击可靠性：提示/已退场通知不拦点击；行内子元素不抢点击；去掉双击缩放等待 */
@@ -32871,7 +32873,7 @@ window.__na189={pin:pin,shouldPin:shouldPin,track:track,markSent:markSent,
 <script type="text/plain" data-sy216="naHostAdapter" id="naHostAdapter">
 (function(){window.DEF_AV=window.DEF_AV||'./avatar.png?v=9';/*278 尾部腳本先於mainApp跑,naModule初始化時DEF_AV還不存在就炸、NA沒建起來新APP圖標全點不進去;提前給值,mainApp自己的const不受影響*/
 var NA_APPS=[['nadouyin','仿抖音','douyin'],['naxhs','仿小红书','xhs'],['naloc','地点','loc'],['nawx','天气','wx'],['nacheck','双向查岗','check'],['naemo','情绪条','emo'],['nacook','一起下厨','cook'],['namix','一起调色','mix'],['naalbum','相簿','album'],['nafood','外卖','food'],['nastore','App Store','store']];
-var NA_STORE2HOST={douyin:'nadouyin',xhs:'naxhs',loc:'naloc',wx:'nawx',check:'nacheck',emo:'naemo',cook:'nacook',mix:'namix',album:'naalbum',food:'nafood',storeapp:'nastore',chat:'wechat',wechat:'wechat',ig:'instagram',tarot:'tarot',cinema:'cinema',netease:'music',calendar:'period',insync:'tongpin',letter:'letter',settings:'settings'};
+var NA_STORE2HOST=window.NA_STORE2HOST={douyin:'nadouyin',xhs:'naxhs',na_xhs:'naxhs',loc:'naloc',wx:'nawx',check:'nacheck',emo:'naemo',cook:'nacook',mix:'namix',album:'naalbum',food:'nafood',storeapp:'nastore',chat:'chuanxun',wechat:'wechat',ig:'instagram',tarot:'tarot',cinema:'cinema',netease:'music',calendar:'period',insync:'tongpin',letter:'letter',settings:'settings',imessage:'imessage',call:'call',pet:'pet',survey:'survey',icity:'icity',weibo:'weibo',phone:'phone',moru:'moru',notes:'notes',threads:'threads',huohua:'huohua',zhenyu:'zhenyu',yugui:'yugui'};
 function naUninstalled(){try{return JSON.parse((typeof ls==='function'?ls('l_uninstalled_apps'):localStorage.getItem('l_uninstalled_apps'))||'[]')}catch(e){return[]}}
 function naSetUninstalled(a){try{if(typeof lsSet==='function')lsSet('l_uninstalled_apps',JSON.stringify(a));else localStorage.setItem('l_uninstalled_apps',JSON.stringify(a))}catch(e){}}
 window.NA_HOST={
@@ -34833,6 +34835,19 @@ function na_appIcon(id){
   +'<path d="M38.5 35.5a11 11 0 0 1 11 10.9c0 1.6-.3 3.2-1 4.6l1.1 4.7-4.8-2.4a11 11 0 0 1-6.3 1.6c-2 0-3.9-.4-5.6-1.2" '+S+'/>',
  ig:'<rect x="13.5" y="13.5" width="37" height="37" rx="11" '+W+'/>'
   +'<circle cx="32" cy="32" r="8.6" '+S+'/><circle cx="44.5" cy="19.5" r="2.1" '+F+'/>',
+ imessage:'<path d="M14 16h36a6 6 0 0 1 6 6v20a6 6 0 0 1-6 6H28l-12 9v-9h-2a6 6 0 0 1-6-6V22a6 6 0 0 1 6-6Z" '+W+'/>',
+ call:'<path d="M20 12h9l3 12-6 5a34 34 0 0 0 13 13l5-6 12 3v9a4 4 0 0 1-4 4A44 44 0 0 1 16 16a4 4 0 0 1 4-4Z" '+W+'/>',
+ pet:''+heart(32,20,1.7)+'',
+ survey:'<rect x="16" y="12" width="32" height="42" rx="4" '+W+'/><path d="M23 24h18M23 33h18M23 42h11" '+S+'/>',
+ icity:'<path d="M32 54S16 38 16 26a16 16 0 0 1 32 0c0 12-16 28-16 28Z" '+W+'/><circle cx="32" cy="26" r="6" '+S+'/>',
+ weibo:'<ellipse cx="32" cy="32" rx="19" ry="13" '+W+'/><circle cx="32" cy="32" r="6" '+S+'/><path d="M44 14a10 10 0 0 1 8 8M48 10a15 15 0 0 1 10 12" '+S+'/>',
+ phone:'<rect x="20" y="10" width="24" height="44" rx="5" '+W+'/><path d="M28 47h8" '+S+'/>',
+ moru:'<circle cx="32" cy="30" r="17" '+W+'/><circle cx="25" cy="24" r="4" '+F+' opacity=".7"/><path d="M24 50q8 5 16 0" '+S+'/>',
+ notes:'<rect x="16" y="12" width="32" height="42" rx="4" '+W+'/><path d="M23 22h18M23 31h18M23 40h12" '+S+'/>',
+ threads:'<circle cx="32" cy="32" r="18" '+S+'/><path d="M40 26a8 8 0 1 0 2 10c4-1 6-4 6-8" '+S+'/>',
+ huohua:'<path d="M32 54c-9-7-14-14-14-23 0-7 5-11 9-14 1 5 3 8 5 10 2-6 6-11 12-14 0 8 4 11 4 18 0 9-6 16-16 23Z" '+W+'/>',
+ zhenyu:'<path d="M44 40A19 19 0 1 1 24 14a15 15 0 0 0 20 26Z" '+W+'/>',
+ yugui:'<rect x="13" y="14" width="38" height="40" rx="3" '+W+'/><path d="M13 27h38M13 41h38M24 14v40M40 14v40" '+S+'/>',
  desktop:'<rect x="13" y="13" width="16.5" height="16.5" rx="4.5" '+W+'/>'
   +'<rect x="34.5" y="13" width="16.5" height="16.5" rx="4.5" '+W+'/>'
   +'<rect x="13" y="34.5" width="16.5" height="16.5" rx="4.5" '+W+'/>'
@@ -39115,6 +39130,45 @@ var na_STORE_APPS=[
  {id:'ig',na_data:'私讯记录 864 条 · 限动回复 23 次',na_name:'仿 IG',na_intro:'IG 样子的私讯和限动',na_bg:'linear-gradient(145deg,#e0a9bc,#b5658f)',na_chatApp:true,na_installed:true,na_view:null,
   na_shots:['私讯','限动','他的主页'],na_feat:'照 IG 版式的私讯。卸载后私讯记录保留，他的主动消息不会往已卸载的软件发。',
   na_full:['私讯和限动回复记录保留','卸载期间主动消息不往这里发','装回来原样还在']},
+ {id:'imessage',na_data:'记录、设置、进度都会保留',na_name:'iMessage',na_intro:'iMessage 样子的聊天',na_bg:'linear-gradient(145deg,#7ec98a,#3da35d)',na_chatApp:true,na_installed:true,na_view:null,
+  na_shots:["蓝色气泡", "已读回执", "贴图和语音"],na_feat:'照 iMessage 版式的聊天。卸载后聊天记录保留，他的主动消息不会往已卸载的软件发。',
+  na_full:["聊天记录保留", "卸载期间主动消息不往这里发", "装回来记录原样还在"]},
+ {id:'call',na_data:'记录、设置、进度都会保留',na_name:'通话',na_intro:'和他语音、视频通话',na_bg:'linear-gradient(145deg,#9db8c9,#64809a)',na_installed:true,na_view:null,
+  na_shots:["语音通话", "视频通话", "通话记录"],na_feat:'原本的通话界面。卸载只是图标消失，通话记录保留。',
+  na_full:["通话记录保留", "装回来原样还在"]},
+ {id:'pet',na_data:'记录、设置、进度都会保留',na_name:'陪伴',na_intro:'立绘陪伴空间',na_bg:'linear-gradient(145deg,#e8c9d8,#c98ba0)',na_installed:true,na_view:null,
+  na_shots:["立绘", "陪伴互动", "他的状态"],na_feat:'他的立绘陪伴空间。卸载只是图标消失，设置保留。',
+  na_full:["陪伴设置保留", "装回来原样还在"]},
+ {id:'survey',na_data:'记录、设置、进度都会保留',na_name:'问卷',na_intro:'问卷卡，你问他答',na_bg:'linear-gradient(145deg,#c9d8b0,#8aa56a)',na_installed:true,na_view:null,
+  na_shots:["问卷卡", "他的回答", "记录"],na_feat:'问卷卡片。卸载只是图标消失，问卷记录保留。',
+  na_full:["问卷和回答保留", "装回来原样还在"]},
+ {id:'icity',na_data:'记录、设置、进度都会保留',na_name:'iCity',na_intro:'城市生活，他在里面活动',na_bg:'linear-gradient(145deg,#a9c3d8,#6d8aa5)',na_installed:true,na_view:null,
+  na_shots:["城市", "他的动态", "互动"],na_feat:'城市生活空间。卸载只是图标消失，记录保留。',
+  na_full:["记录保留", "装回来原样还在"]},
+ {id:'weibo',na_data:'记录、设置、进度都会保留',na_name:'微博',na_intro:'微博私信和动态',na_bg:'linear-gradient(145deg,#e8b7a5,#cf8a72)',na_chatApp:true,na_installed:true,na_view:null,
+  na_shots:["私信", "他的动态", "评论"],na_feat:'微博样子的私信和动态。卸载后记录保留，他的主动消息不会往已卸载的软件发。',
+  na_full:["私信记录保留", "卸载期间主动消息不往这里发", "装回来原样还在"]},
+ {id:'phone',na_data:'记录、设置、进度都会保留',na_name:'他的手机',na_intro:'看他的手机里有什么',na_bg:'linear-gradient(145deg,#b8b8c9,#7d7d9b)',na_installed:true,na_view:null,
+  na_shots:["他的手机", "相册", "备忘"],na_feat:'他的手机空间。卸载只是图标消失，内容保留。',
+  na_full:["内容保留", "装回来原样还在"]},
+ {id:'moru',na_data:'记录、设置、进度都会保留',na_name:'moru',na_intro:'moru 样子的聊天',na_bg:'linear-gradient(145deg,#c9e4e0,#7fb5ad)',na_chatApp:true,na_installed:true,na_view:null,
+  na_shots:["玻璃气泡", "贴图", "语音"],na_feat:'照 moru 版式的聊天。卸载后聊天记录保留，他的主动消息不会往已卸载的软件发。',
+  na_full:["聊天记录保留", "卸载期间主动消息不往这里发", "装回来原样还在"]},
+ {id:'notes',na_data:'记录、设置、进度都会保留',na_name:'备忘录',na_intro:'记事，他也能写',na_bg:'linear-gradient(145deg,#f0e0b8,#d8b96a)',na_installed:true,na_view:null,
+  na_shots:["备忘录", "他的留言", "分类"],na_feat:'备忘录。卸载只是图标消失，记事保留。',
+  na_full:["记事保留", "装回来原样还在"]},
+ {id:'threads',na_data:'记录、设置、进度都会保留',na_name:'Threads',na_intro:'Threads 样子的串文聊天',na_bg:'linear-gradient(145deg,#4a4a52,#22222a)',na_chatApp:true,na_installed:true,na_view:null,
+  na_shots:["串文", "回复", "他的主页"],na_feat:'照 Threads 版式的串文聊天。卸载后记录保留，他的主动消息不会往已卸载的软件发。',
+  na_full:["串文记录保留", "卸载期间主动消息不往这里发", "装回来原样还在"]},
+ {id:'huohua',na_data:'记录、设置、进度都会保留',na_name:'情侣火花',na_intro:'火花天数和纪念',na_bg:'linear-gradient(145deg,#f0b8a0,#e07a4a)',na_installed:true,na_view:null,
+  na_shots:["火花天数", "纪念日", "里程碑"],na_feat:'续火花的纪念空间。卸载只是图标消失，火花天数照聊天记录算，不清零。',
+  na_full:["火花天数保留", "装回来原样还在"]},
+ {id:'zhenyu',na_data:'记录、设置、进度都会保留',na_name:'枕语',na_intro:'方气泡聊天，奇思妙想',na_bg:'linear-gradient(145deg,#e8e0d0,#c9b898)',na_chatApp:true,na_installed:true,na_view:null,
+  na_shots:["方气泡", "引用", "壁纸"],na_feat:'枕语聊天。卸载后聊天记录和壁纸保留，他的主动消息不会往已卸载的软件发。',
+  na_full:["聊天和壁纸保留", "卸载期间主动消息不往这里发", "装回来原样还在"]},
+ {id:'yugui',na_data:'记录、设置、进度都会保留',na_name:'屿柜',na_intro:'谷子展示柜',na_bg:'linear-gradient(145deg,#d8d8e0,#a0a0b5)',na_installed:true,na_view:null,
+  na_shots:["展示柜", "分类", "拍照上传"],na_feat:'谷子展示柜。卸载只是图标消失，收藏保留。',
+  na_full:["收藏保留", "装回来原样还在"]},
  {id:'desktop',na_data:'桌面排版和图标位置都在',na_name:'桌面',na_intro:'图标和组件排在这里',na_bg:'linear-gradient(145deg,#b8c9b0,#7d9b72)',na_core:true,na_installed:true,na_view:null,
   na_shots:['桌面','组件','换壁纸'],na_feat:'所有 APP 的图标和组件都排在桌面。桌面是核心，不能卸载；长按进编辑模式看已卸载列表。',
   na_full:['图标位置自己排，卸载的 APP 图标消失','组件和壁纸设置保留','桌面是核心，不可卸载']},
@@ -39192,7 +39246,7 @@ function na_confirmUninstall(i){var a=na_STORE_APPS[i];na_closeStoreConfirm();
  na_renderStore();if(sc)sc.scrollTop=top;
  if(na_storeDetailIdx===i)na_renderStoreDetail(i);
  na_toast('storeToast',a.na_name+' 已卸载，图标消失，资料保留')}
-function na_storeCoreOpen(na_name){na_toast('storeToast',na_name+' 在主站里打开，这里是商城预览')}
+function na_storeCoreOpen(na_name){/*353 真打开对应应用,不再假预览*/var a=na_STORE_APPS.filter(function(x){return x.na_name===na_name})[0];var h=a&&window.NA_STORE2HOST?NA_STORE2HOST[a.id]:null;try{var r=document.querySelector('.na-root');if(r)r.style.display='none'}catch(e){}try{if(h&&typeof APPS!=='undefined'&&APPS[h]&&APPS[h].open&&typeof setScreen==='function'){setScreen(APPS[h].open);return}}catch(e){}try{if(typeof setScreen==='function')setScreen('homeScreen')}catch(e){}}
 function na_openStoreDetail(i){na_storeDetailIdx=i;na_renderStoreDetail(i);
  document.getElementById('storeDetail').classList.add('on')}
 function na_closeStoreDetail(){na_storeDetailIdx=-1;
@@ -40836,7 +40890,7 @@ if(window.NA_HOST&&NA_HOST.setInstalled){
    全部 APP 被判已安装，桌面恢复又把图标全插进去，布局跟着变。
    改明确安装清单 l_installed_apps_v2，只有商城点获取才写入。 */
 var NEWAPPS=[['douyin','nadouyin'],['na_xhs','naxhs'],['loc','naloc'],['wx','nawx'],['check','nacheck'],['emo','naemo'],['cook','nacook'],['mix','namix'],['album','naalbum'],['food','nafood'],['storeapp','nastore']];
-var OLDAPPS=[['chat','wechat'],['wechat','wechat'],['ig','instagram'],['tarot','tarot'],['cinema','cinema'],['netease','music'],['calendar','period'],['insync','tongpin'],['letter','letter'],['settings','settings'],['desktop','desktop']];
+var OLDAPPS=[['chat','chuanxun'],['wechat','wechat'],['ig','instagram'],['tarot','tarot'],['cinema','cinema'],['netease','music'],['calendar','period'],['insync','tongpin'],['letter','letter'],['settings','settings'],['desktop','desktop'],['imessage','imessage'],['call','call'],['pet','pet'],['survey','survey'],['icity','icity'],['weibo','weibo'],['phone','phone'],['moru','moru'],['notes','notes'],['threads','threads'],['huohua','huohua'],['zhenyu','zhenyu'],['yugui','yugui']]; /*353 全部桌面应用进商店,核心外全可卸载*/
 var ALL=NEWAPPS.concat(OLDAPPS);
 var CORE={settings:1,desktop:1,storeapp:1};
 function lsGet(k){try{var v=(window.LSX&&LSX.getItem(k));if(v!=null)return v}catch(e){}try{return localStorage.getItem(k)}catch(e){return null}}
@@ -40877,6 +40931,18 @@ if(!rec||!Array.isArray(rec.ids)){
  rec={v:2,ids:ids};
  lsSet('l_installed_apps_v2',JSON.stringify(rec));
 }
+/*353 一次性迁移:新进商店的应用默认已安装,不误判未安装删桌面图标*/
+try{if(!lsGet('l_store353_v2')){
+ var __un353=readJson('l_uninstalled_apps',[]);if(!Array.isArray(__un353))__un353=[];
+ var __ids353=installedSet().slice();
+ ALL.forEach(function(p){
+  if(__ids353.indexOf(p[0])>=0)return;
+  if(p[0]==='chat'&&__un353.indexOf('wechat')>=0)return;
+  if(__un353.indexOf(p[1])<0)__ids353.push(p[0]);
+ });
+ rec={v:2,ids:__ids353};lsSet('l_installed_apps_v2',JSON.stringify(rec));
+ lsSet('l_store353_v2','1');
+}}catch(e){}
 function installedSet(){var r=readJson('l_installed_apps_v2',rec);return (r&&r.ids)||rec.ids}
 function saveSet(ids){rec={v:2,ids:ids};lsSet('l_installed_apps_v2',JSON.stringify(rec));syncUninstalled();syncStore()}
 function isInstalled(sid){return !!CORE[sid]||installedSet().indexOf(sid)>=0}
@@ -40899,14 +40965,14 @@ function fixDesktop(){
   fl.pages.forEach(function(pg,i){
    var before=pg.length;
    fl.pages[i]=pg.filter(function(it){
-    var p=NEWAPPS.filter(function(x){return it.k==='app:'+x[1]})[0];
+    var p=ALL.filter(function(x){return it.k==='app:'+x[1]})[0]; /*353 全部应用对账*/
     return !p||isInstalled(p[0]);
    });
    if(fl.pages[i].length!==before)changed=true;
   });
   fl.pages.forEach(function(pg){pg.forEach(function(it){seen[it.k]=1})});
-  NEWAPPS.forEach(function(p){
-   if(isInstalled(p[0])&&!seen['app:'+p[1]]&&typeof freeInsert==='function'){
+  ALL.forEach(function(p){
+   if(p[1]!=='desktop'&&isInstalled(p[0])&&!seen['app:'+p[1]]&&typeof freeInsert==='function'){
     freeInsert(1,{k:'app:'+p[1],x:0,y:99,w:1,h:1});changed=true;
    }
   });
@@ -41303,7 +41369,7 @@ setInterval(function(){var r=document.querySelector('.na-root');if(r&&r.style.di
    -98：唯一權威 l_installed_apps_v3；全裝=污染，只認使用證據自動收回；
    開機後持續對帳 90 秒，恢復迴圈插多少收多少；只有商城點獲取才寫入。 */
 var NEWAPPS=[['douyin','nadouyin'],['na_xhs','naxhs'],['loc','naloc'],['wx','nawx'],['check','nacheck'],['emo','naemo'],['cook','nacook'],['mix','namix'],['album','naalbum'],['food','nafood'],['storeapp','nastore']];
-var OLDAPPS=[['chat','wechat'],['wechat','wechat'],['ig','instagram'],['tarot','tarot'],['cinema','cinema'],['netease','music'],['calendar','period'],['insync','tongpin'],['letter','letter'],['settings','settings'],['desktop','desktop']];
+var OLDAPPS=[['chat','chuanxun'],['wechat','wechat'],['ig','instagram'],['tarot','tarot'],['cinema','cinema'],['netease','music'],['calendar','period'],['insync','tongpin'],['letter','letter'],['settings','settings'],['desktop','desktop'],['imessage','imessage'],['call','call'],['pet','pet'],['survey','survey'],['icity','icity'],['weibo','weibo'],['phone','phone'],['moru','moru'],['notes','notes'],['threads','threads'],['huohua','huohua'],['zhenyu','zhenyu'],['yugui','yugui']]; /*353 全部桌面应用进商店,核心外全可卸载*/
 var ALL=NEWAPPS.concat(OLDAPPS);
 var CORE={settings:1,desktop:1,storeapp:1};
 function lsGet(k){try{var v=(window.LSX&&LSX.getItem(k));if(v!=null)return v}catch(e){}try{return localStorage.getItem(k)}catch(e){return null}}
@@ -41349,6 +41415,19 @@ if(!rec||!Array.isArray(rec.ids)){
  var cleaned=cleanIds(rec.ids,rec.dl);
  if(cleaned.length!==rec.ids.length){rec={v:3,ids:cleaned,dl:rec.dl||{}};lsSet('l_installed_apps_v3',JSON.stringify(rec))}
 }
+/*353 一次性迁移 v3:同 v2,新目录项默认已安装*/
+try{if(!lsGet('l_store353_v3')){
+ var __un353=readJson('l_uninstalled_apps',[]);if(!Array.isArray(__un353))__un353=[];
+ var __ids353=(rec&&Array.isArray(rec.ids)?rec.ids:[]).slice();
+ ALL.forEach(function(p){
+  if(__ids353.indexOf(p[0])>=0)return;
+  if(p[0]==='chat'&&__un353.indexOf('wechat')>=0)return;
+  if(__un353.indexOf(p[1])<0)__ids353.push(p[0]);
+ });
+ rec={v:3,ids:cleanIds(__ids353,rec.dl||{}),dl:rec.dl||{}};
+ lsSet('l_installed_apps_v3',JSON.stringify(rec));
+ lsSet('l_store353_v3','1');
+}}catch(e){}
 var _isRaw=null,_isIds=null;
 function installedSet(){
  var raw=lsGet('l_installed_apps_v3');
@@ -41384,19 +41463,20 @@ function reconcile(force){
   if((typeof editing!=='undefined'&&editing)||(typeof drag!=='undefined'&&drag))return; /* -76 編輯/拖動中對帳不插不刪不重渲染, 結束後再對 */
   if(!force&&_recSig!==null&&_recSigNow()===_recSig)return;
   persistAll();
+   try{var __un353d=readJson('l_uninstalled_apps',[])||[];document.querySelectorAll('.dock [data-app]').forEach(function(b){b.style.display=__un353d.indexOf(b.getAttribute('data-app'))>=0?'none':''})}catch(e){} /*353 dock随卸载隐藏*/
   if(typeof freeLoad==='function'){
    var fl=freeLoad(),changed=false,seen={};
    fl.pages.forEach(function(pg,i){
     var before=pg.length;
     fl.pages[i]=pg.filter(function(it){
-     var p=NEWAPPS.filter(function(x){return it.k==='app:'+x[1]})[0];
+     var p=ALL.filter(function(x){return it.k==='app:'+x[1]})[0]; /*353 全部应用对账*/
      return !p||isInstalled(p[0]);
     });
     if(fl.pages[i].length!==before)changed=true;
    });
    fl.pages.forEach(function(pg){pg.forEach(function(it){seen[it.k]=1})});
-   NEWAPPS.forEach(function(p){
-    if(isInstalled(p[0])&&!seen['app:'+p[1]]&&typeof freeInsert==='function'){
+   ALL.forEach(function(p){
+    if(p[1]!=='desktop'&&isInstalled(p[0])&&!seen['app:'+p[1]]&&typeof freeInsert==='function'){
      freeInsert(1,{k:'app:'+p[1],x:0,y:99,w:1,h:1});changed=true;
     }
    });
@@ -45728,7 +45808,8 @@ function pickApp(cid){
    var apps=proactiveAppsFor(cid);if(!apps.length)return'';
    var last=null;try{last=ls('l_proactive_app_'+cid)}catch(e){}
    app=apps[(apps.indexOf(last)+1)%apps.length];
-  }else if(typeof defaultChat==='function'){app=defaultChat()||'wx'}
+  }else if(typeof defaultChat==='function'){app=defaultChat()||'wx';
+   try{var __un353=JSON.parse(ls('l_uninstalled_apps')||'[]')||[];var __hm353={wx:'wechat',im:'imessage',moru:'moru',ig:'instagram',wb:'weibo'};if(__un353.indexOf(__hm353[app]||app)>=0){var __alt353=['wx','im','moru','ig','wb'].filter(function(a){return __un353.indexOf(__hm353[a])<0});app=__alt353.length?__alt353[0]:''}}catch(e){}} /*353 卸载期间不往该软件发主动*/
  }catch(e){}
  ST.app[cid]=app;return app}
 function sendOne(cid,app,text,ts){
@@ -54448,8 +54529,10 @@ function measure(){
  if(iw)lastW=iw;
  var vvb=vv?Math.round((vv.offsetTop||0)+vv.height):0;
  var cand=Math.max(ih,ch,vvb);
+ /*353 键盘已收(vv 残留矮值)不判键盘开着,否则输入栏下留键盘高空白*/
+ var kbClosed353=false;try{if(ed&&window.__na156&&__na156.kbClosed353)kbClosed353=__na156.kbClosed353(ed)}catch(e){}
  /* 鍵盤疑似開著時不學矮值:有聚焦且 vv 明顯比候選全高矮 */
- var kbGuess=!!(ed&&vv&&cand&&(cand-vv.height)>Math.max(140,cand*0.18)); /*283 工具栏≠键盘*/
+ var kbGuess=!!(ed&&!kbClosed353&&vv&&cand&&(cand-vv.height)>Math.max(140,cand*0.18)); /*283 工具栏≠键盘*/
  if(!kbGuess){
   var pr=probeH();
   /*177 100dvh探針/記憶全高不得超過真可視底邊,否則.phone比螢幕高,輸入欄被切*/
@@ -54458,8 +54541,8 @@ function measure(){
   if(maxFull>cand+8)maxFull=cand;
  }
  var full=kbGuess?Math.max(cand,maxFull):cand;
- var kbTop156=0;try{if(ed&&window.__na156)kbTop156=window.__na156.kbTop(ed,full,vv)||0}catch(e){}
- var kb=!!(ed&&full&&((vv&&(full-vv.height)>Math.max(140,full*0.18))||kbTop156)); /*283*/ /*259 offsetTop不當鍵盤*/
+ var kbTop156=0;try{if(ed&&!kbClosed353&&window.__na156)kbTop156=window.__na156.kbTop(ed,full,vv)||0}catch(e){}
+ var kb=!!(ed&&!kbClosed353&&full&&((vv&&(full-vv.height)>Math.max(140,full*0.18))||kbTop156)); /*283*/ /*259 offsetTop不當鍵盤*/
  var target;
  if(kb&&overlayCtx(ed))target=full;
  else if(kb){target=vvb||full;if(kbTop156&&kbTop156<target)target=kbTop156}
@@ -54591,7 +54674,9 @@ function kbTop(ed,full,vv){
   if(!ed||overlayCtx(ed))return 0;
   /* virtualKeyboard 幾何(Chrome 安卓覆蓋式鍵盤的正式訊號) */
   var vk=navigator.virtualKeyboard;
-  if(vk&&vk.boundingRect&&vk.boundingRect.height>80)return Math.max(0,full-Math.round(vk.boundingRect.height));
+  if(vk&&vk.boundingRect&&vk.boundingRect.height>80){
+   if(focusInfo&&focusInfo.el===ed)focusInfo.vkSeen353=true;
+   return Math.max(0,full-Math.round(vk.boundingRect.height));}
   /* innerHeight 自聚焦後明顯縮小(adjustResize 但 vv 沒跟著縮的 WebView) */
   var ih=window.innerHeight||0;
   if(focusInfo&&focusInfo.el===ed&&focusInfo.ih0&&ih&&focusInfo.ih0-ih>80)return ih;
@@ -54610,7 +54695,8 @@ document.addEventListener('focusin',function(e){
  var ed=editableOf(e.target);if(!ed)return;
  var vv=window.visualViewport;
  focusInfo={el:ed,t0:Date.now(),ih0:window.innerHeight||0,
-  vvH0:vv?vv.height:0,overlay:false,shrinkSeen:false};
+  vvH0:vv?vv.height:0,overlay:false,shrinkSeen:false,
+  ihShrink353:false,vkSeen353:false,closed353:false};
  [450,900].forEach(function(t){setTimeout(function(){
   if(!focusInfo||focusInfo.el!==ed||document.activeElement!==ed)return;
   if(overlayCtx(ed)||focusInfo.overlay||focusInfo.shrinkSeen)return;
@@ -54635,7 +54721,25 @@ document.addEventListener('focusout',function(e){
   if(wasOverlay)setTimeout(enforce155,30);
  }
 },true);
+function kbClosed353(ed){
+ /*353 键盘已收判定:vv 残留矮值时 155 不能再判键盘开着留空白。
+   信号任一:virtualKeyboard 几何曾>80 现归零;innerHeight 聚焦后先缩>80
+   现还原到聚焦前;点到 vv 底边以下(键盘开着物理上点不到)。*/
+ try{
+  if(!ed||!focusInfo||focusInfo.el!==ed)return false;
+  if(focusInfo.closed353)return true;
+  var vk=navigator.virtualKeyboard;
+  if(focusInfo.vkSeen353&&vk&&vk.boundingRect&&vk.boundingRect.height<=80)return true;
+  var ih=window.innerHeight||0;
+  if(focusInfo.ihShrink353&&focusInfo.ih0&&ih>=focusInfo.ih0-40)return true;
+ }catch(e){}
+ return false;
+}
 function onViewportChange(){
+ if(focusInfo){
+  var ih353=window.innerHeight||0;
+  if(focusInfo.ih0&&ih353&&focusInfo.ih0-ih353>80)focusInfo.ihShrink353=true;
+ }
  if(focusInfo&&focusInfo.overlay){
   var vv=window.visualViewport,ih=window.innerHeight||0;
   /* 真縮小訊號出現:覆蓋判定退場,交給 155 的 vv 路徑 */
@@ -54651,10 +54755,27 @@ if(navigator.virtualKeyboard&&navigator.virtualKeyboard.addEventListener)
  navigator.virtualKeyboard.addEventListener('geometrychange',enforce155);
 /* 覆蓋模式下點到鍵盤估算區以下(鍵盤若還開著點不到頁面;點得到=鍵盤已收) → 還原全高 */
 document.addEventListener('pointerdown',function(e){
- if(!focusInfo||!focusInfo.overlay)return;
- if(editableOf(e.target))return;
+ if(!focusInfo)return;
+ var ed353=editableOf(e.target);
+ if(ed353){
+  /*353 点回输入框重开键盘:清已收标记并重记基准,贴键盘顶照常*/
+  if(focusInfo.el===ed353&&focusInfo.closed353){
+   var vv353=window.visualViewport;
+   focusInfo.closed353=false;focusInfo.ihShrink353=false;focusInfo.vkSeen353=false;
+   focusInfo.ih0=window.innerHeight||0;focusInfo.vvH0=vv353?vv353.height:0;
+  }
+  return;
+ }
  var full=Math.max(window.innerHeight||0,document.documentElement.clientHeight||0);
- if(e.clientY>full-estKbH(full)+10){focusInfo.overlay=false;setTimeout(enforce155,30)}
+ if(focusInfo.overlay&&e.clientY>full-estKbH(full)+10){focusInfo.overlay=false;setTimeout(enforce155,30);return}
+ /*353 点到 vv 底边以下空白=键盘已收(开着点不到),回全高不留空白*/
+ var vv353b=window.visualViewport;
+ if(vv353b&&document.activeElement===focusInfo.el){
+  var vvb353=Math.round((vv353b.offsetTop||0)+vv353b.height);
+  if(full-vvb353>Math.max(140,full*0.18)&&e.clientY>vvb353+10){
+   focusInfo.closed353=true;setTimeout(enforce155,30);
+  }
+ }
 },true);
 
 /* ---------- 使用者捲動全程讓路 ---------- */
@@ -54857,7 +54978,7 @@ window.__na156={kbTop:kbTop,userScrolling:userScrolling,unlock:unlock156,
  syncMirror:syncMirror,refreshTrueHash:refreshTrueHash,retryEnter:retryEnter,
  watchdog:watchdog,readMirror:readMirror,
  state:function(){return{overlay:!!(focusInfo&&focusInfo.overlay),
-  trueHash:trueHash,mirrorCorrupt:mirrorCorrupt,lsxFailed:lsxFailed}}};
+  trueHash:trueHash,mirrorCorrupt:mirrorCorrupt,lsxFailed:lsxFailed}},kbClosed353:kbClosed353};
 }catch(e){try{console.error('na156',e)}catch(_){}}})();
 </script>
 <!--NA156-END-->
@@ -56846,6 +56967,7 @@ function zyProFire266(cid){
 window.zy266ProFire=zyProFire266;
 function zyProCheck266(){
  try{
+  try{var __un353=JSON.parse(ls('l_uninstalled_apps')||'[]')||[];if(__un353.indexOf('zhenyu')>=0)return}catch(e){} /*353 卸载期间枕语不主动*/
   var st=zyState(),now=Date.now(),dirty=false;
   zyChars().forEach(function(c){
    var cs=zyCharState(st,c.id);
