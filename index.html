@@ -2,7 +2,7 @@
 <html lang="zh-Hans">
 <head>
 <meta charset="utf-8">
-<meta name="l-version" content="20261226-329">
+<meta name="l-version" content="20261226-330">
 <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#7d8087">
@@ -6672,7 +6672,7 @@ prefetchPin();
  * 锁屏/密码盘不挡更新（刷新后仍是锁屏，无数据丢失）；只有解锁后正在打字才短暂延后。
  * 发版一起 bump：sw.js VERSION、L_SW_VER、meta l-version＋L_VERSION、L_MAIN_END。 */
 (function(){
-var L_VERSION='20261226-329',L_SW_VER=421;
+var L_VERSION='20261226-330',L_SW_VER=422;
 var checking=false,pendingVer=null,pendingForce=false,updTimer=null,regRef=null,lastCheck=0,reloading=false,composing=false,busySince=0;
 var bootAt=Date.now(),hiddenAt=0,returnUntil=0,userTouched=false,lastTouchAt=0;
 function autoUpd153(){try{return localStorage.getItem('auto_update_pref_v1')!=='0'}catch(e){return true}} /* -153 自動更新開關，預設開 */function markTouchedL(){userTouched=true;lastTouchAt=Date.now()}['pointerdown','touchstart','keydown','wheel','scroll'].forEach(function(ev){document.addEventListener(ev,markTouchedL,{capture:true,passive:true})});function canApplyL(force){try{if(!force){var _ae199=document.activeElement;
@@ -25069,10 +25069,10 @@ const f=i.files&&i.files[0];cleanup();
 if(!f){sub.textContent='没有选到照片，请再点一次按钮';return}
 if(busy367)return;busy367=true;
 sub.textContent='正在处理照片…';fb.disabled=ab.disabled=true;
-try{const work=(async()=>{let src=await readImage(f,1080);let kind=await cgCamKind(f);if(!kind)kind=await cgAskCam();if(kind==='front'&&ls('l_cg_mirror_front')!=='0')src=await cgMirror(src);return src})();
-const src=await Promise.race([work,new Promise((_,rej)=>setTimeout(()=>rej(new Error('timeout367')),25000))]);done(src)}catch(e){busy367=false;fb.disabled=ab.disabled=false;sub.textContent='照片读取失败，请重新拍或从相册选择';toast('照片读取失败，请重试')}
+try{const work=(async()=>{let src=await readImage(f,1080);let kind=await Promise.race([cgCamKind(f),new Promise(r=>setTimeout(()=>r(null),2500))]).catch(()=>null);if(!kind)kind=await cgAskCam();if(kind==='front'&&ls('l_cg_mirror_front')!=='0')src=await Promise.race([cgMirror(src),new Promise(r=>setTimeout(()=>r(src),4000))]).catch(()=>src)/*368 镜像失败回原图,不整张读取失败*/;return src})();
+const src=await Promise.race([work,new Promise((_,rej)=>setTimeout(()=>rej(new Error('timeout368')),40000))]);done(src)}catch(e){busy367=false;fb.disabled=ab.disabled=false;sub.textContent='照片读取失败，请重新拍或从相册选择';toast('照片读取失败，请重试')}
 };
-i.addEventListener('cancel',()=>{if(!busy367)sub.textContent='需要一张照片才能继续，拍照或从相册选择都可以';cleanup()});
+i.addEventListener('cancel',()=>{const f=i.files&&i.files[0];if(f&&!busy367){i.onchange();return}/*368 cancel带照片照样处理*/if(!busy367)sub.textContent='需要一张照片才能继续，拍照或从相册选择都可以';cleanup()});
 i.click();
 };
 fb.onclick=()=>open(false);ab.onclick=()=>open(true);
@@ -32475,7 +32475,7 @@ setInterval(function(){settings347();syncSettings347();
 },1200);
 })();
 
-/*L_MAIN_END_20270101-329*/</script>
+/*L_MAIN_END_20270101-330*/</script>
 
 <style id="tap-reliability-css">
 /* 点击可靠性：提示/已退场通知不拦点击；行内子元素不抢点击；去掉双击缩放等待 */
@@ -54383,7 +54383,7 @@ function cg152Camera(pend){
  function process(f){
   if(finished||!f)return;
   busy=true;fb.disabled=ab.disabled=true;sub.textContent='正在处理照片…';
-  Promise.race([cg152Read(f),new Promise(function(_,rej){setTimeout(function(){rej(new Error('timeout367'))},25000)})]).then(function(src){
+  Promise.race([cg152Read(f),new Promise(function(_,rej){setTimeout(function(){rej(new Error('timeout368'))},40000)})]).then(function(src){
    var kindP=(typeof cgCamKind==='function')?cgCamKind(f):Promise.resolve(null);
    return Promise.race([kindP,new Promise(function(r){setTimeout(function(){r(null)},2500)})])
     .then(function(kind){
@@ -54398,7 +54398,8 @@ function cg152Camera(pend){
     }).then(function(kind){
      if(kind==='front'&&cg152MirrorOn(pend)&&typeof cgMirror==='function'){
       return Promise.race([cgMirror(src),
-       new Promise(function(r){setTimeout(function(){r(src)},4000)})]);
+       new Promise(function(r){setTimeout(function(){r(src)},4000)})])
+       .catch(function(){return src});/*368 镜像失败回原图,不整张读取失败*/
      }
      return src;
     });
