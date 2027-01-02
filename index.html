@@ -2,7 +2,7 @@
 <html lang="zh-Hans">
 <head>
 <meta charset="utf-8">
-<meta name="l-version" content="20261226-340">
+<meta name="l-version" content="20261226-341">
 <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#7d8087">
@@ -7606,7 +7606,7 @@ prefetchPin();
  * 锁屏/密码盘不挡更新（刷新后仍是锁屏，无数据丢失）；只有解锁后正在打字才短暂延后。
  * 发版一起 bump：sw.js VERSION、L_SW_VER、meta l-version＋L_VERSION、L_MAIN_END。 */
 (function(){
-var L_VERSION='20261226-340',L_SW_VER=432;
+var L_VERSION='20261226-341',L_SW_VER=433;
 var checking=false,pendingVer=null,pendingForce=false,updTimer=null,regRef=null,lastCheck=0,reloading=false,composing=false,busySince=0;
 var bootAt=Date.now(),hiddenAt=0,returnUntil=0,userTouched=false,lastTouchAt=0;
 function autoUpd153(){try{return localStorage.getItem('auto_update_pref_v1')!=='0'}catch(e){return true}} /* -153 自動更新開關，預設開 */function markTouchedL(){userTouched=true;lastTouchAt=Date.now()}['pointerdown','touchstart','keydown','wheel','scroll'].forEach(function(ev){document.addEventListener(ev,markTouchedL,{capture:true,passive:true})});function canApplyL(force){try{if(!force){var _ae199=document.activeElement;
@@ -9996,7 +9996,7 @@ const saved=J('l_layout',null);
 const pages=[[],[],[]];
 const seen=new Set();
 if(Array.isArray(saved)&&(saved.length===2||saved.length===3)&&saved.every(Array.isArray)){
-saved.forEach((p,i)=>p.forEach(id=>{if(APPS[id]&&!seen.has(id)){seen.add(id);pages[i].push(id)}}));
+saved.forEach((p,i)=>p.forEach(id=>{if(id!=='cnm'&&APPS[id]&&!seen.has(id)){seen.add(id);pages[i].push(id)}}));
 }
 /* 每页最多两排（8 个）：超出的图标移到还有空位的页，避免第三排被 pager 裁掉看不见 */
 const room=prefer=>{const order=[prefer,2,1,0].filter((v,i,a)=>a.indexOf(v)===i);return order.find(i=>pages[i].length<8)};
@@ -10109,7 +10109,7 @@ function updateDeskPageInfo(){
  const del2=$('delPageBtn');if(del2){const __p1=(typeof curPage==='function'?curPage():0)<=0;del2.disabled=n<=3||__p1;del2.style.display=__p1?'none':'';del2.title=__p1?'主页不能删除':''}
 }
 const freeSize=k=>{const b=wgBaseKey(k);return b==='hb'||['wg:couple','wg:quote','wg:lovely','wg:loadscript','wg:heartavs'].includes(b)?[4,2]:b.startsWith('wg:')?[2,2]:k.startsWith('home:')?[2,1]:[1,1]};
-const WG_REMOVED=['wg:tarot','wg:card','wg:mood'];
+const WG_REMOVED=['wg:tarot','wg:card','wg:mood','app:cnm']; /*379 cnm只是气泡配置不是桌面App,真一起看是cinema;旧布局app:cnm假图标清掉*/
 function freeDefault(){
  const pages=[[],[],[]];const legacy=loadLayout();
  const put=(pg,k,x,y)=>{const[w,h]=freeSize(k);pages[pg].push({k,x,y,w,h})};
@@ -33409,7 +33409,7 @@ setInterval(function(){settings347();syncSettings347();
 },1200);
 })();
 
-/*L_MAIN_END_20270101-340*/</script>
+/*L_MAIN_END_20270101-341*/</script>
 
 <style id="tap-reliability-css">
 /* 点击可靠性：提示/已退场通知不拦点击；行内子元素不抢点击；去掉双击缩放等待 */
