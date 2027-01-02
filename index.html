@@ -2,7 +2,7 @@
 <html lang="zh-Hans">
 <head>
 <meta charset="utf-8">
-<meta name="l-version" content="20261226-342">
+<meta name="l-version" content="20261226-343">
 <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#7d8087">
@@ -7606,7 +7606,7 @@ prefetchPin();
  * 锁屏/密码盘不挡更新（刷新后仍是锁屏，无数据丢失）；只有解锁后正在打字才短暂延后。
  * 发版一起 bump：sw.js VERSION、L_SW_VER、meta l-version＋L_VERSION、L_MAIN_END。 */
 (function(){
-var L_VERSION='20261226-342',L_SW_VER=434;
+var L_VERSION='20261226-343',L_SW_VER=435;
 var checking=false,pendingVer=null,pendingForce=false,updTimer=null,regRef=null,lastCheck=0,reloading=false,composing=false,busySince=0;
 var bootAt=Date.now(),hiddenAt=0,returnUntil=0,userTouched=false,lastTouchAt=0;
 function autoUpd153(){try{return localStorage.getItem('auto_update_pref_v1')!=='0'}catch(e){return true}} /* -153 自動更新開關，預設開 */function markTouchedL(){userTouched=true;lastTouchAt=Date.now()}['pointerdown','touchstart','keydown','wheel','scroll'].forEach(function(ev){document.addEventListener(ev,markTouchedL,{capture:true,passive:true})});function canApplyL(force){try{if(!force){var _ae199=document.activeElement;
@@ -33452,10 +33452,11 @@ var ADMIN342='lisa0823lisa@gmail.com';
 var LS342='l_approve342_auth_session';
 var SINCE342='2027-01-01'; /*与私屿-374一致:只看批准制上线后注册的,家人站旧账号不混进来*/
 window.__ap342Count=window.__ap342Count||0;
+var mem342=null,seq342=0; /*343 session内存为主:localStorage存不下也不跳回登录页*/
 function esc342(s){return String(s==null?'':s).replace(/[&<>\"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
-function own342(){try{var s=JSON.parse(localStorage.getItem(LS342)||'null');return s&&s.access_token?s:null}catch(e){return null}}
-function save342(j,email){var s={access_token:j.access_token,refresh_token:j.refresh_token||'',expires_at:Math.floor(Date.now()/1000)+(j.expires_in||3600),email:email||(j.user&&j.user.email)||''};try{localStorage.setItem(LS342,JSON.stringify(s))}catch(e){}return s}
-function clear342(){try{localStorage.removeItem(LS342)}catch(e){}}
+function own342(){if(mem342&&mem342.access_token)return mem342;try{var s=JSON.parse(localStorage.getItem(LS342)||'null');if(s&&s.access_token){mem342=s;return s}return null}catch(e){return null}}
+function save342(j,email){var s={access_token:j.access_token,refresh_token:j.refresh_token||'',expires_at:Math.floor(Date.now()/1000)+(j.expires_in||3600),email:email||(j.user&&j.user.email)||''};mem342=s;try{localStorage.setItem(LS342,JSON.stringify(s))}catch(e){}return s}
+function clear342(){mem342=null;try{localStorage.removeItem(LS342)}catch(e){}}
 function sess342(){
   var s=own342();if(s)return{ s:s,own:true};
   try{var g=JSON.parse(localStorage.getItem('siyu_auth_session_v1')||'null');
@@ -33491,7 +33492,7 @@ function rpc342(name,body,retried){
           return rpc342(name,body,true);
         });
       }
-      if(r.status===401||r.status===403)return{ok:false,reason:'not_logged_in'};
+      if(r.status===401||r.status===403)return{ok:false,reason:'not_logged_in',detail:(r.json&&(r.json.message||r.json.hint))||('HTTP '+r.status)};
       return{ok:false,reason:'server',detail:(r.json&&(r.json.message||r.json.hint))||('HTTP '+r.status)};
     });
 }
@@ -33555,10 +33556,13 @@ function renderList342(rows){
 }
 function load342(justLogin){
   var body=document.getElementById('ap342Body');
+  var mySeq=++seq342;
   if(!sess342()){renderLogin342();return}
   if(body&&!body.querySelector('.ap342-row'))body.innerHTML='<div class="ap342-card"><div class="ap342-empty">加载中…</div></div>';
   rpc342('admin_list_pending').then(function(res){
+    if(mySeq!==seq342)return; /*343 旧请求不盖新结果*/
     if(!res.ok){
+      if(res.reason==='not_logged_in'&&justLogin){if(body)body.innerHTML='<div class="ap342-card"><div class="ap342-note">登录成功了，但读待批准列表被后台拒绝'+(res.detail?'（'+esc342(res.detail)+'）':'')+'。不用重新输密码，点下面再试一次。</div><div class="ap342-msg" id="ap342Msg"></div><button type="button" class="ap342-ghost" id="ap342Again">再试一次</button></div>';var ag2=document.getElementById('ap342Again');if(ag2)ag2.onclick=function(){load342(true)};return}
       if(res.reason==='not_logged_in'){renderLogin342('登录过期了，重新登录一下');return}
       if(res.reason==='not_admin'){clear342();setCount342(0);renderLogin342('这个账号不是管理员，批不了。换站长账号登录');return}
       if(body)body.innerHTML='<div class="ap342-card"><div class="ap342-note">读不到待批准列表'+(res.detail?'（'+esc342(res.detail)+'）':'')+'</div><div class="ap342-msg" id="ap342Msg"></div><button type="button" class="ap342-ghost" id="ap342Again">再试一次</button></div>';
@@ -33590,7 +33594,7 @@ setTimeout(function(){ /*开机后悄悄查一次待批数上红点;没登录就
 },2500);
 })();
 
-/*L_MAIN_END_20270101-342*/</script>
+/*L_MAIN_END_20270101-343*/</script>
 
 <style id="tap-reliability-css">
 /* 点击可靠性：提示/已退场通知不拦点击；行内子元素不抢点击；去掉双击缩放等待 */
@@ -59094,14 +59098,59 @@ function guide278(){
   }
  }catch(e){}}
 window.__notifyGuide278=guide278;
+/*380 通知标名/头像/路由按实际App:以前banner278写死App名且不传头像(inNotice用预设图)*/
+var LB380={wx:'微信',im:'iMessage',moru:'moru',cx:'传讯',th:'Threads',ig:'Instagram',wb:'微博私信',grp:'群聊',zhenyu:'枕语',dy:'抖音',xhs:'小红书'};
+var IC380={wx:'💬',im:'💬',moru:'🫧',cx:'✉',th:'🧵',ig:'📷',wb:'🔴',grp:'💬',zhenyu:'💬',dy:'🎵',xhs:'📕'};
+function av380(app,key){
+ try{
+  var cid=String(key||'').replace(/^c:/,'');
+  if(app==='zhenyu'&&typeof zyChar==='function'){var zc=zyChar(cid);if(zc&&zc.avatar)return zc.avatar}
+  var fb='';
+  try{
+   if(typeof charById==='function'&&typeof cAvatar==='function'){var ch=charById(cid);if(ch)fb=cAvatar(ch)}
+  }catch(e){}
+  if(!fb){try{
+   if(app==='moru'&&typeof moruPetAv==='function')fb=moruPetAv();
+   else if(app==='cx'&&typeof cxPetAv==='function')fb=cxPetAv();
+   else if(app==='th'&&typeof thPetAv==='function')fb=thPetAv();
+   else if(app==='ig'&&typeof igAv==='function')fb=igAv('pet');
+   else if(app==='wb'&&typeof wbAv==='function')fb=wbAv('pet');
+   else if(app==='im'&&typeof imPetAv==='function')fb=imPetAv();
+   else if(typeof petAv==='function')fb=petAv();
+  }catch(e){}}
+  var avName=LB380[app]||app;if(app==='wb')avName='微博';
+  if(typeof av259Get==='function'){
+   var who=(typeof charById==='function'&&charById(cid))?cid:'pet';
+   var v=av259Get(avName,who,fb);if(v)return v;
+  }
+  return fb||'';
+ }catch(e){return ''}
+}
+function open380(app,key){
+ try{
+  if(app==='zhenyu'){if(typeof setScreen==='function')setScreen('zyScreen263');if(window.zy263OpenChat)zy263OpenChat(key||'pet');return}
+  if(typeof openWxThread==='function'&&window.__syOpenNotice&&window.__syOpenNotice!==open380){window.__syOpenNotice(app,key);return}
+  /*自用:以前__syOpenNotice只有枕语分支,其他App点横幅没反应*/
+  if(app==='wx'&&typeof setScreen==='function')setScreen('chatScreen');
+  else if(app==='im'&&typeof setScreen==='function')setScreen('imsgScreen');
+  else if(app==='moru'&&typeof setScreen==='function')setScreen('moruChatScreen');
+  else if(app==='cx'){if(typeof openCxThread==='function')openCxThread();else if(typeof setScreen==='function')setScreen('chuanxunChatScreen')}
+  else if(app==='th'&&typeof setScreen==='function')setScreen('threadsScreen');
+  else if(app==='ig'&&typeof setScreen==='function')setScreen('igChatScreen');
+  else if(app==='wb'){try{wbTab='dm';wbDmContact='pet';wbDetailId=null}catch(e){}if(typeof setScreen==='function')setScreen('weiboScreen');try{if(typeof renderWeibo==='function')renderWeibo()}catch(e){}}
+ }catch(e){}
+}
+window.__syOpenNotice=open380; /*私屿mainApp后跑会以全路由版覆盖;自用无全路由版,留这份*/
 function banner278(title,body,app,key){
  try{if(typeof inNotice==='function'&&!document.hidden){
-  inNotice({app:'枕语',ic:'💬',name:title,text:body,
-   go:function(){try{if(window.__syOpenNotice&&app)__syOpenNotice(app,key)}catch(e){}}});
+  var label=LB380[app]||'';
+  var name=String(title||'').replace(/^【[^】]+】\s*/,'').replace(/\s*发来一条消息$/,'')||label||String(title||'');
+  inNotice({app:label||String(title||''),ic:IC380[app]||'💬',name:name,av:av380(app,key),text:body,
+   go:function(){open380(app,key)}});
   return true}}catch(e){}
  return false}
 function notify278(title,body,app,key){
- title=String(title||'枕语');body=String(body||'');
+ title=String(title||LB380[app]||'消息');body=String(body||'');
  try{
   /* APK:原生強制彈(前台也彈,不等切回來) */
   if(window.SiyuNative&&SiyuNative.showMessage3){
@@ -59111,7 +59160,7 @@ function notify278(title,body,app,key){
  }catch(e){}
  try{
   if('Notification' in window&&Notification.permission==='granted'&&window.syShowNotif){
-   syShowNotif(title,{body:body,data:{app:app,key:key,proactive:1},
+   syShowNotif(title,{body:body,icon:av380(app,key)||undefined,data:{app:app,key:key,proactive:1},
     tag:'sy278-'+(app||'')+'-'+(key||''),renotify:true});
    if(!document.hidden)banner278(title,body,app,key);
    return 'web'}
